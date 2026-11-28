@@ -8,6 +8,7 @@ const root = path.resolve(lab, '../..');
 const fixture = name => JSON.parse(fs.readFileSync(path.join(lab, 'data', name), 'utf8'));
 const page = fs.readFileSync(path.join(root, 'docs/ml-foundations/index.html'), 'utf8');
 const home = fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8');
+const baggingLab = fs.readFileSync(path.join(root, 'docs/bagging/index.html'), 'utf8');
 
 function embedded(id) {
   const script = page.match(new RegExp(`<script[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/script>`));
@@ -21,6 +22,7 @@ const evaluation = embedded('foundations-unit-4-data');
 const regression = embedded('foundations-unit-5-data');
 const logistic = embedded('foundations-unit-6-data');
 const tree = embedded('foundations-unit-8-data');
+const ensemble = embedded('foundations-unit-9-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -28,6 +30,7 @@ assert.deepEqual(evaluation, fixture('unit-4.json'));
 assert.deepEqual(regression, fixture('unit-5.json'));
 assert.deepEqual(logistic, fixture('unit-6.json'));
 assert.deepEqual(tree, fixture('unit-8.json'));
+assert.deepEqual(ensemble, fixture('unit-9.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -239,11 +242,13 @@ function checkTree(node, rows, depth, visited) {
   checkTree(node.right, no, depth - 1, visited);
 }
 
-function leafScore(root, row) {
+function findLeaf(root, row) {
   let node = root;
   while (node.feature) node = row[node.feature] <= node.threshold ? node.left : node.right;
-  return node.score;
+  return node;
 }
+
+const leafScore = (root, row) => findLeaf(root, row).score;
 
 const matrixOf = ({ tp, fp, fn, tn }) => ({ tp, fp, fn, tn });
 const treeDepths = Object.keys(tree.trees).map(Number);
@@ -286,9 +291,111 @@ assert.deepEqual(matrixOf(tree.test.tree), confusion(tree.rows.test, 0.5, row =>
 assert.deepEqual(matrixOf(tree.test.tree), { tp: 243, fp: 55, fn: 109, tn: 529 });
 assert.deepEqual(logisticTreeMatrix, { tp: 172, fp: 37, fn: 180, tn: 547 });
 
+assert.equal(ensemble.source_sha256, tree.source_sha256);
+assert.deepEqual(ensemble.features, tree.features);
+assert.deepEqual(ensemble.sizes, [1, 5, 25]);
+assert.equal(ensemble.threshold, 0.5);
+assert.equal(ensemble.depth, tree.selectedDepth);
+assert.deepEqual(ensemble.sample, ensemble.samples[0]);
+const trainingIds = new Set(tree.rows.train.map(row => row.id));
+const firstDraws = ensemble.sample.draws;
+assert.deepEqual(firstDraws, ['E1151', 'E2917', 'E2917', 'E4513', 'E1938', 'E3343',
+  'E1485', 'E3305', 'E3673', 'E1273', 'E3547', 'E3782']);
+assert.equal(firstDraws.length - new Set(firstDraws).size, 1);
+assert.deepEqual([ensemble.sample.uniqueCount, ensemble.sample.oobCount], [1683, 971]);
+close(ensemble.sample.oobCount / ensemble.sample.drawCount, 0.36586284853052);
+assert.equal(((1 - 1 / trainingIds.size) ** trainingIds.size).toFixed(3), '0.368');
+assert.equal(ensemble.samples.length, 5);
+for (const sample of ensemble.samples) {
+  assert.equal(sample.drawCount, trainingIds.size);
+  assert.equal(sample.uniqueCount + sample.oobCount, trainingIds.size);
+  assert.ok(sample.draws.every(id => trainingIds.has(id)));
+  assert.ok(sample.oobExamples.every(id => trainingIds.has(id) && !sample.draws.includes(id)));
+}
+const { bagging: baggedRoots, forest: forestRoots } = ensemble.models;
+assert.equal(baggedRoots.length, ensemble.samples.length);
+assert.equal(forestRoots.length, ensemble.samples.length);
+function checkEnsembleNode(node, depth, eligibleCount) {
+  close(node.score, node.spam / node.n);
+  assert.equal(node.n, node.spam + node.legitimate);
+  assert.equal(node.prediction, Number(node.score >= ensemble.threshold));
+  close(node.impurity, 1 - node.score ** 2 - (1 - node.score) ** 2);
+  if (!node.feature) return;
+  assert.ok(depth > 0);
+  assert.equal(node.eligibleFeatures.length, eligibleCount);
+  assert.ok(node.eligibleFeatures.includes(node.feature));
+  assert.equal(node.n, node.left.n + node.right.n);
+  assert.equal(node.spam, node.left.spam + node.right.spam);
+  close(node.weightedImpurity, (node.left.n * node.left.impurity + node.right.n * node.right.impurity) / node.n);
+  close(node.gain, node.impurity - node.weightedImpurity);
+  assert.ok(node.gain > 0);
+  checkEnsembleNode(node.left, depth - 1, eligibleCount);
+  checkEnsembleNode(node.right, depth - 1, eligibleCount);
+}
+for (const [index, bagged] of baggedRoots.entries()) {
+  const forest = forestRoots[index];
+  assert.deepEqual([bagged.n, bagged.spam, bagged.legitimate], [forest.n, forest.spam, forest.legitimate]);
+  assert.equal(bagged.n, ensemble.samples[index].drawCount);
+  checkEnsembleNode(bagged, ensemble.depth, 2);
+  checkEnsembleNode(forest, ensemble.depth, 1);
+}
+assert.deepEqual([baggedRoots[1].feature, baggedRoots[1].threshold, baggedRoots[1].eligibleFeatures],
+  ['x', 0.0785, ['x', 'uppercase']]);
+assert.deepEqual([forestRoots[1].feature, forestRoots[1].threshold, forestRoots[1].eligibleFeatures],
+  ['uppercase', 18.5, ['uppercase']]);
+const validationRowsById = new Map(tree.rows.validation.map(row => [row.id, row]));
+assert.equal(new Set(ensemble.examples).size, ensemble.examples.length);
+for (const id of ensemble.examples) {
+  const row = validationRowsById.get(id);
+  assert.ok(row);
+  for (const [mode, roots] of Object.entries(ensemble.models)) {
+    const counts = ensemble.leafCounts[mode][id];
+    const probabilities = ensemble.probabilities[mode][id];
+    assert.equal(counts.length, ensemble.sizes.at(-1));
+    assert.equal(probabilities.length, counts.length);
+    for (const [index, [spam, n]] of counts.entries()) {
+      assert.ok(Number.isInteger(spam) && Number.isInteger(n) && 0 <= spam && spam <= n && n > 0);
+      close(probabilities[index], spam / n);
+      if (index >= roots.length) continue;
+      const leaf = findLeaf(roots[index], row);
+      assert.deepEqual([spam, n], [leaf.spam, leaf.n]);
+    }
+  }
+}
+assert.deepEqual(ensemble.votingCase, { id: 'E196', mode: 'bagging', count: 5 });
+assert.deepEqual(validationRowsById.get('E196'), { id: 'E196', x: 0.294, uppercase: 11, y: 1 });
+assert.deepEqual(ensemble.leafCounts.bagging.E196.slice(0, 5), [[93, 157], [84, 159], [117, 361], [58, 205], [77, 146]]);
+const votingScores = ensemble.probabilities.bagging.E196.slice(0, ensemble.votingCase.count);
+assert.equal(votingScores.filter(score => score >= ensemble.threshold).length, 3);
+assert.equal((sum(votingScores) / votingScores.length).toFixed(4), '0.4510');
+assert.deepEqual(ensemble.validation.single, tree.trees[ensemble.depth].validation);
+for (const mode of Object.keys(ensemble.models)) {
+  for (const size of ensemble.sizes) {
+    const metrics = ensemble.validation[mode][size];
+    assert.equal(metrics.tp + metrics.fn, 386);
+    assert.equal(metrics.tn + metrics.fp, 625);
+    close(metrics.accuracy, (metrics.tp + metrics.tn) / tree.rows.validation.length);
+    if (size <= ensemble.models[mode].length) {
+      const visibleRoots = ensemble.models[mode].slice(0, size);
+      assert.deepEqual(matrixOf(metrics), confusion(tree.rows.validation, ensemble.threshold,
+        row => sum(visibleRoots.map(root => leafScore(root, row))) / size));
+    }
+  }
+}
+const bestForestAccuracy = Math.max(...ensemble.sizes.map(size => ensemble.validation.forest[size].accuracy));
+assert.equal(ensemble.selectedSize, ensemble.sizes.find(size => ensemble.validation.forest[size].accuracy === bestForestAccuracy));
+assert.equal(ensemble.selectedSize, 25);
+assert.deepEqual(ensemble.test.single, tree.test.tree);
+assert.deepEqual(matrixOf(ensemble.test.bagging), { tp: 230, fp: 35, fn: 122, tn: 549 });
+assert.deepEqual(matrixOf(ensemble.test.forest), { tp: 230, fp: 39, fn: 122, tn: 545 });
+for (const model of Object.values(ensemble.test)) {
+  close(model.accuracy, (model.tp + model.tn) / tree.rows.test.length);
+}
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 8);
+assert.equal(notebookNames.length, 9);
+assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -296,9 +403,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 20);
+assert.equal(page.match(/class="lab-quiz"/g).length, 24);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 20);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 24);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -306,10 +413,17 @@ assert.ok(home.includes('./ml-foundations/#unit-1'));
 assert.ok(page.includes('href="#unit-6"') && page.includes('value="unit-6"'));
 assert.ok(page.includes('href="#unit-7"') && page.includes('value="unit-7"'));
 assert.ok(page.includes('href="#unit-8"') && page.includes('value="unit-8"'));
+assert.ok(page.includes('href="#unit-9"') && page.includes('value="unit-9"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
-const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="course"'));
+const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
 assert.ok(treeLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#split"'));
 assert.ok(treeLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#tree"'));
+const forestLesson = page.slice(page.indexOf('<section class="course-page" id="unit-9"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(forestLesson.match(/class="lab-quiz"/g).length, 4);
+for (const target of ['bootstrap', 'forest', 'variance', 'oob']) {
+  assert.ok(forestLesson.includes(`href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#${target}"`));
+  assert.ok(baggingLab.includes(`id="${target}"`));
+}
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws and averages, notebooks, quizzes, and course links.');

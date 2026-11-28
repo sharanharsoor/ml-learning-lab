@@ -21,6 +21,7 @@ UNITS = {
     6: ("Logistic regression", "06-logistic-regression.ipynb"),
     7: ("Classification metrics", "07-classification-metrics.ipynb"),
     8: ("Decision trees", "08-decision-trees.ipynb"),
+    9: ("Bagging and random forests", "09-random-forests.ipynb"),
 }
 COLAB = ("https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
          "blob/main/labs/ml-foundations/notebooks/")
@@ -61,7 +62,7 @@ def build():
     notes = []
     downloads = {}
     styles = [(SOURCE / "foundations.css").read_text(), (ROOT / "site/quiz.css").read_text()]
-    scripts = [(SOURCE / "foundations.js").read_text()]
+    scripts = [(SOURCE / name).read_text() for name in ("foundations.js", "tree-view.js")]
     unit_one = data_file("unit-1.json")
     for number, (title, notebook) in UNITS.items():
         unit_id = f"unit-{number}"
@@ -93,6 +94,7 @@ def build():
         "UNIT_5_DATA": compact_json(data_file("unit-5.json")),
         "UNIT_6_DATA": compact_json(data_file("unit-6.json")),
         "UNIT_8_DATA": compact_json(data_file("unit-8.json")),
+        "UNIT_9_DATA": compact_json(data_file("unit-9.json")),
         "DOWNLOADS": compact_json(downloads),
         "EXTRA_DATA": '<script id="foundations-unit-4-data" type="application/json">'
                       + compact_json(data_file("unit-4.json")) + "</script>",

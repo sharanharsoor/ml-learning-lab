@@ -1,0 +1,282 @@
+<h2 id="unit-9-title">What if we fit more than one spam tree?</h2>
+<p class="lede">In Unit 8, one depth-3 tree learned questions from the training emails. Keep those emails, the two measurements, and the depth limit. See what changes when each tree learns from a different sample.</p>
+
+<section class="panel" aria-labelledby="u9-bootstrap-title">
+  <h3 id="u9-bootstrap-title" data-lesson-jump="Draw a bootstrap sample">Draw a training tray for one tree</h3>
+  <p>The training pool contains 2,654 Spambase rows. Each tree gets 2,654 draws from this pool. A draw puts one copy of an email in that tree’s tray. The original row stays available to every later draw. This is <strong>sampling with replacement</strong>.</p>
+  <div class="u9-bootstrap-grid">
+    <div class="u9-control">
+      <h4>Replay the first 12 draws</h4>
+      <p class="small">These draws came from the full trays used to fit the trees. The replay preserves their original seeded order. Start with Tree 1 and watch for a repeat.</p>
+      <label for="u9-sample">Training tray
+        <select id="u9-sample">
+          <option value="1" selected>Tree 1</option>
+          <option value="2">Tree 2</option>
+          <option value="3">Tree 3</option>
+          <option value="4">Tree 4</option>
+          <option value="5">Tree 5</option>
+        </select>
+      </label>
+      <div class="actions u9-actions">
+        <button class="button primary" id="u9-draw-next" type="button">Draw next email</button>
+        <button class="button" id="u9-draw-all" type="button">Show all 12 draws</button>
+        <button class="button" id="u9-draw-reset" type="button">Reset tray</button>
+      </div>
+      <div id="u9-draw-strip" class="u9-draw-strip" aria-label="Draw order"></div>
+      <p class="u9-feedback" id="u9-draw-summary" role="status">Draw the first training email to begin.</p>
+    </div>
+    <div class="u9-tray-scroll table-wrap" tabindex="0" aria-label="Scrollable reveal of the bootstrap sample">
+      <table class="u9-tray-table">
+        <caption>Training rows drawn so far</caption>
+        <thead><tr><th scope="col">Draw</th><th scope="col">Email</th><th scope="col">Exclamation marks</th><th scope="col">Uppercase run</th><th scope="col">Ground truth</th><th scope="col">Copies so far</th></tr></thead>
+        <tbody id="u9-draws"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="u9-callout" id="u9-bootstrap-summary"></p>
+  <p class="small" id="u9-oob-example"></p>
+  <details><summary>Which emails are out of bag for this tree?</summary>
+    <p>Check the <strong>full tray</strong>. A row is <strong>out of bag</strong> for a tree when that tree never drew it. Another tree can draw that same email. To make an out-of-bag prediction for a training row, average only the trees that left it out. This lesson compares models on the separate validation and test folds from Unit 8.</p>
+    <p>For one particular row, one draw misses it with probability 1 − 1 ÷ n. A tray of n independent draws misses it with probability <span class="formula">(1 − 1 ÷ n)<sup>n</sup></span>. With n = 2,654, that is about 36.8%. The fraction left out in a particular tray can differ. <a href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#oob">Work through out-of-bag scoring in the Bagging lab</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u9-bootstrap-quiz">
+  <h3 id="u9-bootstrap-quiz" data-lesson-jump="Quiz 21 · Draw with replacement">Can a row appear again?</h3>
+  <p>We draw training email E2917 once. We draw with replacement. Can the same row appear on the very next draw?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>Yes, it has the same chance as any other row.</li>
+      <li>No, it has to wait until the next tree.</li>
+      <li>Yes, it becomes more likely than the other rows.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Yes, it has the same chance as any other row.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Each draw starts with the same training pool. Drawing a row puts one copy in the sample and leaves the original row available.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u9-trace-title">
+  <h3 id="u9-trace-title" data-lesson-jump="Trace one email through the trees">Fit each tree, then send in the same email</h3>
+  <p>Each tree learns weighted Gini splits from its own tray. A repeated row contributes once for each copy in that tray. Keep the maximum depth at 3, then follow a <strong>validation email</strong> through the fitted questions.</p>
+  <p class="small">Exclamation-mark percentage is the share of characters that are exclamation marks. The longest uppercase run counts the most consecutive capital letters in the email.</p>
+  <div class="u9-controls">
+    <label for="u9-mode">How the trees are fitted
+      <select id="u9-mode">
+        <option value="bagging" selected>Bagging · both features</option>
+        <option value="forest">Random forest · one feature per node</option>
+      </select>
+    </label>
+    <label for="u9-count">Trees combined
+      <select id="u9-count">
+        <option value="1">1 tree</option>
+        <option value="5" selected>5 trees</option>
+        <option value="25">25 trees</option>
+      </select>
+    </label>
+    <label for="u9-email">Validation email
+      <select id="u9-email"><option value="E17">E17</option></select>
+    </label>
+    <label for="u9-tree-choice">Tree to inspect
+      <select id="u9-tree-choice"><option value="1">Tree 1</option></select>
+    </label>
+  </div>
+  <p id="u9-email-features" class="u9-callout" aria-live="polite"></p>
+  <p class="small" id="u9-shortfall"></p>
+  <div class="u9-trace-grid">
+    <div class="u9-tree-card">
+      <h4 id="u9-tree-caption">Fitted questions</h4>
+      <p class="small">The highlighted nodes show this email’s path. Click any node to inspect the training copies and candidate features that reached it.</p>
+      <div class="u9-tree-scroll" tabindex="0" aria-label="Scrollable fitted tree">
+        <div id="u9-tree" class="u9-tree" aria-label="Fitted tree nodes"></div>
+      </div>
+      <div id="u9-node-detail" class="u9-node-detail" aria-live="polite"></div>
+    </div>
+    <div class="u9-control">
+      <h4>Follow the selected path</h4>
+      <p class="small">A Yes answer follows the left branch. At a leaf, divide its number of Spam copies by its total number of copies.</p>
+      <ol id="u9-path" class="u9-path" aria-live="polite"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="u9-average-title">
+  <h3 id="u9-average-title" data-lesson-jump="Combine the predictions">Combine the leaf scores</h3>
+  <p>All the trees below have just scored the same validation email. <strong>Bagging</strong> is short for bootstrap aggregating. The bootstrap makes a training tray for each tree. Aggregating combines the fitted trees’ predictions.</p>
+  <p><button class="button" id="u9-voting-example" type="button">Load E196 with five bagged trees</button></p>
+  <p class="small">Use E196 to see the average score and the majority vote disagree on a real validation email.</p>
+  <div class="u9-rule-grid">
+    <article class="u9-rule">
+      <h4>Average the scores</h4>
+      <p class="formula">Forest score = (p₁ + p₂ + ⋯ + p<sub>B</sub>) ÷ B</p>
+      <p>Each p is a tree’s Spam fraction at its leaf. Use the average across all B trees in this lesson. Predict Spam if that average is at least 0.50.</p>
+    </article>
+    <article class="u9-rule">
+      <h4>Count class votes</h4>
+      <p class="formula">Spam votes = number of leaf scores ≥ 0.50</p>
+      <p>Each tree first turns its score into a class. Count the class with more votes to see how majority voting would decide.</p>
+    </article>
+  </div>
+  <div class="u9-scores-scroll table-wrap" tabindex="0" aria-label="Scrollable list of all scores in the selected ensemble">
+    <table class="u9-scores-table">
+      <caption>Leaf scores for the current email and ensemble</caption>
+      <thead><tr><th scope="col">Tree</th><th scope="col">Spam copies at leaf</th><th scope="col">Total copies at leaf</th><th scope="col">Spam score</th><th scope="col">Class vote</th></tr></thead>
+      <tbody id="u9-leaf-rows"></tbody>
+    </table>
+  </div>
+  <p id="u9-mean" class="u9-callout u9-worked" aria-live="polite"></p>
+  <p id="u9-votes" class="u9-callout u9-worked" aria-live="polite"></p>
+  <details><summary>Why can the two rules disagree?</summary>
+    <p>Scores retain how strongly each leaf leans toward Spam or Legitimate. A class vote gives every tree one vote. As a worked arithmetic example, scores of 0.90, 0.45, and 0.45 average to 0.60, so the average-score rule predicts Spam. Only one score reaches 0.50 on its own, so majority vote predicts Legitimate.</p>
+    <p>With two trees, a one-to-one class vote would need an explicit tie rule. Our model uses the average score and sends an exact average of 0.50 to Spam.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u9-average-quiz">
+  <h3 id="u9-average-quiz" data-lesson-jump="Quiz 22 · Combine scores">What happens when we average three scores?</h3>
+  <p>Three trees give Spam scores of 0.90, 0.45, and 0.45. At a cutoff of 0.50, which rule predicts Spam?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>Both average score and majority vote.</li>
+      <li>Average score only.</li>
+      <li>Majority vote only.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Average score only.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The average is (0.90 + 0.45 + 0.45) ÷ 3 = 0.60, so it predicts Spam. Only one of the three individual scores reaches 0.50, so a majority vote predicts Legitimate.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u9-features-title">
+  <h3 id="u9-features-title" data-lesson-jump="Draw split candidates">Keep the trays and change the feature candidates</h3>
+  <div class="u9-rule-grid">
+    <article class="u9-rule">
+      <h4>Bagged trees</h4>
+      <p>At each node, offer both features from Unit 8. Compare eligible cutoffs for exclamation-mark percentage and longest uppercase run.</p>
+    </article>
+    <article class="u9-rule">
+      <h4>Random forest</h4>
+      <p>At each node where a split is considered, draw one candidate feature from those two. Compare eligible cutoffs for that feature. A deeper node gets a fresh draw.</p>
+    </article>
+  </div>
+  <p>Switch the fitting mode in the tree explorer and inspect the same numbered tree. Both versions of that tree use the very same training tray. The feature draw controls what can compete. <strong>Weighted Gini still chooses the best eligible split.</strong></p>
+  <p><button class="button" id="u9-feature-example" type="button">Load Tree 2’s paired example</button></p>
+  <p id="u9-root-compare" class="u9-callout"></p>
+  <p id="u9-feature-note" class="small"></p>
+  <p><a href="#u9-trace-title">Return to the tree explorer</a></p>
+  <details><summary>Work out the weighted Gini gain for Tree 2</summary>
+    <p>Both roots start with the same 1,062 Spam draws and 1,592 Legitimate draws. Their Gini impurity is <span class="formula">1 − (1,062 ÷ 2,654)² − (1,592 ÷ 2,654)² ≈ 0.48006</span>.</p>
+    <ul>
+      <li><strong>Bagged root, exclamation marks ≤ 0.0785%.</strong> Its left and right children have 1,532 and 1,122 draws. Their weighted impurity is <span class="formula">(1,532 ÷ 2,654) × 0.28354 + (1,122 ÷ 2,654) × 0.40925 ≈ 0.33669</span>. The gain is about 0.48006 − 0.33669 = 0.14337.</li>
+      <li><strong>Forest root, uppercase run ≤ 18.5.</strong> Its left and right children have 1,489 and 1,165 draws. Their weighted impurity is <span class="formula">(1,489 ÷ 2,654) × 0.30453 + (1,165 ÷ 2,654) × 0.44076 ≈ 0.36433</span>. The gain is about 0.48006 − 0.36433 = 0.11573.</li>
+    </ul>
+    <p>The forest found its best eligible question with the uppercase feature it drew. The stronger exclamation-mark split was available to the bagged tree. In the explorer, inspect the root’s children to see the class counts behind their impurities.</p>
+  </details>
+  <details><summary>Why can feature sampling make the average steadier?</summary>
+    <p>Imagine refitting the model on different samples and following one fixed email each time. Some trees may score it high while others score it low. Those movements can partly cancel in the average. If the trees move up and down together, the shared movement remains. Giving a node fewer candidate features can lead to less similar trees.</p>
+    <p>If B tree scores have the same variance σ² and average pairwise correlation ρ, their mean has variance <span class="formula">σ² × [ρ + (1 − ρ) ÷ B]</span>. For an illustrative ρ = 0.30 and B = 5, the mean keeps 0.30 + 0.70 ÷ 5 = 0.44 of one tree’s variance. The 0.30 term stays when we increase B under those assumptions. The 0.70 ÷ B term shrinks.</p>
+    <p>These are example values for the formula. Use validation results to see how the models perform on the actual email task. <a href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#variance">Explore the variance and correlation controls</a></p>
+  </details>
+  <details><summary>Will offering fewer features always improve predictions?</summary>
+    <p>A node may miss a useful question when its feature is unavailable. A candidate can also have no eligible split, so that branch can stop in this implementation. Different trees can help the average, and weaker individual questions can hurt it. The evaluation below makes both effects visible in the finished predictions.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u9-features-quiz">
+  <h3 id="u9-features-quiz" data-lesson-jump="Quiz 23 · Choose a split">What does the candidate draw decide?</h3>
+  <p>A node in our random forest draws only uppercase run as its candidate feature. How does it choose a question at this node?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>It tries eligible uppercase-run cutoffs and uses the one with the best weighted Gini gain.</li>
+      <li>It picks an uppercase-run cutoff at random.</li>
+      <li>It tries all cutoffs for both features.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. It tries eligible uppercase-run cutoffs and uses the one with the best weighted Gini gain.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The draw chooses which feature can compete. Weighted Gini compares the eligible cutoffs for that feature.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u9-evaluate-title">
+  <h3 id="u9-evaluate-title" data-lesson-jump="Choose a forest size and compare">Choose the number of trees on validation</h3>
+  <p>Compare the first 1, 5, or 25 fitted trees in each ensemble. The 5-tree score uses the first five from the same 25-tree sequence. All scores use the same exclamation-mark percentage and longest uppercase run, with the depth-3 limit inherited from Unit 8.</p>
+  <p id="u9-validation-summary" class="u9-callout"></p>
+  <div class="u9-evaluation-grid">
+    <div class="table-wrap">
+      <table class="u9-comparison-table">
+        <caption>Accuracy on the same 1,011 validation emails</caption>
+        <thead><tr><th scope="col">Trees</th><th scope="col">Bagged trees</th><th scope="col">Random forest</th></tr></thead>
+        <tbody id="u9-validation-rows"></tbody>
+      </table>
+    </div>
+    <div class="u9-control">
+      <p>Choose the forest size with highest validation accuracy. Use the smaller forest if those accuracies tie.</p>
+      <label for="u9-lock-count">Forest size to lock
+        <select id="u9-lock-count">
+          <option value="">Choose a size</option>
+          <option value="1">1 tree</option>
+          <option value="5">5 trees</option>
+          <option value="25">25 trees</option>
+        </select>
+      </label>
+      <div class="actions u9-actions">
+        <button class="button" id="u9-lock" type="button" disabled>Lock size</button>
+        <button class="button primary" id="u9-reveal" type="button" aria-controls="u9-heldout" aria-expanded="false" disabled>Reveal test results</button>
+      </div>
+      <p class="u9-feedback" id="u9-lock-feedback" role="status">Choose a size using the validation results.</p>
+    </div>
+  </div>
+  <div id="u9-heldout" class="u9-heldout" hidden>
+    <h4>Compare the fixed models on the original 936 held-out emails</h4>
+    <p>The single tree is the fitted depth-3 model from Unit 8. Bagging and random forest use the size you just locked for the forest. Every model predicts Spam for scores of at least 0.50. The matched ensemble size and shared trays let us compare the effect of drawing candidate features.</p>
+    <div class="table-wrap">
+      <table class="u9-results-table">
+        <caption>Held-out confusion counts at the fixed cutoff</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Accuracy</th></tr></thead>
+        <tbody id="u9-test-rows"></tbody>
+      </table>
+    </div>
+    <p id="u9-test-summary" class="u9-feedback"></p>
+    <p class="small">Read TP and FN to see how many Spam emails each model catches or misses. FP counts Legitimate emails that go to Spam. Accuracy is (TP + TN) ÷ all 936 emails. These outcomes describe this feature pair, chosen settings, and test fold.</p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u9-selection-quiz">
+  <h3 id="u9-selection-quiz" data-lesson-jump="Quiz 24 · Choose on validation">Which emails help choose the number of trees?</h3>
+  <p>We have fitted forests of 1, 5, and 25 trees. Which split should we use to choose the tree count before the final comparison?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>The rows used to fit each tree.</li>
+      <li>The validation emails.</li>
+      <li>The final held-out test emails.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. The validation emails.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Use the validation results to choose one count, then lock it. The held-out comparison evaluates the locked choice.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u9-handoff-title">
+  <h3 id="u9-handoff-title" data-lesson-jump="Continue in the Bagging lab">Continue with the Bagging lab</h3>
+  <p>The dedicated lab uses a different teaching sample from Spambase and traces a different pair of features. Replay its small tree ensemble, then look more closely at how shared tree errors affect variance and which trees can score an out-of-bag row.</p>
+  <div class="actions">
+    <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap">Draw the lab’s training trays</a>
+    <a class="button primary" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#forest">Trace the lab’s forest</a>
+    <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#variance">Explore variance</a>
+    <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#oob">Work out OOB scoring</a>
+  </div>
+</section>
+
+<script type="application/json" id="foundations-unit-9-data">{{UNIT_9_DATA}}</script>

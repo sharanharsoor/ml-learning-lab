@@ -14,19 +14,11 @@
   const logisticBoundary = get('logistic-boundary');
   const maxX = 1.2;
   const maxUppercase = 100;
-  const integer = new Intl.NumberFormat('en-US');
-  const decimals = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
-  const count = value => integer.format(value);
-  const value = (feature, measurement) => decimals.format(measurement) + (feature === 'x' ? '%' : '');
+  const { count, value, label, question, nodeName, hasChildren, trace, stepText, build, center } = window.FoundationTree;
   const gain = n => n.toFixed(6);
   const percentage = n => (100 * n).toFixed(2) + '%';
-  const label = y => y ? 'Spam' : 'Legitimate';
-  const featureName = key => key === 'x' ? 'Exclamation marks' : 'Longest uppercase run';
-  const question = node => featureName(node.feature) + ' ≤ ' + value(node.feature, node.threshold);
-  const nodeName = id => ['Root', ...id.slice(4).split('').map(step => step === 'L' ? 'Yes' : 'No')].join(' → ');
-  const hasChildren = node => Boolean(node.left);
   const set = (id, text) => { get(id).textContent = text; };
-  const nodes = new Map();
+  let nodes;
   let currentNode;
   let plottedRow;
   let root;
@@ -36,58 +28,7 @@
   set('e8-run', count(byId.get('E8').uppercase));
   set('e3383-run', count(byId.get('E3383').uppercase));
 
-  function trace(row, node) {
-    const path = [];
-    while (hasChildren(node)) {
-      const yes = row[node.feature] <= node.threshold;
-      path.push({ node, yes });
-      node = yes ? node.left : node.right;
-    }
-    path.push({ node });
-    return path;
-  }
-
-  function buildBranch(node, path) {
-    const branch = document.createElement('div');
-    branch.className = 'u8-branch';
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'u8-node-button';
-    button.classList.toggle('u8-on-path', path.has(node.id));
-    button.setAttribute('aria-pressed', 'false');
-    button.dataset.node = node.id;
-    const title = document.createElement('strong');
-    title.textContent = hasChildren(node) ? question(node) + '?' : 'Leaf · ' + label(node.prediction);
-    const total = document.createElement('small');
-    total.textContent = count(node.n) + ' emails · ' + count(node.spam) + ' Spam';
-    button.append(title, total);
-    button.addEventListener('click', () => inspect(node.id));
-    nodes.set(node.id, { node, button });
-    branch.append(button);
-    if (hasChildren(node)) {
-      const children = document.createElement('div');
-      children.className = 'u8-children';
-      for (const [child, answer] of [[node.left, 'Yes'], [node.right, 'No']]) {
-        const item = buildBranch(child, path);
-        const edge = document.createElement('span');
-        edge.className = 'u8-edge';
-        edge.textContent = answer;
-        edge.classList.toggle('u8-on-path', path.has(child.id));
-        item.prepend(edge);
-        children.append(item);
-      }
-      branch.append(children);
-    }
-    return branch;
-  }
-
-  function centerNode(button) {
-    const pane = scroller.getBoundingClientRect();
-    const position = button.getBoundingClientRect();
-    scroller.scrollLeft += position.left + position.width / 2 - pane.left - pane.width / 2;
-  }
-
-  function inspect(id, center = false) {
+  function inspect(id, centerNode = false) {
     const { node, button } = nodes.get(id);
     currentNode = node;
     for (const item of nodes.values()) item.button.setAttribute('aria-pressed', String(item.node === node));
@@ -102,7 +43,7 @@
         '. Weighted Gini ' + gain(node.weightedImpurity) + ' gives a local gain of ' + gain(node.gain) + '.'
       : count(node.spam) + ' ÷ ' + count(node.n) + ' ≈ ' + percentage(node.score) + ' Spam score. Predict ' + label(node.prediction) + '.';
     get('node-detail').replaceChildren(title, counts, worked);
-    if (center) centerNode(button);
+    if (centerNode) center(scroller, button);
     drawRegions();
   }
 
@@ -112,8 +53,9 @@
     plottedRow = byId.get(email.value);
     const path = trace(plottedRow, root);
     const leaf = path.at(-1).node;
-    nodes.clear();
-    tree.replaceChildren(buildBranch(root, new Set(path.map(({ node }) => node.id))));
+    const diagram = build(root, path, 'u8', inspect);
+    nodes = diagram.nodes;
+    tree.replaceChildren(diagram.branch);
     set('email-features', plottedRow.id + ' · ' + value('x', plottedRow.x) + ' exclamation marks · ' +
       count(plottedRow.uppercase) + ' letters in the longest uppercase run.');
     set('email-outcome', 'Predict ' + label(leaf.prediction) + ' · recorded ' + label(plottedRow.y) +
@@ -121,16 +63,13 @@
     const { tp, fp, fn, tn } = model.validation;
     set('validation-trace', 'Depth ' + depth.value + ' on validation · ' + count(tp) + ' TP · ' + count(fp) +
       ' FP · ' + count(fn) + ' FN · ' + count(tn) + ' TN · ' + accuracy(model.validation, rows.validation.length) + ' accuracy.');
-    get('path').replaceChildren(...path.map(({ node, yes }) => {
+    get('path').replaceChildren(...path.map(stepData => {
       const item = document.createElement('li');
       const step = document.createElement('button');
       step.type = 'button';
       step.className = 'u8-step';
-      step.textContent = hasChildren(node)
-        ? featureName(node.feature) + ' · ' + value(node.feature, plottedRow[node.feature]) +
-          (yes ? ' ≤ ' : ' > ') + value(node.feature, node.threshold) + (yes ? ' · Yes' : ' · No')
-        : 'Leaf · Predict ' + label(node.prediction) + ' from ' + count(node.spam) + ' of ' + count(node.n) + ' Spam';
-      step.addEventListener('click', () => inspect(node.id, true));
+      step.textContent = stepText(stepData, plottedRow);
+      step.addEventListener('click', () => inspect(stepData.node.id, true));
       item.append(step);
       return item;
     }));
@@ -218,7 +157,7 @@
   trainingPoints.addEventListener('change', drawRegions);
   logisticBoundary.addEventListener('change', drawRegions);
   if (typeof ResizeObserver === 'function') new ResizeObserver(() => {
-    if (currentNode) centerNode(nodes.get(currentNode.id).button);
+    if (currentNode) center(scroller, nodes.get(currentNode.id).button);
     drawRegions();
   }).observe(chart);
 
