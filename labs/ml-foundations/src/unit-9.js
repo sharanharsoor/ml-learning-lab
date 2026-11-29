@@ -118,7 +118,7 @@
     const root = data.models[mode.value][index];
     const sample = data.samples[index];
     const path = trace(row, root);
-    const diagram = build(root, path, 'u9', inspect, 'draws');
+    const diagram = build(root, path, 'u9', inspect, { sampleName: 'draws' });
     nodes = diagram.nodes;
     tree.replaceChildren(diagram.branch);
     set('email-features', row.id + ' · ' + value('x', row.x) + ' exclamation marks · ' +

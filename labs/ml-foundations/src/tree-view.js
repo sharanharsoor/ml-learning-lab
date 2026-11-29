@@ -29,7 +29,7 @@
       : 'Leaf · Predict ' + label(node.prediction) + ' from ' + count(node.spam) + ' of ' + count(node.n) + ' Spam';
   }
 
-  function build(root, path, prefix, inspect, sampleName = 'emails') {
+  function build(root, path, prefix, inspect, { sampleName = 'emails', leafTitle = node => label(node.prediction) } = {}) {
     const nodes = new Map();
     const pathIds = new Set(path.map(({ node }) => node.id));
     function buildBranch(node) {
@@ -42,7 +42,7 @@
       button.setAttribute('aria-pressed', 'false');
       button.dataset.node = node.id;
       const title = document.createElement('strong');
-      title.textContent = hasChildren(node) ? question(node) + '?' : 'Leaf · ' + label(node.prediction);
+      title.textContent = hasChildren(node) ? question(node) + '?' : 'Leaf · ' + leafTitle(node);
       const total = document.createElement('small');
       total.textContent = count(node.n) + ' ' + sampleName + ' · ' + count(node.spam) + ' Spam';
       button.append(title, total);

@@ -11,12 +11,15 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 7. **Classification metrics.** Place emails in a confusion matrix, choose a cutoff under a validation constraint, and trace ROC and AUC with the same model and scores from Unit 6.
 8. **Decision trees.** Trace a spam prediction, calculate Gini for competing splits, and compare the fitted tree with logistic regression on the same inputs and test fold.
 9. **Bagging and random forests.** Draw bootstrap samples of those emails, compare tree predictions on the same case, and add feature sampling at each split.
+10. **Gradient boosting.** Fit successive correction trees to the same spam training rows, follow each log-odds update, and lock a round count before comparing with Unit 9 on the held-out fold.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
 The fixtures preserve source row IDs and derivation details. Bike counts come from Fanaee-T (2013). Spambase measurements and labels come from Hopkins, Reeber, Forman, and Suermondt (1999). [UCI Bike Sharing](https://doi.org/10.24432/C5W894) · [UCI Spambase](https://doi.org/10.24432/C53G6X) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 The preparation scripts derive the bike fixtures from `hour.csv` inside the source archive and the logistic regression fixture from `spambase.data`. The browser build also embeds the existing Regression Metrics fixture so the established calendar and baseline results stay aligned.
+
+Units 8 to 10 reuse the same Spambase rows, features, and folds. Regenerate the gradient boosting fixture from the saved Unit 8 and Unit 9 fixtures with `python3 labs/ml-foundations/scripts/prepare_unit_10.py`.
 
 Build and check from the repository root.
 

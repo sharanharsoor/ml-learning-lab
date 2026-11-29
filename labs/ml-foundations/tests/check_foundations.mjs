@@ -23,6 +23,7 @@ const regression = embedded('foundations-unit-5-data');
 const logistic = embedded('foundations-unit-6-data');
 const tree = embedded('foundations-unit-8-data');
 const ensemble = embedded('foundations-unit-9-data');
+const boosting = embedded('foundations-unit-10-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -31,6 +32,7 @@ assert.deepEqual(regression, fixture('unit-5.json'));
 assert.deepEqual(logistic, fixture('unit-6.json'));
 assert.deepEqual(tree, fixture('unit-8.json'));
 assert.deepEqual(ensemble, fixture('unit-9.json'));
+assert.deepEqual(boosting, fixture('unit-10.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -392,10 +394,140 @@ for (const model of Object.values(ensemble.test)) {
   close(model.accuracy, (model.tp + model.tn) / tree.rows.test.length);
 }
 
+assert.equal(boosting.source_sha256, tree.source_sha256);
+assert.deepEqual(boosting.features, tree.features.map(feature => feature.key));
+assert.equal(boosting.depth, 1);
+assert.equal(boosting.threshold, ensemble.threshold);
+assert.equal(boosting.exampleIds[0], ensemble.votingCase.id);
+assert.deepEqual(new Set(boosting.exampleIds), new Set(ensemble.examples));
+assert.deepEqual(boosting.comparison, { size: ensemble.selectedSize, ...ensemble.test });
+assert.equal(boosting.baseline.n, tree.rows.train.length);
+assert.equal(boosting.baseline.spam, sum(tree.rows.train.map(row => row.y)));
+close(boosting.baseline.probability, boosting.baseline.spam / boosting.baseline.n);
+close(boosting.baseline.score, Math.log(boosting.baseline.spam / (boosting.baseline.n - boosting.baseline.spam)));
+
+const initialScores = rows => rows.map(() => boosting.baseline.score);
+function boostLoss(rows, scores) {
+  return sum(rows.map((row, index) => {
+    const probability = sigmoid(scores[index]);
+    return -Math.log(row.y ? probability : 1 - probability);
+  })) / rows.length;
+}
+function moveScores(rows, scores, node, rate) {
+  return rows.map((row, index) => scores[index] + rate * findLeaf(node, row).correction);
+}
+function checkResidualStats(node, points) {
+  const n = points.length;
+  const spam = sum(points.map(point => point.row.y));
+  assert.deepEqual([node.n, node.spam, node.legitimate], [n, spam, n - spam]);
+  const total = sum(points.map(point => point.residual));
+  const curvature = sum(points.map(({ probability: p }) => p * (1 - p)));
+  close(node.residualSum, total);
+  close(node.curvature, curvature);
+  close(node.sse, sum(points.map(point => (point.residual - total / n) ** 2)));
+  if (node.feature) return;
+  close(node.correction, total / curvature);
+  assert.ok(node.sampleIds.every(id => points.some(point => point.row.id === id)));
+}
+
+const { train: boostTrain, validation: boostValidation, test: boostTest } = tree.rows;
+assert.deepEqual(boosting.learningRates, [0.05, 0.15, 0.5]);
+assert.deepEqual(boosting.checkpoints, [1, 3, 5, 10, 20, 40, 80]);
+assert.equal(boosting.defaultRate, 0.5);
+const boostTrainingIndices = new Map(boostTrain.map((row, i) => [row.id, i]));
+const boostValidationIndices = new Map(boostValidation.map((row, i) => [row.id, i]));
+close(boostLoss(boostTrain, initialScores(boostTrain)), boosting.baselineLoss.training);
+close(boostLoss(boostValidation, initialScores(boostValidation)), boosting.baselineLoss.validation);
+for (const rate of boosting.learningRates) {
+  const run = boosting.runs[rate];
+  assert.equal(run.rounds.length, boosting.checkpoints.at(-1));
+  const bestCheckpoint = boosting.checkpoints.reduce((best, current) => (
+    run.rounds[current - 1].validationLoss < run.rounds[best - 1].validationLoss ? current : best
+  ));
+  assert.equal(run.selectedRound, bestCheckpoint);
+  let boostTrainingScores = initialScores(boostTrain);
+  let boostValidationScores = initialScores(boostValidation);
+  let boostTestScores = initialScores(boostTest);
+  for (const [index, round] of run.rounds.entries()) {
+    assert.equal(round.round, index + 1);
+    const node = round.tree;
+    const points = boostTrain.map((row, i) => {
+      const probability = sigmoid(boostTrainingScores[i]);
+      return { row, probability, residual: row.y - probability };
+    });
+    checkResidualStats(node, points);
+    assert.deepEqual(node.candidates.map(candidate => candidate.feature), boosting.features);
+    for (const candidate of node.candidates) {
+      const left = points.filter(({ row }) => row[candidate.feature] <= candidate.threshold);
+      const right = points.filter(({ row }) => row[candidate.feature] > candidate.threshold);
+      assert.deepEqual([left.length, right.length], [candidate.leftN, candidate.rightN]);
+      close(candidate.threshold, (Math.max(...left.map(({ row }) => row[candidate.feature]))
+        + Math.min(...right.map(({ row }) => row[candidate.feature]))) / 2);
+      const childSse = [left, right].reduce((sse, group) => {
+        const mean = sum(group.map(point => point.residual)) / group.length;
+        return sse + sum(group.map(point => (point.residual - mean) ** 2));
+      }, 0);
+      close(candidate.childSse, childSse);
+      close(candidate.gain, node.sse - childSse);
+    }
+    const chosen = node.candidates.find(candidate => candidate.feature === node.feature);
+    assert.equal(node.threshold, chosen.threshold);
+    close(chosen.childSse, Math.min(...node.candidates.map(candidate => candidate.childSse)));
+    checkResidualStats(node.left, points.filter(({ row }) => row[node.feature] <= node.threshold));
+    checkResidualStats(node.right, points.filter(({ row }) => row[node.feature] > node.threshold));
+    close(node.childSse, node.left.sse + node.right.sse);
+    close(node.weightedChildMse, node.childSse / node.n);
+    close(node.gain, node.sse - node.childSse);
+
+    for (const id of boosting.trainingExampleIds) {
+      const i = boostTrainingIndices.get(id);
+      const worked = round.trainingExamples[id];
+      close(worked.beforeScore, boostTrainingScores[i]);
+      close(worked.beforeProbability, points[i].probability);
+      close(worked.residual, points[i].residual);
+      assert.equal(worked.leafId, findLeaf(node, boostTrain[i]).id);
+    }
+    for (const id of boosting.exampleIds) {
+      const i = boostValidationIndices.get(id);
+      const worked = round.examples[id];
+      const leaf = findLeaf(node, boostValidation[i]);
+      close(worked.beforeScore, boostValidationScores[i]);
+      close(worked.beforeProbability, sigmoid(worked.beforeScore));
+      assert.equal(worked.leafId, leaf.id);
+      close(worked.correction, leaf.correction);
+      close(worked.step, rate * leaf.correction);
+      close(worked.afterScore, boostValidationScores[i] + worked.step);
+      close(worked.afterProbability, sigmoid(worked.afterScore));
+    }
+    boostTrainingScores = moveScores(boostTrain, boostTrainingScores, node, rate);
+    boostValidationScores = moveScores(boostValidation, boostValidationScores, node, rate);
+    close(round.trainingLoss, boostLoss(boostTrain, boostTrainingScores));
+    close(round.validationLoss, boostLoss(boostValidation, boostValidationScores));
+    if (round.round <= run.selectedRound) boostTestScores = moveScores(boostTest, boostTestScores, node, rate);
+  }
+  const testScoresById = new Map(boostTest.map((row, index) => [row.id, boostTestScores[index]]));
+  assert.deepEqual(matrixOf(run.test), confusion(boostTest, boosting.threshold, row => sigmoid(testScoresById.get(row.id))));
+  close(run.test.accuracy, (run.test.tp + run.test.tn) / boostTest.length);
+  close(run.test.logLoss, boostLoss(boostTest, boostTestScores));
+}
+const openingRun = boosting.runs[boosting.defaultRate];
+const firstBoostTree = openingRun.rounds[0].tree;
+assert.deepEqual([firstBoostTree.feature, firstBoostTree.threshold], ['x', 0.0785]);
+assert.equal(firstBoostTree.right.correction.toFixed(6), '1.290942');
+const openingProbabilities = openingRun.rounds.slice(0, 5).map(round => round.examples.E196.afterProbability);
+assert.deepEqual(openingProbabilities.map(p => p.toFixed(4)), ['0.5649', '0.4644', '0.4188', '0.4614', '0.5070']);
+assert.deepEqual(openingProbabilities.map(p => p >= boosting.threshold), [true, false, false, false, true]);
+assert.equal(openingRun.selectedRound, 20);
+assert.ok(openingRun.rounds[19].validationLoss < openingRun.rounds[39].validationLoss);
+assert.ok(openingRun.rounds[39].validationLoss < openingRun.rounds[79].validationLoss);
+assert.ok(openingRun.rounds[19].trainingLoss > openingRun.rounds[79].trainingLoss);
+assert.deepEqual(matrixOf(openingRun.test), { tp: 244, fp: 51, fn: 108, tn: 533 });
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 9);
+assert.equal(notebookNames.length, 10);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
+assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -403,9 +535,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 24);
+assert.equal(page.match(/class="lab-quiz"/g).length, 28);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 24);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 28);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -414,16 +546,22 @@ assert.ok(page.includes('href="#unit-6"') && page.includes('value="unit-6"'));
 assert.ok(page.includes('href="#unit-7"') && page.includes('value="unit-7"'));
 assert.ok(page.includes('href="#unit-8"') && page.includes('value="unit-8"'));
 assert.ok(page.includes('href="#unit-9"') && page.includes('value="unit-9"'));
+assert.ok(page.includes('href="#unit-10"') && page.includes('value="unit-10"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
 assert.ok(treeLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#split"'));
 assert.ok(treeLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#tree"'));
-const forestLesson = page.slice(page.indexOf('<section class="course-page" id="unit-9"'), page.indexOf('<section class="course-page" id="course"'));
+const forestLesson = page.slice(page.indexOf('<section class="course-page" id="unit-9"'), page.indexOf('<section class="course-page" id="unit-10"'));
 assert.equal(forestLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(forestLesson.includes('href="#unit-10"'));
 for (const target of ['bootstrap', 'forest', 'variance', 'oob']) {
   assert.ok(forestLesson.includes(`href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#${target}"`));
   assert.ok(baggingLab.includes(`id="${target}"`));
 }
+const boostingLesson = page.slice(page.indexOf('<section class="course-page" id="unit-10"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(boostingLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(boostingLesson.includes('href="#unit-9"'));
+assert.ok(boostingLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap"'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws and averages, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, notebooks, quizzes, and course links.');

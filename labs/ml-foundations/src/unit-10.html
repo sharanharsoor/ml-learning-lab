@@ -1,0 +1,300 @@
+<h2 id="unit-10-title">What can the next tree learn from the current model?</h2>
+<p class="lede">Unit 9 sent E196 through five independently fitted trees and averaged their Spam scores. Keep the same email, then let each new tree learn from the model we have so far.</p>
+
+<section class="panel" aria-labelledby="u10-compare-title">
+  <h3 id="u10-compare-title" data-lesson-jump="Compare bagging and boosting">Follow the same email through both models</h3>
+  <p>Both models learn from the same 2,654 Spambase training emails. They use exclamation-mark percentage and longest uppercase run. The email you choose below comes from the validation fold. Its ground truth is available for checking predictions.</p>
+  <div class="u10-contact">
+    <label for="u10-email">Validation email
+      <select id="u10-email"><option value="E196">E196</option></select>
+    </label>
+    <p id="u10-email-features" class="u10-callout" aria-live="polite">E196 has 0.294% exclamation marks and a longest uppercase run of 11. Its ground truth is Spam.</p>
+  </div>
+  <div class="u10-comparison">
+    <article class="u10-pane u10-bagging" aria-labelledby="u10-bag-title">
+      <h4 id="u10-bag-title">Bagging fits independent trees</h4>
+      <p>Each tree gets its own bootstrap tray and fits directly to the Spam labels. Each tray draws 2,654 rows with replacement from the same training pool.</p>
+      <figure class="u10-diagram">
+        <figcaption>Five trees from Unit 9. Choose a tray to inspect its tree.</figcaption>
+        <ol id="u10-bag-trays" class="u10-bag-trays" aria-label="Independent training trays and tree scores"></ol>
+        <p id="u10-bag-mean" class="u10-combine u10-worked" aria-live="polite"></p>
+      </figure>
+      <label for="u10-bag-tree-choice">Bagged tree to inspect
+        <select id="u10-bag-tree-choice"><option value="1">Tree 1</option></select>
+      </label>
+      <h5 id="u10-bag-tree-caption">Classification tree</h5>
+      <div class="u10-tree-scroll" tabindex="0" aria-label="Scrollable bagged classification tree">
+        <div id="u10-bag-tree" class="u10-tree" aria-label="Bagged tree nodes"></div>
+      </div>
+      <div id="u10-bag-node-detail" class="u10-node-detail" aria-live="polite"></div>
+      <ol id="u10-bag-path" class="u10-path" aria-label="Selected email’s path through the bagged tree"></ol>
+    </article>
+    <article class="u10-pane u10-boosting" aria-labelledby="u10-boost-title">
+      <h4 id="u10-boost-title">Boosting fits one correction at a time</h4>
+      <p>Start at one score for every email. At each round, use the current model’s predictions to make a new target for each training email, fit a shallow tree to those targets, and update the score.</p>
+      <div class="u10-boost-controls">
+        <label for="u10-rate">Learning rate
+          <select id="u10-rate">
+            <option value="0.05">0.05</option>
+            <option value="0.15">0.15</option>
+            <option value="0.5" selected>0.50</option>
+          </select>
+        </label>
+        <div class="u10-round-control">
+          <label for="u10-round">Boosting round <span id="u10-round-display">0</span></label>
+          <input id="u10-round" type="range" min="0" max="80" step="1" value="0">
+        </div>
+      </div>
+      <div class="actions u10-round-actions">
+        <button type="button" class="button" id="u10-previous" disabled>Previous round</button>
+        <button type="button" class="button primary" id="u10-next">Next round</button>
+        <button type="button" class="button" id="u10-reset">Reset to baseline</button>
+      </div>
+      <figure class="u10-diagram">
+        <figcaption>Each update supplies the predictions used to fit the next correction.</figcaption>
+        <ol id="u10-boost-flow" class="u10-boost-flow" aria-label="Sequential corrections in boosting"></ol>
+        <p id="u10-boost-score" class="u10-combine u10-worked" aria-live="polite"></p>
+        <p id="u10-boost-equation" class="small u10-worked"></p>
+      </figure>
+      <h5 id="u10-boost-tree-caption">The baseline uses no tree</h5>
+      <div class="u10-tree-scroll" tabindex="0" aria-label="Scrollable boosting correction tree">
+        <div id="u10-boost-tree" class="u10-tree" aria-label="Boosting tree nodes"></div>
+      </div>
+      <div id="u10-boost-node-detail" class="u10-node-detail" aria-live="polite"></div>
+      <ol id="u10-boost-path" class="u10-path" aria-label="Selected email’s path through the boosting tree"></ol>
+    </article>
+  </div>
+  <p class="small">The email selector changes both paths. The round and learning rate change the boosting fit and keep the five bagged trees fixed. Click a tree node to see the training statistics behind it.</p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u10-dependency-quiz">
+  <h3 id="u10-dependency-quiz" data-lesson-jump="Quiz 25 · Training order">Why does the order matter?</h3>
+  <p>Which model needs the current ensemble’s predictions before it can fit its next tree?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>Bagging.</li>
+      <li>Gradient boosting.</li>
+      <li>Both models.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Gradient boosting.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Each boosting tree learns from targets computed using the current ensemble’s predictions. Each bagged tree can fit on its own bootstrap sample independently.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u10-target-title">
+  <h3 id="u10-target-title" data-lesson-jump="Make the correction targets">What does the next tree try to fix?</h3>
+  <div class="u10-working">
+    <div>
+      <h4>Start with the training Spam rate</h4>
+      <p>Round 0 predicts the same Spam probability for every email. There are 1,075 Spam and 1,579 Legitimate emails in the training fold.</p>
+      <p class="formula">p₀ = 1,075 ÷ 2,654 ≈ 40.50%</p>
+      <p class="formula">F₀ = ln(1,075 ÷ 1,579) ≈ −0.3845</p>
+      <p><strong>Log-odds</strong> are the log of Spam odds. We store predictions as log-odds <var>F</var>, then turn them into probabilities <var>p</var> using the sigmoid from Unit 6.</p>
+    </div>
+    <div>
+      <h4>Compute a new target on each training row</h4>
+      <p class="formula">p = 1 ÷ (1 + exp(−F))<br>r = y − p</p>
+      <p>Here <var>y</var> is 1 for Spam and 0 for Legitimate. A positive target asks for a higher Spam score. A negative target asks for a lower one. A confident mistake gives a larger target magnitude than a confident correct prediction.</p>
+      <p class="formula">E1151 (Spam) at baseline<br>1 − 0.4050 ≈ +0.5950</p>
+      <p class="formula">E2917 (Legitimate) at baseline<br>0 − 0.4050 ≈ −0.4050</p>
+    </div>
+  </div>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable examples of boosting training targets">
+    <table class="u10-target-table">
+      <caption>Two training rows before the selected correction</caption>
+      <thead><tr><th scope="col">Training email</th><th scope="col">Ground truth <var>y</var></th><th scope="col">Spam probability <var>p</var></th><th scope="col">Target <var>y − p</var></th></tr></thead>
+      <tbody id="u10-target-rows"></tbody>
+    </table>
+  </div>
+  <p class="small">At round 0, these are the starting targets for Tree 1. After a tree changes the predictions, recalculate the targets before fitting the next tree. The selected validation email is only traced through the already fitted model.</p>
+  <details>
+    <summary>Why does log loss lead to the target y − p?</summary>
+    <p>For one email, the loss is <span class="formula">L = −y ln(p) − (1 − y) ln(1 − p)</span>. Its slope with respect to the current log-odds <var>F</var> is <span class="formula">dL/dF = p − y</span>. Negate the slope to point toward lower loss and you get <strong><var>y − p</var></strong>.</p>
+    <p>At the baseline the Spam training email E1151 has <span class="formula">p − y ≈ −0.595</span>. Nudging its log-odds up lowers its loss. For E2917, <span class="formula">p − y ≈ +0.405</span>, so we nudge its log-odds down.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u10-target-quiz">
+  <h3 id="u10-target-quiz" data-lesson-jump="Quiz 26 · Calculate a target">Which way should this training score move?</h3>
+  <p>A Spam training email has y = 1 and the current model gives it p = 0.40. What is its correction target y − p?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>−0.60.</li>
+      <li>+0.40.</li>
+      <li>+0.60.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. +0.60.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The target is 1 − 0.40 = +0.60. Raising the log-odds raises the model’s Spam probability for this email.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u10-update-title">
+  <h3 id="u10-update-title" data-lesson-jump="Apply one tree’s correction">Fit a correction tree, then take a step</h3>
+  <div class="u10-working">
+    <div>
+      <h4>Choose the tree’s question</h4>
+      <p>The targets <var>y − p</var> are numbers, so this is a <strong>regression tree</strong>. In this demo it has depth 1, with one question about an email feature. For each candidate question, calculate the two leaves’ mean target values. Choose the split with the smallest sum of squared differences between targets and their leaf means.</p>
+    </div>
+    <div>
+      <h4>Set the leaf’s correction</h4>
+      <p>After choosing the question, estimate a log-odds step for each leaf. In this demo, divide the sum of the targets in that leaf by the sum of <var>p(1 − p)</var> over the same training rows.</p>
+      <p class="formula">Leaf correction = Σ(y − p) ÷ Σp(1 − p)</p>
+    </div>
+  </div>
+  <p>Apply the selected tree’s leaf correction to each email that reaches it. The <strong>learning rate</strong> <var>η</var> scales the correction. Try 0.05, 0.15, and 0.50 to see how large a step each sequence takes.</p>
+  <p class="formula">New log-odds = previous log-odds + η × leaf correction</p>
+  <p class="formula">New Spam probability = 1 ÷ (1 + exp(−new log-odds))</p>
+  <p id="u10-update" class="u10-callout u10-worked" aria-live="polite"></p>
+  <p><a href="#u10-compare-title">Change the round or learning rate in the comparison</a></p>
+  <details>
+    <summary>Work through Tree 1 for E196 at learning rate 0.50</summary>
+    <ol class="steps">
+      <li><strong>Follow the question.</strong> The first tree asks whether exclamation marks are at most 0.0785% of characters. E196 has 0.294%, so it takes the No branch.</li>
+      <li><strong>Add the training targets in that leaf.</strong> The No branch has 825 Spam and 327 Legitimate training rows. Their target sum is <span class="formula">825 − 1,152 × (1,075 ÷ 2,654) ≈ 358.38357</span>.</li>
+      <li><strong>Find the correction.</strong> All 1,152 training rows start with the same <var>p₀</var>, so their curvature sum is <span class="formula">1,152 × p₀ × (1 − p₀) ≈ 277.61392</span>. Divide <span class="formula">358.38357 ÷ 277.61392 ≈ +1.29094</span>.</li>
+      <li><strong>Take the scaled step.</strong> E196’s new log-odds are <span class="formula">−0.38447 + 0.50 × 1.29094 ≈ +0.26100</span>. The sigmoid gives <strong>56.49%</strong> Spam, crossing the 50% cutoff.</li>
+    </ol>
+  </details>
+  <p class="small">Step to round 2 at learning rate 0.50 and E196 falls back to around 46.44%. At 0.15, the first tree makes a smaller move to 45.24%. Watch both sequences using the same email.</p>
+  <details>
+    <summary>Why can E196’s score move the other way in round 2?</summary>
+    <p>Tree 2 learns from the updated targets for all the training emails. E196 is a validation email, so its own label plays no role. Its score moves according to the training examples in its leaf. A correction can improve the average training loss and move one validation email’s score farther from its ground truth.</p>
+  </details>
+  <details>
+    <summary>Why divide by p(1 − p) in the leaf?</summary>
+    <p>Think of shifting the log-odds of all training emails in a leaf by one small amount. The sum of <var>y − p</var> gives the direction and strength of the push toward lower log loss. The sum of <var>p(1 − p)</var> measures the local curvature of the loss. Dividing gives a Newton step, a local estimate of how big the shift should be. The learning rate then scales that estimate.</p>
+    <p>For the derivation, the slope of the leaf’s total loss is <span class="formula">Σ(p − y)</span> and its curvature is <span class="formula">Σp(1 − p)</span>. A Newton step is the negative slope divided by curvature. Each tree’s training rows have a new set of probabilities at the next round. <a href="https://doi.org/10.1214/aos/1013203451">Friedman’s gradient boosting paper</a></p>
+  </details>
+  <details>
+    <summary>How do the trees work together when an email arrives?</summary>
+    <p>Start with <var>F₀</var>. Send the email through every fitted correction tree in the sequence. Add each tree’s scaled leaf correction to <var>F</var>, then apply the sigmoid to the total. The tree applies a question to the email’s features to pick a leaf. Training uses the earlier predictions to fit each next tree.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u10-update-quiz">
+  <h3 id="u10-update-quiz" data-lesson-jump="Quiz 27 · Take a step">How much does one tree change the score?</h3>
+  <p>The current log-odds are −0.20. The tree’s leaf correction is +0.50 and the learning rate is 0.10. What are the new log-odds?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>−0.15.</li>
+      <li>+0.30.</li>
+      <li>+0.05.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. −0.15.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The learning rate scales the correction to 0.10 × 0.50 = 0.05. Add that to −0.20 to get −0.15, then apply the sigmoid to obtain a probability.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u10-evaluation-title">
+  <h3 id="u10-evaluation-title" data-lesson-jump="Choose when to stop">Choose when to stop using validation log loss</h3>
+  <p>Compare average log loss on the 2,654 training emails and the 1,011 validation emails after each round. A lower value means better probability predictions on that fold. More trees can improve training fit. Watch the validation curve to see whether those additional corrections also help on unseen emails.</p>
+  <p class="small">Try learning rate 0.50 and compare rounds 20, 40, and 80. The training loss keeps falling while the validation loss rises across those checkpoints.</p>
+  <div class="u10-evaluation-grid">
+    <figure class="u10-chart">
+      <figcaption>Mean log loss by boosting round</figcaption>
+      <div class="u10-curve-controls">
+        <label for="u10-curve-rate">Learning rate
+          <select id="u10-curve-rate">
+            <option value="0.05">0.05</option>
+            <option value="0.15">0.15</option>
+            <option value="0.5" selected>0.50</option>
+          </select>
+        </label>
+        <label for="u10-curve-round">Inspect a round
+          <input id="u10-curve-round" type="range" min="0" max="80" step="1" value="0">
+        </label>
+      </div>
+      <ul class="u10-legend" aria-label="Chart legend">
+        <li class="u10-training-key">Training</li>
+        <li class="u10-validation-key">Validation</li>
+      </ul>
+      <canvas id="u10-curve" width="720" height="350" role="img" aria-label="Training and validation log loss from round 0 to round 80" aria-describedby="u10-curve-position">See the exact curve values table below.</canvas>
+      <p class="small u10-axis-label">Boosting round</p>
+      <p id="u10-curve-position" class="u10-chart-position" aria-live="polite"></p>
+      <details><summary>Show exact curve values</summary>
+        <div class="table-wrap u10-curve-table-scroll" tabindex="0" aria-label="Scrollable loss values for all boosting rounds">
+          <table class="u10-curve-table">
+            <caption>Log loss at each round for the selected learning rate</caption>
+            <thead><tr><th scope="col">Round</th><th scope="col">Training log loss</th><th scope="col">Validation log loss</th></tr></thead>
+            <tbody id="u10-curve-values"></tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+    <div class="u10-selection">
+      <h4>Lock a checkpoint</h4>
+      <p>For the selected learning rate, find the lowest <strong>validation</strong> log loss among the available checkpoints. Use the earlier round if values tie.</p>
+      <p id="u10-validation-summary" class="u10-callout"></p>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable table of stopping checkpoints">
+        <table class="u10-curve-table">
+          <caption>Checkpoints for this learning rate</caption>
+          <thead><tr><th scope="col">Round</th><th scope="col">Training log loss</th><th scope="col">Validation log loss</th></tr></thead>
+          <tbody id="u10-validation-rows"></tbody>
+        </table>
+      </div>
+      <label for="u10-lock-round">Checkpoint to lock
+        <select id="u10-lock-round"><option value="">Choose a round</option></select>
+      </label>
+      <div class="actions">
+        <button type="button" class="button" id="u10-lock" disabled>Lock checkpoint</button>
+        <button type="button" class="button primary" id="u10-reveal" aria-controls="u10-heldout" aria-expanded="false" disabled>Reveal test results</button>
+      </div>
+      <p id="u10-lock-feedback" role="status">Choose a checkpoint using validation log loss.</p>
+      <p class="small">You can continue exploring the curves after you lock. The final test comparison keeps the locked learning rate and round.</p>
+    </div>
+  </div>
+  <div id="u10-heldout" class="u10-heldout" hidden>
+    <h4>Check the same 936 held-out emails</h4>
+    <p>Apply a Spam cutoff of 0.50 to each fixed model. This comparison uses Unit 9’s 25-tree bagging and random forest models and Unit 8’s single tree. The five-tree view above is for tracing individual bagged trees.</p>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable test results for the four models">
+      <table class="u10-results-table">
+        <caption>Confusion counts on the original test fold</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Accuracy</th></tr></thead>
+        <tbody id="u10-test-rows"></tbody>
+      </table>
+    </div>
+    <p id="u10-test-summary" class="u10-callout"></p>
+    <p class="small">An FP is a legitimate email sent to Spam. An FN is spam the filter missed. Accuracy is (TP + TN) ÷ 936. Compare these costs as well as the total correct.</p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u10-selection-quiz">
+  <h3 id="u10-selection-quiz" data-lesson-jump="Quiz 28 · Pick a checkpoint">Which checkpoint should we keep?</h3>
+  <p>Round 40 has the lowest training log loss. Round 20 has the lowest validation log loss. Which round should we lock before opening the held-out test results?</p>
+  <details><summary>Show options</summary>
+    <ol type="A">
+      <li>Round 40.</li>
+      <li>Round 20.</li>
+      <li>Whichever round performs best on the test set.</li>
+    </ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Round 20.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Use validation log loss to choose the number of rounds. After locking the choice, use the held-out test set to evaluate it.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u10-handoff-title">
+  <h3 id="u10-handoff-title" data-lesson-jump="Revisit independent trees">Revisit the bagging side of the comparison</h3>
+  <p>Replay the five bootstrap trays and score the same email in Unit 9. The dedicated Bagging lab also lets you explore the effect of combining more trees.</p>
+  <div class="actions">
+    <a class="button" href="#unit-9">Go to Unit 9</a>
+    <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap">Open the Bagging lab</a>
+  </div>
+</section>
+
+<script type="application/json" id="foundations-unit-10-data">{{UNIT_10_DATA}}</script>
