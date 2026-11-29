@@ -23,6 +23,7 @@ UNITS = {
     8: ("Decision trees", "08-decision-trees.ipynb"),
     9: ("Bagging and random forests", "09-random-forests.ipynb"),
     10: ("Gradient boosting", "10-gradient-boosting.ipynb"),
+    11: ("XGBoost", "11-xgboost.ipynb"),
 }
 COLAB = ("https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
          "blob/main/labs/ml-foundations/notebooks/")
@@ -97,6 +98,7 @@ def build():
         "UNIT_8_DATA": compact_json(data_file("unit-8.json")),
         "UNIT_9_DATA": compact_json(data_file("unit-9.json")),
         "UNIT_10_DATA": compact_json(data_file("unit-10.json")),
+        "UNIT_11_DATA": compact_json(data_file("unit-11.json")),
         "DOWNLOADS": compact_json(downloads),
         "EXTRA_DATA": '<script id="foundations-unit-4-data" type="application/json">'
                       + compact_json(data_file("unit-4.json")) + "</script>",

@@ -7,14 +7,18 @@
   const value = (feature, measurement) => decimals.format(measurement) + (feature === 'x' ? '%' : '');
   const label = y => y ? 'Spam' : 'Legitimate';
   const featureName = key => key === 'x' ? 'Exclamation marks' : 'Longest uppercase run';
-  const question = node => featureName(node.feature) + ' ≤ ' + value(node.feature, node.threshold);
+  const strict = node => node.operator === '<';
+  const question = node => featureName(node.feature) + (strict(node) ? ' < ' : ' ≤ ') + value(node.feature, node.threshold);
   const nodeName = id => ['Root', ...id.slice(4).split('').map(step => step === 'L' ? 'Yes' : 'No')].join(' → ');
   const hasChildren = node => Boolean(node.left);
 
   function trace(row, node) {
     const path = [];
     while (hasChildren(node)) {
-      const yes = row[node.feature] <= node.threshold;
+      // XGBoost compares float32 inputs to its native split cutoffs.
+      const yes = strict(node)
+        ? Math.fround(row[node.feature]) < Math.fround(node.threshold)
+        : row[node.feature] <= node.threshold;
       path.push({ node, yes });
       node = yes ? node.left : node.right;
     }
@@ -25,7 +29,8 @@
   function stepText({ node, yes }, row) {
     return hasChildren(node)
       ? featureName(node.feature) + ' · ' + value(node.feature, row[node.feature]) +
-        (yes ? ' ≤ ' : ' > ') + value(node.feature, node.threshold) + (yes ? ' · Yes' : ' · No')
+        (strict(node) ? (yes ? ' < ' : ' ≥ ') : (yes ? ' ≤ ' : ' > ')) +
+        value(node.feature, node.threshold) + (yes ? ' · Yes' : ' · No')
       : 'Leaf · Predict ' + label(node.prediction) + ' from ' + count(node.spam) + ' of ' + count(node.n) + ' Spam';
   }
 

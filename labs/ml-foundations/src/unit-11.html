@@ -1,0 +1,234 @@
+<h2 id="unit-11-title">What does XGBoost change about the next tree?</h2>
+<p class="lede">In Unit 10, each tree added a new correction to the spam filter. XGBoost keeps that sequence and gives us two ways to control the next tree. We can shrink its leaf corrections and require a worthwhile gain before adding a split.</p>
+
+<section class="panel" aria-labelledby="u11-leaf-title">
+  <h3 id="u11-leaf-title" data-lesson-jump="Shrink E196’s leaf correction">Shrink one correction while keeping the leaf fixed</h3>
+  <p>Bring back validation email <strong>E196</strong>. It has <strong>0.294%</strong> exclamation marks and a longest uppercase run of <strong>11</strong>. Its ground truth is Spam. The first Unit 10 tree asks whether exclamation marks make up at most 0.0785% of its characters. E196 follows the <strong>No</strong> branch.</p>
+  <div class="u11-grid">
+    <article class="u11-card" aria-labelledby="u11-leaf-inputs">
+      <h4 id="u11-leaf-inputs">What reaches the No leaf?</h4>
+      <dl class="u11-stats">
+        <div><dt>Training rows</dt><dd>825 Spam + 327 Legitimate</dd></div>
+        <div><dt>Residual sum Σ(y − p)</dt><dd>+358.38357</dd></div>
+        <div><dt>Curvature sum Σp(1 − p)</dt><dd>277.61392</dd></div>
+      </dl>
+      <p>Each training row starts at Spam probability <strong>40.50%</strong>, the training Spam rate. Subtract the model’s probability <var>p</var> from its label <var>y</var> to get the correction target. Here, Spam is 1 and Legitimate is 0.</p>
+    </article>
+    <article class="u11-card u11-xgb" aria-labelledby="u11-lambda-title">
+      <h4 id="u11-lambda-title">Penalize large leaf corrections</h4>
+      <label for="u11-lambda" class="u11-slider-label">Leaf penalty λ <span id="u11-lambda-display">0</span></label>
+      <input id="u11-lambda" type="range" min="0" max="250" step="1" value="0" aria-describedby="u11-fixed-lambda-help">
+      <p class="formula" id="u11-lambda-equation">358.38357 ÷ (277.61392 + 0) ≈ +1.29094</p>
+      <div class="u11-meter" aria-hidden="true"><span id="u11-lambda-bar" style="width:56.49%"></span></div>
+      <p class="u11-meter-caption" aria-hidden="true"><span>0%</span><span>50% Spam cutoff</span><span>100%</span></p>
+      <p id="u11-lambda-probability" class="u11-result" aria-live="polite">56.49% Spam</p>
+      <p id="u11-fixed-lambda-help" class="small">Move λ to 200. The 1,152 training rows, E196’s original log-odds, and the learning rate 0.50 stay fixed in this calculation.</p>
+    </article>
+  </div>
+  <p>At λ = 0, this reproduces Unit 10’s first correction. At λ = 200, the correction drops from <strong>+1.29094</strong> to <strong>+0.75036</strong>. Multiply each correction by 0.50, add it to the starting log-odds of −0.38447, and apply the sigmoid. E196 moves from <strong>56.49%</strong> to <strong>49.77%</strong> for the same leaf.</p>
+  <details><summary>Why does λ go in the denominator?</summary>
+    <p>Let <var>G</var> be the sum of <var>p − y</var> and <var>H</var> be the sum of <var>p(1 − p)</var> for the leaf’s training rows. <var>G</var> measures the slope of log loss with respect to the log-odds. <var>H</var> describes how quickly that slope changes.</p>
+    <p>The approximate loss change for a leaf correction <var>w</var>, including the penalty for a large correction, is <span class="formula">Gw + ½Hw² + ½λw²</span>. Its slope with respect to <var>w</var> is <span class="formula">G + (H + λ)w</span>. Set that slope to zero and you get <span class="formula">w = −G ÷ (H + λ)</span>. Because <var>G</var> adds <var>p − y</var>, <var>−G</var> is Unit 10’s familiar residual sum.</p>
+    <p><code>reg_lambda</code> changes the leaf correction through the penalty. The learning rate scales the chosen correction before adding it to the ensemble score. <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html#the-structure-score">XGBoost’s derivation of the leaf score</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u11-lambda-quiz">
+  <h3 id="u11-lambda-quiz" data-lesson-jump="Quiz 29 · Shrink a leaf">What happens when λ increases?</h3>
+  <p>Keep the same training rows, the same leaf, and the same learning rate. What happens to a positive leaf correction when λ increases?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It gets smaller.</li><li>It gets larger.</li><li>It stays the same.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. It gets smaller.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The residual sum stays the same and λ makes the denominator larger, so the positive correction moves toward zero.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u11-split-title">
+  <h3 id="u11-split-title" data-lesson-jump="Compare split gains and gamma">Decide whether to add a split</h3>
+  <p>Unit 10 compared cutoffs by how much they reduced squared error on the correction targets <var>y − p</var>. Here we score the same two first-round partitions using the gradient and curvature sums from the rows in each child. Splitting adds one leaf, so subtract a cost <var>γ</var> for that extra leaf.</p>
+  <div class="u11-grid">
+    <article class="u11-card">
+      <h4>Score the parent and its children</h4>
+      <p class="formula">Leaf score = G² ÷ (H + λ)</p>
+      <p class="formula">Net gain = ½ × (left score + right score − parent score) − γ</p>
+      <p>The parent sums are <span class="formula">G<sub>P</sub> = G<sub>L</sub> + G<sub>R</sub></span> and <span class="formula">H<sub>P</sub> = H<sub>L</sub> + H<sub>R</sub></span>. The same training rows are in the parent and in its two children together. Positive net gain favors the split.</p>
+    </article>
+    <article class="u11-card u11-xgb" aria-labelledby="u11-gamma-title">
+      <h4 id="u11-gamma-title">Charge for one additional leaf</h4>
+      <label for="u11-gamma" class="u11-slider-label">Split penalty γ <span id="u11-gamma-display">0</span></label>
+      <input id="u11-gamma" type="range" min="0" max="450" step="1" value="0" aria-describedby="u11-fixed-gamma-help">
+      <p id="u11-fixed-gamma-help" class="small">The table uses the current λ from the leaf slider and the γ selected here.</p>
+      <p id="u11-gain-outcome" class="u11-result" aria-live="polite"></p>
+      <div id="u11-gain-tree" class="u11-gain-tree" aria-label="Candidate tree after applying the split penalty"></div>
+    </article>
+  </div>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable split gain calculations">
+    <table class="u11-gain-table">
+      <caption>First-round split calculations in the paper’s objective units</caption>
+      <thead><tr><th scope="col">Candidate partition</th><th scope="col">Left G and H</th><th scope="col">Right G and H</th><th scope="col">Gain before γ</th><th scope="col">Net gain</th></tr></thead>
+      <tbody id="u11-gain-rows"></tbody>
+    </table>
+  </div>
+  <p id="u11-gain-working" class="u11-worked"></p>
+  <details><summary>Work through the exclamation-mark split</summary>
+    <p>At the 0.0785% cutoff, 1,502 training emails go left and 1,152 go right. The left leaf has <var>G</var> ≈ +358.38357 and <var>H</var> ≈ 361.95843. The right leaf has <var>G</var> ≈ −358.38357 and <var>H</var> ≈ 277.61392. The parent’s gradient sum is about zero, so its leaf score is about zero.</p>
+    <p>With λ = 0, plug those values into <span class="formula">½ × (358.38357² ÷ 361.95843 + (−358.38357)² ÷ 277.61392 − 0)</span> to get about <strong>408.75</strong> before the split penalty. With γ = 420, the net gain is about <strong>−11.25</strong>, so this split loses to keeping one leaf.</p>
+    <p>At the baseline, all rows share the same starting probability and curvature. With zero penalties and the same candidate partitions, the two criteria rank splits in the same order. Later rounds can give training rows different probabilities and curvatures. <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure">XGBoost’s split-gain calculation</a></p>
+  </details>
+  <p class="small">These sliders isolate one leaf and two candidate partitions using the published formula, which includes ½. The fitted library models below use separate parameter presets. Their tree dumps report gain on the library’s scale.</p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u11-gamma-quiz">
+  <h3 id="u11-gamma-quiz" data-lesson-jump="Quiz 30 · Charge for a split">Should the tree add this split?</h3>
+  <p>A split improves the approximate objective by 12 before the split penalty. The penalty γ is 15. What does the paper calculation say?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Accept it. The gain is +27.</li><li>Accept it. The gain is +12.</li><li>Reject it. The gain is −3.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. Reject it. The gain is −3.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Subtract the extra leaf’s penalty from the improvement. The net gain is 12 − 15 = −3, so keeping one leaf has the lower approximate objective.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u11-compare-title">
+  <h3 id="u11-compare-title" data-lesson-jump="Trace both fits round by round">Trace the same email through both fitted models</h3>
+  <p>Both sequences start at the training Spam rate and use the same 2,654 training emails, two features, depth limit of 1, and learning rate of 0.50. Each round adds one tree’s contribution to the log-odds. The model settings choose which fitted XGBoost sequence you inspect.</p>
+  <div class="u11-controls">
+    <label for="u11-email">Validation email <select id="u11-email"><option value="E196">E196</option></select></label>
+    <label for="u11-preset">Fitted XGBoost settings <select id="u11-preset"><option>Leaf shrinkage</option></select></label>
+    <div>
+      <label for="u11-round" class="u11-slider-label">Boosting round <span id="u11-round-display">0</span></label>
+      <input id="u11-round" type="range" min="0" max="80" step="1" value="0">
+    </div>
+  </div>
+  <div class="actions u11-actions">
+    <button type="button" class="button" id="u11-previous" disabled>Previous round</button>
+    <button type="button" class="button primary" id="u11-next">Next round</button>
+    <button type="button" class="button" id="u11-reset">Reset to baseline</button>
+    <button type="button" class="button" id="u11-one-leaf">Show a one-leaf XGBoost round</button>
+  </div>
+  <p id="u11-email-features" class="u11-callout" aria-live="polite">E196 has 0.294% exclamation marks and a longest uppercase run of 11. Ground truth is Spam.</p>
+  <div class="u11-grid u11-compare">
+    <article class="u11-card u11-base" aria-labelledby="u11-base-title">
+      <h4 id="u11-base-title">Unit 10 gradient boosting</h4>
+      <p class="small">A split reduces squared error on the correction targets. The model multiplies a leaf’s Newton correction by the learning rate.</p>
+      <p class="u11-result" id="u11-base-score"></p>
+      <p id="u11-base-equation" class="u11-equation"></p>
+      <h5 id="u11-base-tree-caption">Round 0 uses the training Spam rate</h5>
+      <div class="u11-tree-scroll" tabindex="0" aria-label="Scrollable Unit 10 correction tree"><div id="u11-base-tree" class="u11-tree"></div></div>
+      <div id="u11-base-node-detail" class="u11-node-detail" aria-live="polite"></div>
+      <ol id="u11-base-path" class="u11-path" aria-label="Selected email’s path through the Unit 10 tree"></ol>
+    </article>
+    <article class="u11-card u11-xgb" aria-labelledby="u11-xgb-title">
+      <h4 id="u11-xgb-title">XGBoost</h4>
+      <p class="small">A split is scored using gradient and curvature sums and the selected penalties. Each stored leaf contribution already includes the learning rate.</p>
+      <p class="u11-result" id="u11-xgb-score"></p>
+      <p id="u11-xgb-equation" class="u11-equation"></p>
+      <h5 id="u11-xgb-tree-caption">Round 0 uses the training Spam rate</h5>
+      <div class="u11-tree-scroll" tabindex="0" aria-label="Scrollable XGBoost correction tree"><div id="u11-xgb-tree" class="u11-tree"></div></div>
+      <div id="u11-xgb-node-detail" class="u11-node-detail" aria-live="polite"></div>
+      <ol id="u11-xgb-path" class="u11-path" aria-label="Selected email’s path through the XGBoost tree"></ol>
+    </article>
+  </div>
+  <p class="small">Click a tree node to see its training statistics. Follow the highlighted path to the selected email’s leaf. The XGBoost tree shows the saved strict comparison <var>&lt;</var>, and Unit 10 uses <var>≤</var>.</p>
+  <figure class="u11-chart">
+    <figcaption>Spam probability by boosting round</figcaption>
+    <ul class="u11-legend" aria-label="Chart legend"><li class="u11-base-key">Unit 10</li><li class="u11-xgb-key">XGBoost</li><li class="u11-cutoff-key">50% cutoff</li></ul>
+    <canvas id="u11-score-chart" role="img" width="720" height="300" aria-label="Spam probability by round for the selected validation email under Unit 10 gradient boosting and XGBoost" aria-describedby="u11-score-position">The exact score table below has the predictions for each round.</canvas>
+    <p class="small u11-axis-label">Boosting round</p>
+    <p id="u11-score-position" class="u11-callout" aria-live="polite"></p>
+    <details><summary>Show the exact scores by round</summary>
+      <div class="table-wrap u11-score-table-scroll" tabindex="0" aria-label="Scrollable score table">
+        <table>
+          <caption>Spam probability for the selected validation email</caption>
+          <thead><tr><th scope="col">Round</th><th scope="col">Unit 10</th><th scope="col">XGBoost</th></tr></thead>
+          <tbody id="u11-score-values"></tbody>
+        </table>
+      </div>
+    </details>
+  </figure>
+  <details><summary>How can histogram bins speed up the search?</summary>
+    <p>The fitted comparison uses XGBoost’s exact search. To see the idea behind histogram search, look at six actual exclamation-mark percentages from the training rows near the first cutoff.</p>
+    <div class="u11-grid u11-bins">
+      <article class="u11-card"><h4>Exact candidates</h4><p class="u11-bin-values">0.076% · 0.077% · 0.078% · 0.079% · 0.080% · 0.081%</p><p>These six distinct values define five possible partitions between adjacent values.</p></article>
+      <article class="u11-card"><h4>Illustrative histogram buckets</h4><div class="u11-bucket"><span>0.076%</span><span>0.077%</span><span>0.078%</span></div><div class="u11-bucket"><span>0.079%</span><span>0.080%</span><span>0.081%</span></div><p>With these two example buckets, sum <var>G</var> and <var>H</var> inside each bucket and score the one boundary between them.</p></article>
+    </div>
+    <p>Pooling rows lets a tree score fewer candidate cutoffs. Smaller buckets retain more candidate boundaries. The library chooses its own bucket boundaries for a histogram fit. <a href="https://xgboost.readthedocs.io/en/stable/treemethod.html">XGBoost tree methods</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u11-update-quiz">
+  <h3 id="u11-update-quiz" data-lesson-jump="Quiz 31 · Add a fitted contribution">What goes into the sigmoid?</h3>
+  <p>A fitted XGBoost tree stores a scaled leaf contribution of +0.20. The previous log-odds are −0.30. What log-odds should we pass through the sigmoid?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>−0.20.</li><li>−0.10.</li><li>+0.50.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. −0.10.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Add the stored contribution to the previous log-odds. The contribution already includes the learning rate, so −0.30 + 0.20 = −0.10.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u11-evaluation-title">
+  <h3 id="u11-evaluation-title" data-lesson-jump="Lock settings on validation">Choose settings on validation, then open the test results</h3>
+  <p>Each row shows the round with the lowest log loss among the offered checkpoints for one set of parameters. Lower log loss means better probability predictions on the 1,011 validation emails. Choose the settings with the lowest loss. If results tie, use the earlier round, then the earlier row in the table.</p>
+  <p id="u11-validation-baseline" class="u11-callout"></p>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable validation results">
+    <table class="u11-results-table">
+      <caption>XGBoost’s best checkpoint for each preset</caption>
+      <thead><tr><th scope="col">Settings</th><th scope="col">Chosen round</th><th scope="col">Validation log loss</th></tr></thead>
+      <tbody id="u11-candidate-rows"></tbody>
+    </table>
+  </div>
+  <div class="u11-lock-controls">
+    <label for="u11-lock-preset">Settings to lock <select id="u11-lock-preset"><option value="">Choose settings</option></select></label>
+    <div class="actions">
+      <button id="u11-lock" class="button" type="button" disabled>Lock settings</button>
+      <button id="u11-reveal" class="button primary" type="button" aria-controls="u11-heldout" aria-expanded="false" disabled>Reveal test results</button>
+    </div>
+  </div>
+  <p id="u11-lock-feedback" role="status">Choose settings using the validation results.</p>
+  <div id="u11-heldout" class="u11-heldout" hidden>
+    <h4>Check the same 936 held-out emails</h4>
+    <p>Both models apply a 50% Spam cutoff. Unit 10 uses the round it locked using validation in the previous lesson.</p>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable test confusion counts">
+      <table class="u11-test-table">
+        <caption>Held-out confusion counts at the 50% cutoff</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Accuracy</th></tr></thead>
+        <tbody id="u11-test-rows"></tbody>
+      </table>
+    </div>
+    <p id="u11-test-summary" class="u11-callout"></p>
+    <p class="small">A false positive is a legitimate email sent to Spam. A false negative is Spam the filter missed. Accuracy divides the number of correct classifications, TP + TN, by 936.</p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u11-validation-quiz">
+  <h3 id="u11-validation-quiz" data-lesson-jump="Quiz 32 · Choose on validation">Which fold chooses the settings?</h3>
+  <p>Which result should you use to choose the XGBoost settings and round count before opening the held-out comparison?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Validation log loss.</li><li>The lowest training loss.</li><li>The highest test accuracy.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Validation log loss.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Use validation scores to pick the settings and round count, then evaluate that locked choice once on the held-out test fold.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u11-review-title">
+  <h3 id="u11-review-title" data-lesson-jump="Review the boosting sequence">Review how each tree supplies a correction</h3>
+  <p>Return to Unit 10 to work through the residual targets and Newton update. Use the notebook below to fit XGBoost and reproduce the round-by-round scores on the same folds.</p>
+  <div class="actions"><a class="button" href="#unit-10">Go to Unit 10</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-11-data">{{UNIT_11_DATA}}</script>

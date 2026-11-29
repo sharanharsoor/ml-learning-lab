@@ -24,6 +24,7 @@ const logistic = embedded('foundations-unit-6-data');
 const tree = embedded('foundations-unit-8-data');
 const ensemble = embedded('foundations-unit-9-data');
 const boosting = embedded('foundations-unit-10-data');
+const xgboost = embedded('foundations-unit-11-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -33,6 +34,7 @@ assert.deepEqual(logistic, fixture('unit-6.json'));
 assert.deepEqual(tree, fixture('unit-8.json'));
 assert.deepEqual(ensemble, fixture('unit-9.json'));
 assert.deepEqual(boosting, fixture('unit-10.json'));
+assert.deepEqual(xgboost, fixture('unit-11.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -523,11 +525,119 @@ assert.ok(openingRun.rounds[39].validationLoss < openingRun.rounds[79].validatio
 assert.ok(openingRun.rounds[19].trainingLoss > openingRun.rounds[79].trainingLoss);
 assert.deepEqual(matrixOf(openingRun.test), { tp: 244, fp: 51, fn: 108, tn: 533 });
 
+assert.equal(xgboost.source_sha256, tree.source_sha256);
+assert.deepEqual(xgboost.baseline, boosting.baseline);
+assert.deepEqual(xgboost.features, boosting.features);
+assert.equal(xgboost.depth, boosting.depth);
+assert.equal(xgboost.rate, boosting.defaultRate);
+assert.equal(xgboost.threshold, boosting.threshold);
+assert.equal(xgboost.treeMethod, 'exact');
+assert.deepEqual(xgboost.exampleIds, boosting.exampleIds);
+assert.deepEqual(xgboost.checkpoints, boosting.checkpoints);
+assert.equal(xgboost.comparison.selectedRound, openingRun.selectedRound);
+assert.deepEqual(xgboost.comparison.test, openingRun.test);
+assert.ok(xgboost.presets[xgboost.defaultPreset]);
+
+function checkInitialSums(stats, rows) {
+  const probability = xgboost.baseline.probability;
+  const spam = sum(rows.map(row => row.y));
+  assert.equal(stats.n, rows.length);
+  assert.equal(stats.spam, spam);
+  close(stats.G, rows.length * probability - spam);
+  close(stats.H, rows.length * probability * (1 - probability));
+}
+const { workedSplit } = xgboost;
+checkInitialSums(workedSplit.parent, boostTrain);
+assert.deepEqual(workedSplit.candidates.map(({ feature, threshold }) => [feature, threshold]),
+  firstBoostTree.candidates.map(({ feature, threshold }) => [feature, threshold]));
+for (const [i, candidate] of workedSplit.candidates.entries()) {
+  close(candidate.sseGain, firstBoostTree.candidates[i].gain);
+  checkInitialSums(candidate.left, boostTrain.filter(row => row[candidate.feature] <= candidate.threshold));
+  checkInitialSums(candidate.right, boostTrain.filter(row => row[candidate.feature] > candidate.threshold));
+}
+const exclamationCut = workedSplit.candidates[0];
+const leafScoreAt = (node, penalty) => node.G ** 2 / (node.H + penalty);
+const gainAt = (candidate, lambda, gamma) => 0.5 * (leafScoreAt(candidate.left, lambda) +
+  leafScoreAt(candidate.right, lambda) - leafScoreAt(workedSplit.parent, lambda)) - gamma;
+assert.equal(gainAt(exclamationCut, 0, 0).toFixed(2), '408.75');
+assert.equal(gainAt(exclamationCut, 0, 420).toFixed(2), '-11.25');
+assert.ok(gainAt(exclamationCut, 200, 0) < gainAt(exclamationCut, 0, 0));
+assert.deepEqual([0, 200].map(lambda => {
+  const correction = -exclamationCut.right.G / (exclamationCut.right.H + lambda);
+  return sigmoid(xgboost.baseline.score + xgboost.rate * correction).toFixed(4);
+}), ['0.5649', '0.4977']);
+
+const asFloat = Math.fround;
+const nativeClose = (actual, expected, precision = 5e-6) =>
+  assert.ok(Math.abs(actual - expected) < precision, `${actual} differs from native XGBoost ${expected}`);
+function nativeLeaf(node, row) {
+  if (!node.feature) return node;
+  return asFloat(row[node.feature]) < asFloat(node.threshold) ? node.left : node.right;
+}
+const nativeAdvance = (rows, scores, node) => rows.map((row, i) => asFloat(scores[i] + asFloat(nativeLeaf(node, row).step)));
+let splitPenaltyStopped = false;
+for (const id of xgboost.presetOrder) {
+  const preset = xgboost.presets[id];
+  assert.equal(preset.rounds.length, xgboost.checkpoints.at(-1));
+  const bestCheckpoint = xgboost.checkpoints.reduce((best, current) => (
+    preset.rounds[current - 1].validationLoss < preset.rounds[best - 1].validationLoss ? current : best
+  ));
+  assert.equal(preset.selectedRound, bestCheckpoint);
+  let nativeTraining = boostTrain.map(() => asFloat(xgboost.baseline.score));
+  let nativeValidation = boostValidation.map(() => asFloat(xgboost.baseline.score));
+  let nativeTest = boostTest.map(() => asFloat(xgboost.baseline.score));
+  for (const [i, round] of preset.rounds.entries()) {
+    const node = round.tree;
+    assert.equal(round.round, i + 1);
+    assert.equal(node.n, boostTrain.length);
+    assert.equal(node.spam, xgboost.baseline.spam);
+    assert.equal(node.legitimate, node.n - node.spam);
+    if (node.feature) {
+      assert.ok(xgboost.features.includes(node.feature));
+      assert.equal(node.operator, '<');
+      assert.ok(node.left && node.right && !node.left.feature && !node.right.feature);
+      const left = boostTrain.filter(row => nativeLeaf(node, row) === node.left);
+      const leftSpam = sum(left.map(row => row.y));
+      assert.deepEqual([node.left.n, node.left.spam, node.left.legitimate], [left.length, leftSpam, left.length - leftSpam]);
+      assert.deepEqual([node.right.n, node.right.spam, node.right.legitimate],
+        [node.n - left.length, node.spam - leftSpam, node.legitimate - (left.length - leftSpam)]);
+    } else if (preset.gamma > 0) splitPenaltyStopped = true;
+    for (const exampleId of xgboost.exampleIds) {
+      const index = boostValidationIndices.get(exampleId);
+      const trace = round.examples[exampleId];
+      const leaf = nativeLeaf(node, boostValidation[index]);
+      assert.equal(trace.leafId, leaf.id);
+      nativeClose(trace.step, leaf.step);
+      nativeClose(trace.beforeScore, nativeValidation[index]);
+      nativeClose(trace.beforeProbability, sigmoid(nativeValidation[index]));
+      nativeClose(trace.afterScore, asFloat(nativeValidation[index] + asFloat(leaf.step)));
+      nativeClose(trace.afterProbability, sigmoid(trace.afterScore));
+    }
+    nativeTraining = nativeAdvance(boostTrain, nativeTraining, node);
+    nativeValidation = nativeAdvance(boostValidation, nativeValidation, node);
+    nativeClose(round.trainingLoss, boostLoss(boostTrain, nativeTraining));
+    nativeClose(round.validationLoss, boostLoss(boostValidation, nativeValidation));
+    if (round.round <= preset.selectedRound) nativeTest = nativeAdvance(boostTest, nativeTest, node);
+  }
+  const nativeTestById = new Map(boostTest.map((row, i) => [row.id, nativeTest[i]]));
+  assert.deepEqual(matrixOf(preset.test), confusion(boostTest, xgboost.threshold, row => asFloat(sigmoid(nativeTestById.get(row.id)))));
+  close(preset.test.accuracy, (preset.test.tp + preset.test.tn) / boostTest.length);
+  nativeClose(preset.test.logLoss, boostLoss(boostTest, nativeTest));
+}
+assert.ok(splitPenaltyStopped);
+nativeClose(xgboost.presets['no-penalty'].rounds[0].examples.E196.afterProbability, openingProbabilities[0]);
+const xgboostWinner = xgboost.presetOrder.map(id => {
+  const { rounds, selectedRound } = xgboost.presets[id];
+  return { preset: id, round: selectedRound, loss: rounds[selectedRound - 1].validationLoss };
+}).sort((a, b) => a.loss - b.loss || a.round - b.round)[0];
+assert.deepEqual(xgboost.winner, { preset: xgboostWinner.preset, round: xgboostWinner.round });
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 10);
+assert.equal(notebookNames.length, 11);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
+assert.ok(notebookNames.includes('11-xgboost.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -535,9 +645,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 28);
+assert.equal(page.match(/class="lab-quiz"/g).length, 32);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 28);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 32);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -547,6 +657,7 @@ assert.ok(page.includes('href="#unit-7"') && page.includes('value="unit-7"'));
 assert.ok(page.includes('href="#unit-8"') && page.includes('value="unit-8"'));
 assert.ok(page.includes('href="#unit-9"') && page.includes('value="unit-9"'));
 assert.ok(page.includes('href="#unit-10"') && page.includes('value="unit-10"'));
+assert.ok(page.includes('href="#unit-11"') && page.includes('value="unit-11"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -559,9 +670,14 @@ for (const target of ['bootstrap', 'forest', 'variance', 'oob']) {
   assert.ok(forestLesson.includes(`href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#${target}"`));
   assert.ok(baggingLab.includes(`id="${target}"`));
 }
-const boostingLesson = page.slice(page.indexOf('<section class="course-page" id="unit-10"'), page.indexOf('<section class="course-page" id="course"'));
+const boostingLesson = page.slice(page.indexOf('<section class="course-page" id="unit-10"'), page.indexOf('<section class="course-page" id="unit-11"'));
 assert.equal(boostingLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(boostingLesson.includes('href="#unit-9"'));
+assert.ok(boostingLesson.includes('href="#unit-11"'));
 assert.ok(boostingLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap"'));
+const xgboostLesson = page.slice(page.indexOf('<section class="course-page" id="unit-11"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(xgboostLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(xgboostLesson.includes('href="#unit-10"'));
+assert.ok(xgboostLesson.includes('href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure"'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting and XGBoost rounds, notebooks, quizzes, and course links.');
