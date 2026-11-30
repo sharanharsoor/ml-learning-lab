@@ -1,0 +1,134 @@
+#unit-15 {
+  --u15-violet: #654789;
+  --u15-lilac: #f3eef8;
+  --u15-focus: #f9ebca;
+  --u15-gap: clamp(.65rem, 1.5vw, 1rem);
+}
+
+.u15-fields, .u15-read-grid, .u15-values, .u15-work-grid {
+  display: grid;
+  gap: var(--u15-gap);
+  margin-block: .75rem;
+}
+.u15-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: end; }
+.u15-read-grid, .u15-work-grid, .u15-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.u15-values { align-items: end; }
+.u15-actions { margin-block: .7rem; }
+
+.u15-card {
+  min-width: 0;
+  padding: .75rem clamp(.65rem, 1.55vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+.u15-message { border-top: .22rem solid var(--teal); }
+.u15-token-card, .u15-work-grid .u15-card { border-top: .22rem solid var(--u15-violet); }
+#unit-15 .u15-card > :first-child { margin-top: 0; }
+#unit-15 .u15-card > :last-child { margin-bottom: 0; }
+.u15-message blockquote {
+  margin: .6rem 0;
+  padding: .6rem .8rem;
+  border-inline-start: .18rem solid var(--teal);
+  border-radius: .3rem;
+  background: var(--light);
+}
+#u15-excerpt {
+  margin: 0;
+  font: 600 clamp(1.2rem, 2.1vw, 1.55rem)/1.48 var(--serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#u15-source { overflow-wrap: anywhere; }
+.u15-excerpt-token {
+  appearance: none;
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: .18em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.u15-excerpt-token:hover { text-decoration: underline .08em var(--u15-violet); }
+.u15-highlight, #u15-excerpt mark {
+  padding-inline: .07em;
+  border-radius: .2em;
+  background: var(--u15-focus);
+  color: var(--ink);
+  text-decoration: underline .1em var(--u15-violet);
+  text-underline-offset: .15em;
+  box-decoration-break: clone;
+}
+
+#unit-15 label { display: grid; min-width: 0; gap: .24rem; font-size: .92em; font-weight: 700; }
+#unit-15 select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.45rem;
+  padding: .34rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: .38rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+#unit-15 .u15-check { display: flex; align-items: center; gap: .42rem; margin-block: .72rem .24rem; }
+.u15-check input { margin: 0; accent-color: var(--u15-violet); }
+.u15-tokens { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .57rem; }
+.u15-token, .u15-cell {
+  min-height: 2.35rem;
+  padding: .28rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: 650 .88em/1.3 var(--mono);
+  cursor: pointer;
+}
+.u15-token:hover, .u15-cell:hover { border-color: var(--teal); }
+.u15-token[aria-pressed="true"], .u15-cell[aria-pressed="true"] {
+  border-color: var(--u15-violet);
+  background: var(--u15-lilac);
+  color: var(--u15-violet);
+  box-shadow: inset 0 0 0 1px var(--u15-violet);
+}
+.u15-callout {
+  padding: .49rem .63rem;
+  border-inline-start: .19rem solid var(--u15-violet);
+  border-radius: .28rem;
+  background: var(--u15-lilac);
+  overflow-wrap: anywhere;
+}
+.u15-fields .u15-callout { margin: 0; }
+.u15-worked { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.u15-callout:empty, .u15-worked:empty, .u15-matrix-meta:empty { display: none; }
+
+.u15-matrix-wrap { margin-block: .55rem .8rem; }
+.u15-matrix { min-width: max-content; font-variant-numeric: tabular-nums; }
+.u15-matrix caption { position: sticky; inset-inline-start: 0; width: min(100%, 38rem); }
+.u15-matrix :is(th, td) { padding: .38rem .45rem; vertical-align: middle; white-space: nowrap; }
+.u15-matrix :is(th, td):nth-child(n+3) { text-align: center; }
+.u15-matrix tr > :first-child {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+}
+.u15-matrix .u15-heldout-row > * { border-top: 2px solid var(--teal); }
+.u15-matrix .u15-active-column { background: var(--u15-lilac); }
+.u15-cell {
+  width: 100%;
+  min-width: 3.5em;
+  background: color-mix(in srgb, var(--light) calc(var(--u15-level, 0) * 75%), var(--surface));
+}
+
+@media (max-width: 660px) {
+  .u15-fields, .u15-read-grid, .u15-values, .u15-work-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .u15-matrix-wrap { overflow: visible; }
+  .u15-matrix tr > :first-child, .u15-matrix caption { position: static; }
+}

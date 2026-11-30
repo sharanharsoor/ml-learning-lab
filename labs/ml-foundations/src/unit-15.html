@@ -1,0 +1,163 @@
+<h2 id="unit-15-title">How does an email become a row of numbers?</h2>
+<p class="lede">We started with numeric email measurements in Spambase, including exclamation-mark frequency and longest uppercase run. Now start one step earlier with real email text. Follow the same excerpt through tokens, counts, and TF-IDF weights.</p>
+
+<section class="panel" aria-labelledby="u15-token-title">
+  <h3 id="u15-token-title" data-lesson-jump="Watch the text become tokens">Turn an email excerpt into tokens</h3>
+  <p>The examples are short, redacted body excerpts from the SpamAssassin Public Corpus. Each displayed excerpt is one document for this exercise. Every count below comes from the exact text on screen. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">SpamAssassin corpus notes</a></p>
+  <div class="u15-fields">
+    <label for="u15-email">Inspect an email
+      <select id="u15-email" aria-describedby="u15-email-status"></select>
+    </label>
+    <p id="u15-email-status" class="u15-callout" aria-live="polite"></p>
+  </div>
+  <div class="u15-read-grid">
+    <article class="u15-card u15-message" aria-labelledby="u15-message-title">
+      <h4 id="u15-message-title">Display text</h4>
+      <blockquote><p id="u15-excerpt"></p></blockquote>
+      <p id="u15-source" class="small"></p>
+    </article>
+    <article class="u15-card u15-token-card" aria-labelledby="u15-sequence-title">
+      <h4 id="u15-sequence-title">Tokens in reading order</h4>
+      <div id="u15-tokens" class="u15-tokens" role="group" aria-label="Select a word token"></div>
+      <p id="u15-token-detail" class="u15-callout" aria-live="polite"></p>
+    </article>
+  </div>
+  <p>Click a chip to highlight that word in the excerpt. The tokenizer lowercases the text, takes runs of at least two word characters, and uses punctuation such as <code>!</code> to separate those runs. Repeated words appear as repeated chips. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html">Scikit-learn’s CountVectorizer reference</a></p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u15-token-quiz">
+  <h3 id="u15-token-quiz" data-lesson-jump="Quiz 45 · Follow the token rule">What happens to the exclamation mark?</h3>
+  <p>How does this lesson’s default word tokenizer treat an exclamation mark?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It becomes its own word token.</li><li>It acts as a separator between word tokens.</li><li>It becomes part of the following word.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. It acts as a separator between word tokens.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The word tokenizer uses runs of two or more word characters. An exclamation mark breaks a run. Earlier in the course we counted exclamation marks directly as a separate feature.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u15-count-title">
+  <h3 id="u15-count-title" data-lesson-jump="Read a bag-of-words matrix">Give each vocabulary term a count column</h3>
+  <p>Build the <strong>vocabulary</strong> from the tokens found in the training excerpts. Each matrix row represents one excerpt. Each column represents a term from that vocabulary. Click a cell to select its email and term, then <a href="#u15-token-title">trace the occurrences in the text</a>.</p>
+  <label class="u15-check" for="u15-show-all"><input type="checkbox" id="u15-show-all"> Show all vocabulary columns in both matrices</label>
+  <p id="u15-matrix-meta" class="small u15-matrix-meta" aria-live="polite"></p>
+  <div class="table-wrap u15-matrix-wrap" tabindex="0" aria-label="Scrollable bag-of-words matrix">
+    <table class="u15-matrix">
+      <caption>Bag of words. Each cell counts the term in that email.</caption>
+      <thead><tr id="u15-count-head"><th scope="col">Email</th><th scope="col">Split</th></tr></thead>
+      <tbody id="u15-count-rows"></tbody>
+    </table>
+  </div>
+  <details><summary>Where did word order go?</summary>
+    <p>The tokens appear in reading order above. The matrix counts them by vocabulary column, so moving words around keeps those unigram counts the same. A unigram is a single token. A bag of bigrams can also count pairs of neighboring tokens. <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction">Scikit-learn’s text feature extraction guide</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u15-count-quiz">
+  <h3 id="u15-count-quiz" data-lesson-jump="Quiz 46 · Read term counts">Read a count column</h3>
+  <p>A token appears three times in one email and once in another. What are its bag-of-words counts for the two rows?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>1 and 1.</li><li>2 and 2.</li><li>3 and 1.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. 3 and 1.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>A bag-of-words cell counts occurrences of one term in one email. The two cells can have different counts.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u15-tfidf-title">
+  <h3 id="u15-tfidf-title" data-lesson-jump="Work through TF-IDF">Weight terms by how widely they appear</h3>
+  <p><strong>Term frequency</strong> is this term’s count in one email. <strong>Document frequency</strong> counts the training emails that contain the term at least once. A term can repeat in one message and still be rare across the training set.</p>
+  <div class="u15-values" role="group" aria-label="Choose a term and weighting view">
+    <label for="u15-term">Vocabulary term
+      <select id="u15-term"></select>
+    </label>
+    <label for="u15-normalization">Display weights
+      <select id="u15-normalization"><option value="raw" selected>Before row normalization</option><option value="l2">After L2 row normalization</option></select>
+    </label>
+  </div>
+  <p class="small">Try <code>this</code> and <code>the</code> in M01. Compare the counts in M01 with the number of training excerpts containing each term.</p>
+  <div class="table-wrap u15-matrix-wrap" tabindex="0" aria-label="Scrollable TF-IDF weight matrix">
+    <table class="u15-matrix">
+      <caption>TF-IDF weights for the same rows and vocabulary</caption>
+      <thead><tr id="u15-tfidf-head"><th scope="col">Email</th><th scope="col">Split</th></tr></thead>
+      <tbody id="u15-tfidf-rows"></tbody>
+    </table>
+  </div>
+  <div class="u15-work-grid">
+    <article class="u15-card">
+      <h4>Count within one email</h4>
+      <p class="formula">TF = count of this term in the selected email</p>
+      <p id="u15-tf-working" class="u15-worked"></p>
+    </article>
+    <article class="u15-card">
+      <h4>Find its inverse document frequency</h4>
+      <p class="formula">IDF = ln((1 + N) ÷ (1 + DF)) + 1</p>
+      <p class="small"><var>N</var> is the number of training documents. <var>DF</var> is how many of them contain the term.</p>
+      <p id="u15-idf-working" class="u15-worked"></p>
+    </article>
+    <article class="u15-card">
+      <h4>Multiply the two numbers</h4>
+      <p class="formula">Unnormalized weight = TF × IDF</p>
+      <p id="u15-weight-working" class="u15-worked" aria-live="polite"></p>
+    </article>
+    <article class="u15-card">
+      <h4>Scale the whole row with L2</h4>
+      <p class="formula">Normalized weight = weight ÷ √(sum of squared weights in this row)</p>
+      <p id="u15-norm-working" class="u15-worked"></p>
+    </article>
+  </div>
+  <details><summary>Why does the same count get different weights?</summary>
+    <p>A term found in every training document has IDF of 1. A rarer term has a smaller denominator inside the log, so its IDF is larger. The added ones smooth the document counts. The final <code>+ 1</code> keeps a term found in every training document at weight 1 before multiplying by its count. L2 normalization uses all columns in that email’s row, including columns off screen. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html">Scikit-learn’s TF-IDF reference</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u15-frequency-quiz">
+  <h3 id="u15-frequency-quiz" data-lesson-jump="Quiz 47 · Distinguish TF and DF">Tell TF and DF apart</h3>
+  <p>A term occurs three times in one training email and nowhere else. What are its TF in that email and its DF across training?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>TF = 3 and DF = 1.</li><li>TF = 1 and DF = 3.</li><li>TF = 3 and DF = 3.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. TF = 3 and DF = 1.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>This lesson uses a raw count for TF. DF counts training emails containing the term at least once.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u15-heldout-title">
+  <h3 id="u15-heldout-title" data-lesson-jump="Transform a held-out email">Use the fitted vocabulary on a new email</h3>
+  <p>Fit the vocabulary and IDF from training first. Then transform the held-out excerpt into a row with the same columns and training IDF weights. A word missing from the fitted vocabulary is <strong>out of vocabulary</strong>. It appears in the token sequence and makes no contribution to the row.</p>
+  <div class="actions u15-actions"><button type="button" class="button primary" id="u15-heldout">Inspect the held-out email</button></div>
+  <p id="u15-heldout-detail" class="u15-callout" aria-live="polite"></p>
+  <p id="u15-oov" class="u15-worked"></p>
+  <p><a href="#u15-token-title">Check the tokens</a> and <a href="#u15-count-title">read the held-out count row</a>.</p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u15-heldout-quiz">
+  <h3 id="u15-heldout-quiz" data-lesson-jump="Quiz 48 · Use a fixed vocabulary">Transform an unseen email</h3>
+  <p>A token occurs in the held-out email and is absent from the fitted vocabulary. What happens to it during transformation?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It gets a new column for this email.</li><li>It makes no contribution to the existing columns.</li><li>It takes over the least frequent column.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. It makes no contribution to the existing columns.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The training excerpts define the vocabulary and IDF weights. The held-out email uses those same columns and weights.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u15-review-title">
+  <h3 id="u15-review-title" data-lesson-jump="Reproduce the text features">Reproduce the text features in Colab</h3>
+  <p>The notebook uses the same teaching excerpts to rebuild the counts, apply TF-IDF, and transform the held-out row. Follow the selected term from plain text to the feature matrix. <a href="https://spamassassin.apache.org/old/publiccorpus/">Apache SpamAssassin corpus archives</a></p>
+  <div class="actions"><a class="button" href="#unit-14">Review Unit 14</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-15-data">{{UNIT_15_DATA}}</script>

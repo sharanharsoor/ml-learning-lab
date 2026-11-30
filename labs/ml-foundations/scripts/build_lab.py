@@ -27,6 +27,7 @@ UNITS = {
     12: ("Cross-validation and model tuning", "12-cross-validation.ipynb"),
     13: ("K-means clustering", "13-k-means.ipynb"),
     14: ("PCA and dimensionality reduction", "14-pca.ipynb"),
+    15: ("From email text to model features", "15-email-text-features.ipynb"),
 }
 COLAB = ("https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
          "blob/main/labs/ml-foundations/notebooks/")
@@ -105,6 +106,7 @@ def build():
         "UNIT_12_DATA": compact_json(data_file("unit-12.json")),
         "UNIT_13_DATA": compact_json(data_file("unit-13.json")),
         "UNIT_14_DATA": compact_json(data_file("unit-14.json")),
+        "UNIT_15_DATA": compact_json(data_file("unit-15.json")),
         "DOWNLOADS": compact_json(downloads),
         "EXTRA_DATA": '<script id="foundations-unit-4-data" type="application/json">'
                       + compact_json(data_file("unit-4.json")) + "</script>",

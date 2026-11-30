@@ -28,6 +28,7 @@ const xgboost = embedded('foundations-unit-11-data');
 const crossValidation = embedded('foundations-unit-12-data');
 const clustering = embedded('foundations-unit-13-data');
 const pca = embedded('foundations-unit-14-data');
+const nlp = embedded('foundations-unit-15-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -41,6 +42,7 @@ assert.deepEqual(xgboost, fixture('unit-11.json'));
 assert.deepEqual(crossValidation, fixture('unit-12.json'));
 assert.deepEqual(clustering, fixture('unit-13.json'));
 assert.deepEqual(pca, fixture('unit-14.json'));
+assert.deepEqual(nlp, fixture('unit-15.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -913,15 +915,87 @@ assert.equal(Math.sqrt(squaredDistance(pcaFocal.coordinates, nearbyOnPc1.coordin
 assert.equal(Math.abs(pcaFocal.scores[0] - nearbyOnPc1.scores[0]).toFixed(6), '0.003008');
 assert.notEqual(developmentById.get('E196').y, developmentById.get('E2008').y);
 
+const apacheCorpus = 'https://spamassassin.apache.org/old/publiccorpus/';
+assert.equal(nlp.sourceNotesUrl, apacheCorpus + 'readme.html');
+assert.deepEqual(nlp.sources, [
+  { id: 'spam', url: apacheCorpus + '20030228_spam.tar.bz2',
+    sha256: 'c08debc32413804949a866be45ef78195cec2cbafd1da744ed76cdb860589743' },
+  { id: 'easy-ham', url: apacheCorpus + '20030228_easy_ham.tar.bz2',
+    sha256: '2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438' }
+]);
+assert.deepEqual(nlp.documents.map(doc => [doc.id, doc.role, doc.label]), [
+  ['M01', 'train', 'Spam'], ['M02', 'train', 'Legitimate'], ['M03', 'train', 'Spam'],
+  ['M04', 'train', 'Legitimate'], ['M05', 'heldout', 'Legitimate']
+]);
+assert.equal(new Set(nlp.documents.map(doc => doc.member)).size, nlp.documents.length);
+const termsByDocument = new Map();
+for (const doc of nlp.documents) {
+  const folder = doc.label === 'Spam' ? 'spam' : 'easy_ham';
+  assert.equal(doc.sourceId, folder.replace('_', '-'));
+  assert.match(doc.member, new RegExp(`^${folder}/\\d{5}\\.[a-f0-9]{32}$`));
+  assert.equal(doc.text.trim(), doc.text);
+  assert.match(doc.text, /^[a-zA-Z !',.]+$/);
+  assert.doesNotMatch(doc.text, /\b(?:[a-z]+\.)+(?:com|org|net|edu|gov|io)\b/i);
+  assert.ok(doc.text.split(/\s+/).length <= 12);
+  // All reviewed excerpts use ASCII so lowercase and source offsets stay aligned.
+  const offsets = [...doc.text.matchAll(/\b\w\w+\b/g)].map(({ 0: word, index }) =>
+    ({ value: word.toLowerCase(), start: index, end: index + word.length }));
+  assert.deepEqual(doc.tokens, offsets);
+  const counts = new Map();
+  for (const token of offsets) counts.set(token.value, (counts.get(token.value) ?? 0) + 1);
+  termsByDocument.set(doc.id, counts);
+}
+const trainTermCounts = nlp.documents.filter(doc => doc.role === 'train').map(doc => termsByDocument.get(doc.id));
+assert.equal(nlp.trainingCount, trainTermCounts.length);
+const vocabulary = [...new Set(trainTermCounts.flatMap(counts => [...counts.keys()]))].sort();
+assert.equal(vocabulary.length, 27);
+assert.deepEqual(nlp.vocabulary, vocabulary);
+const frequency = vocabulary.map(term => trainTermCounts.filter(counts => counts.has(term)).length);
+assert.deepEqual(nlp.df, frequency);
+assert.equal(nlp.idf.length, frequency.length);
+const weightsByTerm = frequency.map(df => Math.log((1 + trainTermCounts.length) / (1 + df)) + 1);
+weightsByTerm.forEach((value, i) => close(nlp.idf[i], value));
+for (const doc of nlp.documents) {
+  const termCounts = termsByDocument.get(doc.id);
+  const counts = vocabulary.map(term => termCounts.get(term) ?? 0);
+  assert.deepEqual(doc.counts, counts);
+  assert.deepEqual(doc.unknown, [...termCounts.keys()].filter(term => !vocabulary.includes(term)));
+  const weights = counts.map((count, i) => count * weightsByTerm[i]);
+  const norm = Math.hypot(...weights);
+  close(doc.l2Norm, norm);
+  assert.equal(doc.weights.length, weights.length);
+  assert.equal(doc.normalized.length, weights.length);
+  weights.forEach((value, i) => {
+    close(doc.weights[i], value);
+    close(doc.normalized[i], norm ? value / norm : 0);
+  });
+}
+assert.deepEqual(nlp.focus, { documentId: 'M01', term: 'this', comparisonTerm: 'the', heldoutId: 'M05' });
+const textFocus = nlp.documents.find(doc => doc.id === nlp.focus.documentId);
+const focusTermIndex = vocabulary.indexOf(nlp.focus.term);
+const comparisonTermIndex = vocabulary.indexOf(nlp.focus.comparisonTerm);
+assert.ok(textFocus.text.endsWith('!'));
+assert.equal(textFocus.counts[focusTermIndex], 2);
+assert.equal(nlp.df[focusTermIndex], 2);
+assert.equal(nlp.df[comparisonTermIndex], 4);
+assert.equal(nlp.idf[comparisonTermIndex], 1);
+assert.equal(textFocus.weights[focusTermIndex].toFixed(4), '3.0217');
+assert.equal(textFocus.normalized[focusTermIndex].toFixed(4), '0.4894');
+const unseenEmail = nlp.documents.find(doc => doc.id === nlp.focus.heldoutId);
+assert.deepEqual(unseenEmail.unknown, ['what', 'deal', 'with', 'all', 'latency']);
+assert.deepEqual(vocabulary.filter((_, i) => unseenEmail.counts[i] > 0), ['the', 'this']);
+assert.equal(sum(unseenEmail.counts), 2);
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 14);
+assert.equal(notebookNames.length, 15);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
 assert.ok(notebookNames.includes('12-cross-validation.ipynb'));
 assert.ok(notebookNames.includes('13-k-means.ipynb'));
 assert.ok(notebookNames.includes('14-pca.ipynb'));
+assert.ok(notebookNames.includes('15-email-text-features.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -929,9 +1003,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 44);
+assert.equal(page.match(/class="lab-quiz"/g).length, 48);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 44);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 48);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -945,6 +1019,7 @@ assert.ok(page.includes('href="#unit-11"') && page.includes('value="unit-11"'));
 assert.ok(page.includes('href="#unit-12"') && page.includes('value="unit-12"'));
 assert.ok(page.includes('href="#unit-13"') && page.includes('value="unit-13"'));
 assert.ok(page.includes('href="#unit-14"') && page.includes('value="unit-14"'));
+assert.ok(page.includes('href="#unit-15"') && page.includes('value="unit-15"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -978,9 +1053,15 @@ assert.equal(clusteringLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(clusteringLesson.includes('href="#unit-12"'));
 assert.ok(clusteringLesson.includes('href="#unit-14"'));
 assert.ok(clusteringLesson.includes('href="https://scikit-learn.org/stable/modules/clustering.html#k-means"'));
-const pcaLesson = page.slice(page.indexOf('<section class="course-page" id="unit-14"'), page.indexOf('<section class="course-page" id="course"'));
+const pcaLesson = page.slice(page.indexOf('<section class="course-page" id="unit-14"'), page.indexOf('<section class="course-page" id="unit-15"'));
 assert.equal(pcaLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(pcaLesson.includes('href="#unit-13"'));
+assert.ok(pcaLesson.includes('href="#unit-15"'));
 assert.ok(pcaLesson.includes('href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"'));
+const textLesson = page.slice(page.indexOf('<section class="course-page" id="unit-15"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(textLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(textLesson.includes('href="#unit-14"'));
+assert.ok(textLesson.includes(`href="${nlp.sourceNotesUrl}"`));
+assert.ok(textLesson.includes('href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html"'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, notebooks, quizzes, and course links.');
