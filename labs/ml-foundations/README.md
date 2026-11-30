@@ -17,6 +17,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 13. **K-means clustering.** Find groups in the same development emails with the labels hidden, then reveal the labels to interpret the groups found by distance.
 14. **PCA and dimensionality reduction.** Rotate a line through the email measurements, project two features to one score, and reconstruct each point with one or two components.
 15. **From email text to model features.** Tokenize short SpamAssassin email excerpts, count the words, calculate a TF-IDF cell, and transform the held-out excerpt with the training vocabulary.
+16. **Naive Bayes for spam detection.** Combine a class prior and word likelihoods, then compare the count and TF-IDF classifiers on the same held-out messages.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
@@ -33,6 +34,8 @@ Unit 13 clusters the same development emails with three feature representations.
 Unit 14 reuses Unit 13’s feature transformations and fits PCA on the same development emails. The projection angle and reconstruction use those fitted feature coordinates.
 
 Unit 15 uses a small set of plain-text excerpts from a separate email corpus. The preparation script and notebook record the source archives, archive member IDs, and extraction used for the lesson. [SpamAssassin Public Corpus notes](https://spamassassin.apache.org/old/publiccorpus/readme.html)
+
+Unit 16 reuses those excerpts for the walkthrough and reports test metrics from a separate split of the verified SpamAssassin archives. The preparation script and notebook specify the filtering, duplicate removal, split, and training settings.
 
 Build and check from the repository root.
 

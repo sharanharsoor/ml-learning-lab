@@ -1,0 +1,206 @@
+<h2 id="unit-16-title">How does the model decide where this email belongs?</h2>
+<p class="lede">Unit 15 turned email text into word counts and TF-IDF weights. This time Multinomial Naive Bayes learns from those features, makes a prediction for M05, and then faces a separate test on a larger SpamAssassin sample.</p>
+
+<section class="panel" aria-labelledby="u16-prior-title">
+  <h3 id="u16-prior-title" data-lesson-jump="Learn the prior">Start with what the training labels tell us</h3>
+  <p>Fit on the same four short, redacted SpamAssassin excerpts from Unit 15. M05 stays apart for the prediction walkthrough. Before reading its words, the model starts with the <strong>class prior</strong>, the fraction of training emails in each class. <a href="#unit-15">Review M05’s text features</a> · <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">SpamAssassin corpus notes</a></p>
+  <div class="u16-grid u16-priors" aria-label="Classes and prior probabilities">
+    <article class="u16-card u16-spam">
+      <h4>Spam</h4>
+      <p>M01 and M03</p>
+      <p class="formula">P(Spam) = 2 ÷ 4 = 0.50</p>
+    </article>
+    <article class="u16-card u16-legitimate">
+      <h4>Legitimate</h4>
+      <p>M02 and M04</p>
+      <p class="formula">P(Legitimate) = 2 ÷ 4 = 0.50</p>
+    </article>
+  </div>
+  <details><summary>Why is it called Naive Bayes?</summary>
+    <p>Bayes’ rule combines the starting class probability with evidence from the words. Multinomial Naive Bayes treats the token draws as independent once the class is given. That assumption lets the model use one class-specific weight per vocabulary term. Repeated occurrences contribute repeatedly, and word position is already gone from the bag-of-words representation. <a href="https://scikit-learn.org/stable/modules/naive_bayes.html#multinomial-naive-bayes">Scikit-learn’s Multinomial Naive Bayes guide</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u16-prior-quiz">
+  <h3 id="u16-prior-quiz" data-lesson-jump="Quiz 49 · Read the class prior">Read the class prior</h3>
+  <p>Two of the four teaching emails are Spam. What Spam prior does the model learn?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>25%.</li><li>50%.</li><li>75%.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. 50%.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The Spam prior is the fraction of training emails labeled Spam. Here it is 2 ÷ 4 = 0.50.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u16-likelihood-title">
+  <h3 id="u16-likelihood-title" data-lesson-jump="Work through smoothing">Learn a word’s likelihood in each class</h3>
+  <p>Pool the training tokens by class. A term’s class count divided by the class token total estimates its share of that class’s tokens. Add-one, or Laplace, smoothing gives every vocabulary term a positive share, even when a class never used the word.</p>
+  <p class="formula">Smoothed likelihood = (term count in class + 1) ÷ (class token total + vocabulary size)</p>
+  <div class="u16-grid">
+    <article class="u16-card u16-spam">
+      <h4><code>this</code> given Spam</h4>
+      <p><code>this</code> occurs twice among 21 Spam tokens. The training vocabulary has 27 terms.</p>
+      <p class="formula">(2 + 1) ÷ (21 + 27) = 3 ÷ 48 = 0.0625</p>
+    </article>
+    <article class="u16-card u16-legitimate">
+      <h4><code>this</code> given Legitimate</h4>
+      <p><code>this</code> occurs once among 15 Legitimate tokens. Use the same vocabulary.</p>
+      <p class="formula">(1 + 1) ÷ (15 + 27) = 2 ÷ 42 ≈ 0.0476</p>
+    </article>
+  </div>
+  <details><summary>Where do the 27 extra tokens come from?</summary>
+    <p>The model adds one count for each of the 27 vocabulary terms within each class. That adds 1 to a selected term’s numerator and 27 to that class’s denominator, so the smoothed shares still sum to one. Words outside the fitted vocabulary contribute no feature. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html">Scikit-learn’s smoothing reference</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u16-smoothing-quiz">
+  <h3 id="u16-smoothing-quiz" data-lesson-jump="Quiz 50 · Smooth the word likelihood">Smooth the word likelihood</h3>
+  <p>In the Spam training excerpts, this appears twice among 21 tokens. With 27 vocabulary terms and add-one smoothing, what is its Spam likelihood estimate?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>2 ÷ 21.</li><li>3 ÷ 22.</li><li>3 ÷ 48.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. 3 ÷ 48.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Add 1 to the count for this word and 1 for each of the 27 vocabulary terms to the class total. The result is (2 + 1) ÷ (21 + 27).</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u16-prediction-title">
+  <h3 id="u16-prediction-title" data-lesson-jump="Build M05’s prediction">Build M05’s prediction one term at a time</h3>
+  <div class="u16-grid u16-prediction-grid">
+    <article class="u16-card u16-message" aria-labelledby="u16-m05-title">
+      <h4 id="u16-m05-title">M05 · held-out teaching excerpt</h4>
+      <blockquote><p id="u16-m05-excerpt"></p></blockquote>
+      <p id="u16-m05-features" class="u16-worked"></p>
+      <p class="small">The other words in M05 are outside the 27-term training vocabulary, so only <code>the</code> and <code>this</code> enter the calculation.</p>
+    </article>
+    <div class="u16-card u16-model-choice">
+      <label for="u16-mode">Fitted model
+        <select id="u16-mode"><option value="counts">Bag-of-words counts</option><option value="tfidf">L2-normalized TF-IDF</option></select>
+      </label>
+      <p>Each selection uses its own fitted Multinomial Naive Bayes model. The TF-IDF fit uses summed fractional weights in place of raw counts. Both learn their priors from the four training labels and use smoothing with α = 1. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html">Scikit-learn’s note on fractional features</a></p>
+    </div>
+  </div>
+  <figure class="u16-figure" aria-labelledby="u16-chart-title">
+    <figcaption id="u16-chart-title">Spam-versus-Legitimate log-odds waterfall</figcaption>
+    <canvas id="u16-waterfall" width="820" height="340" role="img" aria-label="Waterfall of the prior, term contributions, and final Spam-versus-Legitimate log-odds" aria-describedby="u16-step-status u16-log-scores">The score and contribution calculations are available below the chart.</canvas>
+    <ul class="u16-chart-key" aria-label="Chart colors">
+      <li class="u16-key-start">Prior and total</li><li class="u16-key-down">Toward Legitimate</li><li class="u16-key-up">Toward Spam</li>
+    </ul>
+    <p class="small">Zero log-odds equals a Spam model score of 50%. Negative values favor Legitimate and positive values favor Spam.</p>
+  </figure>
+  <div id="u16-steps" class="u16-steps" role="group" aria-label="Choose a prediction step"></div>
+  <div class="actions u16-actions" role="group" aria-label="Play the score breakdown">
+    <button id="u16-next" type="button" class="button primary">Next step</button>
+    <button id="u16-replay" type="button" class="button">Replay</button>
+    <button id="u16-reset" type="button" class="button">Reset</button>
+  </div>
+  <p id="u16-step-status" class="u16-callout" aria-live="polite"></p>
+  <div class="table-wrap u16-work-table" tabindex="0" aria-label="Scrollable selected-term calculations">
+    <table>
+      <caption>Likelihood and log-score calculations for the selected step</caption>
+      <thead><tr><th scope="col">Class</th><th scope="col">Term total</th><th scope="col">Class total</th><th scope="col">Smoothed estimate</th><th scope="col">Input weight</th><th scope="col">Log-score term</th></tr></thead>
+      <tbody id="u16-likelihood-rows"></tbody>
+    </table>
+  </div>
+  <p id="u16-contribution" class="u16-worked"></p>
+  <div class="u16-grid u16-score-grid">
+    <article class="u16-card">
+      <h4>Add the log scores</h4>
+      <p class="formula">Class log score = ln(prior) + Σ(input weight × ln(smoothed likelihood))</p>
+      <p id="u16-log-scores" class="u16-worked"></p>
+    </article>
+    <article class="u16-card">
+      <h4>Turn the difference into a model score</h4>
+      <p class="formula">Spam model score = 1 ÷ (1 + exp(−log-odds))</p>
+      <p id="u16-score" class="u16-worked" aria-live="polite"></p>
+    </article>
+  </div>
+  <details><summary>What does each waterfall bar add?</summary>
+    <p>The Spam-versus-Legitimate log-odds are the Spam log score minus the Legitimate log score. The prior starts that difference. Each term adds its input weight times the natural log of its Spam likelihood divided by its Legitimate likelihood. Taking logs turns the products into sums that can be added term by term. For example, with counts, <code>this</code> adds 1 × ln((3 ÷ 48) ÷ (2 ÷ 42)) ≈ +0.2719. <a href="https://scikit-learn.org/stable/modules/naive_bayes.html#multinomial-naive-bayes">Scikit-learn’s Naive Bayes guide</a></p>
+  </details>
+  <div class="u16-label-check">
+    <p>Finish both word contributions, then compare the prediction with M05’s recorded label. The lesson predicts Spam when the final model score is at least 50%.</p>
+    <button id="u16-reveal-label" type="button" class="button" aria-controls="u16-label-result" aria-expanded="false" disabled>Reveal M05’s label</button>
+    <p id="u16-label-result" class="u16-callout" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u16-contribution-quiz">
+  <h3 id="u16-contribution-quiz" data-lesson-jump="Quiz 51 · Interpret one contribution">Interpret one contribution</h3>
+  <p>A term adds −0.1335 to the Spam-versus-Legitimate log-odds. Which class does that term favor?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Legitimate.</li><li>Spam.</li><li>Both equally.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Legitimate.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The chart subtracts the Legitimate log score from the Spam log score. A negative contribution lowers that difference, moving the prediction toward Legitimate.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u16-test-title">
+  <h3 id="u16-test-title" data-lesson-jump="Compare the test errors">Compare both fits on the same test emails</h3>
+  <p>The larger comparison uses plain-text bodies from the same two SpamAssassin archives. It excludes the five teaching messages and matching bodies, removes duplicate token streams, and uses one stratified training and test split. Both pipelines learn vocabulary from training. The TF-IDF pipeline also learns IDF from training. Both predict Spam at a score of at least 50%.</p>
+  <p id="u16-set-summary" class="u16-callout"></p>
+  <div class="u16-grid u16-test-grid">
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable bag-of-words confusion matrix">
+      <table>
+        <caption>Bag-of-words test confusion matrix</caption>
+        <thead><tr><th scope="col">Actual class</th><th scope="col">Predicted Spam</th><th scope="col">Predicted Legitimate</th></tr></thead>
+        <tbody id="u16-counts-matrix"></tbody>
+      </table>
+    </div>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable TF-IDF confusion matrix">
+      <table>
+        <caption>TF-IDF test confusion matrix</caption>
+        <thead><tr><th scope="col">Actual class</th><th scope="col">Predicted Spam</th><th scope="col">Predicted Legitimate</th></tr></thead>
+        <tbody id="u16-tfidf-matrix"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="table-wrap u16-metrics" tabindex="0" aria-label="Scrollable test metrics">
+    <table>
+      <caption>Both models at the same 50% cutoff</caption>
+      <thead><tr><th scope="col">Features</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Spam precision</th><th scope="col">Spam recall</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody id="u16-metric-rows"></tbody>
+    </table>
+  </div>
+  <p id="u16-benchmark-working" class="u16-worked"></p>
+  <p>False positives are Legitimate emails sent to Spam. False negatives are Spam emails left in the inbox. Spam precision is TP ÷ (TP + FP). Spam recall is TP ÷ (TP + FN). Read both to decide which errors matter more for this use case.</p>
+  <details><summary>Why look at the prior and smoothing when recall changes?</summary>
+    <p>Both models start from a Spam prior of <span class="formula">196 ÷ 2,047 ≈ 9.57%</span> on the larger training set. The word contributions need to move the score past 50% to flag an email. Normalized TF-IDF adds fractional weights to each class’s training totals. The same add-one smoothing has a stronger effect when those totals are smaller.</p>
+    <p>These numbers show the outcome at α = 1 and the 50% cutoff. Choose alternative settings on validation data before measuring their performance on a test set.</p>
+  </details>
+  <details><summary>How is the larger test kept separate?</summary>
+    <p>The notebook checks archive digests and uses a fixed split seed. It reads analyzable plain-text body content. It removes the teaching examples and their matching token streams, excludes duplicate or conflicting rows, and fits each pipeline on the same training set before scoring the same test messages. Those results describe this historical corpus split at the selected cutoff. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s corpus description and usage notes</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u16-metrics-quiz">
+  <h3 id="u16-metrics-quiz" data-lesson-jump="Quiz 52 · Read Spam precision">Read Spam precision</h3>
+  <p>Which calculation gives Spam precision on the test set?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>TP ÷ (TP + FN).</li><li>TP ÷ (TP + FP).</li><li>TN ÷ (TN + FP).</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. TP ÷ (TP + FP).</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Start with all messages predicted as Spam, TP + FP. Precision is the fraction of those predictions that actually are Spam.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u16-review-title">
+  <h3 id="u16-review-title" data-lesson-jump="Reproduce both Naive Bayes fits">Reproduce both Naive Bayes fits in Colab</h3>
+  <p>Work through M05’s two nonzero features, then fit and test the two pipelines on the larger SpamAssassin split. The source messages stay local to the notebook calculation, and the lesson publishes the short excerpt and aggregate test counts.</p>
+  <div class="actions"><a class="button" href="#unit-15">Review Unit 15</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-16-data">{{UNIT_16_DATA}}</script>

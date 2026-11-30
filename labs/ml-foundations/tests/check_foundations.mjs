@@ -29,6 +29,7 @@ const crossValidation = embedded('foundations-unit-12-data');
 const clustering = embedded('foundations-unit-13-data');
 const pca = embedded('foundations-unit-14-data');
 const nlp = embedded('foundations-unit-15-data');
+const bayes = embedded('foundations-unit-16-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -43,6 +44,7 @@ assert.deepEqual(crossValidation, fixture('unit-12.json'));
 assert.deepEqual(clustering, fixture('unit-13.json'));
 assert.deepEqual(pca, fixture('unit-14.json'));
 assert.deepEqual(nlp, fixture('unit-15.json'));
+assert.deepEqual(bayes, fixture('unit-16.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -986,9 +988,92 @@ assert.deepEqual(unseenEmail.unknown, ['what', 'deal', 'with', 'all', 'latency']
 assert.deepEqual(vocabulary.filter((_, i) => unseenEmail.counts[i] > 0), ['the', 'this']);
 assert.equal(sum(unseenEmail.counts), 2);
 
+assert.equal(bayes.sklearnVersion, '1.6.1');
+assert.equal(bayes.alpha, 1);
+assert.equal(bayes.threshold, 0.5);
+assert.deepEqual(bayes.classOrder, ['Legitimate', 'Spam']);
+const { teaching, benchmark } = bayes;
+const teachingTrain = nlp.documents.filter(doc => doc.role === 'train');
+assert.deepEqual(teaching.trainIds, teachingTrain.map(row => row.id));
+assert.equal(teaching.focusId, unseenEmail.id);
+assert.equal(teaching.actual, unseenEmail.label);
+assert.deepEqual(teaching.vocabulary, vocabulary);
+const teachingGroups = bayes.classOrder.map(label => teachingTrain.filter(doc => doc.label === label));
+assert.deepEqual(teaching.classDocumentCounts, teachingGroups.map(group => group.length));
+for (const [mode, key] of [['counts', 'counts'], ['tfidf', 'normalized']]) {
+  const model = teaching.modes[mode];
+  const features = unseenEmail[key];
+  assert.equal(model.features.length, vocabulary.length);
+  model.features.forEach((value, i) => close(value, features[i]));
+  const masses = teachingGroups.map(group => vocabulary.map((_, i) => sum(group.map(doc => doc[key][i]))));
+  const totals = masses.map(sum);
+  const priors = teachingGroups.map(group => group.length / teachingTrain.length);
+  const likelihoods = masses.map((row, c) => row.map(mass => (mass + 1) / (totals[c] + vocabulary.length)));
+  const logScores = likelihoods.map((row, c) => Math.log(priors[c]) + sum(row.map((p, i) => features[i] * Math.log(p))));
+  bayes.classOrder.forEach((_, c) => {
+    close(model.priors[c], priors[c]);
+    close(model.classMass[c], totals[c]);
+    close(model.classLogScores[c], logScores[c]);
+    assert.equal(model.featureMass[c].length, vocabulary.length);
+    assert.equal(model.likelihoods[c].length, vocabulary.length);
+    for (let i = 0; i < vocabulary.length; i++) {
+      close(model.featureMass[c][i], masses[c][i]);
+      close(model.likelihoods[c][i], likelihoods[c][i]);
+    }
+  });
+  const used = vocabulary.filter((_, i) => features[i] !== 0);
+  assert.deepEqual(model.contributions.map(term => term.term), used);
+  for (const term of model.contributions) {
+    const i = vocabulary.indexOf(term.term);
+    close(term.feature, features[i]);
+    close(term.logOdds, features[i] * Math.log(likelihoods[1][i] / likelihoods[0][i]));
+    bayes.classOrder.forEach((_, c) => {
+      close(term.likelihoods[c], likelihoods[c][i]);
+      close(term.classLogTerms[c], features[i] * Math.log(likelihoods[c][i]));
+    });
+  }
+  const odds = logScores[1] - logScores[0];
+  close(model.logOdds, odds);
+  close(model.logOdds, Math.log(priors[1] / priors[0]) + sum(model.contributions.map(term => term.logOdds)));
+  close(model.spamScore, 1 / (1 + Math.exp(-odds)));
+  assert.equal(model.prediction, 'Spam');
+}
+assert.deepEqual(teaching.modes.counts.classMass, [15, 21]);
+assert.equal(teaching.modes.counts.spamScore.toFixed(4), '0.5345');
+assert.equal(teaching.modes.tfidf.spamScore.toFixed(4), '0.5115');
+assert.ok(teaching.modes.counts.contributions[0].logOdds < 0);
+assert.ok(teaching.modes.counts.contributions[1].logOdds > 0);
+
+// The embedded benchmark contains source identifiers, aggregate counts and metrics only.
+assert.deepEqual(Object.keys(benchmark).sort(),
+  ['cleaning', 'modes', 'sources', 'split', 'splitSeed', 'splitSha256', 'testFraction', 'vocabularySize'].sort());
+assert.deepEqual(benchmark.sources, nlp.sources);
+assert.equal(benchmark.splitSeed, 16);
+assert.equal(benchmark.testFraction, 0.25);
+assert.equal(benchmark.splitSha256, 'ecf1495391b61361f56e0af241f0900b5cdbb327151df16cc34462fa3f348929');
+assert.equal(benchmark.vocabularySize, 33124);
+assert.deepEqual(benchmark.cleaning, { archiveMessages: 3000, unusableBodies: 214, teachingMessages: 5,
+  teachingCopies: 0, duplicates: 51, conflictingLabels: 0, eligibleMessages: 2730 });
+assert.equal(benchmark.cleaning.archiveMessages, sum(Object.values(benchmark.cleaning)) - benchmark.cleaning.archiveMessages);
+assert.deepEqual(benchmark.split, { train: [1851, 196], test: [618, 65] });
+assert.equal(sum(benchmark.split.train) + sum(benchmark.split.test), benchmark.cleaning.eligibleMessages);
+assert.equal(sum(benchmark.split.test), Math.ceil(benchmark.cleaning.eligibleMessages * benchmark.testFraction));
+const expectedBenchmark = { counts: [57, 0, 8, 618], tfidf: [1, 0, 64, 618], baseline: [0, 0, 65, 618] };
+assert.deepEqual(Object.keys(benchmark.modes).sort(), Object.keys(expectedBenchmark).sort());
+for (const [mode, result] of Object.entries(benchmark.modes)) {
+  assert.deepEqual(Object.keys(result).sort(), ['tp', 'fp', 'fn', 'tn', 'precision', 'recall', 'accuracy', 'f1'].sort());
+  const { tp, fp, fn, tn } = result;
+  assert.deepEqual([tp, fp, fn, tn], expectedBenchmark[mode]);
+  assert.deepEqual([tn + fp, tp + fn], benchmark.split.test);
+  close(result.precision, tp + fp ? tp / (tp + fp) : 0);
+  close(result.recall, tp / (tp + fn));
+  close(result.accuracy, (tp + tn) / (tp + fp + fn + tn));
+  close(result.f1, 2 * tp / (2 * tp + fp + fn));
+}
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 15);
+assert.equal(notebookNames.length, 16);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
@@ -996,6 +1081,7 @@ assert.ok(notebookNames.includes('12-cross-validation.ipynb'));
 assert.ok(notebookNames.includes('13-k-means.ipynb'));
 assert.ok(notebookNames.includes('14-pca.ipynb'));
 assert.ok(notebookNames.includes('15-email-text-features.ipynb'));
+assert.ok(notebookNames.includes('16-naive-bayes-spam.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -1003,9 +1089,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 48);
+assert.equal(page.match(/class="lab-quiz"/g).length, 52);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 48);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 52);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -1020,6 +1106,7 @@ assert.ok(page.includes('href="#unit-12"') && page.includes('value="unit-12"'));
 assert.ok(page.includes('href="#unit-13"') && page.includes('value="unit-13"'));
 assert.ok(page.includes('href="#unit-14"') && page.includes('value="unit-14"'));
 assert.ok(page.includes('href="#unit-15"') && page.includes('value="unit-15"'));
+assert.ok(page.includes('href="#unit-16"') && page.includes('value="unit-16"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -1058,10 +1145,15 @@ assert.equal(pcaLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(pcaLesson.includes('href="#unit-13"'));
 assert.ok(pcaLesson.includes('href="#unit-15"'));
 assert.ok(pcaLesson.includes('href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"'));
-const textLesson = page.slice(page.indexOf('<section class="course-page" id="unit-15"'), page.indexOf('<section class="course-page" id="course"'));
+const textLesson = page.slice(page.indexOf('<section class="course-page" id="unit-15"'), page.indexOf('<section class="course-page" id="unit-16"'));
 assert.equal(textLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(textLesson.includes('href="#unit-14"'));
+assert.ok(textLesson.includes('href="#unit-16"'));
 assert.ok(textLesson.includes(`href="${nlp.sourceNotesUrl}"`));
 assert.ok(textLesson.includes('href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html"'));
+const bayesLesson = page.slice(page.indexOf('<section class="course-page" id="unit-16"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(bayesLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(bayesLesson.includes('href="#unit-15"'));
+assert.ok(bayesLesson.includes('https://scikit-learn.org/stable/modules/naive_bayes.html#multinomial-naive-bayes'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, Naive Bayes, notebooks, quizzes, and course links.');
