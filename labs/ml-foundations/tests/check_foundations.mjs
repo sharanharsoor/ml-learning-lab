@@ -26,6 +26,7 @@ const ensemble = embedded('foundations-unit-9-data');
 const boosting = embedded('foundations-unit-10-data');
 const xgboost = embedded('foundations-unit-11-data');
 const crossValidation = embedded('foundations-unit-12-data');
+const clustering = embedded('foundations-unit-13-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -37,6 +38,7 @@ assert.deepEqual(ensemble, fixture('unit-9.json'));
 assert.deepEqual(boosting, fixture('unit-10.json'));
 assert.deepEqual(xgboost, fixture('unit-11.json'));
 assert.deepEqual(crossValidation, fixture('unit-12.json'));
+assert.deepEqual(clustering, fixture('unit-13.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -724,13 +726,125 @@ assert.equal(depthCandidates[1].folds[1].examples.E196.toFixed(6), '0.565421');
 assert.ok(depthCandidates[1].meanLogLoss < depthCandidates[0].meanLogLoss);
 assert.ok(depthCandidates[1].meanLogLoss < depthCandidates[2].meanLogLoss);
 
+assert.equal(clustering.source_sha256, tree.source_sha256);
+assert.deepEqual(clustering.features, crossValidation.features);
+assert.deepEqual(clustering.fitRowIds, [...developmentById.keys()]);
+assert.equal(clustering.fitRowIds.length, 3665);
+assert.ok(clustering.fitRowIds.every(id => !benchmarkIds.has(id)));
+assert.equal(clustering.focalId, 'E196');
+assert.equal(clustering.outlierId, 'E1754');
+assert.equal(developmentById.get(clustering.outlierId).uppercase, 9989);
+assert.deepEqual(clustering.ks, [2, 3, 4, 5]);
+assert.deepEqual(clustering.modes.map(mode => mode.id), ['raw', 'standardized', 'log-standardized']);
+
+const pointFor = id => clustering.features.map(feature => developmentById.get(id)[feature]);
+const pointAverage = points => [0, 1].map(axis => sum(points.map(point => point[axis])) / points.length);
+const squaredDistance = (point, center) => (point[0] - center[0]) ** 2 + (point[1] - center[1]) ** 2;
+const nearestCenter = distances => distances.indexOf(Math.min(...distances));
+const { demo } = clustering;
+assert.equal(demo.mode, 'raw');
+assert.equal(demo.rowIds.length, 8);
+assert.equal(new Set(demo.rowIds).size, demo.rowIds.length);
+assert.ok(demo.rowIds.every(id => developmentById.has(id)));
+assert.deepEqual(demo.initialCenters, demo.seedIds.map(pointFor));
+const demoPoints = demo.rowIds.map(pointFor);
+const demoFocalIndex = demo.rowIds.indexOf(clustering.focalId);
+assert.ok(demoFocalIndex >= 0);
+assert.deepEqual(demo.initialCenters.map(center => squaredDistance(demoPoints[demoFocalIndex], center).toFixed(6)),
+  ['49.008836', '1.256036']);
+assert.deepEqual(demo.frames.map(frame => frame.assignments[demoFocalIndex]), [1, 0, 0, 0]);
+let previousCenters = demo.initialCenters;
+let previousAssignments = Array(demoPoints.length).fill(-1);
+let previousInertia = Infinity;
+for (const [index, frame] of demo.frames.entries()) {
+  assert.equal(frame.iteration, index + 1);
+  assert.deepEqual(frame.centers, previousCenters);
+  const distances = demoPoints.map(point => frame.centers.map(center => squaredDistance(point, center)));
+  const assignments = distances.map(nearestCenter);
+  const updated = frame.centers.map((_, group) => pointAverage(demoPoints.filter((_, i) => assignments[i] === group)));
+  assert.deepEqual(frame.assignments, assignments);
+  close(frame.inertia, sum(distances.map(distance => Math.min(...distance))));
+  close(frame.updatedInertia, sum(demoPoints.map((point, i) => squaredDistance(point, updated[assignments[i]]))));
+  frame.updatedCenters.forEach((center, group) => center.forEach((value, axis) => close(value, updated[group][axis])));
+  assert.equal(frame.changed, assignments.filter((group, i) => group !== previousAssignments[i]).length);
+  assert.ok(frame.inertia <= previousInertia + 1e-8 && frame.updatedInertia <= frame.inertia + 1e-8);
+  assert.equal(frame.converged, index === demo.frames.length - 1);
+  previousCenters = frame.updatedCenters;
+  previousAssignments = frame.assignments;
+  previousInertia = frame.updatedInertia;
+}
+assert.deepEqual(demo.frames.at(-1).updatedCenters, demo.frames.at(-1).centers);
+
+const fitFocalIndex = clustering.fitRowIds.indexOf(clustering.focalId);
+const fitOutlierIndex = clustering.fitRowIds.indexOf(clustering.outlierId);
+const rawPoints = clustering.fitRowIds.map(pointFor);
+for (const mode of clustering.modes) {
+  const { log1p, mean, scale } = mode.transform;
+  assert.equal(log1p, mode.id === 'log-standardized');
+  const transformed = rawPoints.map(point => point.map(value => log1p ? Math.log1p(value) : value));
+  if (mode.id === 'raw') {
+    assert.deepEqual(mean, [0, 0]);
+    assert.deepEqual(scale, [1, 1]);
+  } else {
+    pointAverage(transformed).forEach((value, axis) => close(mean[axis], value));
+    scale.forEach((value, axis) => {
+      const variance = sum(transformed.map(point => (point[axis] - mean[axis]) ** 2)) / transformed.length;
+      close(value, Math.sqrt(variance));
+    });
+  }
+  const points = transformed.map(point => point.map((value, axis) => (value - mean[axis]) / scale[axis]));
+  clustering.features.forEach((feature, axis) => {
+    const [lower, upper] = mode.bounds.overview[feature];
+    assert.ok(points.every(point => lower <= point[axis] && point[axis] <= upper));
+    const [zoomLower, zoomUpper] = mode.bounds.zoom[feature];
+    assert.ok(zoomLower <= points[fitFocalIndex][axis] && points[fitFocalIndex][axis] <= zoomUpper);
+  });
+  assert.deepEqual(mode.fits.map(fit => fit.k), clustering.ks);
+  let greaterInertia = Infinity;
+  for (const { k, centers, assignments, groups, inertia, silhouette, focalSilhouette } of mode.fits) {
+    assert.equal(centers.length, k);
+    const distances = points.map(point => centers.map(center => squaredDistance(point, center)));
+    assert.deepEqual(assignments, distances.map(nearestCenter));
+    close(sum(distances.map(distance => Math.min(...distance))) / inertia, 1);
+    assert.ok(inertia < greaterInertia);
+    assert.ok(silhouette >= -1 && silhouette <= 1);
+    greaterInertia = inertia;
+
+    const groupMeans = centers.map((_, group) => {
+      const members = assignments.flatMap((assignment, i) => assignment === group ? [i] : []);
+      const spam = sum(members.map(i => developmentById.get(clustering.fitRowIds[i]).y));
+      assert.deepEqual(groups[group], { id: group, size: members.length, spam, legitimate: members.length - spam });
+      const peers = members.filter(i => i !== fitFocalIndex);
+      return sum(peers.map(i => Math.sqrt(squaredDistance(points[i], points[fitFocalIndex])))) / peers.length;
+    });
+    const focalGroup = assignments[fitFocalIndex];
+    const neighbor = nearestCenter(groupMeans.map((distance, group) => group === focalGroup ? Infinity : distance));
+    assert.equal(focalSilhouette.neighborId, neighbor);
+    close(focalSilhouette.a, groupMeans[focalGroup]);
+    close(focalSilhouette.b, groupMeans[neighbor]);
+    close(focalSilhouette.score, (focalSilhouette.b - focalSilhouette.a) / Math.max(focalSilhouette.a, focalSilhouette.b));
+  }
+}
+
+const [rawClusters, standardizedClusters, logClusters] = clustering.modes.map(mode => mode.fits[0]);
+for (const fit of [rawClusters, standardizedClusters]) {
+  assert.equal(fit.groups[fit.assignments[fitOutlierIndex]].size, 1);
+  assert.equal(fit.groups[fit.assignments[fitFocalIndex]].size, 3664);
+  assert.ok(fit.silhouette > 0.98);
+}
+assert.deepEqual(logClusters.groups.map(({ size, spam, legitimate }) => [size, spam, legitimate]),
+  [[2680, 601, 2079], [985, 860, 125]]);
+assert.equal(logClusters.assignments[fitFocalIndex], 0);
+assert.equal(logClusters.focalSilhouette.score.toFixed(5), '0.49590');
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 12);
+assert.equal(notebookNames.length, 13);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
 assert.ok(notebookNames.includes('12-cross-validation.ipynb'));
+assert.ok(notebookNames.includes('13-k-means.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -738,9 +852,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 36);
+assert.equal(page.match(/class="lab-quiz"/g).length, 40);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 36);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 40);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -752,6 +866,7 @@ assert.ok(page.includes('href="#unit-9"') && page.includes('value="unit-9"'));
 assert.ok(page.includes('href="#unit-10"') && page.includes('value="unit-10"'));
 assert.ok(page.includes('href="#unit-11"') && page.includes('value="unit-11"'));
 assert.ok(page.includes('href="#unit-12"') && page.includes('value="unit-12"'));
+assert.ok(page.includes('href="#unit-13"') && page.includes('value="unit-13"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -774,10 +889,15 @@ assert.equal(xgboostLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(xgboostLesson.includes('href="#unit-10"'));
 assert.ok(xgboostLesson.includes('href="#unit-12"'));
 assert.ok(xgboostLesson.includes('href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure"'));
-const cvLesson = page.slice(page.indexOf('<section class="course-page" id="unit-12"'), page.indexOf('<section class="course-page" id="course"'));
+const cvLesson = page.slice(page.indexOf('<section class="course-page" id="unit-12"'), page.indexOf('<section class="course-page" id="unit-13"'));
 assert.equal(cvLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(cvLesson.includes('href="#unit-11"'));
+assert.ok(cvLesson.includes('href="#unit-13"'));
 assert.ok(cvLesson.includes('href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"'));
 assert.ok(cvLesson.includes('Earlier units already showed results on these 936 emails.'));
+const clusteringLesson = page.slice(page.indexOf('<section class="course-page" id="unit-13"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(clusteringLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(clusteringLesson.includes('href="#unit-12"'));
+assert.ok(clusteringLesson.includes('href="https://scikit-learn.org/stable/modules/clustering.html#k-means"'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, notebooks, quizzes, and course links.');

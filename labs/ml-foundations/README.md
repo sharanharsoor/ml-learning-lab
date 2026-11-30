@@ -14,6 +14,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 10. **Gradient boosting.** Fit successive correction trees to the same spam training rows, follow each log-odds update, and lock a round count before comparing with Unit 9 on the held-out fold.
 11. **XGBoost.** Change the regularization of a leaf and a split, inspect two fitted sequences, and compare the locked boosters on the same held-out fold.
 12. **Cross-validation and model tuning.** Rotate five stratified folds, tune settings for six classifiers using mean log loss, and refit the selected models before opening the reused course benchmark.
+13. **K-means clustering.** Find groups in the same development emails with the labels hidden, then reveal the labels to interpret the groups found by distance.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
@@ -24,6 +25,8 @@ The preparation scripts derive the bike fixtures from `hour.csv` inside the sour
 Units 8 to 11 reuse the same Spambase rows, features, and folds. Regenerate the gradient boosting fixture from the saved Unit 8 and Unit 9 fixtures with `python3 labs/ml-foundations/scripts/prepare_unit_10.py`. The Unit 11 fixture uses the same rows and actual XGBoost fits. Its notebook and preparation script identify the XGBoost version used to generate it.
 
 Unit 12 joins the original training and validation folds into a development pool for cross-validation. It keeps the original test rows as the reused course benchmark. The Unit 12 preparation script and notebook specify the scikit-learn and XGBoost versions used for the fresh fits.
+
+Unit 13 clusters the same development emails with three feature representations. The preparation script and notebook specify the scikit-learn version and initialization used for the fitted cluster comparisons.
 
 Build and check from the repository root.
 

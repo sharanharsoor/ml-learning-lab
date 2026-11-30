@@ -1,0 +1,220 @@
+<h2 id="unit-13-title">What groups can we find with the labels hidden?</h2>
+<p class="lede">In Unit 12, the models learned from known Spam and Legitimate labels. Keep the same emails and two measurements. This time, use the measurements alone to find groups of similar emails. That is the unsupervised task called clustering.</p>
+
+<section class="panel" aria-labelledby="u13-step-title">
+  <h3 id="u13-step-title" data-lesson-jump="Step through K-means">Assign emails, then move the centers</h3>
+  <p>Start with eight real emails so we can see each calculation. Each point has an exclamation-mark percentage and a longest uppercase run. We choose <strong>two centers</strong> from those points and begin with each email unassigned.</p>
+  <div class="actions u13-actions">
+    <button type="button" class="button primary" id="u13-assign">Assign emails</button>
+    <button type="button" class="button" id="u13-move" disabled>Move centers</button>
+    <button type="button" class="button" id="u13-reset">Reset</button>
+  </div>
+  <p id="u13-step-status" class="u13-callout" aria-live="polite"></p>
+  <div class="u13-step-layout">
+    <figure class="u13-chart u13-step-chart">
+      <figcaption>Eight Spambase emails and two moving centers</figcaption>
+      <canvas id="u13-step-plot" role="img" width="620" height="340" aria-label="K-means assignments and center updates for eight Spambase emails" aria-describedby="u13-step-status">The email, distance, and center calculations are available in the tables.</canvas>
+      <ul class="u13-legend" aria-label="Diagram symbols">
+        <li class="u13-unassigned-key">Unassigned email</li><li class="u13-group-key">Color shows assigned group</li><li class="u13-center-key">Center</li>
+      </ul>
+    </figure>
+    <div class="u13-card u13-work-card">
+      <h4>Follow E196</h4>
+      <p>E196 is at (0.294, 11). The chart scales each axis for readability. Calculate distances from the numeric coordinates.</p>
+      <p class="formula">Squared distance = (email’s x − center’s x)² + (email’s y − center’s y)²</p>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable E196 distance calculations">
+        <table class="u13-distance-table">
+          <caption>Distances from E196 to the current centers</caption>
+          <thead><tr><th scope="col">Center</th><th scope="col">Calculation</th><th scope="col">Squared distance</th></tr></thead>
+          <tbody id="u13-distance-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="u13-step-layout">
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable teaching sample and assignments">
+      <table class="u13-sample-table">
+        <caption>The same eight emails through each step</caption>
+        <thead><tr><th scope="col">Email</th><th scope="col">Exclamation marks (%)</th><th scope="col">Uppercase run</th><th scope="col">Assigned group</th></tr></thead>
+        <tbody id="u13-step-rows"></tbody>
+      </table>
+    </div>
+    <div class="u13-card u13-work-card">
+      <h4>Calculate one new center</h4>
+      <p>Average the first coordinates of the emails in a group to get its new x coordinate. Average their second coordinates to get its new y coordinate.</p>
+      <p id="u13-mean-x" class="u13-worked"></p>
+      <p id="u13-mean-y" class="u13-worked"></p>
+      <p class="small">After a center moves, the nearest center for an email can change. Press <strong>Assign emails</strong> again to use the updated positions.</p>
+    </div>
+  </div>
+  <details><summary>Why alternate between these steps?</summary>
+    <p>Assignment sends each point to the nearest current center. Updating the centers puts each one at the mean of the points assigned to it, which minimizes the sum of squared distances within that group. Repeat until the assignments and centers settle. Different starting centers can lead to different results. <a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">Scikit-learn’s K-means guide</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u13-assignment-quiz">
+  <h3 id="u13-assignment-quiz" data-lesson-jump="Quiz 37 · Assign to a center">Which center receives an email?</h3>
+  <p>An email’s squared distances to centers A and B are 4 and 9. Which center receives it in the assignment step?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Center A.</li><li>Center B.</li><li>Both centers.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Center A.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The assignment step picks the nearest center. Squaring preserves the order of distances, so 4 is closer than 9.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u13-full-title">
+  <h3 id="u13-full-title" data-lesson-jump="Explore scale and number of centers">Cluster all 3,665 development emails</h3>
+  <p>The full fit uses the development emails from Unit 12. Every point has the same two features as the teaching sample. Choose how to measure distance, then change <var>k</var>, the number of centers. The colors identify the fitted groups.</p>
+  <div class="u13-field-grid">
+    <label for="u13-scale">Feature scale
+      <select id="u13-scale"><option value="raw">Raw values</option><option value="standardized">Standardized</option><option value="log-standardized">Log transform and standardize</option></select>
+    </label>
+    <label for="u13-k">Number of centers <output id="u13-k-value" for="u13-k">2</output>
+      <input type="range" id="u13-k" min="2" max="5" step="1" value="2">
+    </label>
+    <label for="u13-extent">Chart extent
+      <select id="u13-extent"><option value="overview">Overview</option><option value="zoom">Zoom into the dense region</option></select>
+    </label>
+    <label for="u13-email">Inspect email
+      <select id="u13-email"><option value="E196">E196 · worked example</option><option value="E1754">E1754 · longest uppercase run</option></select>
+    </label>
+  </div>
+  <div class="u13-full-layout">
+    <figure class="u13-chart u13-full-chart">
+      <figcaption>Cluster assignments at the selected scale and k</figcaption>
+      <canvas id="u13-full-plot" role="img" width="800" height="440" aria-label="Scatterplot of cluster assignments for the development emails" aria-describedby="u13-full-status u13-email-detail">Use the inspect email menu and the cluster centers table for the plotted values.</canvas>
+      <ul class="u13-legend" aria-label="Scatterplot symbols">
+        <li class="u13-group-key">Color shows group</li><li class="u13-center-key">Hollow diamond shows center</li>
+      </ul>
+      <ul id="u13-label-legend" class="u13-legend" aria-label="Label symbols" hidden>
+        <li class="u13-legit-key">Legitimate</li><li class="u13-spam-key">Spam</li>
+      </ul>
+      <p id="u13-full-status" class="u13-callout" aria-live="polite"></p>
+    </figure>
+    <div class="u13-card u13-work-card">
+      <h4>Inspect a point and its centers</h4>
+      <p class="small">Choose an email in the menu or select a plotted point. The zoom changes the view and keeps all 3,665 emails in the fit.</p>
+      <p id="u13-email-detail" class="u13-worked" aria-live="polite"></p>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable fitted center coordinates">
+        <table class="u13-centers-table">
+          <caption>Fitted centers in the selected coordinates</caption>
+          <thead><tr><th scope="col">Group</th><th scope="col">Emails</th><th scope="col">Center x</th><th scope="col">Center y</th></tr></thead>
+          <tbody id="u13-centers"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p>At k = 2 in raw coordinates, E1754’s <strong>9,989-character uppercase run</strong> is large enough to form a cluster by itself. The two-cluster standardized fit also isolates it. A log transform compresses large values before standardization and keeps every email in the analysis.</p>
+  <details><summary>Work through the coordinate change</summary>
+    <p>Raw coordinates use the numeric percentage and character count as recorded. In standardized coordinates, <span class="formula">z = (value − feature mean) ÷ feature standard deviation</span>. A difference of one unit means one standard deviation on either axis.</p>
+    <p>For <strong>Log transform and standardize</strong>, first apply <span class="formula">ln(1 + value)</span> to each feature, then standardize its transformed values. The formula maps zero to zero and compresses the long right tail. We calculate the feature means and standard deviations from the development emails.</p>
+    <p id="u13-transform-detail" class="u13-worked" aria-live="polite"></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u13-scaling-quiz">
+  <h3 id="u13-scaling-quiz" data-lesson-jump="Quiz 38 · Compare feature scales">What does standardization change?</h3>
+  <p>Why can standardizing the two features change which center looks closest?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It reveals the true Spam labels.</li><li>It puts each feature on a scale measured in its own standard deviations.</li><li>It moves every email to the origin.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. It puts each feature on a scale measured in its own standard deviations.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The distances use standardized coordinates. A difference of one unit now means one standard deviation for either feature.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u13-metrics-title">
+  <h3 id="u13-metrics-title" data-lesson-jump="Compare k using cluster metrics">Compare the fits using the measurements</h3>
+  <p>Fix the feature scale, then compare the candidate cluster counts. Changing the scale changes the distances and the units of inertia. Each candidate uses the same fixed random seed and ten starting runs. The fitted result keeps the starting run that achieved the lowest inertia.</p>
+  <div class="u13-metric-grid">
+    <div class="u13-card">
+      <h4>Inertia</h4>
+      <p>For every email, square its distance to its assigned center. Add those values to get inertia. More centers can reduce this total.</p>
+      <p id="u13-inertia" class="u13-worked" aria-live="polite"></p>
+    </div>
+    <div class="u13-card">
+      <h4>Silhouette</h4>
+      <p>For each email, compare its average distance to the other points in its group with its average distance to the closest other group. Average those per-email scores.</p>
+      <p id="u13-silhouette" class="u13-worked" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable cluster metrics for k from 2 to 5">
+    <table class="u13-metric-table">
+      <caption>Candidate fits at the current feature scale</caption>
+      <thead><tr><th scope="col">Centers (k)</th><th scope="col">Inertia</th><th scope="col">Mean silhouette</th></tr></thead>
+      <tbody id="u13-metric-rows"></tbody>
+    </table>
+  </div>
+  <p><a href="#u13-full-title">Change k or the feature scale in the plot</a> to compare the assignments behind these metrics.</p>
+  <details><summary>Calculate one silhouette score</summary>
+    <p>Let <var>a</var> be the mean Euclidean distance to the other emails in a point’s own group. Let <var>b</var> be the smallest of its mean distances to other groups. The point’s score is <span class="formula">(b − a) ÷ max(a, b)</span>. It ranges from −1 to 1 for points in multi-point groups. A point in a group by itself gets 0.</p>
+    <p id="u13-silhouette-detail" class="u13-worked" aria-live="polite"></p>
+    <p>A score near 1 means the point is much closer to its group. A score near 0 means the groups are similarly close. Negative scores indicate that another group is closer on average. Here the raw two-cluster fit scores about 0.992 even though one group contains just E1754. Read the scores alongside group sizes and the scatterplot. <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html">Scikit-learn’s silhouette example</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u13-inertia-quiz">
+  <h3 id="u13-inertia-quiz" data-lesson-jump="Quiz 39 · Read inertia">What does a lower inertia show?</h3>
+  <p>On the same transformed data, a fit with five centers has lower inertia than a fit with two. What does that show?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The five-center fit better matches the Spam labels.</li><li>Five is the true number of groups.</li><li>The five-center fit has a smaller sum of squared distances to its centers.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. The five-center fit has a smaller sum of squared distances to its centers.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Inertia measures compactness around the centers. Extra centers can reduce it, so compare silhouette and group sizes as well.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u13-label-title">
+  <h3 id="u13-label-title" data-lesson-jump="Lock the fit and reveal the labels">Lock a fit, then reveal the original labels</h3>
+  <p>Choose a feature scale and cluster count using the plot, group sizes, and metrics. Lock that choice before revealing the original labels. Use the labels to describe the groups that this fit found.</p>
+  <div class="actions u13-actions">
+    <button id="u13-lock" class="button" type="button">Lock the selected fit</button>
+    <button id="u13-reveal" class="button primary" type="button" aria-controls="u13-labels u13-label-legend" aria-expanded="false" disabled>Reveal labels</button>
+    <button id="u13-unlock" class="button" type="button" hidden>Hide labels and change the fit</button>
+  </div>
+  <p id="u13-reveal-status" class="u13-callout" role="status">Labels are hidden. Lock the current fit to enable the reveal.</p>
+  <div id="u13-labels" class="u13-labels" hidden>
+    <p>In the scatterplot, group colors still show assignments. Triangles mark Spam and circles mark Legitimate. Each row of the table counts the original labels within one group.</p>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable group composition after revealing labels">
+      <table class="u13-label-table">
+        <caption>Original Spam and Legitimate labels within the locked groups</caption>
+        <thead><tr><th scope="col">Group</th><th scope="col">Spam</th><th scope="col">Legitimate</th><th scope="col">Total</th><th scope="col">Spam fraction</th></tr></thead>
+        <tbody id="u13-label-rows"></tbody>
+      </table>
+    </div>
+    <p id="u13-label-detail" class="u13-callout" aria-live="polite"></p>
+    <p><a href="#u13-full-title">Return to the plot</a> to see both the assigned groups and the original labels.</p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u13-label-quiz">
+  <h3 id="u13-label-quiz" data-lesson-jump="Quiz 40 · Interpret a group">What does the label reveal tell us?</h3>
+  <p>A cluster contains 860 Spam emails out of 985. What does that tell us?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>About 87% of the emails in that cluster are Spam.</li><li>Each email in the cluster is Spam.</li><li>The algorithm used the Spam labels to fit this cluster.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. About 87% of the emails in that cluster are Spam.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The label reveal describes who landed in this group. K-means formed the group using the two measurements.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u13-review-title">
+  <h3 id="u13-review-title" data-lesson-jump="Reproduce the K-means experiment">Reproduce the K-means experiment in Colab</h3>
+  <p>The notebook works through the eight-email assignment and update steps, refits on the full development set, and compares the cluster counts before looking at the labels. <a href="https://doi.org/10.24432/C53G6X">UCI Spambase dataset</a></p>
+  <div class="actions"><a class="button" href="#unit-12">Review Unit 12</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-13-data">{{UNIT_13_DATA}}</script>
