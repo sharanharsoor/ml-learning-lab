@@ -1,0 +1,251 @@
+<h2 id="unit-17-title">How word order changes a spam prediction</h2>
+<p class="lede">Unit 16’s model counts words such as <code>this</code> and <code>important</code>. Try moving the same words around, add pairs of neighboring words as features, then test whether those extra clues help on the same SpamAssassin emails.</p>
+
+<section class="panel" aria-labelledby="u17-pairs-title">
+  <h3 id="u17-pairs-title" data-lesson-jump="Slide the word-pair window">Same words, different neighbors</h3>
+  <p>Compare two practice lines, “This is important” and “Is this important.” A <strong>unigram</strong> is one token. Each line has one copy of each unigram. A <strong>bigram</strong> is two consecutive tokens in their original order. Change the order and you change the pairs.</p>
+  <div class="u17-actions" role="group" aria-label="Choose a text example">
+    <button id="u17-example-original" type="button" class="button" aria-pressed="true">Original phrase</button>
+    <button id="u17-example-reordered" type="button" class="button" aria-pressed="false">Reordered phrase</button>
+    <button id="u17-example-m05" type="button" class="button" aria-pressed="false">M05 email excerpt</button>
+  </div>
+  <div class="u17-pair-window">
+    <div class="u17-window-heading">
+      <blockquote><p id="u17-excerpt"></p></blockquote>
+      <button id="u17-swap-words" type="button" class="button">Swap the first two words</button>
+    </div>
+    <div id="u17-tokens" class="u17-tokens" role="group" aria-label="Tokens in reading order"></div>
+    <div class="u17-pair-controls">
+      <button id="u17-pair-previous" type="button" class="button">Previous pair</button>
+      <p id="u17-pair" class="u17-pair"></p>
+      <button id="u17-pair-next" type="button" class="button">Next pair</button>
+    </div>
+    <div id="u17-pairs" class="u17-actions u17-pair-actions" role="group" aria-label="Jump to a neighboring pair"></div>
+    <p id="u17-pair-status" class="u17-callout" aria-live="polite"></p>
+  </div>
+  <div class="u17-grid u17-pair-examples" aria-label="Bigram lists for the two practice lines">
+    <div class="u17-card">
+      <h4>This is important</h4>
+      <p><code>this is</code> → <code>is important</code></p>
+    </div>
+    <div class="u17-card">
+      <h4>Is this important</h4>
+      <p><code>is this</code> → <code>this important</code></p>
+    </div>
+  </div>
+  <details><summary>Why do the pairs overlap?</summary>
+    <p>Start at the first token, take two tokens, then move one place to the right. Three tokens produce two pairs, and M05’s seven tokens produce six. Adjacent means neighbors in the tokenizer output. The tokenizer lowercases the text, treats punctuation as a boundary between tokens, and drops single-character tokens. For example, “What’s” supplies <code>what</code> and drops the lone <code>s</code>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html">Scikit-learn’s token pattern and n-gram ranges</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u17-order-quiz">
+  <h3 id="u17-order-quiz" data-lesson-jump="Quiz 53 · Compare word counts">Compare word counts</h3>
+  <p>Why do “This is important” and “Is this important” get the same unigram score?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Their unigram counts match.</li><li>Their bigrams match.</li><li>Their recorded labels match.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Their unigram counts match.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Each contains one copy of <code>this</code>, <code>is</code>, and <code>important</code>. The unigram model receives the same feature vector for both.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u17-fit-title">
+  <h3 id="u17-fit-title" data-lesson-jump="Change the vocabulary">Change the vocabulary and look at the model’s input</h3>
+  <p>Fit each model on the same four redacted SpamAssassin excerpts as Unit 16. M01 and M03 are Spam. M02 and M04 are Legitimate. Each class starts with a prior of 2 ÷ 4 = 50%. The practice lines and M05 stay out of training. <a href="#unit-15">See the teaching excerpts in Unit 15</a></p>
+  <div class="u17-grid u17-settings">
+    <label for="u17-feature-set">Feature set
+      <select id="u17-feature-set">
+        <option value="unigrams">Unigrams · (1, 1)</option>
+        <option value="mixed">Unigrams and bigrams · (1, 2)</option>
+        <option value="bigrams">Bigrams · (2, 2)</option>
+      </select>
+    </label>
+    <label for="u17-weight">Feature weight
+      <select id="u17-weight">
+        <option value="counts">Raw counts</option>
+        <option value="tfidf">L2-normalized TF-IDF</option>
+      </select>
+    </label>
+  </div>
+  <p>In <code>ngram_range</code>, the two numbers are the shortest and longest feature lengths. Each setting fits its own vocabulary. Raw counts count occurrences. TF-IDF applies the training IDF weights and scales each nonzero row to unit length. Naive Bayes fits separately for each representation, using counts or fractional TF-IDF weights with the same smoothing rule. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html">Scikit-learn’s TF-IDF formula</a></p>
+  <p id="u17-fit-summary" class="u17-callout" aria-live="polite"></p>
+  <div class="table-wrap u17-feature-table" tabindex="0" aria-label="Scrollable extracted features for the selected text">
+    <table>
+      <caption>Read the model’s input for the selected text</caption>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Count</th><th scope="col">Model input</th><th scope="col">Training status</th></tr></thead>
+      <tbody id="u17-feature-rows"></tbody>
+    </table>
+  </div>
+  <h4>Compare both practice lines with these settings</h4>
+  <div id="u17-swap-comparison" class="u17-grid u17-swap-results" aria-live="polite"></div>
+  <details><summary>Which pairs can the model recognize?</summary>
+    <p>The vocabulary holds the features found in the four training excerpts for the chosen range. The mixed fit has 27 unigram columns and 31 bigram columns, for 58 columns in total. The pair <code>this is</code> occurs in M02. The pair <code>is important</code> is unseen in training, so it gets no column. The two words can still contribute separately in a fit that includes unigrams.</p>
+    <p>Overlapping pairs and single words can share evidence. For example, <code>this</code> contributes on its own and can also occur inside <code>this is</code>. This makes the conditional independence assumption approximate. Check the results on held-out emails. <a href="https://scikit-learn.org/stable/modules/naive_bayes.html#multinomial-naive-bayes">Scikit-learn’s Multinomial Naive Bayes guide</a></p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u17-smoothing-title">
+  <h3 id="u17-smoothing-title" data-lesson-jump="Work a bigram’s likelihood">Work out what one learned pair contributes</h3>
+  <p>Use the mixed vocabulary with raw counts. The training excerpts contain <code>this is</code> once in Legitimate and zero times in Spam. Laplace smoothing adds one count for each vocabulary column within each class, so a feature that was seen during training still has a usable likelihood in both classes.</p>
+  <p class="u17-training-example"><strong>M02 · Legitimate training excerpt</strong><br>“<mark>This is</mark> the debug log of the pick happening ..”</p>
+  <p class="formula">Smoothed likelihood = (feature total in class + 1) ÷ (total feature mass in class + vocabulary size)</p>
+  <p>The feature total counts occurrences of one feature in the class. The class total counts those of every feature, including repeats. The vocabulary size counts each distinct feature once across all training excerpts.</p>
+  <div class="u17-grid">
+    <article class="u17-card u17-legitimate">
+      <h4><code>this is</code> given Legitimate</h4>
+      <p>15 unigram occurrences + 13 bigram occurrences = 28. Add one count per column across the 58 columns to get a denominator of 86.</p>
+      <p class="formula">(1 + 1) ÷ (28 + 58) = 2 ÷ 86 ≈ 0.02326</p>
+    </article>
+    <article class="u17-card u17-spam">
+      <h4><code>this is</code> given Spam</h4>
+      <p>21 unigram occurrences + 19 bigram occurrences = 40. Adding 58 gives a denominator of 98.</p>
+      <p class="formula">(0 + 1) ÷ (40 + 58) = 1 ÷ 98 ≈ 0.01020</p>
+    </article>
+  </div>
+  <p class="u17-callout">The mixed count model sees one copy of <code>this is</code> in the original practice line. Its contribution is <span class="formula">1 × ln((1 ÷ 98) ÷ (2 ÷ 86)) ≈ −0.824</span> in Spam-versus-Legitimate log-odds. The negative sign means this pair favors Legitimate.</p>
+  <details><summary>Why does changing the vocabulary also change a unigram’s likelihood?</summary>
+    <p>A mixed model spreads its class’s likelihood across words and pairs. Adding columns and pair occurrences changes the denominator even when a particular message has no known pairs. In a mixed TF-IDF fit, each row is also normalized using all of its active columns. The comparison uses a fresh fit for each feature set and weighting.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u17-smoothing-quiz">
+  <h3 id="u17-smoothing-quiz" data-lesson-jump="Quiz 54 · Read the likelihoods">Read the likelihoods</h3>
+  <p>Why can <code>this is</code> lower the Spam score?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It makes the Spam prior zero.</li><li>Its smoothed likelihood is higher in Legitimate.</li><li>Every bigram lowers the Spam score.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Its smoothed likelihood is higher in Legitimate.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The pair occurs once in Legitimate and zero times in Spam. Smoothing gives 2/86 and 1/98, so log((1/98)/(2/86)) is negative.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u17-trace-title">
+  <h3 id="u17-trace-title" data-lesson-jump="Follow the prediction">Follow the prediction, feature by feature</h3>
+  <p>The chart follows the selected text and fitted model. Open the worked example to trace the learned pair, or return to the held-out email to compare it with Unit 16.</p>
+  <div class="u17-actions" role="group" aria-label="Choose a prediction to trace">
+    <button id="u17-trace-mixed" type="button" class="button">Trace the original phrase with mixed counts</button>
+    <button id="u17-trace-m05" type="button" class="button">Trace M05</button>
+  </div>
+  <p id="u17-trace-context" class="u17-callout" aria-live="polite"></p>
+  <figure class="u17-figure" aria-labelledby="u17-chart-title">
+    <figcaption id="u17-chart-title">Spam-versus-Legitimate log-odds waterfall</figcaption>
+    <canvas id="u17-waterfall" width="860" height="340" role="img" aria-label="Waterfall starting at the prior and adding the selected text’s feature contributions" aria-describedby="u17-step-status u17-log-scores">The score and feature-by-feature calculations are available below the chart.</canvas>
+    <ul class="u17-chart-key" aria-label="Waterfall legend">
+      <li class="u17-key-start">Prior and total</li><li class="u17-key-down">Toward Legitimate</li><li class="u17-key-up">Toward Spam</li>
+    </ul>
+    <p class="small">Zero log-odds corresponds to a 50% Spam model score. Positive log-odds favor Spam. Negative log-odds favor Legitimate.</p>
+  </figure>
+  <div id="u17-steps" class="u17-actions" role="group" aria-label="Choose a log-odds step"></div>
+  <div class="u17-actions" role="group" aria-label="Play the score breakdown">
+    <button id="u17-next" type="button" class="button primary">Next step</button>
+    <button id="u17-replay" type="button" class="button">Replay</button>
+    <button id="u17-reset" type="button" class="button">Reset</button>
+  </div>
+  <p id="u17-step-status" class="u17-callout" aria-live="polite"></p>
+  <div id="u17-work-table" class="table-wrap u17-work-table" tabindex="0" aria-label="Scrollable likelihood and log-score calculations" hidden>
+    <table>
+      <caption>Worked calculation for the selected step</caption>
+      <thead><tr><th scope="col">Class</th><th scope="col">Term total</th><th scope="col">Class total</th><th scope="col">Smoothed estimate</th><th scope="col">Input weight</th><th scope="col">Log-score term</th></tr></thead>
+      <tbody id="u17-likelihood-rows"></tbody>
+    </table>
+  </div>
+  <p id="u17-input-working" class="u17-worked"></p>
+  <p id="u17-contribution" class="u17-worked"></p>
+  <div class="u17-grid">
+    <article class="u17-card">
+      <h4>Add the evidence to each class prior</h4>
+      <p class="formula">Class log score = ln(prior) + Σ(input weight × ln(smoothed likelihood))</p>
+      <p id="u17-log-scores" class="u17-worked"></p>
+    </article>
+    <article class="u17-card">
+      <h4>Convert the difference to a model score</h4>
+      <p class="formula">Log-odds = Spam log score − Legitimate log score</p>
+      <p class="formula">Spam score = 1 ÷ (1 + exp(−log-odds))</p>
+      <p id="u17-score" class="u17-worked" aria-live="polite"></p>
+    </article>
+  </div>
+  <details><summary>How can M05 end up with just the prior?</summary>
+    <p>M05 contains the known unigrams <code>the</code> and <code>this</code>. All six of its bigrams are outside the teaching vocabulary. With bigrams only, every input weight is zero. Both class log scores are ln(0.50), so the difference is zero and the model score is 1 ÷ (1 + exp(0)) = 50%.</p>
+    <p>With raw counts, M05 scores <strong>53.45% with unigrams</strong>, <strong>53.60% with unigrams and bigrams</strong>, and <strong>50% with bigrams alone</strong>. The mixed fit still uses <code>the</code> and <code>this</code>. Its denominators change from 42 to 86 for Legitimate and from 48 to 98 for Spam because the mixed fit counts pairs during training.</p>
+    <p>This lesson uses an inclusive rule, Spam when the model score is at least 50%. So a tied score gets the Spam label here. The 50% comes from the evenly split prior in the teaching data. The score reflects the model’s assumptions and feature weights.</p>
+  </details>
+  <div class="u17-label-check">
+    <p>Select M05 and finish its score to compare the prediction with its recorded label.</p>
+    <button id="u17-reveal-label" type="button" class="button" aria-controls="u17-label-result" aria-expanded="false" disabled>Reveal M05’s label</button>
+    <p id="u17-label-result" class="u17-callout" aria-live="polite" hidden></p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u17-prior-quiz">
+  <h3 id="u17-prior-quiz" data-lesson-jump="Quiz 55 · Handle unseen pairs">Handle unseen pairs</h3>
+  <p>In bigrams-only mode, what does the model use to score M05?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The two known unigrams.</li><li>The unseen pair with the highest count.</li><li>The class prior.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. The class prior.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>All six pairs are outside the teaching vocabulary. With a zero feature vector, only the prior contributes, giving a 50% Spam score.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u17-test-title">
+  <h3 id="u17-test-title" data-lesson-jump="Test which features help">Do bigrams catch more Spam on the same test set?</h3>
+  <p>Use the same 683 SpamAssassin test emails as Unit 16. Every pipeline uses the same training split, learns its vocabulary from training, and predicts Spam at a score of at least 50%. TF-IDF pipelines learn their IDF weights from training as well. All six fits use α = 1. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+  <p id="u17-set-summary" class="u17-callout"></p>
+  <label for="u17-benchmark-weight" class="u17-benchmark-control">Weights for this comparison
+    <select id="u17-benchmark-weight">
+      <option value="counts">Raw counts</option>
+      <option value="tfidf">L2-normalized TF-IDF</option>
+    </select>
+  </label>
+  <figure class="u17-figure" aria-labelledby="u17-benchmark-title">
+    <figcaption id="u17-benchmark-title">How many of the 65 test Spam emails did each model catch?</figcaption>
+    <div id="u17-benchmark-bars" class="u17-benchmarks" aria-live="polite"></div>
+  </figure>
+  <div class="table-wrap u17-metrics" tabindex="0" aria-label="Scrollable paired test metrics">
+    <table>
+      <caption>Test metrics at the 50% Spam cutoff</caption>
+      <thead><tr><th scope="col">Feature set</th><th scope="col">Training columns</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Spam precision</th><th scope="col">Spam recall</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody id="u17-metric-rows"></tbody>
+    </table>
+  </div>
+  <p id="u17-benchmark-working" class="u17-worked" aria-live="polite"></p>
+  <details><summary>Where do the precision and recall numbers come from?</summary>
+    <p>A true positive (TP) is a Spam email caught by the model. A false positive (FP) is a Legitimate email sent to Spam. A false negative (FN) is Spam left in the inbox. A true negative (TN) is a Legitimate email kept in the inbox.</p>
+    <p class="formula">Spam precision = TP ÷ (TP + FP) · Spam recall = TP ÷ (TP + FN) · Accuracy = (TP + TN) ÷ total</p>
+    <p>For the mixed count fit, recall is 55 ÷ 65 ≈ 84.62% and precision is 55 ÷ (55 + 0) = 100%. When a fit flags zero emails as Spam, precision is undefined because TP + FP is zero.</p>
+  </details>
+  <details><summary>When might bigrams still help?</summary>
+    <p>Pairs can capture local patterns such as “account suspended” that one word alone cannot express. Expanding the vocabulary creates more columns, many with few examples, and changes the fitted likelihoods. At the same cutoff this can help some predictions and hurt others. These results describe this split and these settings. Choose vocabulary and model settings on validation data before reporting final test results.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u17-test-quiz">
+  <h3 id="u17-test-quiz" data-lesson-jump="Quiz 56 · Interpret the comparison">Interpret the comparison</h3>
+  <p>What can we conclude from 57 versus 55 spam detections?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Adding bigrams caught fewer spam emails on this split at the displayed settings.</li><li>Adding bigrams always hurts spam detection.</li><li>The model with fewer detections had more false positives.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Adding bigrams caught fewer spam emails on this split at the displayed settings.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The two count models used the same 683 emails and a 50% cutoff. Both had zero false positives. This comparison describes these settings on this benchmark.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u17-review-title">
+  <h3 id="u17-review-title" data-lesson-jump="Reproduce the comparison in Colab">Reproduce the comparison in Colab</h3>
+  <p>Extract adjacent pairs from the practice lines and M05, fit the six pipelines, and check how feature coverage changes the prediction. In the larger experiment, compare the pipelines on the same unseen emails.</p>
+  <div class="actions"><a class="button" href="#unit-16">Review Unit 16 · Naive Bayes</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-17-data">{{UNIT_17_DATA}}</script>

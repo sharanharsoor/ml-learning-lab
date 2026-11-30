@@ -29,6 +29,7 @@ UNITS = {
     14: ("PCA and dimensionality reduction", "14-pca.ipynb"),
     15: ("From email text to model features", "15-email-text-features.ipynb"),
     16: ("Naive Bayes for spam detection", "16-naive-bayes-spam.ipynb"),
+    17: ("How word order changes a spam prediction", "17-bigrams-naive-bayes.ipynb"),
 }
 COLAB = ("https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
          "blob/main/labs/ml-foundations/notebooks/")
@@ -109,6 +110,7 @@ def build():
         "UNIT_14_DATA": compact_json(data_file("unit-14.json")),
         "UNIT_15_DATA": compact_json(data_file("unit-15.json")),
         "UNIT_16_DATA": compact_json(data_file("unit-16.json")),
+        "UNIT_17_DATA": compact_json(data_file("unit-17.json")),
         "DOWNLOADS": compact_json(downloads),
         "EXTRA_DATA": '<script id="foundations-unit-4-data" type="application/json">'
                       + compact_json(data_file("unit-4.json")) + "</script>",

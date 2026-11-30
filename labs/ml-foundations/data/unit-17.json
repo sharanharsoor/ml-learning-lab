@@ -1,0 +1,3816 @@
+{
+  "sklearnVersion": "1.6.1",
+  "alpha": 1,
+  "threshold": 0.5,
+  "classOrder": [
+    "Legitimate",
+    "Spam"
+  ],
+  "trainIds": [
+    "M01",
+    "M02",
+    "M03",
+    "M04"
+  ],
+  "probes": [
+    {
+      "id": "original",
+      "text": "This is important.",
+      "kind": "constructed",
+      "actual": null,
+      "tokens": [
+        {
+          "value": "this",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "value": "is",
+          "start": 5,
+          "end": 7
+        },
+        {
+          "value": "important",
+          "start": 8,
+          "end": 17
+        }
+      ],
+      "adjacentPairs": [
+        {
+          "term": "this is",
+          "tokenIndices": [
+            0,
+            1
+          ]
+        },
+        {
+          "term": "is important",
+          "tokenIndices": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reordered",
+      "text": "Is this important?",
+      "kind": "constructed",
+      "actual": null,
+      "tokens": [
+        {
+          "value": "is",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "value": "this",
+          "start": 3,
+          "end": 7
+        },
+        {
+          "value": "important",
+          "start": 8,
+          "end": 17
+        }
+      ],
+      "adjacentPairs": [
+        {
+          "term": "is this",
+          "tokenIndices": [
+            0,
+            1
+          ]
+        },
+        {
+          "term": "this important",
+          "tokenIndices": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "text": "what's the deal with all this latency",
+      "kind": "real-excerpt",
+      "actual": "Legitimate",
+      "tokens": [
+        {
+          "value": "what",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "value": "the",
+          "start": 7,
+          "end": 10
+        },
+        {
+          "value": "deal",
+          "start": 11,
+          "end": 15
+        },
+        {
+          "value": "with",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "value": "all",
+          "start": 21,
+          "end": 24
+        },
+        {
+          "value": "this",
+          "start": 25,
+          "end": 29
+        },
+        {
+          "value": "latency",
+          "start": 30,
+          "end": 37
+        }
+      ],
+      "adjacentPairs": [
+        {
+          "term": "what the",
+          "tokenIndices": [
+            0,
+            1
+          ]
+        },
+        {
+          "term": "the deal",
+          "tokenIndices": [
+            1,
+            2
+          ]
+        },
+        {
+          "term": "deal with",
+          "tokenIndices": [
+            2,
+            3
+          ]
+        },
+        {
+          "term": "with all",
+          "tokenIndices": [
+            3,
+            4
+          ]
+        },
+        {
+          "term": "all this",
+          "tokenIndices": [
+            4,
+            5
+          ]
+        },
+        {
+          "term": "this latency",
+          "tokenIndices": [
+            5,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "benchmark": {
+    "sources": [
+      {
+        "id": "spam",
+        "url": "https://spamassassin.apache.org/old/publiccorpus/20030228_spam.tar.bz2",
+        "sha256": "c08debc32413804949a866be45ef78195cec2cbafd1da744ed76cdb860589743"
+      },
+      {
+        "id": "easy-ham",
+        "url": "https://spamassassin.apache.org/old/publiccorpus/20030228_easy_ham.tar.bz2",
+        "sha256": "2b7b65904bcfcc31d2b5f51946f2d261370b257402cbbd62930b46ab83367438"
+      }
+    ],
+    "splitSeed": 16,
+    "testFraction": 0.25,
+    "cleaning": {
+      "archiveMessages": 3000,
+      "unusableBodies": 214,
+      "teachingMessages": 5,
+      "teachingCopies": 0,
+      "duplicates": 51,
+      "conflictingLabels": 0,
+      "eligibleMessages": 2730
+    },
+    "split": {
+      "train": [
+        1851,
+        196
+      ],
+      "test": [
+        618,
+        65
+      ]
+    },
+    "splitSha256": "ecf1495391b61361f56e0af241f0900b5cdbb327151df16cc34462fa3f348929"
+  },
+  "settings": [
+    {
+      "id": "unigrams",
+      "label": "Unigrams",
+      "ngramRange": [
+        1,
+        1
+      ],
+      "modes": {
+        "counts": {
+          "vocabularySize": 27,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            15.0,
+            21.0
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 33124,
+          "metrics": {
+            "tp": 57,
+            "fp": 0,
+            "fn": 8,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.8769230769230769,
+            "accuracy": 0.9882869692532943,
+            "f1": 0.9344262295081968
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -10.51986167429016,
+                -10.514990744055565
+              ],
+              "logOdds": 0.004870930234595505,
+              "spamScore": 0.5012177301509984,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.047619047619047616,
+                    0.06249999999999998
+                  ],
+                  "classLogTerms": [
+                    -3.044522437723423,
+                    -2.7725887222397816
+                  ],
+                  "logOdds": 0.2719337154836414
+                },
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.047619047619047616,
+                    0.02083333333333333
+                  ],
+                  "classLogTerms": [
+                    -3.044522437723423,
+                    -3.871201010907891
+                  ],
+                  "logOdds": -0.8266785731844681
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    1.0
+                  ],
+                  "likelihoods": [
+                    0.023809523809523808,
+                    0.041666666666666664
+                  ],
+                  "classLogTerms": [
+                    -3.7376696182833684,
+                    -3.1780538303479458
+                  ],
+                  "logOdds": 0.5596157879354227
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -10.51986167429016,
+                -10.514990744055565
+              ],
+              "logOdds": 0.004870930234595505,
+              "spamScore": 0.5012177301509984,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.047619047619047616,
+                    0.02083333333333333
+                  ],
+                  "classLogTerms": [
+                    -3.044522437723423,
+                    -3.871201010907891
+                  ],
+                  "logOdds": -0.8266785731844681
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.047619047619047616,
+                    0.06249999999999998
+                  ],
+                  "classLogTerms": [
+                    -3.044522437723423,
+                    -2.7725887222397816
+                  ],
+                  "logOdds": 0.2719337154836414
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    1.0
+                  ],
+                  "likelihoods": [
+                    0.023809523809523808,
+                    0.041666666666666664
+                  ],
+                  "classLogTerms": [
+                    -3.7376696182833684,
+                    -3.1780538303479458
+                  ],
+                  "logOdds": 0.5596157879354227
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -6.089044875446847,
+                -5.950642552587728
+              ],
+              "logOdds": 0.13840232285911913,
+              "spamScore": 0.5345454545454547,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "documentFrequency": 4,
+                  "idf": 1.0,
+                  "featureMass": [
+                    3.0,
+                    3.0
+                  ],
+                  "likelihoods": [
+                    0.0952380952380952,
+                    0.08333333333333329
+                  ],
+                  "classLogTerms": [
+                    -2.351375257163478,
+                    -2.484906649788001
+                  ],
+                  "logOdds": -0.13353139262452274
+                },
+                {
+                  "term": "deal",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with",
+                  "tokenIndices": [
+                    [
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all",
+                  "tokenIndices": [
+                    [
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.047619047619047616,
+                    0.06249999999999998
+                  ],
+                  "classLogTerms": [
+                    -3.044522437723423,
+                    -2.7725887222397816
+                  ],
+                  "logOdds": 0.2719337154836414
+                },
+                {
+                  "term": "latency",
+                  "tokenIndices": [
+                    [
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        },
+        "tfidf": {
+          "vocabularySize": 27,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            5.214645613706587,
+            6.061254764396629
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 33124,
+          "metrics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 64,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.015384615384615385,
+            "accuracy": 0.9062957540263543,
+            "f1": 0.030303030303030304
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -6.354677306867991,
+                -6.356957594763434
+              ],
+              "logOdds": -0.0022802878954424344,
+              "spamScore": 0.49942992827315663,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.48693426407352264,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.4894162269764475,
+                    0.2911575839053232,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.2911575839053232,
+                    0.4894162269764475
+                  ],
+                  "likelihoods": [
+                    0.04007983199281153,
+                    0.0450502026493074
+                  ],
+                  "classLogTerms": [
+                    -1.5664100761035213,
+                    -1.5094854070404942
+                  ],
+                  "logOdds": 0.05692466906302718
+                },
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.36929647655953535,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.36929647655953535,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.042505402448907624,
+                    0.030246885882773314
+                  ],
+                  "classLogTerms": [
+                    -1.950502826202072,
+                    -2.16063867437936
+                  ],
+                  "logOdds": -0.21013584817728792
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.3103812131032033,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    0.3103812131032033
+                  ],
+                  "likelihoods": [
+                    0.03104178180294875,
+                    0.03963495101566266
+                  ],
+                  "classLogTerms": [
+                    -2.144617224002453,
+                    -1.9936863327836336
+                  ],
+                  "logOdds": 0.1509308912188192
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -6.354677306867991,
+                -6.356957594763434
+              ],
+              "logOdds": -0.0022802878954424344,
+              "spamScore": 0.49942992827315663,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.36929647655953535,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.36929647655953535,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.042505402448907624,
+                    0.030246885882773314
+                  ],
+                  "classLogTerms": [
+                    -1.950502826202072,
+                    -2.16063867437936
+                  ],
+                  "logOdds": -0.21013584817728792
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.48693426407352264,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.4894162269764475,
+                    0.2911575839053232,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.2911575839053232,
+                    0.4894162269764475
+                  ],
+                  "likelihoods": [
+                    0.04007983199281153,
+                    0.0450502026493074
+                  ],
+                  "classLogTerms": [
+                    -1.5664100761035213,
+                    -1.5094854070404942
+                  ],
+                  "logOdds": 0.05692466906302718
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.3103812131032033,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    0.3103812131032033
+                  ],
+                  "likelihoods": [
+                    0.03104178180294875,
+                    0.03963495101566266
+                  ],
+                  "classLogTerms": [
+                    -2.144617224002453,
+                    -1.9936863327836336
+                  ],
+                  "logOdds": 0.1509308912188192
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -5.025501215014252,
+                -4.979554323948178
+              ],
+              "logOdds": 0.04594689106607408,
+              "spamScore": 0.5114847023752627,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.551939416352363,
+                  "trainingCounts": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "trainingFeatures": [
+                    0.1619697929654165,
+                    0.3854284429986874,
+                    0.3536208875213191,
+                    0.2358905582496689
+                  ],
+                  "documentFrequency": 4,
+                  "idf": 1.0,
+                  "featureMass": [
+                    0.6213190012483563,
+                    0.5155906804867356
+                  ],
+                  "likelihoods": [
+                    0.050328630669726274,
+                    0.04584189835767705
+                  ],
+                  "classLogTerms": [
+                    -1.6498469079143978,
+                    -1.7013845981639284
+                  ],
+                  "logOdds": -0.05153769024953059
+                },
+                {
+                  "term": "deal",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with",
+                  "tokenIndices": [
+                    [
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all",
+                  "tokenIndices": [
+                    [
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.8338842129915957,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.4894162269764475,
+                    0.2911575839053232,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.2911575839053232,
+                    0.4894162269764475
+                  ],
+                  "likelihoods": [
+                    0.04007983199281153,
+                    0.0450502026493074
+                  ],
+                  "classLogTerms": [
+                    -2.682507126539909,
+                    -2.585022545224304
+                  ],
+                  "logOdds": 0.09748458131560511
+                },
+                {
+                  "term": "latency",
+                  "tokenIndices": [
+                    [
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mixed",
+      "label": "Unigrams + bigrams",
+      "ngramRange": [
+        1,
+        2
+      ],
+      "modes": {
+        "counts": {
+          "vocabularySize": 58,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            28.0,
+            40.0
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 230818,
+          "metrics": {
+            "tp": 55,
+            "fp": 0,
+            "fn": 10,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.8461538461538461,
+            "accuracy": 0.9853587115666179,
+            "f1": 0.9166666666666666
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -16.43109482389414,
+                -17.24125762601418
+              ],
+              "logOdds": -0.8101628021200398,
+              "spamScore": 0.30785580463834855,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.030612244897959183
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -3.4863551900024623
+                  ],
+                  "logOdds": 0.27484492569109964
+                },
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.010204081632653057
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -4.584967478670572
+                  ],
+                  "logOdds": -0.8237673629770104
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    1.0
+                  ],
+                  "likelihoods": [
+                    0.011627906976744191,
+                    0.020408163265306117
+                  ],
+                  "classLogTerms": [
+                    -4.454347296253507,
+                    -3.891820298110627
+                  ],
+                  "logOdds": 0.5625269981428804
+                },
+                {
+                  "term": "this is",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.010204081632653057
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -4.584967478670572
+                  ],
+                  "logOdds": -0.8237673629770104
+                },
+                {
+                  "term": "is important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -12.669894708200577,
+                -12.656290147343606
+              ],
+              "logOdds": 0.013604560856970593,
+              "spamScore": 0.503401087757139,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.010204081632653057
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -4.584967478670572
+                  ],
+                  "logOdds": -0.8237673629770104
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.030612244897959183
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -3.4863551900024623
+                  ],
+                  "logOdds": 0.27484492569109964
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    1.0
+                  ],
+                  "likelihoods": [
+                    0.011627906976744191,
+                    0.020408163265306117
+                  ],
+                  "classLogTerms": [
+                    -4.454347296253507,
+                    -3.891820298110627
+                  ],
+                  "logOdds": 0.5625269981428804
+                },
+                {
+                  "term": "is this",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -7.522400231387124,
+                -7.378175488113089
+              ],
+              "logOdds": 0.14422474327403467,
+              "spamScore": 0.5359938158276161,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "trainingFeatures": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "documentFrequency": 4,
+                  "idf": 1.0,
+                  "featureMass": [
+                    3.0,
+                    3.0
+                  ],
+                  "likelihoods": [
+                    0.04651162790697677,
+                    0.040816326530612235
+                  ],
+                  "classLogTerms": [
+                    -3.0680529351336165,
+                    -3.1986731175506815
+                  ],
+                  "logOdds": -0.13062018241706497
+                },
+                {
+                  "term": "deal",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with",
+                  "tokenIndices": [
+                    [
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all",
+                  "tokenIndices": [
+                    [
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    1.0,
+                    2.0
+                  ],
+                  "likelihoods": [
+                    0.023255813953488382,
+                    0.030612244897959183
+                  ],
+                  "classLogTerms": [
+                    -3.761200115693562,
+                    -3.4863551900024623
+                  ],
+                  "logOdds": 0.27484492569109964
+                },
+                {
+                  "term": "latency",
+                  "tokenIndices": [
+                    [
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "what the",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the deal",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "deal with",
+                  "tokenIndices": [
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with all",
+                  "tokenIndices": [
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all this",
+                  "tokenIndices": [
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this latency",
+                  "tokenIndices": [
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        },
+        "tfidf": {
+          "vocabularySize": 58,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            7.2624945888329595,
+            8.637617429665653
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 230818,
+          "metrics": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 64,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.015384615384615385,
+            "accuracy": 0.9062957540263543,
+            "f1": 0.030303030303030304
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -8.69256771762481,
+                -8.82341086302245
+              ],
+              "logOdds": -0.13084314539764108,
+              "spamScore": 0.4673358010890148,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.41428875116588965,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.34928331890497105,
+                    0.20387947063044307,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.20387947063044307,
+                    0.34928331890497105
+                  ],
+                  "likelihoods": [
+                    0.01844672776018033,
+                    0.020248072649492698
+                  ],
+                  "classLogTerms": [
+                    -1.6542004138698725,
+                    -1.6156000481241959
+                  ],
+                  "logOdds": 0.0386003657456766
+                },
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.5254727492640658,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.25859525668796884,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.25859525668796884,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.019285123325692294,
+                    0.015006538927588088
+                  ],
+                  "classLogTerms": [
+                    -2.0747877917912327,
+                    -2.2066015547356095
+                  ],
+                  "logOdds": -0.13181376294437674
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.5254727492640658,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.22151080054739394,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    0.22151080054739394
+                  ],
+                  "likelihoods": [
+                    0.015322736378684337,
+                    0.018330649378883755
+                  ],
+                  "classLogTerms": [
+                    -2.1956445396125286,
+                    -2.10146052486709
+                  ],
+                  "logOdds": 0.09418401474543847
+                },
+                {
+                  "term": "this is",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.5254727492640658,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.25859525668796884,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.25859525668796884,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.019285123325692294,
+                    0.015006538927588088
+                  ],
+                  "classLogTerms": [
+                    -2.0747877917912327,
+                    -2.2066015547356095
+                  ],
+                  "logOdds": -0.13181376294437674
+                },
+                {
+                  "term": "is important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -7.656663997289868,
+                -7.655523182002252
+              ],
+              "logOdds": 0.0011408152876155597,
+              "spamScore": 0.500285203790972,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "is",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.25859525668796884,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.25859525668796884,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.019285123325692294,
+                    0.015006538927588088
+                  ],
+                  "classLogTerms": [
+                    -2.4386017328770153,
+                    -2.593529032914619
+                  ],
+                  "logOdds": -0.15492730003760347
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.48693426407352264,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.34928331890497105,
+                    0.20387947063044307,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.20387947063044307,
+                    0.34928331890497105
+                  ],
+                  "likelihoods": [
+                    0.01844672776018033,
+                    0.020248072649492698
+                  ],
+                  "classLogTerms": [
+                    -1.9442643781445796,
+                    -1.898895440092449
+                  ],
+                  "logOdds": 0.045368938052130714
+                },
+                {
+                  "term": "important",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.6176143709756019,
+                  "trainingCounts": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.22151080054739394,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.0,
+                    0.22151080054739394
+                  ],
+                  "likelihoods": [
+                    0.015322736378684337,
+                    0.018330649378883755
+                  ],
+                  "classLogTerms": [
+                    -2.580650705708328,
+                    -2.4699515284352382
+                  ],
+                  "logOdds": 0.11069917727308987
+                },
+                {
+                  "term": "is this",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -6.129323673359219,
+                -6.090526557150942
+              ],
+              "logOdds": 0.038797116208277416,
+              "spamScore": 0.5096980626091525,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what",
+                  "tokenIndices": [
+                    [
+                      0
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the",
+                  "tokenIndices": [
+                    [
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.551939416352363,
+                  "trainingCounts": [
+                    1,
+                    2,
+                    2,
+                    1
+                  ],
+                  "trainingFeatures": [
+                    0.11559352496098217,
+                    0.26989146520064794,
+                    0.2506908597176376,
+                    0.1659031364758969
+                  ],
+                  "documentFrequency": 4,
+                  "idf": 1.0,
+                  "featureMass": [
+                    0.4357946016765448,
+                    0.3662843846786198
+                  ],
+                  "likelihoods": [
+                    0.02200030217542778,
+                    0.020503199804835448
+                  ],
+                  "classLogTerms": [
+                    -2.1065866683873966,
+                    -2.145484723772452
+                  ],
+                  "logOdds": -0.03889805538505531
+                },
+                {
+                  "term": "deal",
+                  "tokenIndices": [
+                    [
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with",
+                  "tokenIndices": [
+                    [
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all",
+                  "tokenIndices": [
+                    [
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this",
+                  "tokenIndices": [
+                    [
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 0.8338842129915957,
+                  "trainingCounts": [
+                    2,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.34928331890497105,
+                    0.20387947063044307,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 2,
+                  "idf": 1.5108256237659907,
+                  "featureMass": [
+                    0.20387947063044307,
+                    0.34928331890497105
+                  ],
+                  "likelihoods": [
+                    0.01844672776018033,
+                    0.020248072649492698
+                  ],
+                  "classLogTerms": [
+                    -3.3295898244118773,
+                    -3.2518946528185446
+                  ],
+                  "logOdds": 0.07769517159333272
+                },
+                {
+                  "term": "latency",
+                  "tokenIndices": [
+                    [
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "what the",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the deal",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "deal with",
+                  "tokenIndices": [
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with all",
+                  "tokenIndices": [
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all this",
+                  "tokenIndices": [
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this latency",
+                  "tokenIndices": [
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bigrams",
+      "label": "Bigrams only",
+      "ngramRange": [
+        2,
+        2
+      ],
+      "modes": {
+        "counts": {
+          "vocabularySize": 31,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            13.0,
+            19.0
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 197694,
+          "metrics": {
+            "tp": 60,
+            "fp": 0,
+            "fn": 5,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.9230769230769231,
+            "accuracy": 0.9926793557833089,
+            "f1": 0.96
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -3.784189633918261,
+                -4.605170185988091
+              ],
+              "logOdds": -0.8209805520698299,
+              "spamScore": 0.30555555555555564,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "this is",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    1.0,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.04545454545454546,
+                    0.02
+                  ],
+                  "classLogTerms": [
+                    -3.0910424533583156,
+                    -3.912023005428146
+                  ],
+                  "logOdds": -0.8209805520698303
+                },
+                {
+                  "term": "is important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -0.6931471805599453,
+                -0.6931471805599453
+              ],
+              "logOdds": 0.0,
+              "spamScore": 0.5,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "is this",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -0.6931471805599453,
+                -0.6931471805599453
+              ],
+              "logOdds": 0.0,
+              "spamScore": 0.5,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what the",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the deal",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "deal with",
+                  "tokenIndices": [
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with all",
+                  "tokenIndices": [
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all this",
+                  "tokenIndices": [
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this latency",
+                  "tokenIndices": [
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        },
+        "tfidf": {
+          "vocabularySize": 31,
+          "classDocumentCounts": [
+            2,
+            2
+          ],
+          "classMass": [
+            5.057216958673749,
+            6.155345997285265
+          ],
+          "priors": [
+            0.5,
+            0.5
+          ],
+          "benchmarkVocabularySize": 197694,
+          "metrics": {
+            "tp": 17,
+            "fp": 0,
+            "fn": 48,
+            "tn": 618,
+            "precision": 1.0,
+            "recall": 0.26153846153846155,
+            "accuracy": 0.9297218155197657,
+            "f1": 0.4146341463414634
+          },
+          "probes": {
+            "original": {
+              "classLogScores": [
+                -3.969135613814971,
+                -4.30825484439315
+              ],
+              "logOdds": -0.33911923057817894,
+              "spamScore": 0.416023442339713,
+              "prediction": "Legitimate",
+              "terms": [
+                {
+                  "term": "this is",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": true,
+                  "feature": 1.0,
+                  "trainingCounts": [
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0.0,
+                    0.36222392540501064,
+                    0.0,
+                    0.0
+                  ],
+                  "documentFrequency": 1,
+                  "idf": 1.916290731874155,
+                  "featureMass": [
+                    0.36222392540501064,
+                    0.0
+                  ],
+                  "likelihoods": [
+                    0.03777950824563903,
+                    0.026914027393879325
+                  ],
+                  "classLogTerms": [
+                    -3.2759884332550255,
+                    -3.615107663833205
+                  ],
+                  "logOdds": -0.3391192305781794
+                },
+                {
+                  "term": "is important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "reordered": {
+              "classLogScores": [
+                -0.6931471805599453,
+                -0.6931471805599453
+              ],
+              "logOdds": 0.0,
+              "spamScore": 0.5,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "is this",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this important",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            },
+            "M05": {
+              "classLogScores": [
+                -0.6931471805599453,
+                -0.6931471805599453
+              ],
+              "logOdds": 0.0,
+              "spamScore": 0.5,
+              "prediction": "Spam",
+              "terms": [
+                {
+                  "term": "what the",
+                  "tokenIndices": [
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "the deal",
+                  "tokenIndices": [
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "deal with",
+                  "tokenIndices": [
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "with all",
+                  "tokenIndices": [
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "all this",
+                  "tokenIndices": [
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                },
+                {
+                  "term": "this latency",
+                  "tokenIndices": [
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "count": 1,
+                  "inVocabulary": false,
+                  "feature": 0,
+                  "trainingCounts": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "trainingFeatures": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "documentFrequency": null,
+                  "idf": null,
+                  "featureMass": null,
+                  "likelihoods": null,
+                  "classLogTerms": [
+                    0,
+                    0
+                  ],
+                  "logOdds": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
