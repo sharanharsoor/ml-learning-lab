@@ -1,0 +1,182 @@
+<h2 id="unit-14-title">Which direction keeps the most spread?</h2>
+<p class="lede">Keep the same 3,665 Spambase development emails and two features from Unit 13. With the labels hidden, give each email one number for its position along a line. Principal component analysis (PCA) finds the line along which those positions vary the most.</p>
+
+<section class="panel" aria-labelledby="u14-explore-title">
+  <h3 id="u14-explore-title" data-lesson-jump="Rotate the projection line">Rotate a line through the center</h3>
+  <p>Start with the log-transformed and standardized features from Unit 13. The horizontal coordinate comes from exclamation-mark percentage, and the vertical coordinate comes from longest uppercase run. PCA subtracts the mean of each feature, so the center is now (0, 0).</p>
+  <div class="u14-fields">
+    <label for="u14-scale">Feature scale
+      <select id="u14-scale"><option value="raw">Raw values</option><option value="standardized">Standardized</option><option value="log-standardized" selected>Log transform and standardize</option></select>
+    </label>
+    <label for="u14-extent">Chart extent
+      <select id="u14-extent"><option value="overview">Overview</option><option value="zoom" selected>Zoom into the dense region</option></select>
+    </label>
+    <label for="u14-email">Inspect email
+      <select id="u14-email"><option value="E196">E196 · worked example</option><option value="E2008">E2008 · nearby after projection</option><option value="E1754">E1754 · longest uppercase run</option></select>
+    </label>
+  </div>
+  <div class="u14-controls">
+    <label for="u14-angle">Trial direction <output id="u14-angle-value" for="u14-angle">0°</output>
+      <input type="range" id="u14-angle" min="-90" max="90" step="any" value="0" aria-describedby="u14-angle-help">
+    </label>
+    <div>
+      <div class="actions u14-actions">
+        <button type="button" class="button primary" id="u14-use-pc1">Use PC1</button>
+        <button type="button" class="button" id="u14-use-pc2">Use PC2</button>
+      </div>
+      <label class="u14-check" for="u14-show-components"><input type="checkbox" id="u14-show-components" checked> Show the fitted PC1 and PC2 axes</label>
+    </div>
+  </div>
+  <p id="u14-angle-help" class="small">The angle is measured from the horizontal axis. At 0°, the trial score keeps the horizontal coordinate. Turn the line to combine both coordinates. Click a point or use <strong>Inspect email</strong> to choose an example.</p>
+  <figure class="u14-chart u14-scatter-chart">
+    <figcaption>Centered feature plane and perpendicular projections</figcaption>
+    <canvas id="u14-scatter" role="img" width="860" height="480" aria-label="Centered email scatterplot showing an adjustable projection line and the fitted principal axes" aria-describedby="u14-view-status u14-email-detail">The email menu and the worked calculations below give the plotted values.</canvas>
+    <ul class="u14-legend" aria-label="Projection symbols">
+      <li class="u14-point-key">Centered email</li><li class="u14-trial-key">Trial line</li><li class="u14-pc1-key">PC1</li><li class="u14-pc2-key">PC2</li>
+    </ul>
+    <p id="u14-view-status" class="u14-callout" aria-live="polite"></p>
+    <p id="u14-email-detail" class="u14-worked" aria-live="polite"></p>
+    <p class="small">Both axes use the same screen distance per coordinate unit. Zoom changes which points you see. All 3,665 rows still determine the means, directions, and variances.</p>
+  </figure>
+  <figure class="u14-chart u14-rug-chart">
+    <figcaption>One signed score per email along the trial line</figcaption>
+    <canvas id="u14-rug" role="img" width="860" height="176" aria-label="One-dimensional strip of email scores for the current trial direction" aria-describedby="u14-rug-status">The current score and projection are given in the worked calculations.</canvas>
+    <ul id="u14-label-legend" class="u14-legend" aria-label="Email labels" hidden>
+      <li class="u14-legitimate-key">Legitimate</li><li class="u14-spam-key">Spam</li>
+    </ul>
+    <p id="u14-rug-status" class="u14-callout" aria-live="polite"></p>
+    <p class="small">Each mark shows how far an email lands from the center along this line. The sign gives its side of the center.</p>
+  </figure>
+</section>
+
+<section class="panel" aria-labelledby="u14-variance-title">
+  <h3 id="u14-variance-title" data-lesson-jump="Find PC1 on the variance curve">Find the direction with the highest projected variance</h3>
+  <p>For each trial direction, measure the variance of the one-number scores. <strong>PC1</strong> is the direction with the highest variance. <strong>PC2</strong> is perpendicular to PC1. With two features, PC2 accounts for the rest of the variance.</p>
+  <figure class="u14-chart u14-variance-chart">
+    <figcaption>Projected variance by angle</figcaption>
+    <canvas id="u14-variance" role="img" width="860" height="248" aria-label="Curve of projected variance for trial angles from minus 90 to 90 degrees" aria-describedby="u14-variance-status u14-variance-working">Here the current angle and variance are also shown as text.</canvas>
+    <p id="u14-variance-status" class="u14-callout" aria-live="polite"></p>
+    <p id="u14-variance-working" class="u14-worked" aria-live="polite"></p>
+  </figure>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable table of principal directions and explained variance">
+    <table class="u14-variance-table">
+      <caption>Fitted components for the selected feature scale</caption>
+      <thead><tr><th scope="col">Component</th><th scope="col">Unit direction</th><th scope="col">Angle</th><th scope="col">Variance</th><th scope="col">Share of total variance</th></tr></thead>
+      <tbody id="u14-variance-rows"></tbody>
+    </table>
+  </div>
+  <p class="formula">Explained variance share = component variance ÷ total feature variance</p>
+  <details><summary>Where does the variance formula come from?</summary>
+    <p>Write the centered email coordinates as <var>x</var> and <var>y</var>. A unit direction <var>w</var> has weights <var>w₁</var> and <var>w₂</var>, which are cos(θ) and sin(θ) for angle θ. Its score is <span class="formula">w₁x + w₂y</span>. Take the variance of this weighted sum to get <span class="formula">w₁² Var(x) + 2w₁w₂ Cov(x, y) + w₂² Var(y)</span>.</p>
+    <p>The diagonal entries of the covariance matrix <var>Σ</var> are the feature variances. The off-diagonal entry measures how the centered features move together. The expression above is <span class="formula">wᵀΣw</span> in matrix form. A PCA fit computes the principal axes from the centered data. The angle slider visualizes the same variance objective. Reversing an axis reverses the signs of the scores and preserves their variance and projected locations. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html">Scikit-learn’s PCA reference</a></p>
+  </details>
+  <details><summary>Why does the feature scale matter?</summary>
+    <p>In raw coordinates, PC1 points almost straight up the uppercase-run axis and captures about <strong>99.998%</strong> of the raw variance. The longest uppercase run reaches 9,989 characters in this dataset. Uppercase run has much more numerical spread than exclamation-mark percentage in these units.</p>
+    <p>After log transformation and standardization, PC1 points diagonally and captures <strong>64.24%</strong> of the variance in that representation. Log transformation compresses the long tail. Standardization gives each transformed feature the same variance. Each percentage refers to its own representation. <a href="https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html">Scikit-learn’s feature scaling example</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u14-direction-quiz">
+  <h3 id="u14-direction-quiz" data-lesson-jump="Quiz 41 · Find PC1">Which direction becomes PC1?</h3>
+  <p>Two unit-length directions through the mean give different variances after projection. Which direction should PCA use as PC1?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The direction with the larger projected variance.</li><li>The direction with the smaller projected variance.</li><li>The direction that starts at the largest email.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. The direction with the larger projected variance.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>PC1 is the unit direction that maximizes the variance of the projected scores.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u14-project-title">
+  <h3 id="u14-project-title" data-lesson-jump="Work through the projection">Turn the selected point into one number</h3>
+  <p>First center the email’s coordinates. Multiply each centered coordinate by its direction weight and add the products. This <strong>dot product</strong> gives the signed score <var>t</var>. To draw the perpendicular projection on the centered scatterplot, move <var>t</var> units from the origin along <var>w</var>.</p>
+  <div class="u14-work-grid">
+    <div class="u14-card"><h4>Center the point</h4><p class="formula">Centered point = feature coordinates − feature means</p><p id="u14-center-working" class="u14-worked" aria-live="polite"></p></div>
+    <div class="u14-card"><h4>Calculate the score and its plotted location</h4><p class="formula">Score = centered point · unit direction<br>Projected point = score × unit direction</p><p id="u14-score-working" class="u14-worked" aria-live="polite"></p><p id="u14-projection-working" class="u14-worked" aria-live="polite"></p></div>
+  </div>
+  <p>For E196 in the log-transformed, standardized view, its centered point is about (0.2650, −0.3124). On PC1, <span class="formula">0.2650 × 0.7071 + (−0.3124) × 0.7071 ≈ −0.0335</span>. The perpendicular projection on the plane is about (−0.0237, −0.0237), and the strip needs just the score <strong>−0.0335</strong>.</p>
+  <p id="u14-pair-detail" class="u14-callout" aria-live="polite"></p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u14-score-quiz">
+  <h3 id="u14-score-quiz" data-lesson-jump="Quiz 42 · Project one email">What is E196’s one-number score?</h3>
+  <p>E196’s centered coordinates are about (0.2650, −0.3124). Both PC1 weights are about 0.7071. What signed PC1 score do you get?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>+0.5774.</li><li>−0.0335.</li><li>+0.4083.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. −0.0335.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Multiply each coordinate by its PC1 weight and add the products. The negative result places E196 on the negative side of the PC1 axis.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u14-reconstruct-title">
+  <h3 id="u14-reconstruct-title" data-lesson-jump="Reconstruct with one or two components">See what the second component restores</h3>
+  <p>Reconstruction here uses the <strong>fitted PC axes</strong>. The strip above continues to show the current trial direction. Keeping PC1 alone reconstructs the part along PC1. Keeping PC2 as well restores the perpendicular part. Add back the means to express the reconstruction in the feature representation used for PCA.</p>
+  <p class="formula">One-component reconstruction = feature means + PC1 score × PC1 direction</p>
+  <div class="u14-compact-field">
+    <label for="u14-reconstruction">Components to keep
+      <select id="u14-reconstruction"><option value="1">1 · PC1</option><option value="2">2 · PC1 and PC2</option></select>
+    </label>
+  </div>
+  <p id="u14-reconstruction-working" class="u14-callout" aria-live="polite"></p>
+  <p id="u14-error-working" class="u14-worked" aria-live="polite"></p>
+  <p class="small">With one component, squared reconstruction error is the squared distance between the original point and its PC1 projection in the selected coordinate units. Explained variance describes spread across the dataset. Individual emails can still move by different amounts.</p>
+  <p><a href="#u14-explore-title">Return to the projection plot</a> to check the selected email’s reconstructed position.</p>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u14-reconstruction-quiz">
+  <h3 id="u14-reconstruction-quiz" data-lesson-jump="Quiz 43 · Reconstruct a point">What does PC2 add back?</h3>
+  <p>You reconstruct a centered email with only its PC1 score. Which part can its PC2 score add back?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The original class label.</li><li>The mean of the original dataset.</li><li>Its displacement in the perpendicular direction.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. Its displacement in the perpendicular direction.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>PC1 and PC2 form perpendicular axes in two dimensions. Keeping both scores restores both coordinates in the feature representation used for PCA.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u14-label-title">
+  <h3 id="u14-label-title" data-lesson-jump="Lock the projection and reveal labels">Reveal labels on a fixed projection</h3>
+  <p>Choose a scale and direction, then lock both before revealing the original Spam and Legitimate labels. Use <strong>PC1</strong> in the log-transformed and standardized representation to compare E196 with E2008. The overlay lets you inspect how the classes overlap along that direction.</p>
+  <div class="actions u14-actions">
+    <button id="u14-lock" class="button" type="button">Lock scale and direction</button>
+    <button id="u14-reveal" class="button primary" type="button" aria-controls="u14-labels u14-label-legend" aria-expanded="false" disabled>Reveal labels</button>
+    <button id="u14-unlock" class="button" type="button" hidden>Hide labels and change the view</button>
+  </div>
+  <p id="u14-reveal-status" class="u14-callout" role="status">Labels are hidden. Lock a scale and direction to enable the reveal.</p>
+  <div id="u14-labels" class="u14-labels" hidden>
+    <p id="u14-label-detail" class="u14-worked" aria-live="polite"></p>
+    <p><a href="#u14-explore-title">Return to the one-dimensional strip</a> to compare the positions of the two labels.</p>
+  </div>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u14-label-quiz">
+  <h3 id="u14-label-quiz" data-lesson-jump="Quiz 44 · Read the label overlay">What does a label overlap tell us?</h3>
+  <p>A Spam email and a Legitimate email land close together on PC1. What can you conclude?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>They have similar PC1 scores.</li><li>Their original measurements are both the same.</li><li>PCA used their labels to choose PC1.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. They have similar PC1 scores.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>PCA fits directions using feature variance. The labels let us inspect the projected scores after fitting, and close scores can come from different original coordinates.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u14-review-title">
+  <h3 id="u14-review-title" data-lesson-jump="Reproduce the projection">Reproduce the PCA fit in Colab</h3>
+  <p>The notebook rebuilds the feature representations, fits the axes, projects and reconstructs E196, then overlays the original labels. <a href="https://doi.org/10.24432/C53G6X">UCI Spambase dataset</a></p>
+  <div class="actions"><a class="button" href="#unit-13">Review Unit 13</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-14-data">{{UNIT_14_DATA}}</script>

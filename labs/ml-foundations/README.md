@@ -15,6 +15,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 11. **XGBoost.** Change the regularization of a leaf and a split, inspect two fitted sequences, and compare the locked boosters on the same held-out fold.
 12. **Cross-validation and model tuning.** Rotate five stratified folds, tune settings for six classifiers using mean log loss, and refit the selected models before opening the reused course benchmark.
 13. **K-means clustering.** Find groups in the same development emails with the labels hidden, then reveal the labels to interpret the groups found by distance.
+14. **PCA and dimensionality reduction.** Rotate a line through the email measurements, project two features to one score, and reconstruct each point with one or two components.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
@@ -27,6 +28,8 @@ Units 8 to 11 reuse the same Spambase rows, features, and folds. Regenerate the 
 Unit 12 joins the original training and validation folds into a development pool for cross-validation. It keeps the original test rows as the reused course benchmark. The Unit 12 preparation script and notebook specify the scikit-learn and XGBoost versions used for the fresh fits.
 
 Unit 13 clusters the same development emails with three feature representations. The preparation script and notebook specify the scikit-learn version and initialization used for the fitted cluster comparisons.
+
+Unit 14 reuses Unit 13’s feature transformations and fits PCA on the same development emails. The projection angle and reconstruction use those fitted feature coordinates.
 
 Build and check from the repository root.
 

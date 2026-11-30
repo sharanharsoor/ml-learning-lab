@@ -27,6 +27,7 @@ const boosting = embedded('foundations-unit-10-data');
 const xgboost = embedded('foundations-unit-11-data');
 const crossValidation = embedded('foundations-unit-12-data');
 const clustering = embedded('foundations-unit-13-data');
+const pca = embedded('foundations-unit-14-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -39,6 +40,7 @@ assert.deepEqual(boosting, fixture('unit-10.json'));
 assert.deepEqual(xgboost, fixture('unit-11.json'));
 assert.deepEqual(crossValidation, fixture('unit-12.json'));
 assert.deepEqual(clustering, fixture('unit-13.json'));
+assert.deepEqual(pca, fixture('unit-14.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -837,14 +839,89 @@ assert.deepEqual(logClusters.groups.map(({ size, spam, legitimate }) => [size, s
 assert.equal(logClusters.assignments[fitFocalIndex], 0);
 assert.equal(logClusters.focalSilhouette.score.toFixed(5), '0.49590');
 
+assert.equal(pca.source_sha256, tree.source_sha256);
+assert.deepEqual(pca.features, clustering.features);
+assert.deepEqual(pca.fitRowIds, clustering.fitRowIds);
+assert.equal(pca.fitRowIds.length, 3665);
+assert.ok(pca.fitRowIds.every(id => !benchmarkIds.has(id)));
+assert.equal(pca.focalId, 'E196');
+assert.equal(pca.outlierId, clustering.outlierId);
+assert.deepEqual(pca.exampleIds.slice(0, 3), ['E196', 'E2008', 'E1754']);
+assert.equal(new Set(pca.exampleIds).size, pca.exampleIds.length);
+assert.deepEqual(pca.modes.map(mode => mode.id), clustering.modes.map(mode => mode.id));
+
+const dot = ([x, y], [u, v]) => x * u + y * v;
+for (const [index, mode] of pca.modes.entries()) {
+  assert.deepEqual(mode.transform, clustering.modes[index].transform);
+  assert.deepEqual(mode.bounds, clustering.modes[index].bounds);
+  const { log1p, mean, scale } = mode.transform;
+  const points = rawPoints.map(point => point.map((value, axis) =>
+    ((log1p ? Math.log1p(value) : value) - mean[axis]) / scale[axis]));
+  pointAverage(points).forEach((value, axis) => close(mode.mean[axis], value));
+  const centered = points.map(point => point.map((value, axis) => value - mode.mean[axis]));
+  const covariance = [0, 1].map(i => [0, 1].map(j =>
+    sum(centered.map(point => point[i] * point[j])) / (points.length - 1)));
+  const [[a, b], [, c]] = covariance;
+  covariance.forEach((row, i) => row.forEach((value, j) => close(mode.covariance[i][j], value)));
+  const largest = (a + c + Math.hypot(a - c, 2 * b)) / 2;
+  const smallest = (a * c - b * b) / largest;
+  [largest, smallest].forEach((value, i) => close(mode.variances[i], value));
+  mode.variances.forEach((value, i) => close(mode.ratios[i], value / (a + c)));
+
+  const [firstAxis, secondAxis] = mode.components;
+  close(dot(firstAxis, secondAxis), 0);
+  assert.ok(firstAxis[0] >= 0);
+  close(secondAxis[0], firstAxis[1]);
+  close(secondAxis[1], -firstAxis[0]);
+  mode.components.forEach((axis, i) => {
+    close(dot(axis, axis), 1);
+    close(mode.angles[i], Math.atan2(axis[1], axis[0]) * 180 / Math.PI);
+    covariance.forEach((row, j) => close(dot(row, axis), mode.variances[i] * axis[j]));
+    close(sum(centered.map(point => dot(point, axis) ** 2)) / (points.length - 1), mode.variances[i]);
+  });
+  for (const angle of [-90, -45, 0, 30, 45, 60, 90]) {
+    const radians = angle * Math.PI / 180;
+    const axis = [Math.cos(radians), Math.sin(radians)];
+    const projectedVariance = sum(centered.map(point => dot(point, axis) ** 2)) / (points.length - 1);
+    close(projectedVariance, dot(axis, covariance.map(row => dot(row, axis))));
+    assert.ok(projectedVariance <= largest + 1e-8);
+  }
+
+  assert.deepEqual(Object.keys(mode.examples), pca.exampleIds);
+  for (const [id, example] of Object.entries(mode.examples)) {
+    const rowIndex = pca.fitRowIds.indexOf(id);
+    assert.ok(rowIndex >= 0);
+    points[rowIndex].forEach((value, i) => close(example.coordinates[i], value));
+    const z = centered[rowIndex];
+    z.forEach((value, i) => close(example.centered[i], value));
+    const scores = mode.components.map(axis => dot(z, axis));
+    scores.forEach((value, i) => close(example.scores[i], value));
+    const projection = mode.mean.map((value, i) => value + scores[0] * firstAxis[i]);
+    projection.forEach((value, i) => close(example.projection[i], value));
+    close(example.reconstructionErrorSquared, squaredDistance(points[rowIndex], projection));
+    close(example.reconstructionErrorSquared, scores[1] ** 2);
+  }
+}
+const [rawPca, standardizedPca, logPca] = pca.modes;
+assert.equal((100 * rawPca.ratios[0]).toFixed(3), '99.998');
+assert.equal((100 * standardizedPca.ratios[0]).toFixed(2), '53.49');
+assert.equal((100 * logPca.ratios[0]).toFixed(2), '64.24');
+const { E196: pcaFocal, E2008: nearbyOnPc1 } = logPca.examples;
+assert.equal(pcaFocal.scores[0].toFixed(6), '-0.033493');
+assert.equal(pcaFocal.reconstructionErrorSquared.toFixed(6), '0.166724');
+assert.equal(Math.sqrt(squaredDistance(pcaFocal.coordinates, nearbyOnPc1.coordinates)).toFixed(6), '1.217328');
+assert.equal(Math.abs(pcaFocal.scores[0] - nearbyOnPc1.scores[0]).toFixed(6), '0.003008');
+assert.notEqual(developmentById.get('E196').y, developmentById.get('E2008').y);
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 13);
+assert.equal(notebookNames.length, 14);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
 assert.ok(notebookNames.includes('12-cross-validation.ipynb'));
 assert.ok(notebookNames.includes('13-k-means.ipynb'));
+assert.ok(notebookNames.includes('14-pca.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -852,9 +929,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 40);
+assert.equal(page.match(/class="lab-quiz"/g).length, 44);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 40);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 44);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -867,6 +944,7 @@ assert.ok(page.includes('href="#unit-10"') && page.includes('value="unit-10"'));
 assert.ok(page.includes('href="#unit-11"') && page.includes('value="unit-11"'));
 assert.ok(page.includes('href="#unit-12"') && page.includes('value="unit-12"'));
 assert.ok(page.includes('href="#unit-13"') && page.includes('value="unit-13"'));
+assert.ok(page.includes('href="#unit-14"') && page.includes('value="unit-14"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -895,9 +973,14 @@ assert.ok(cvLesson.includes('href="#unit-11"'));
 assert.ok(cvLesson.includes('href="#unit-13"'));
 assert.ok(cvLesson.includes('href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"'));
 assert.ok(cvLesson.includes('Earlier units already showed results on these 936 emails.'));
-const clusteringLesson = page.slice(page.indexOf('<section class="course-page" id="unit-13"'), page.indexOf('<section class="course-page" id="course"'));
+const clusteringLesson = page.slice(page.indexOf('<section class="course-page" id="unit-13"'), page.indexOf('<section class="course-page" id="unit-14"'));
 assert.equal(clusteringLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(clusteringLesson.includes('href="#unit-12"'));
+assert.ok(clusteringLesson.includes('href="#unit-14"'));
 assert.ok(clusteringLesson.includes('href="https://scikit-learn.org/stable/modules/clustering.html#k-means"'));
+const pcaLesson = page.slice(page.indexOf('<section class="course-page" id="unit-14"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(pcaLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(pcaLesson.includes('href="#unit-13"'));
+assert.ok(pcaLesson.includes('href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, notebooks, quizzes, and course links.');
