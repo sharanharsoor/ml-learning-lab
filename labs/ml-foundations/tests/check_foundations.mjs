@@ -25,6 +25,7 @@ const tree = embedded('foundations-unit-8-data');
 const ensemble = embedded('foundations-unit-9-data');
 const boosting = embedded('foundations-unit-10-data');
 const xgboost = embedded('foundations-unit-11-data');
+const crossValidation = embedded('foundations-unit-12-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -35,6 +36,7 @@ assert.deepEqual(tree, fixture('unit-8.json'));
 assert.deepEqual(ensemble, fixture('unit-9.json'));
 assert.deepEqual(boosting, fixture('unit-10.json'));
 assert.deepEqual(xgboost, fixture('unit-11.json'));
+assert.deepEqual(crossValidation, fixture('unit-12.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -632,12 +634,103 @@ const xgboostWinner = xgboost.presetOrder.map(id => {
 }).sort((a, b) => a.loss - b.loss || a.round - b.round)[0];
 assert.deepEqual(xgboost.winner, { preset: xgboostWinner.preset, round: xgboostWinner.round });
 
+assert.equal(crossValidation.source_sha256, tree.source_sha256);
+assert.deepEqual(crossValidation.features, xgboost.features);
+assert.equal(crossValidation.threshold, 0.5);
+const developmentRows = [...tree.rows.train, ...tree.rows.validation];
+const developmentById = new Map(developmentRows.map(row => [row.id, row]));
+const benchmarkRows = tree.rows.test;
+const benchmarkIds = new Set(benchmarkRows.map(row => row.id));
+const benchmarkSpam = sum(benchmarkRows.map(row => row.y));
+assert.equal(crossValidation.developmentCount, developmentRows.length);
+assert.equal(crossValidation.benchmarkCount, benchmarkRows.length);
+assert.equal(crossValidation.folds.length, 5);
+assert.equal(crossValidation.scalers.length, crossValidation.folds.length);
+const validationIds = crossValidation.folds.flatMap(fold => fold.validationIds);
+assert.equal(validationIds.length, developmentRows.length);
+assert.deepEqual(new Set(validationIds), new Set(developmentById.keys()));
+assert.ok(validationIds.every(id => !benchmarkIds.has(id)));
+assert.deepEqual(crossValidation.folds.map(fold => fold.validationSpam), [293, 292, 292, 292, 292]);
+
+function checkFittedScaler(scaler, trainingRows) {
+  crossValidation.features.forEach((feature, i) => {
+    const values = trainingRows.map(row => row[feature]);
+    const mean = sum(values) / values.length;
+    const variance = sum(values.map(value => (value - mean) ** 2)) / values.length;
+    close(scaler.mean[i], mean);
+    close(scaler.scale[i], Math.sqrt(variance));
+  });
+}
+
+checkFittedScaler(crossValidation.developmentScaler, developmentRows);
+for (const [i, fold] of crossValidation.folds.entries()) {
+  const validation = new Set(fold.validationIds);
+  const training = developmentRows.filter(row => !validation.has(row.id));
+  assert.equal(fold.id, i + 1);
+  assert.equal(fold.validationCount, 733);
+  assert.equal(fold.trainCount, 2932);
+  assert.equal(validation.size, fold.validationCount);
+  assert.equal(training.length, fold.trainCount);
+  assert.equal(sum(fold.validationIds.map(id => developmentById.get(id).y)), fold.validationSpam);
+  assert.equal(sum(training.map(row => row.y)), fold.trainSpam);
+  assert.equal(new Set(fold.exampleIds).size, 3);
+  assert.ok(fold.exampleIds.every(id => validation.has(id)));
+  checkFittedScaler(crossValidation.scalers[i], training);
+}
+assert.equal(crossValidation.focalId, 'E196');
+assert.equal(crossValidation.focalFold, 2);
+assert.deepEqual(crossValidation.folds.filter(fold => fold.validationIds.includes('E196')).map(fold => fold.id), [2]);
+assert.ok(crossValidation.folds[1].exampleIds.includes('E196'));
+assert.deepEqual(crossValidation.families.map(family => family.id), ['logistic', 'tree', 'bagging', 'forest', 'boosting', 'xgboost']);
+
+function checkConfusionTotals(score, n, spam) {
+  assert.ok(Object.values(matrixOf(score)).every(cell => Number.isInteger(cell) && cell >= 0));
+  assert.equal(score.tp + score.fn, spam);
+  assert.equal(score.fp + score.tn, n - spam);
+  close(score.accuracy, (score.tp + score.tn) / n);
+  assert.ok(Number.isFinite(score.logLoss) && score.logLoss >= 0);
+}
+
+const bestCandidates = [];
+for (const family of crossValidation.families) {
+  assert.equal(new Set(family.candidates.map(candidate => candidate.id)).size, 3);
+  for (const candidate of family.candidates) {
+    assert.equal(candidate.folds.length, crossValidation.folds.length);
+    const losses = candidate.folds.map(fold => fold.logLoss);
+    const mean = sum(losses) / losses.length;
+    close(candidate.meanLogLoss, mean);
+    close(candidate.stdLogLoss, Math.sqrt(sum(losses.map(loss => (loss - mean) ** 2)) / losses.length));
+    for (const [i, result] of candidate.folds.entries()) {
+      const fold = crossValidation.folds[i];
+      checkConfusionTotals(result, fold.validationCount, fold.validationSpam);
+      assert.deepEqual(Object.keys(result.examples), fold.exampleIds);
+      assert.ok(Object.values(result.examples).every(probability => probability >= 0 && probability <= 1));
+    }
+    assert.deepEqual(candidate.folds.flatMap((fold, i) => 'E196' in fold.examples ? [i + 1] : []), [2]);
+  }
+  const best = [...family.candidates].sort((a, b) => a.meanLogLoss - b.meanLogLoss)[0];
+  assert.equal(family.bestId, best.id);
+  checkConfusionTotals(family.benchmark, benchmarkRows.length, benchmarkSpam);
+  bestCandidates.push({ familyId: family.id, candidate: best, benchmark: family.benchmark });
+}
+const cvWinner = bestCandidates.sort((a, b) => a.candidate.meanLogLoss - b.candidate.meanLogLoss)[0];
+assert.deepEqual(crossValidation.winner, { familyId: cvWinner.familyId, candidateId: cvWinner.candidate.id });
+assert.deepEqual(crossValidation.winner, { familyId: 'forest', candidateId: 'forest-depth-6' });
+assert.equal(cvWinner.candidate.folds[1].examples.E196.toFixed(6), '0.380345');
+assert.deepEqual(matrixOf(cvWinner.benchmark), { tp: 244, fp: 42, fn: 108, tn: 542 });
+const depthCandidates = crossValidation.families.find(family => family.id === 'tree').candidates;
+assert.deepEqual(depthCandidates.map(candidate => candidate.params.max_depth), [1, 3, 6]);
+assert.equal(depthCandidates[1].folds[1].examples.E196.toFixed(6), '0.565421');
+assert.ok(depthCandidates[1].meanLogLoss < depthCandidates[0].meanLogLoss);
+assert.ok(depthCandidates[1].meanLogLoss < depthCandidates[2].meanLogLoss);
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 11);
+assert.equal(notebookNames.length, 12);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
+assert.ok(notebookNames.includes('12-cross-validation.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -645,9 +738,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 32);
+assert.equal(page.match(/class="lab-quiz"/g).length, 36);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 32);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 36);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -658,6 +751,7 @@ assert.ok(page.includes('href="#unit-8"') && page.includes('value="unit-8"'));
 assert.ok(page.includes('href="#unit-9"') && page.includes('value="unit-9"'));
 assert.ok(page.includes('href="#unit-10"') && page.includes('value="unit-10"'));
 assert.ok(page.includes('href="#unit-11"') && page.includes('value="unit-11"'));
+assert.ok(page.includes('href="#unit-12"') && page.includes('value="unit-12"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -675,9 +769,15 @@ assert.equal(boostingLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(boostingLesson.includes('href="#unit-9"'));
 assert.ok(boostingLesson.includes('href="#unit-11"'));
 assert.ok(boostingLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap"'));
-const xgboostLesson = page.slice(page.indexOf('<section class="course-page" id="unit-11"'), page.indexOf('<section class="course-page" id="course"'));
+const xgboostLesson = page.slice(page.indexOf('<section class="course-page" id="unit-11"'), page.indexOf('<section class="course-page" id="unit-12"'));
 assert.equal(xgboostLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(xgboostLesson.includes('href="#unit-10"'));
+assert.ok(xgboostLesson.includes('href="#unit-12"'));
 assert.ok(xgboostLesson.includes('href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html#learn-the-tree-structure"'));
+const cvLesson = page.slice(page.indexOf('<section class="course-page" id="unit-12"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(cvLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(cvLesson.includes('href="#unit-11"'));
+assert.ok(cvLesson.includes('href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"'));
+assert.ok(cvLesson.includes('Earlier units already showed results on these 936 emails.'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting and XGBoost rounds, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, notebooks, quizzes, and course links.');

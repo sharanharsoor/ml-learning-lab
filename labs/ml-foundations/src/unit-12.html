@@ -1,0 +1,211 @@
+<h2 id="unit-12-title">Would we pick the same spam filter on a different fold?</h2>
+<p class="lede">One validation split gives us one result. Keep E196 and the two Spambase features from Unit 11, then rotate which emails validate the model. Use all five results to choose settings and compare the six model families.</p>
+
+<section class="panel" aria-labelledby="u12-rotation-title">
+  <h3 id="u12-rotation-title" data-lesson-jump="Rotate the validation fold">Five folds, five chances to validate</h3>
+  <p>Combine the original 2,654 training emails and 1,011 validation emails into <strong>3,665 development emails</strong>. Divide them into five groups called <strong>folds</strong>, each with 733 emails. The split is <strong>stratified</strong> so each fold has a similar proportion of Spam. The 936 course benchmark emails stay outside this process.</p>
+  <p>In each round, one fold validates the model. The other four folds train a new fit on 2,932 emails. Choose a fold or press <strong>Next fold</strong> to replay the saved fits. The notebook reproduces the fitting and scoring.</p>
+  <ul class="u12-legend" aria-label="Fold colors"><li class="u12-training-key">Training</li><li class="u12-validation-key">Validation</li></ul>
+  <div class="u12-fold-scroll">
+    <div id="u12-fold-cards" class="u12-fold-cards" role="group" aria-label="Choose a validation fold"></div>
+  </div>
+  <div class="actions u12-actions">
+    <button type="button" class="button" id="u12-previous-fold">Previous fold</button>
+    <button type="button" class="button primary" id="u12-next-fold">Next fold</button>
+  </div>
+  <p id="u12-fold-status" class="u12-callout" aria-live="polite"></p>
+  <div class="u12-grid">
+    <article class="u12-card u12-focal" aria-labelledby="u12-focal-title">
+      <h4 id="u12-focal-title">Follow E196 through the rotation</h4>
+      <p>This email has <strong>0.294%</strong> exclamation marks, a longest uppercase run of <strong>11</strong>, and a ground truth of <strong>Spam</strong>.</p>
+      <p id="u12-focal-role" class="u12-result" aria-live="polite"></p>
+      <p id="u12-focal-prediction" class="u12-worked"></p>
+      <p id="u12-focal-loss" class="u12-worked"></p>
+    </article>
+    <article class="u12-card" aria-labelledby="u12-out-of-fold-title">
+      <h4 id="u12-out-of-fold-title">What makes a prediction out of fold?</h4>
+      <p>The fit for E196’s validation fold learns from the other four folds. Its probability for E196 is an <strong>out-of-fold prediction</strong>. That prediction can be checked against E196’s label and included in its fold’s loss.</p>
+      <p>E196 belongs to the training data in the other four fits. Across the five rounds, each email supplies one out-of-fold prediction per configuration.</p>
+    </article>
+  </div>
+  <details><summary>See actual emails in the selected validation fold</summary>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable preview of the selected validation fold">
+      <table class="u12-preview-table">
+        <caption>Three email rows held out of the current fit</caption>
+        <thead><tr><th scope="col">Email</th><th scope="col">Exclamation marks</th><th scope="col">Uppercase run</th><th scope="col">Ground truth</th></tr></thead>
+        <tbody id="u12-fold-examples"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u12-oof-quiz">
+  <h3 id="u12-oof-quiz" data-lesson-jump="Quiz 33 · Identify an out-of-fold prediction">When does E196 get an out-of-fold prediction?</h3>
+  <p>Across one complete five-fold run for one configuration, how many times is E196 scored by a model trained without it?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Once.</li><li>Four times.</li><li>Five times.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Once.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Each email belongs to exactly one validation fold. The model for that fold is fitted on the other four folds.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u12-scaling-title">
+  <h3 id="u12-scaling-title" data-lesson-jump="Fit preprocessing inside each fold">Fit preprocessing inside the training folds</h3>
+  <p>Logistic regression uses standardized features. For the active rotation, fit the scaler on the <strong>2,932 training emails</strong>. It learns a mean <var>μ</var> and standard deviation <var>σ</var> for each feature. Apply those values when transforming the training and validation features.</p>
+  <p class="formula">Standardized value <var>z</var> = (original value <var>x</var> − training mean <var>μ</var>) ÷ training scale <var>σ</var></p>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable scaling calculations for E196">
+    <table class="u12-preprocess-table">
+      <caption>E196’s values with the scaler fitted in the selected rotation</caption>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Original <var>x</var></th><th scope="col">Training mean <var>μ</var></th><th scope="col">Training scale <var>σ</var></th><th scope="col">Transformed <var>z</var></th></tr></thead>
+      <tbody id="u12-scaler-rows"></tbody>
+    </table>
+  </div>
+  <p><a href="#u12-rotation-title">Rotate the folds again</a> to see how each training set changes the fitted scaler.</p>
+  <details><summary>How does a pipeline prevent leakage here?</summary>
+    <p>Fitting the scaler on all development rows lets information from the validation fold influence the training step. A <code>Pipeline</code> makes scaling part of the estimator that cross-validation fits from scratch in each round. The validation rows then pass through that round’s fitted scaler before the model scores them. <a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">Scikit-learn’s guide to data leakage</a></p>
+    <p id="u12-scaler-contrast" class="u12-worked"></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u12-scaler-quiz">
+  <h3 id="u12-scaler-quiz" data-lesson-jump="Quiz 34 · Fit the scaler">Which rows fit the scaler?</h3>
+  <p>Fold 3 is the validation fold. Which emails supply the mean and standard deviation for logistic regression’s scaler?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Only the 733 emails in fold 3.</li><li>Only the 2,932 emails in folds 1, 2, 4, and 5.</li><li>All 3,665 development emails.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Only the 2,932 emails in folds 1, 2, 4, and 5.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Fit the scaler on the four training folds and use those same fitted values to transform fold 3.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u12-grid-title">
+  <h3 id="u12-grid-title" data-lesson-jump="Work through a tuning grid">Tune one decision tree first</h3>
+  <p>The <strong>tuning grid</strong> lists the configurations to try. Start by limiting a decision tree to depth 1, 3, or 6. Each depth gets five fresh fits using the same five rotations, for <strong>3 × 5 = 15 fits</strong>. A cell reports mean log loss on its 733 validation emails. Lower is better.</p>
+  <div class="table-wrap" tabindex="0" aria-label="Scrollable decision-tree tuning grid">
+    <table class="u12-tuning-table">
+      <caption>Decision-tree validation log loss. Select a fold score to inspect it.</caption>
+      <thead><tr><th scope="col">Max depth</th><th scope="col">Fold 1</th><th scope="col">Fold 2</th><th scope="col">Fold 3</th><th scope="col">Fold 4</th><th scope="col">Fold 5</th><th scope="col">Mean log loss</th><th scope="col">Fold SD</th></tr></thead>
+      <tbody id="u12-depth-rows"></tbody>
+    </table>
+  </div>
+  <div class="u12-card u12-math">
+    <h4>Rebuild the selected score and its mean</h4>
+    <p id="u12-depth-detail" class="u12-result" aria-live="polite"></p>
+    <p id="u12-depth-mean" class="u12-worked"></p>
+    <p id="u12-depth-spread" class="u12-worked"></p>
+  </div>
+  <details><summary>What do mean log loss and fold spread tell us?</summary>
+    <p>For a Spam email with predicted Spam probability <var>p</var>, its log loss is <span class="formula">−ln(p)</span>. For a Legitimate email, use <span class="formula">−ln(1 − p)</span>. A fold score averages these losses across its 733 emails. Add the five fold scores and divide by five to get the mean used for choosing settings.</p>
+    <p>A tree can predict exactly 0 or 1 if all training rows in a leaf share a label. For log loss, scoring clips those values slightly inside (0, 1) so the logarithm stays finite. A Spam email sent to a leaf with probability 0 contributes about <strong>36.04</strong> to the total loss with this scorer. An email that gets probability 0.50 for its actual class contributes about <strong>0.69</strong>.</p>
+    <p>Fold SD is the population standard deviation of these five scores. Square each fold score’s distance from the mean, average the five squared distances, and take the square root. It describes how much the five scores vary. The fits share many training rows, so the scores are related. <a href="https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-evaluating-estimator-performance">Scikit-learn’s cross-validation guide</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u12-depth-quiz">
+  <h3 id="u12-depth-quiz" data-lesson-jump="Quiz 35 · Choose by the mean">Which depth wins this search?</h3>
+  <p>In a practice grid, depth 3 has the lowest loss on fold 2. Depth 6 has the lowest mean log loss across the five folds. If mean log loss is the selection rule, which depth should you lock?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Depth 3.</li><li>The depth with the smallest training loss.</li><li>Depth 6.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. Depth 6.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The rule compares the mean validation loss across the same five folds. Each fold contributes one fifth of the mean.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u12-comparison-title">
+  <h3 id="u12-comparison-title" data-lesson-jump="Compare six model families">Compare six families on the same folds</h3>
+  <p>Give logistic regression, a decision tree, bagging, random forest, gradient boosting, and XGBoost the same two email features and fold assignments. Use fresh library fits with three settings in each family. All 18 configurations get five validation scores, a total of <strong>18 × 5 = 90 fits</strong>.</p>
+  <figure class="u12-chart" aria-labelledby="u12-plot-title">
+    <figcaption id="u12-plot-title">Validation losses for each family’s best configuration</figcaption>
+    <p class="small">Lower loss is farther left. Highlight one fold to compare the same validation emails across every family.</p>
+    <ul class="u12-legend" aria-label="Plot symbols"><li class="u12-fold-dot">One fold score</li><li class="u12-mean-diamond">Five-fold mean</li></ul>
+    <label for="u12-plot-fold">Highlight a fold
+      <select id="u12-plot-fold">
+        <option value="all">All folds</option><option value="1">Fold 1</option><option value="2">Fold 2</option><option value="3">Fold 3</option><option value="4">Fold 4</option><option value="5">Fold 5</option>
+      </select>
+    </label>
+    <canvas id="u12-plot" role="img" width="800" height="330" aria-label="Fold scores and mean validation log loss for the best configuration in each model family" aria-describedby="u12-plot-status">The table below includes the exact fold scores and mean for every candidate.</canvas>
+    <p id="u12-plot-status" class="u12-callout" aria-live="polite"></p>
+  </figure>
+  <div class="table-wrap u12-model-scroll" tabindex="0" aria-label="Scrollable model tuning results">
+    <table class="u12-model-table">
+      <caption>Exact scores for all 18 candidate configurations</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Settings</th><th scope="col">Fold 1</th><th scope="col">Fold 2</th><th scope="col">Fold 3</th><th scope="col">Fold 4</th><th scope="col">Fold 5</th><th scope="col">Mean log loss</th><th scope="col">Fold SD</th></tr></thead>
+      <tbody id="u12-model-rows"></tbody>
+    </table>
+  </div>
+  <p id="u12-model-detail" class="u12-callout" aria-live="polite"></p>
+  <details><summary>Which settings changed in each family?</summary>
+    <dl class="u12-settings">
+      <div><dt>Logistic regression</dt><dd>Change inverse regularization strength <code>C</code> among 0.1, 1, and 10. Smaller <code>C</code> applies stronger regularization.</dd></div>
+      <div><dt>Decision tree</dt><dd>Try maximum depths 1, 3, and 6.</dd></div>
+      <div><dt>Bagging</dt><dd>Change the fraction drawn into each bootstrap sample among 0.50, 0.75, and 1.00. Use 25 trees with maximum depth 3.</dd></div>
+      <div><dt>Random forest</dt><dd>Try maximum depths 2, 4, and 6. Use 25 trees and square-root feature sampling.</dd></div>
+      <div><dt>Gradient boosting</dt><dd>Try 10, 20, and 40 trees with maximum depth 1 and learning rate 0.50.</dd></div>
+      <div><dt>XGBoost</dt><dd>Try leaf penalties λ of 0, 50, and 200. Use 80 trees with maximum depth 1, learning rate 0.50, and exact split search.</dd></div>
+    </dl>
+    <p>Each family gets three attempts. The leaderboard describes this grid. A larger search or different settings can change the result.</p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u12-benchmark-title">
+  <h3 id="u12-benchmark-title" data-lesson-jump="Lock, refit, and compare on the benchmark">Lock the settings, refit, then open the benchmark</h3>
+  <p>Choose the configuration with the lowest <strong>mean validation log loss</strong>. For the final comparison, take the best cross-validation configuration within each family and refit it once on all <strong>3,665 development emails</strong>. This produces one fitted model per family.</p>
+  <div class="u12-controls">
+    <label for="u12-lock-candidate">Configuration to lock
+      <select id="u12-lock-candidate"><option value="">Choose a configuration</option></select>
+    </label>
+    <div class="actions">
+      <button id="u12-lock" class="button" type="button" disabled>Lock configuration</button>
+      <button id="u12-reveal" class="button primary" type="button" aria-controls="u12-benchmark" aria-expanded="false" disabled>Reveal benchmark</button>
+    </div>
+  </div>
+  <p id="u12-lock-status" role="status">Choose a configuration using the mean validation scores.</p>
+  <div id="u12-benchmark" class="u12-benchmark" hidden>
+    <h4>Compare on the reused 936-email course benchmark</h4>
+    <p>Cross-validation measured the quality of the full probabilities using log loss. Here all six refits apply the same 50% Spam cutoff. False positives (FP) are legitimate emails sent to Spam. False negatives (FN) are Spam emails that reach the inbox. Accuracy is <span class="formula">(TP + TN) ÷ 936</span>.</p>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable reused benchmark results">
+      <table class="u12-benchmark-table">
+        <caption>Results of the six configurations chosen within their families by cross-validation</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Settings</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Accuracy</th></tr></thead>
+        <tbody id="u12-benchmark-rows"></tbody>
+      </table>
+    </div>
+    <p id="u12-benchmark-summary" class="u12-callout"></p>
+  </div>
+  <details><summary>Why call this a reused benchmark?</summary>
+    <p>Earlier units already showed results on these 936 emails. They stay outside this unit’s fits and tuning. The final results support a comparison on this course benchmark. For a fresh evaluation after model selection, collect a new test set or use nested cross-validation, where an outer fold evaluates the selection process performed on its training rows. <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html">Scikit-learn’s nested cross-validation example</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u12-benchmark-quiz">
+  <h3 id="u12-benchmark-quiz" data-lesson-jump="Quiz 36 · Interpret the reused benchmark">What do the 936 emails tell us?</h3>
+  <p>After we lock the configuration and refit on all 3,665 development emails, what can we use the 936 course benchmark emails for?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Choose whichever hyperparameters score best on the benchmark.</li><li>Show how the refitted model performs on this previously used course set.</li><li>Report a fresh, independent test of the model.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. Show how the refitted model performs on this previously used course set.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The benchmark stays outside this search. Earlier units already used these emails, so its results describe the course benchmark. A new test set can provide a fresh evaluation.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u12-review-title">
+  <h3 id="u12-review-title" data-lesson-jump="Review the XGBoost settings">Review the settings before fitting in Colab</h3>
+  <p>Revisit Unit 11 to see how the XGBoost leaf penalty changes a tree’s updates. Use the notebook below to rebuild the folds, fit every candidate, and reproduce the comparison.</p>
+  <div class="actions"><a class="button" href="#unit-11">Go to Unit 11</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-12-data">{{UNIT_12_DATA}}</script>
