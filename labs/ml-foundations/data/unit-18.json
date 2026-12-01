@@ -1,0 +1,771 @@
+{
+  "sklearnVersion": "1.6.1",
+  "threshold": 0.5,
+  "classOrder": [
+    "Legitimate",
+    "Spam"
+  ],
+  "logistic": {
+    "C": 1,
+    "penalty": "l2",
+    "solver": "lbfgs",
+    "maxIter": 1000,
+    "tol": 1e-08
+  },
+  "benchmark": {
+    "splitSha256": "ecf1495391b61361f56e0af241f0900b5cdbb327151df16cc34462fa3f348929"
+  },
+  "settings": [
+    {
+      "id": "unigrams",
+      "modes": {
+        "counts": {
+          "logistic": {
+            "intercept": -0.4299095510042917,
+            "probes": {
+              "original": {
+                "logOdds": -0.25446869430768304,
+                "spamScore": 0.4367239084883858,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "this",
+                    "coefficient": 0.1891540567767429,
+                    "logOdds": 0.1891540567767429
+                  },
+                  {
+                    "term": "is",
+                    "coefficient": -0.21658045693701136,
+                    "logOdds": -0.21658045693701136
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.20286725685687712,
+                    "logOdds": 0.20286725685687712
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": -0.25446869430768304,
+                "spamScore": 0.4367239084883858,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "is",
+                    "coefficient": -0.21658045693701136,
+                    "logOdds": -0.21658045693701136
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.1891540567767429,
+                    "logOdds": 0.1891540567767429
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.20286725685687712,
+                    "logOdds": 0.20286725685687712
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": -0.2281049887726615,
+                "spamScore": 0.4432197382430738,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "what",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the",
+                    "coefficient": 0.012650505454887273,
+                    "logOdds": 0.012650505454887273
+                  },
+                  {
+                    "term": "deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.1891540567767429,
+                    "logOdds": 0.1891540567767429
+                  },
+                  {
+                    "term": "latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 62,
+              "fp": 0,
+              "fn": 3,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.9538461538461539,
+              "accuracy": 0.9956076134699854,
+              "f1": 0.9763779527559056
+            },
+            "pairedSpam": {
+              "both": 56,
+              "logisticOnly": 6,
+              "naiveBayesOnly": 1,
+              "neither": 2
+            }
+          }
+        },
+        "tfidf": {
+          "logistic": {
+            "intercept": 0.007480615872584202,
+            "probes": {
+              "original": {
+                "logOdds": 0.030103697601699866,
+                "spamScore": 0.5075253560987507,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "this",
+                    "coefficient": 0.08151464532005376,
+                    "logOdds": 0.03969227383013459
+                  },
+                  {
+                    "term": "is",
+                    "coefficient": -0.15866558654340415,
+                    "logOdds": -0.09799414642847948
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.13102828905944838,
+                    "logOdds": 0.08092495432746055
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": 0.030103697601699866,
+                "spamScore": 0.5075253560987507,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "is",
+                    "coefficient": -0.15866558654340415,
+                    "logOdds": -0.09799414642847948
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.08151464532005376,
+                    "logOdds": 0.03969227383013459
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.13102828905944838,
+                    "logOdds": 0.08092495432746055
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": 0.05002894734029061,
+                "spamScore": 0.5125046287955282,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "what",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the",
+                    "coefficient": -0.04606564350907646,
+                    "logOdds": -0.025425444392295677
+                  },
+                  {
+                    "term": "deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.08151464532005376,
+                    "logOdds": 0.06797377586000208
+                  },
+                  {
+                    "term": "latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 36,
+              "fp": 0,
+              "fn": 29,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.5538461538461539,
+              "accuracy": 0.9575402635431918,
+              "f1": 0.7128712871287128
+            },
+            "pairedSpam": {
+              "both": 0,
+              "logisticOnly": 36,
+              "naiveBayesOnly": 1,
+              "neither": 28
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "mixed",
+      "modes": {
+        "counts": {
+          "logistic": {
+            "intercept": -0.5004469467573446,
+            "probes": {
+              "original": {
+                "logOdds": -0.5108792409855423,
+                "spamScore": 0.37498743354839287,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "this",
+                    "coefficient": 0.12431377475372082,
+                    "logOdds": 0.12431377475372082
+                  },
+                  {
+                    "term": "is",
+                    "coefficient": -0.1312686375725193,
+                    "logOdds": -0.1312686375725193
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.12779120616312006,
+                    "logOdds": 0.12779120616312006
+                  },
+                  {
+                    "term": "this is",
+                    "coefficient": -0.1312686375725193,
+                    "logOdds": -0.1312686375725193
+                  },
+                  {
+                    "term": "is important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": -0.379610603413023,
+                "spamScore": 0.4062208182197805,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "is",
+                    "coefficient": -0.1312686375725193,
+                    "logOdds": -0.1312686375725193
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.12431377475372082,
+                    "logOdds": 0.12431377475372082
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.12779120616312006,
+                    "logOdds": 0.12779120616312006
+                  },
+                  {
+                    "term": "is this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": -0.36074097109157766,
+                "spamScore": 0.4107802095761229,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "what",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the",
+                    "coefficient": 0.015392200912046084,
+                    "logOdds": 0.015392200912046084
+                  },
+                  {
+                    "term": "deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.12431377475372082,
+                    "logOdds": 0.12431377475372082
+                  },
+                  {
+                    "term": "latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "what the",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "deal with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 61,
+              "fp": 0,
+              "fn": 4,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.9384615384615385,
+              "accuracy": 0.9941434846266471,
+              "f1": 0.9682539682539683
+            },
+            "pairedSpam": {
+              "both": 53,
+              "logisticOnly": 8,
+              "naiveBayesOnly": 2,
+              "neither": 2
+            }
+          }
+        },
+        "tfidf": {
+          "logistic": {
+            "intercept": 0.003433843011609753,
+            "probes": {
+              "original": {
+                "logOdds": -0.03808062634675958,
+                "spamScore": 0.490480993705147,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "this",
+                    "coefficient": 0.058449913684360054,
+                    "logOdds": 0.02421514174604757
+                  },
+                  {
+                    "term": "is",
+                    "coefficient": -0.10810318262843384,
+                    "logOdds": -0.056805276579958534
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.09111974335978087,
+                    "logOdds": 0.04788094205550016
+                  },
+                  {
+                    "term": "this is",
+                    "coefficient": -0.10810318262843384,
+                    "logOdds": -0.056805276579958534
+                  },
+                  {
+                    "term": "is important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": 0.0214058925557531,
+                "spamScore": 0.5053512688057616,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "is",
+                    "coefficient": -0.10810318262843384,
+                    "logOdds": -0.06676607913952078
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.058449913684360054,
+                    "logOdds": 0.02846126570505478
+                  },
+                  {
+                    "term": "important",
+                    "coefficient": 0.09111974335978087,
+                    "logOdds": 0.05627686297860934
+                  },
+                  {
+                    "term": "is this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": 0.03609208594911019,
+                "spamScore": 0.5090220421367936,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "what",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the",
+                    "coefficient": -0.029137649637151146,
+                    "logOdds": -0.016082217334608843
+                  },
+                  {
+                    "term": "deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this",
+                    "coefficient": 0.058449913684360054,
+                    "logOdds": 0.04874046027210928
+                  },
+                  {
+                    "term": "latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "what the",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "deal with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 30,
+              "fp": 0,
+              "fn": 35,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.46153846153846156,
+              "accuracy": 0.9487554904831625,
+              "f1": 0.631578947368421
+            },
+            "pairedSpam": {
+              "both": 0,
+              "logisticOnly": 30,
+              "naiveBayesOnly": 1,
+              "neither": 34
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "bigrams",
+      "modes": {
+        "counts": {
+          "logistic": {
+            "intercept": -0.3042561083175544,
+            "probes": {
+              "original": {
+                "logOdds": -0.4826768635644544,
+                "spamScore": 0.38162022243045685,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "this is",
+                    "coefficient": -0.17842075524690001,
+                    "logOdds": -0.17842075524690001
+                  },
+                  {
+                    "term": "is important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": -0.3042561083175544,
+                "spamScore": 0.4245173732484084,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "is this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": -0.3042561083175544,
+                "spamScore": 0.4245173732484084,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "what the",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "deal with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 55,
+              "fp": 0,
+              "fn": 10,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.8461538461538461,
+              "accuracy": 0.9853587115666179,
+              "f1": 0.9166666666666666
+            },
+            "pairedSpam": {
+              "both": 53,
+              "logisticOnly": 2,
+              "naiveBayesOnly": 7,
+              "neither": 3
+            }
+          }
+        },
+        "tfidf": {
+          "logistic": {
+            "intercept": -8.095510734131584e-17,
+            "probes": {
+              "original": {
+                "logOdds": -0.14746735425751117,
+                "spamScore": 0.4631998272263039,
+                "prediction": "Legitimate",
+                "terms": [
+                  {
+                    "term": "this is",
+                    "coefficient": -0.1474673542575111,
+                    "logOdds": -0.1474673542575111
+                  },
+                  {
+                    "term": "is important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "reordered": {
+                "logOdds": -8.095510734131584e-17,
+                "spamScore": 0.5,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "is this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this important",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              },
+              "M05": {
+                "logOdds": -8.095510734131584e-17,
+                "spamScore": 0.5,
+                "prediction": "Spam",
+                "terms": [
+                  {
+                    "term": "what the",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "the deal",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "deal with",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "with all",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "all this",
+                    "coefficient": null,
+                    "logOdds": 0
+                  },
+                  {
+                    "term": "this latency",
+                    "coefficient": null,
+                    "logOdds": 0
+                  }
+                ]
+              }
+            }
+          },
+          "benchmark": {
+            "logistic": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 52,
+              "tn": 618,
+              "precision": 1.0,
+              "recall": 0.2,
+              "accuracy": 0.9238653001464129,
+              "f1": 0.3333333333333333
+            },
+            "pairedSpam": {
+              "both": 13,
+              "logisticOnly": 0,
+              "naiveBayesOnly": 4,
+              "neither": 48
+            }
+          }
+        }
+      }
+    }
+  ]
+}

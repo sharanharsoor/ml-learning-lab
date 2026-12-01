@@ -19,6 +19,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 15. **From email text to model features.** Tokenize short SpamAssassin email excerpts, count the words, calculate a TF-IDF cell, and transform the held-out excerpt with the training vocabulary.
 16. **Naive Bayes for spam detection.** Combine a class prior and word likelihoods, then compare the count and TF-IDF classifiers on the same held-out messages.
 17. **How word order changes a spam prediction.** Swap words, highlight adjacent pairs, trace their contributions to Naive Bayes, and compare three vocabularies on the reused SpamAssassin test split.
+18. **Same email, different evidence.** Compare two models on the same word counts or TF-IDF inputs, trace how each feature moves the score, and check the disagreements on the reused test split.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 

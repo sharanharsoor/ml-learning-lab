@@ -1,0 +1,284 @@
+<h2 id="unit-18-title">Same email, different evidence</h2>
+<p class="lede">Give Naive Bayes and logistic regression the same SpamAssassin email. Both add up evidence from its words and word pairs. Follow their scores side by side to see how the weights they learn can lead to different predictions.</p>
+
+<section class="panel" aria-labelledby="u18-input-title">
+  <h3 id="u18-input-title" data-lesson-jump="Build one shared input">Turn one email into one feature row</h3>
+  <p>M05 is the held-out excerpt from Units 15–17. Train both models on M01 through M04, then keep the same feature columns and values for both models at prediction time. The two practice phrases let you change word order by moving just the first two words.</p>
+  <div class="u18-actions" role="group" aria-label="Choose the text to score">
+    <button id="u18-example-m05" type="button" class="button" aria-pressed="true">M05 email excerpt</button>
+    <button id="u18-example-original" type="button" class="button" aria-pressed="false">Original phrase</button>
+    <button id="u18-example-reordered" type="button" class="button" aria-pressed="false">Reordered phrase</button>
+  </div>
+  <div class="u18-input">
+    <div class="u18-input-heading">
+      <blockquote><p id="u18-excerpt"></p></blockquote>
+      <button id="u18-swap-words" type="button" class="button" hidden>Swap the first two words</button>
+    </div>
+    <div id="u18-tokens" class="u18-tokens" role="group" aria-label="Tokens in reading order"></div>
+  </div>
+  <div class="u18-grid u18-controls">
+    <label for="u18-feature-set">Feature set
+      <select id="u18-feature-set">
+        <option value="unigrams">Unigrams · (1, 1)</option>
+        <option value="mixed" selected>Unigrams and bigrams · (1, 2)</option>
+        <option value="bigrams">Bigrams · (2, 2)</option>
+      </select>
+    </label>
+    <label for="u18-weight">Feature weighting
+      <select id="u18-weight">
+        <option value="counts">Raw counts</option>
+        <option value="tfidf">L2-normalized TF-IDF</option>
+      </select>
+    </label>
+  </div>
+  <p id="u18-fit-summary" class="u18-callout" aria-live="polite"></p>
+  <div class="table-wrap u18-table" tabindex="0" aria-label="Scrollable input shared by both models">
+    <table>
+      <caption>From the selected text to the shared input row</caption>
+      <thead><tr><th scope="col">Feature</th><th scope="col">Count</th><th scope="col">Shared input weight</th><th scope="col">Training status</th></tr></thead>
+      <tbody id="u18-feature-rows"></tbody>
+    </table>
+  </div>
+  <details><summary>What stays the same when we compare the models?</summary>
+    <p>A unigram is one token and a bigram is two consecutive tokens. For any setting above, one vectorizer learns the columns from the four training excerpts. Counts give each feature its number of occurrences. TF-IDF rescales those counts by inverse document frequency learned in training, then gives the nonzero row a length of one. Both models train and predict from the same transformed rows. An unseen feature has no learned column and adds zero to both scores. <a href="#unit-17">Review how Unit 17 builds bigrams</a></p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u18-learn-title">
+  <h3 id="u18-learn-title" data-lesson-jump="See how weights are learned">Where does each model get its weights?</h3>
+  <div class="u18-grid">
+    <article class="u18-card u18-nb">
+      <h4>Multinomial Naive Bayes</h4>
+      <p>Count training labels to get the <strong>class priors</strong>. Pool training feature counts or weights within each class. Smooth those totals into likelihoods, then take the log of each Spam-to-Legitimate likelihood ratio.</p>
+      <p class="formula">Start = ln(Spam prior ÷ Legitimate prior)</p>
+      <p class="formula">Feature weight = ln(feature likelihood in Spam ÷ feature likelihood in Legitimate)</p>
+      <p>The fit here uses <strong>α = 1</strong>. That adds one to each feature total within each class. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.naive_bayes.MultinomialNB.html">MultinomialNB reference</a></p>
+    </article>
+    <article class="u18-card u18-lr">
+      <h4>Logistic regression</h4>
+      <p>Read the training feature rows and their labels together. Adjust the <strong>intercept and coefficients</strong> to reduce log loss, which penalizes confident wrong predictions. An L2 penalty discourages large coefficients.</p>
+      <p class="formula">Start = fitted intercept</p>
+      <p class="formula">Feature weight = fitted coefficient for that feature</p>
+      <p>The fit here uses <strong>L2 regularization with C = 1</strong>. Smaller C would make the penalty stronger. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.linear_model.LogisticRegression.html">LogisticRegression reference</a></p>
+    </article>
+  </div>
+  <details><summary>How can equal training class sizes produce two starting scores?</summary>
+    <p>Naive Bayes counts two Spam and two Legitimate training emails, so its starting log-odds are ln((2 ÷ 4) ÷ (2 ÷ 4)) = 0. Logistic regression learns the intercept along with the weights. Its starting value is the log-odds it assigns to a row of all zeros. Equal class counts can coexist with a nonzero intercept.</p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u18-trace-title">
+  <h3 id="u18-trace-title" data-lesson-jump="Compare the two waterfalls">Add the same features to both predictions</h3>
+  <p>Both charts use the same log-odds scale. Choose a feature below the charts or click its chart column to advance both calculations to the same point. Watch how far each contribution moves the running total.</p>
+  <div class="u18-actions" role="group" aria-label="Choose a worked comparison">
+    <button id="u18-trace-m05" type="button" class="button">Trace M05 with mixed counts</button>
+    <button id="u18-trace-phrase" type="button" class="button">Trace “This is important” with mixed counts</button>
+    <button id="u18-trace-swap" type="button" class="button" hidden>Swap the first two words</button>
+  </div>
+  <p id="u18-trace-context" class="u18-callout" aria-live="polite"></p>
+  <div class="u18-charts" aria-label="Paired Spam log-odds waterfalls">
+    <figure class="u18-figure u18-nb" aria-labelledby="u18-nb-chart-title">
+      <figcaption id="u18-nb-chart-title">Naive Bayes</figcaption>
+      <canvas id="u18-nb-waterfall" width="550" height="300" role="img" aria-label="Naive Bayes waterfall of Spam log-odds" aria-describedby="u18-step-status u18-nb-working u18-nb-score">The working and model score are available below.</canvas>
+    </figure>
+    <figure class="u18-figure u18-lr" aria-labelledby="u18-lr-chart-title">
+      <figcaption id="u18-lr-chart-title">Logistic regression</figcaption>
+      <canvas id="u18-lr-waterfall" width="550" height="300" role="img" aria-label="Logistic regression waterfall of Spam log-odds" aria-describedby="u18-step-status u18-lr-working u18-lr-score">The working and model score are available below.</canvas>
+    </figure>
+  </div>
+  <ul class="u18-legend" aria-label="Waterfall legend">
+    <li class="u18-key-start">Starting value and total</li><li class="u18-key-down">Toward Legitimate</li><li class="u18-key-up">Toward Spam</li>
+  </ul>
+  <p class="small">Zero log-odds means a 50% Spam score. The lesson applies the same rule to both models. They predict Spam when the score is at least 50%.</p>
+  <div id="u18-steps" class="u18-actions" role="group" aria-label="Choose the shared step in both predictions"></div>
+  <div class="u18-actions" role="group" aria-label="Play both predictions">
+    <button id="u18-next" type="button" class="button primary">Next step</button>
+    <button id="u18-replay" type="button" class="button">Replay</button>
+    <button id="u18-reset" type="button" class="button">Reset</button>
+  </div>
+  <p id="u18-step-status" class="u18-callout" aria-live="polite"></p>
+  <div class="u18-workings">
+    <p id="u18-shared-feature" class="u18-selected"></p>
+    <p id="u18-term-input" class="u18-worked"></p>
+    <div class="u18-grid u18-calculations">
+      <article class="u18-card u18-nb">
+        <h4>Naive Bayes calculation</h4>
+        <p id="u18-nb-working" class="u18-worked"></p>
+        <p id="u18-nb-score" class="u18-model-score"></p>
+      </article>
+      <article class="u18-card u18-lr">
+        <h4>Logistic regression calculation</h4>
+        <p id="u18-lr-working" class="u18-worked"></p>
+        <p id="u18-lr-score" class="u18-model-score"></p>
+      </article>
+    </div>
+    <p class="formula">Contribution = input value × model weight</p>
+    <p class="formula">Total log-odds = starting log-odds + sum of contributions</p>
+    <p class="formula">Spam score = 1 ÷ (1 + exp(−total log-odds))</p>
+  </div>
+  <div class="u18-label-check">
+    <p>Select M05 and finish the trace to compare both predictions with the email’s ground truth. The two practice phrases have no recorded label.</p>
+    <button id="u18-reveal-label" type="button" class="button" aria-controls="u18-label-result" aria-expanded="false" disabled>Reveal M05’s ground truth</button>
+    <p id="u18-label-result" class="u18-callout" aria-live="polite" hidden></p>
+  </div>
+  <details><summary>Why do the two score calculations look so similar?</summary>
+    <p>In binary Naive Bayes, subtract the Legitimate log score from the Spam log score. That leaves a log-prior ratio plus one weighted log-likelihood ratio per feature. Logistic regression already fits the Spam log-odds as an intercept plus a weighted sum. Once both are written as log-odds, the same sigmoid converts the total to a score between 0 and 1.</p>
+  </details>
+  <details><summary>Show the complete M05 calculation with mixed counts</summary>
+    <p>The only features in both M05 and the fitted vocabulary are <code>the</code> and <code>this</code>. Each has an input value of 1. Notice that <code>the</code> lowers the Naive Bayes score and raises the logistic regression score slightly.</p>
+    <div class="u18-grid">
+      <article class="u18-card u18-nb">
+        <h4>Naive Bayes</h4>
+        <p class="formula">Log-odds ≈ 0 + 1 × (−0.1306) + 1 × 0.2748 = +0.1442</p>
+        <p class="formula">Spam score ≈ 1 ÷ (1 + exp(−0.1442)) = 53.60%</p>
+        <p>With the 50% cutoff, assign Spam.</p>
+      </article>
+      <article class="u18-card u18-lr">
+        <h4>Logistic regression</h4>
+        <p class="formula">Log-odds ≈ −0.5004 + 1 × 0.0154 + 1 × 0.1243 = −0.3607</p>
+        <p class="formula">Spam score ≈ 1 ÷ (1 + exp(0.3607)) = 41.08%</p>
+        <p>With the 50% cutoff, assign Legitimate.</p>
+      </article>
+    </div>
+  </details>
+  <details><summary>What if the input row is all zeros?</summary>
+    <p>Try M05 with bigrams only. The four teaching excerpts contain none of M05’s six pairs. Every feature input is zero, so each model keeps its starting log-odds. With raw counts, Naive Bayes shows 50% from its equal priors. Logistic regression shows about 42.45% from this fit’s intercept of −0.3043.</p>
+  </details>
+  <details><summary>Why does a TF-IDF input change the contribution?</summary>
+    <p>Both models multiply the feature’s value in this message by a learned coefficient. For example, a coefficient of −0.10 gives −0.10 log-odds when the value is 1, and 0.50 × (−0.10) = −0.05 when the value is 0.50. Switching to TF-IDF in the demo also changes the training rows, so it refits both sets of coefficients.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u18-input-quiz">
+  <h3 id="u18-input-quiz" data-lesson-jump="Quiz 57 · Same inputs, different scores">Same inputs, different scores</h3>
+  <p>Why can the two models disagree on M05 when they get the same feature vector?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>They learn different starting scores and feature weights.</li><li>They use different tokenizers.</li><li>They use different cutoffs.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. They learn different starting scores and feature weights.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Both see the same counts for <code>the</code> and <code>this</code> and apply the same 50% cutoff. Their fitted starting scores and feature weights differ.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u18-bigram-title">
+  <h3 id="u18-bigram-title" data-lesson-jump="Work through one bigram">Work through one bigram by hand</h3>
+  <p>The practice phrase “This is important” contains one occurrence of <code>this is</code>. With mixed counts, the same input value of 1 gets multiplied by each model’s learned weight.</p>
+  <div class="u18-grid">
+    <article class="u18-card u18-nb">
+      <h4>Naive Bayes gets its weight from likelihoods</h4>
+      <p>The pair occurs once in Legitimate training text and zero times in Spam. The 58 mixed features occur a total of 28 times in Legitimate and 40 in Spam, counting repeats. Add one for the pair and 58 for all columns within each class.</p>
+      <p class="formula">Legitimate likelihood = (1 + 1) ÷ (28 + 58) = 2 ÷ 86</p>
+      <p class="formula">Spam likelihood = (0 + 1) ÷ (40 + 58) = 1 ÷ 98</p>
+      <p class="formula">Contribution = 1 × ln((1 ÷ 98) ÷ (2 ÷ 86)) ≈ −0.8238</p>
+    </article>
+    <article class="u18-card u18-lr">
+      <h4>Logistic regression gets its weight from a fitted coefficient</h4>
+      <p>The optimizer fits the coefficient of <code>this is</code> alongside the other coefficients and the intercept. The negative coefficient lowers the Spam log-odds when this pair is present.</p>
+      <p class="formula">Contribution ≈ 1 × (−0.1313) = −0.1313</p>
+    </article>
+  </div>
+  <details><summary>What changes when we swap the words?</summary>
+    <p>“Is this important” still has one copy of each unigram. Its pairs are now <code>is this</code> and <code>this important</code>. Both pairs are unseen in the teaching vocabulary, so they add zero. Compare the two phrases under unigrams alone, then under unigrams and bigrams. The extra evidence can move the two scores by different amounts.</p>
+  </details>
+  <details><summary>Why can the models weight overlapping features differently?</summary>
+    <p>A word and a pair containing that word can appear together. Naive Bayes uses a class-specific likelihood for each feature and adds the evidence under a simplifying independence assumption. Logistic regression fits the effects jointly on the feature rows. Overlapping features can share evidence in that fit, so a coefficient describes what the fitted model does on this data.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u18-sign-quiz">
+  <h3 id="u18-sign-quiz" data-lesson-jump="Quiz 58 · Read a negative contribution">Read a negative contribution</h3>
+  <p>What does the negative contribution of <code>this is</code> tell us?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It pushes the current prediction toward Spam.</li><li>It pushes the current prediction toward Legitimate.</li><li>It makes the Spam score exactly zero.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. It pushes the current prediction toward Legitimate.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>A negative contribution lowers the Spam log-odds. Add it to the starting score and the other contributions to get the final score.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u18-weight-quiz">
+  <h3 id="u18-weight-quiz" data-lesson-jump="Quiz 59 · Multiply by the input value">Multiply by the input value</h3>
+  <p>A feature has a weight of −0.10 and its TF-IDF input is 0.50. What does it add to the Spam log-odds?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>−0.10.</li><li>+0.05.</li><li>−0.05.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. −0.05.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Multiply the input value by the model weight. 0.50 × (−0.10) = −0.05 log-odds.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u18-test-title">
+  <h3 id="u18-test-title" data-lesson-jump="Compare paired test results">Which model catches more Spam on the same test emails?</h3>
+  <p>Reuse the historical SpamAssassin split from Units 16 and 17. For each feature setting, fit a shared vocabulary and any IDF weights on the training rows, then fit both models on those rows. Score the same 683 unseen emails with both models at the same 50% cutoff. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+  <p id="u18-set-summary" class="u18-callout"></p>
+  <div class="u18-grid u18-controls">
+    <label for="u18-bench-feature-set">Test feature set
+      <select id="u18-bench-feature-set">
+        <option value="unigrams">Unigrams · (1, 1)</option>
+        <option value="mixed" selected>Unigrams and bigrams · (1, 2)</option>
+        <option value="bigrams">Bigrams · (2, 2)</option>
+      </select>
+    </label>
+    <label for="u18-bench-weight">Test feature weighting
+      <select id="u18-bench-weight">
+        <option value="counts">Raw counts</option>
+        <option value="tfidf">L2-normalized TF-IDF</option>
+      </select>
+    </label>
+  </div>
+  <figure class="u18-figure" aria-labelledby="u18-benchmark-chart-title">
+    <figcaption id="u18-benchmark-chart-title">How many of the 65 test Spam emails did each model catch?</figcaption>
+    <div id="u18-benchmark-bars" class="u18-benchmarks" aria-live="polite"></div>
+  </figure>
+  <div class="table-wrap u18-metrics" tabindex="0" aria-label="Scrollable test results for both models">
+    <table>
+      <caption>Compare both models at the 50% Spam cutoff</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Spam precision</th><th scope="col">Spam recall</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody id="u18-metric-rows"></tbody>
+    </table>
+  </div>
+  <p id="u18-benchmark-working" class="u18-worked" aria-live="polite"></p>
+  <p id="u18-paired-outcomes" class="u18-callout"></p>
+  <details><summary>What do the paired outcomes add to the comparison?</summary>
+    <p>The test emails are shared, so we can check which ones both models caught. In mixed counts, both caught 53 Spam emails, logistic regression alone caught 8, Naive Bayes alone caught 2, and both missed 2. The net gain of 6 comes from 8 additional catches and 2 catches that changed in the other direction.</p>
+  </details>
+  <details><summary>How do I read the four error counts?</summary>
+    <p>A true positive (TP) is a Spam email caught by the model. A false positive (FP) is a Legitimate email sent to Spam. A false negative (FN) is a Spam email left in the inbox. A true negative (TN) is a Legitimate email kept in the inbox.</p>
+    <p class="formula">Spam precision = TP ÷ (TP + FP) · Spam recall = TP ÷ (TP + FN) · Accuracy = (TP + TN) ÷ total</p>
+    <p>With mixed counts, logistic regression has recall 61 ÷ 65 ≈ 93.85%, while Naive Bayes has recall 55 ÷ 65 ≈ 84.62%. Both have zero false positives, so precision is 100% for the emails each flags. Precision is undefined if a model flags zero emails.</p>
+  </details>
+  <details><summary>Can I pick the best model or threshold from these bars?</summary>
+    <p>The bars compare fixed settings on one historical split. For a new project, choose features, model settings, and a cutoff on validation data. Then use a final test set to assess that choice. The cost of blocking a Legitimate email and the cost of missing a Spam email help guide that decision. <a href="#unit-12">Review train, validation, and test roles</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u18-benchmark-quiz">
+  <h3 id="u18-benchmark-quiz" data-lesson-jump="Quiz 60 · Compare on the same test">Compare on the same test</h3>
+  <p>With mixed counts and a 50% cutoff, what did the two models do on the reused test split?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Logistic regression caught six more Spam emails, with zero false positives for both.</li><li>Naive Bayes caught six more Spam emails.</li><li>Both caught the same number of Spam emails.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Logistic regression caught six more Spam emails, with zero false positives for both.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Logistic regression caught 61 of 65 Spam emails and Naive Bayes caught 55. Both kept all 618 Legitimate emails out of Spam. The result applies to these settings on this split.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u18-review-title">
+  <h3 id="u18-review-title" data-lesson-jump="Reproduce the comparison in Colab">Reproduce the comparison in Colab</h3>
+  <p>Fit the models on a shared sparse feature matrix, recover the log-odds from their feature weights, then reproduce the paired test results.</p>
+  <div class="actions"><a class="button" href="#unit-17">Review Unit 17 · Bigrams</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-18-data">{{UNIT_18_DATA}}</script>
