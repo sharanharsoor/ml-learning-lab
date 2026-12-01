@@ -20,6 +20,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 16. **Naive Bayes for spam detection.** Combine a class prior and word likelihoods, then compare the count and TF-IDF classifiers on the same held-out messages.
 17. **How word order changes a spam prediction.** Swap words, highlight adjacent pairs, trace their contributions to Naive Bayes, and compare three vocabularies on the reused SpamAssassin test split.
 18. **Same email, different evidence.** Compare two models on the same word counts or TF-IDF inputs, trace how each feature moves the score, and check the disagreements on the reused test split.
+19. **How words become neighbors.** Slide a context window across an email, compare fitted word vectors with cosine similarity, explore their 2D projection, and pool the known words in M05.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
@@ -40,6 +41,8 @@ Unit 15 uses a small set of plain-text excerpts from a separate email corpus. Th
 Unit 16 reuses those excerpts for the walkthrough and reports test metrics from a separate split of the verified SpamAssassin archives. The preparation script and notebook specify the filtering, duplicate removal, split, and training settings.
 
 Unit 17 keeps the same SpamAssassin teaching excerpts and test split. Two labeled-as-constructed phrases isolate word order in the walkthrough. The benchmark compares unigram, combined, and bigram-only vocabularies with counts and TF-IDF.
+
+Unit 19 fits word vectors from the existing SpamAssassin training split. It uses positive pointwise mutual information (PPMI) and truncated SVD. The prepared fixture contains a small display vocabulary and derived statistics for the word map and M05 exercise.
 
 Build and check from the repository root.
 

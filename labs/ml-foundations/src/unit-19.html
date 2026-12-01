@@ -1,0 +1,266 @@
+<h2 id="unit-19-title">How words become neighbors</h2>
+<p class="lede">In Unit 18, a word or pair was a column used to score an email. This time the words get their own rows. Follow the words around them to see how a fitted vector can capture something they have in common.</p>
+
+<section class="panel" aria-labelledby="u19-opening-title">
+  <h3 id="u19-opening-title" data-lesson-jump="Start with a word pair">What connects <code>software</code> and <code>network</code>?</h3>
+  <p>Take the same SpamAssassin training emails we used in Unit 18. Compare how often these two words appear near each other with how closely their learned vectors align.</p>
+  <dl class="u19-grid u19-opening">
+    <div class="u19-card">
+      <dt>Direct window count</dt>
+      <dd><strong>0</strong><span>Occurrences of <code>network</code> in a <code>software</code> context window</span></dd>
+    </div>
+    <div class="u19-card">
+      <dt>50-coordinate cosine</dt>
+      <dd><strong>≈ 0.725</strong><span>How closely the two fitted vectors point in the same direction</span></dd>
+    </div>
+  </dl>
+  <p id="u19-opening-result" class="u19-callout" aria-live="polite"></p>
+  <p>Both words appear near <code>web</code>, among other shared context words. The vectors learn such patterns from the <strong>2,047 training emails</strong> using plain-text tokens. Spam and Legitimate labels play no role in the embedding fit. The benchmark test emails and the five emails used for teaching excerpts stay out of the fit. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+</section>
+
+<section class="panel" aria-labelledby="u19-window-title">
+  <h3 id="u19-window-title" data-lesson-jump="Slide a context window">Slide a window and count the neighbors</h3>
+  <p>A <strong>context window</strong> takes up to four token positions before a focus token and four after it within the same email. Click a token to make it the focus. A context word that appears twice in the window contributes two counts.</p>
+  <div class="u19-window">
+    <h4>M02 · Practice excerpt</h4>
+    <blockquote><p id="u19-excerpt">This is the debug log of the pick happening ..</p></blockquote>
+    <div id="u19-tokens" class="u19-tokens" role="group" aria-label="Choose the focus token in M02"></div>
+    <label for="u19-window-position">Slide the focus
+      <input id="u19-window-position" type="range" min="0" value="0" step="1">
+    </label>
+    <div class="u19-actions" role="group" aria-label="Move the context window">
+      <button id="u19-window-previous" type="button" class="button">Previous token</button>
+      <button id="u19-window-next" type="button" class="button">Next token</button>
+    </div>
+    <p id="u19-window-status" class="u19-callout" aria-live="polite"></p>
+  </div>
+  <div class="table-wrap u19-table" tabindex="0" aria-label="Scrollable context counts in the current window">
+    <table>
+      <caption>Counts from the highlighted M02 window</caption>
+      <thead><tr><th scope="col">Context token</th><th scope="col">Count in this window</th></tr></thead>
+      <tbody id="u19-context-rows"></tbody>
+    </table>
+  </div>
+  <p id="u19-context-summary" class="u19-worked"></p>
+  <details><summary>Why does the first token have fewer neighbors?</summary>
+    <p>At the beginning of an email, there are zero positions to the left. At the end, there are zero to the right. The window skips its center position, but counts the same word if it occurs at another position in the window. In M02, focus on <code>log</code> to count both occurrences of <code>the</code>.</p>
+  </details>
+  <details><summary>What changes when we count across the corpus?</summary>
+    <p>The practice excerpt stays out of training. The fit applies this same window to each eligible focus token in the training emails and adds the counts to that word’s row. The vocabulary keeps alphabetic words that occur at least 20 times in training. Positions are measured in the original token stream, so a skipped token still takes up its position in the window.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u19-window-quiz">
+  <h3 id="u19-window-quiz" data-lesson-jump="Quiz 61 · Read the context window">Read the context window</h3>
+  <p>When the focus word is the first token in an email, which tokens can enter its context window?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Up to four tokens after it, from the same email.</li><li>The final four tokens from the previous email.</li><li>The focus token itself plus all later tokens.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Up to four tokens after it, from the same email.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The window takes neighboring positions on either side of the focus. It stops at the email boundary and skips the focus position.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u19-matrix-title">
+  <h3 id="u19-matrix-title" data-lesson-jump="Compare the two tables">From email rows to word rows</h3>
+  <p>Unit 17 counted words <em>inside an email</em>. Here a row counts words <em>around one focus word</em>. The highlighted values below both come from M02. Look at how the question changes with the row and column.</p>
+  <div class="u19-grid">
+    <div class="u19-card u19-email-card">
+      <h4>Email by term</h4>
+      <div class="table-wrap" tabindex="0" aria-label="Example email by term counts">
+        <table>
+          <thead><tr><th scope="col">Email</th><th scope="col"><code>log</code></th><th scope="col"><code>the</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">M01</th><td>0</td><td>1</td></tr>
+            <tr><th scope="row">M02</th><td>1</td><td><mark>2</mark></td></tr>
+            <tr><th scope="row">M05</th><td>0</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Read the marked cell as “M02 contains <code>the</code> twice.” An email has a feature row in this representation.</p>
+    </div>
+    <div class="u19-card u19-word-card">
+      <h4>Word by context · M02 only</h4>
+      <div class="table-wrap" tabindex="0" aria-label="Example word by context counts within M02">
+        <table>
+          <thead><tr><th scope="col">Focus word</th><th scope="col"><code>debug</code></th><th scope="col"><code>the</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>log</code></th><td>1</td><td><mark>2</mark></td></tr>
+            <tr><th scope="row"><code>debug</code></th><td>0</td><td>2</td></tr>
+            <tr><th scope="row"><code>happening</code></th><td>0</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Read the marked cell as “the window around <code>log</code> contains <code>the</code> twice.” Add counts across all training emails to build a row for each vocabulary word.</p>
+    </div>
+  </div>
+  <p class="u19-callout">A zero direct count leaves room for shared contexts. The <code>software</code> and <code>network</code> rows can have positive values in the same other columns.</p>
+  <details><summary>Where would TF-IDF fit into these tables?</summary>
+    <p>TF-IDF changes the values in the email-by-term table while keeping one row per email. In Unit 15, M02’s count of 2 for <code>the</code> is multiplied by its IDF of 1 and divided by its row’s L2 length of about 5.189. That cell becomes about 0.3854. The context table asks a different question about which words occur near a focus word. <a href="#unit-15">Review TF-IDF in Unit 15</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u19-neighbor-quiz">
+  <h3 id="u19-neighbor-quiz" data-lesson-jump="Quiz 62 · Recognize a word neighbor">Recognize a word neighbor</h3>
+  <p>How can <code>software</code> and <code>network</code> have similar vectors when their direct window count is zero?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The fitting step inserts a direct pair between them.</li><li>They tend to appear near some of the same words.</li><li>They have identical TF-IDF weights in every email.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. They tend to appear near some of the same words.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Each vector summarizes a word’s context. Two words can share neighbors across different emails without appearing near each other.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u19-ppmi-title">
+  <h3 id="u19-ppmi-title" data-lesson-jump="Weight and compress the counts">Give more weight to distinctive neighbors</h3>
+  <p>Common words can produce large counts for many focus words. <strong>Positive pointwise mutual information</strong> (PPMI) compares a pair’s observed count with the count we would expect if the choice of focus word and context word were independent.</p>
+  <p class="formula">Expected pair count = focus row total × context column total ÷ all counted pairs</p>
+  <p class="formula">PPMI = max(0, ln(observed pair count ÷ expected pair count))</p>
+  <div class="u19-card u19-word-card">
+    <h4>Does <code>software</code> see <code>web</code> more often than expected?</h4>
+    <p>The training windows contain 6 <code>software</code> → <code>web</code> pairs. Across all 2,458,736 counted pairs, 1,793 have <code>software</code> as the focus and 1,990 have <code>web</code> as the context.</p>
+    <p class="formula">Expected count ≈ (1,793 × 1,990) ÷ 2,458,736 = 1.451</p>
+    <p class="formula">PPMI ≈ max(0, ln(6 ÷ 1.451)) = 1.419</p>
+    <p id="u19-ppmi-working" class="u19-worked"></p>
+  </div>
+  <p>A pair that appears more often than expected earns a positive weight. A pair that appears at or below its expected count gets zero. A pair with no observed occurrences gets zero directly.</p>
+  <details><summary>How do these context weights turn into an embedding?</summary>
+    <p>Each focus word starts with a long row of PPMI weights, one for each possible context word. Truncated singular value decomposition (SVD) finds directions that capture recurring patterns across those weighted rows and keeps 50 coordinates per word. We scale each resulting vector to length one. Those 50 numbers are the <strong>word embedding</strong>. They represent patterns across context columns, so a coordinate can reflect several contexts at once. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.decomposition.TruncatedSVD.html">Scikit-learn’s TruncatedSVD reference</a></p>
+    <p>This lesson learns embeddings by counting contexts and compressing the matrix. Other methods learn a representation by predicting which tokens tend to appear near each other. <a href="https://aclanthology.org/Q15-1016/">Levy, Goldberg, and Dagan’s study of distributional similarity</a></p>
+  </details>
+  <details><summary>How many rows and pairs does this fit use?</summary>
+    <p>The 2,047 training emails supply 482,323 tokens. The alphabetic and frequency filters leave 2,657 vocabulary words. Counting all eligible neighbors within each window gives 2,458,736 directed observations. At adjacent eligible positions, the first token contributes a pair when it is the focus and the second contributes the reverse pair when it becomes the focus. After PPMI, 415,541 cells in the word-by-context matrix have positive weights.</p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u19-map-title">
+  <h3 id="u19-map-title" data-lesson-jump="Explore word neighbors">Explore the learned word vectors</h3>
+  <p>Choose an anchor word and a word to compare it with. Click a point or choose a ranked neighbor to change the comparison. Cosine uses all 50 coordinates. The map uses a two-dimensional PCA projection of the words shown here.</p>
+  <div class="u19-grid u19-controls">
+    <label for="u19-anchor">Anchor word
+      <select id="u19-anchor"></select>
+    </label>
+    <label for="u19-compare">Compare with
+      <select id="u19-compare"></select>
+    </label>
+  </div>
+  <div class="u19-grid u19-map-grid">
+    <figure class="u19-figure" aria-labelledby="u19-projection-title">
+      <figcaption id="u19-projection-title">Two-dimensional PCA map</figcaption>
+      <div class="u19-plot-frame">
+        <span class="u19-axis-y" aria-hidden="true">PC 2</span>
+        <div id="u19-map" role="group" class="u19-map" aria-label="Clickable words on the PCA projection" aria-describedby="u19-map-status"></div>
+        <span class="u19-axis-x" aria-hidden="true">PC 1</span>
+      </div>
+      <p id="u19-map-status" class="small" aria-live="polite"></p>
+      <ul class="u19-map-legend" aria-label="Map marker legend"><li>Anchor</li><li>Comparison</li><li>Other word</li></ul>
+    </figure>
+    <div class="table-wrap u19-neighbors" tabindex="0" aria-label="Scrollable ranking by full-vector cosine">
+      <table>
+        <caption>Nearest among the displayed words</caption>
+        <thead><tr><th scope="col">Rank</th><th scope="col">Word</th><th scope="col">50D cosine</th></tr></thead>
+        <tbody id="u19-neighbor-rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p id="u19-pair-notes" class="u19-callout" aria-live="polite"></p>
+  <div class="table-wrap u19-table" tabindex="0" aria-label="Scrollable shared contexts for the selected pair">
+    <table>
+      <caption>Selected contexts shared by the two words</caption>
+      <thead><tr><th scope="col">Context word</th><th scope="col">Anchor count</th><th scope="col">Comparison count</th><th scope="col">Anchor PPMI</th><th scope="col">Comparison PPMI</th></tr></thead>
+      <tbody id="u19-shared-context-rows"></tbody>
+    </table>
+  </div>
+  <details><summary>Why might map distance and the cosine ranking disagree?</summary>
+    <p>Try <code>money</code> as the anchor. On this map, <code>bank</code> is closest by straight-line distance. Across all 50 coordinates, <code>cash</code> ranks first by cosine at about 0.704. The two plotted directions capture about 38.4% of the variation among the 16 displayed words, so some of the relationships change in the projection. <a href="#unit-14">Review PCA in Unit 14</a></p>
+    <p>The relationship between words depends on the training corpus. A high cosine can reflect similar topics or repeated wording in these emails. Each word has one fitted vector that combines evidence across its different uses.</p>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u19-cosine-title">
+  <h3 id="u19-cosine-title" data-lesson-jump="Work the cosine calculation">Calculate the similarity a coordinate at a time</h3>
+  <p>The <strong>dot product</strong> multiplies matching coordinates and adds all the products. Cosine divides that sum by the product of the two vector lengths, so it measures alignment between the vectors.</p>
+  <p>A cosine of 1 means the vectors point in the same direction. A cosine of 0 means they are perpendicular, and −1 means they point in opposite directions.</p>
+  <p class="formula">Cosine(a, b) = (a₁b₁ + a₂b₂ + … + a₅₀b₅₀) ÷ (length(a) × length(b))</p>
+  <label for="u19-cosine-dimension" class="u19-dimension">Coordinate to inspect
+    <select id="u19-cosine-dimension"></select>
+  </label>
+  <p id="u19-cosine-working" class="u19-worked" aria-live="polite"></p>
+  <p id="u19-cosine-summary" class="u19-callout" aria-live="polite"></p>
+  <details><summary>How can I calculate cosine with just two coordinates?</summary>
+    <p>Use [2, 1] and [2, 2]. The dot product is 2 × 2 + 1 × 2 = 6. Their lengths are √(2² + 1²) = √5 and √(2² + 2²) = √8. The cosine is 6 ÷ (√5 × √8) ≈ 0.949. The demo’s word vectors already have length one, so their full dot product is their cosine. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.metrics.pairwise.cosine_similarity.html">Scikit-learn’s cosine formula</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u19-cosine-quiz">
+  <h3 id="u19-cosine-quiz" data-lesson-jump="Quiz 63 · Calculate cosine similarity">Calculate cosine similarity</h3>
+  <p>What is the cosine similarity of [1, 2] and [2, 1]?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>4.</li><li>1.</li><li>0.8.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. 0.8.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Their dot product is 1 × 2 + 2 × 1 = 4. Both lengths are √5, so the cosine is 4 ÷ (√5 × √5) = 0.8.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u19-pool-title">
+  <h3 id="u19-pool-title" data-lesson-jump="Average M05’s word vectors">Turn M05’s word vectors into one email row</h3>
+  <p>Look up an embedding for each token occurrence in the held-out excerpt. Skip tokens outside the fitted embedding vocabulary. Then average matching coordinates across the vectors you found, giving one 50-coordinate representation for this email.</p>
+  <div class="u19-window">
+    <h4>M05 · Held-out excerpt</h4>
+    <blockquote><p id="u19-pool-excerpt">what's the deal with all this latency</p></blockquote>
+    <div id="u19-pool-tokens" class="u19-tokens" role="group" aria-label="M05 token occurrences and vector availability"></div>
+    <p id="u19-pool-summary" class="u19-callout"></p>
+  </div>
+  <p class="formula">Pooled coordinate = sum of that coordinate for known token occurrences ÷ number of known token occurrences</p>
+  <label for="u19-pool-dimension" class="u19-dimension">Coordinate to average
+    <select id="u19-pool-dimension"></select>
+  </label>
+  <div class="table-wrap u19-table" tabindex="0" aria-label="Scrollable M05 values for the chosen embedding coordinate">
+    <table>
+      <caption>From token occurrences to one email coordinate</caption>
+      <thead><tr><th scope="col">Token</th><th scope="col">Training frequency</th><th scope="col">Selected coordinate</th></tr></thead>
+      <tbody id="u19-pool-rows"></tbody>
+    </table>
+  </div>
+  <p id="u19-pool-working" class="u19-worked" aria-live="polite"></p>
+  <details><summary>Check the first coordinate by hand</summary>
+    <p>Six of M05’s seven tokens have vectors. In order, they are <code>what</code>, <code>the</code>, <code>deal</code>, <code>with</code>, <code>all</code>, and <code>this</code>. The seventh token, <code>latency</code>, occurs twice in training and gets skipped.</p>
+    <p class="formula">D1 ≈ (0.7623 + 0.7497 + 0.7162 + 0.8179 + 0.7997 + 0.7428) ÷ 6 ≈ 0.7648</p>
+  </details>
+  <details><summary>What gets lost when we average?</summary>
+    <p>Every known occurrence counts once, so repeated words get counted repeatedly. Swapping the same token occurrences leaves the average unchanged. A word such as <code>latency</code> can be informative and still be skipped because its training frequency is below 20. If an email has zero known tokens, the mean is undefined. An application would need to choose a fallback for that case.</p>
+    <p>The pooled row is a feature representation. A classifier trained on such rows would still need labels, a prediction rule, and an evaluation on held-out emails.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u19-pool-quiz">
+  <h3 id="u19-pool-quiz" data-lesson-jump="Quiz 64 · Pool M05’s known words">Pool M05’s known words</h3>
+  <p>Why is <code>latency</code> skipped when we average M05’s word vectors?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It appeared twice in training, below the minimum of 20.</li><li>Averaging uses only Spam words.</li><li>Every held-out email gets an all-zero vector.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. It appeared twice in training, below the minimum of 20.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The minimum training frequency controls which words get vectors. Average the vectors for M05’s known token occurrences and divide by the number included.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u19-review-title">
+  <h3 id="u19-review-title" data-lesson-jump="Reproduce the embeddings in Colab">Reproduce the embeddings in Colab</h3>
+  <p>Count training contexts, build the PPMI matrix, and check the nearest neighbors and the pooled M05 row against the lesson.</p>
+  <div class="actions"><a class="button" href="#unit-18">Review Unit 18 · Compare text classifiers</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-19-data">{{UNIT_19_DATA}}</script>

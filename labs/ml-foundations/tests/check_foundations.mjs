@@ -32,6 +32,7 @@ const nlp = embedded('foundations-unit-15-data');
 const bayes = embedded('foundations-unit-16-data');
 const ngrams = embedded('foundations-unit-17-data');
 const textComparison = embedded('foundations-unit-18-data');
+const wordEmbeddings = embedded('foundations-unit-19-data');
 const bike = embedded('foundation-bike-data');
 assert.deepEqual(first, fixture('unit-1.json'));
 assert.deepEqual(exploration, fixture('unit-3.json'));
@@ -49,6 +50,7 @@ assert.deepEqual(nlp, fixture('unit-15.json'));
 assert.deepEqual(bayes, fixture('unit-16.json'));
 assert.deepEqual(ngrams, fixture('unit-17.json'));
 assert.deepEqual(textComparison, fixture('unit-18.json'));
+assert.deepEqual(wordEmbeddings, fixture('unit-19.json'));
 assert.deepEqual(bike, JSON.parse(fs.readFileSync(
   path.join(root, 'labs/classification-regression-metrics/data/bikeshare_metrics.json'), 'utf8'
 )));
@@ -1283,9 +1285,99 @@ assert.equal(mixedCounts.probes.M05.prediction, 'Spam');
 assert.equal(mixedLogistic.probes.original.terms.find(term => term.term === 'this is').coefficient.toFixed(4), '-0.1313');
 assert.ok(mixedLogistic.probes.original.spamScore < mixedLogistic.probes.reordered.spamScore);
 
+assert.equal(wordEmbeddings.sklearnVersion, ngrams.sklearnVersion);
+assert.deepEqual(wordEmbeddings.benchmark, {
+  splitSha256: ngrams.benchmark.splitSha256, train: ngrams.benchmark.split.train, sources: nlp.sources,
+});
+assert.deepEqual(wordEmbeddings.config, { minCount: 20, window: 4, components: 50, nIter: 10, randomState: 19 });
+assert.deepEqual(wordEmbeddings.totals, {
+  tokenCount: 482323, alphabeticTokenCount: 455906, vocabularyTokenCount: 379488,
+  vocabularySize: 2657, cooccurrenceMass: 2458736, nonzeroCooccurrences: 510910, nonzeroPpmi: 415541,
+});
+const { pca: wordMap, terms: embeddingRows, pairs: embeddingPairs, m05: pooledEmail } = wordEmbeddings;
+const mapWords = ['software', 'network', 'computer', 'system', 'internet', 'file', 'files', 'email', 'mail',
+  'message', 'money', 'cash', 'credit', 'bank', 'payment', 'business'];
+assert.equal(wordMap.scope, 'display-vocabulary');
+assert.deepEqual(wordMap.words, mapWords);
+assert.deepEqual(pooledEmail.knownWords, ['what', 'the', 'deal', 'with', 'all', 'this']);
+assert.deepEqual(embeddingRows.map(row => row.word), [...mapWords, ...pooledEmail.knownWords]);
+const embeddingByWord = new Map(embeddingRows.map(row => [row.word, row]));
+const scalarProduct = (xs, ys) => sum(xs.map((x, i) => x * ys[i]));
+const projectedCoordinates = vector => wordMap.components.map(axis =>
+  scalarProduct(axis, vector.map((value, i) => value - wordMap.mean[i])));
+const mapRows = mapWords.map(word => embeddingByWord.get(word));
+const dimensions = wordEmbeddings.config.components;
+assert.equal(wordMap.mean.length, dimensions);
+assert.deepEqual(wordMap.components.map(axis => axis.length), [dimensions, dimensions]);
+wordMap.components.forEach(axis => close(scalarProduct(axis, axis), 1));
+close(scalarProduct(...wordMap.components), 0);
+wordMap.mean.forEach((value, i) => close(value, sum(mapRows.map(row => row.vector[i])) / mapRows.length));
+for (const row of embeddingRows) {
+  assert.equal(row.vector.length, dimensions);
+  close(scalarProduct(row.vector, row.vector), 1);
+  assert.ok(row.tokenCount >= wordEmbeddings.config.minCount);
+  assert.ok(row.contextTotal > 0 && row.contextTotal <= 2 * wordEmbeddings.config.window * row.tokenCount);
+  if (mapWords.includes(row.word)) {
+    assert.equal(row.map.length, 2);
+    projectedCoordinates(row.vector).forEach((value, i) => close(row.map[i], value));
+  } else {
+    assert.equal(row.map, null);
+  }
+}
+const totalMapSpread = sum(mapRows.map(row => sum(row.vector.map((x, i) => (x - wordMap.mean[i]) ** 2))));
+for (let i = 0; i < 2; i++) {
+  close(wordMap.explainedVarianceRatio[i], sum(mapRows.map(row => row.map[i] ** 2)) / totalMapSpread);
+}
+assert.equal(sum(wordMap.explainedVarianceRatio).toFixed(4), '0.3840');
+
+assert.deepEqual(embeddingPairs.map(pair => [pair.left, pair.right]),
+  mapWords.flatMap((left, i) => mapWords.slice(i + 1).map(right => [left, right])));
+for (const { left, right, directCount, cosine, sharedContexts } of embeddingPairs) {
+  const a = embeddingByWord.get(left);
+  const b = embeddingByWord.get(right);
+  close(cosine, scalarProduct(a.vector, b.vector));
+  assert.ok(Number.isInteger(directCount) && directCount >= 0 && directCount <= Math.min(a.contextTotal, b.contextTotal));
+  assert.ok(sharedContexts.length <= 3);
+  for (const context of sharedContexts) {
+    assert.ok(context.leftCount > 0 && context.rightCount > 0);
+    const { cooccurrenceMass } = wordEmbeddings.totals;
+    close(context.leftPpmi, Math.max(0, Math.log(context.leftCount * cooccurrenceMass / (a.contextTotal * context.contextTotal))));
+    close(context.rightPpmi, Math.max(0, Math.log(context.rightCount * cooccurrenceMass / (b.contextTotal * context.contextTotal))));
+    assert.ok(context.leftPpmi > 0 && context.rightPpmi > 0);
+  }
+}
+const pairFor = (a, b) => embeddingPairs.find(pair =>
+  (pair.left === a && pair.right === b) || (pair.left === b && pair.right === a));
+const softwareNetwork = pairFor('software', 'network');
+assert.equal(softwareNetwork.directCount, 0);
+assert.equal(softwareNetwork.cosine.toFixed(4), '0.7253');
+const webContext = softwareNetwork.sharedContexts.find(context => context.word === 'web');
+assert.deepEqual([webContext.leftCount, webContext.rightCount, webContext.contextTotal], [6, 4, 1990]);
+assert.deepEqual([webContext.leftPpmi.toFixed(4), webContext.rightPpmi.toFixed(4)], ['1.4194', '1.4213']);
+assert.equal(pairFor('money', 'cash').cosine.toFixed(4), '0.7040');
+assert.equal(pairFor('software', 'money').cosine.toFixed(4), '0.3642');
+assert.equal(pairFor('software', 'cash').cosine.toFixed(4), '0.2273');
+assert.equal(pairFor('email', 'mail').cosine.toFixed(4), '0.8327');
+const money = embeddingByWord.get('money');
+const moneyNeighbors = mapRows.filter(row => row !== money);
+assert.equal(moneyNeighbors.reduce((a, b) =>
+  pairFor('money', a.word).cosine > pairFor('money', b.word).cosine ? a : b).word, 'cash');
+const mapDistance = row => Math.hypot(...row.map.map((x, i) => x - money.map[i]));
+assert.equal(moneyNeighbors.reduce((a, b) => mapDistance(a) < mapDistance(b) ? a : b).word, 'bank');
+
+assert.equal(pooledEmail.id, unseenEmail.id);
+assert.deepEqual(pooledEmail.tokens.map(({ value, start, end }) => ({ value, start, end })), unseenEmail.tokens);
+assert.deepEqual(pooledEmail.tokens.filter(token => token.hasVector).map(token => token.value), pooledEmail.knownWords);
+assert.deepEqual(pooledEmail.tokens.filter(token => !token.hasVector).map(token => [token.value, token.tokenCount]), [['latency', 2]]);
+assert.equal(pooledEmail.vector.length, dimensions);
+pooledEmail.vector.forEach((value, i) => close(value,
+  sum(pooledEmail.knownWords.map(word => embeddingByWord.get(word).vector[i])) / pooledEmail.knownWords.length));
+assert.equal(pooledEmail.vector[0].toFixed(6), '0.764786');
+projectedCoordinates(pooledEmail.vector).forEach((value, i) => close(pooledEmail.map[i], value));
+
 const downloads = embedded('foundation-downloads');
 const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
-assert.equal(notebookNames.length, 18);
+assert.equal(notebookNames.length, 19);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
 assert.ok(notebookNames.includes('11-xgboost.ipynb'));
@@ -1296,6 +1388,7 @@ assert.ok(notebookNames.includes('15-email-text-features.ipynb'));
 assert.ok(notebookNames.includes('16-naive-bayes-spam.ipynb'));
 assert.ok(notebookNames.includes('17-bigrams-naive-bayes.ipynb'));
 assert.ok(notebookNames.includes('18-logistic-regression-vs-naive-bayes.ipynb'));
+assert.ok(notebookNames.includes('19-word-embeddings.ipynb'));
 for (const name of notebookNames) {
   assert.equal(page.includes('colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ml-foundations/notebooks/' + name), true);
   assert.deepEqual(Buffer.from(downloads[name].data, 'base64'), fs.readFileSync(path.join(lab, 'notebooks', name)));
@@ -1303,9 +1396,9 @@ for (const name of notebookNames) {
 const csv = Buffer.from(downloads['bike-share-starter-rows.csv'].data, 'base64').toString('utf8').trim().split('\n');
 assert.equal(csv.length, first.history.length + 2);
 assert.equal(csv.at(-1), '15928,2012-11-01,8,1,680,held_out_example');
-assert.equal(page.match(/class="lab-quiz"/g).length, 60);
+assert.equal(page.match(/class="lab-quiz"/g).length, 64);
 for (const label of ['Show options', 'What is the right answer?', 'Show explanation']) {
-  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 60);
+  assert.equal(page.split(`<summary>${label}</summary>`).length - 1, 64);
 }
 assert.ok(home.indexOf('href="./ml-foundations/" aria-label="Open ML Foundations"') <
   home.indexOf('href="./bagging/" aria-label='));
@@ -1323,6 +1416,7 @@ assert.ok(page.includes('href="#unit-15"') && page.includes('value="unit-15"'));
 assert.ok(page.includes('href="#unit-16"') && page.includes('value="unit-16"'));
 assert.ok(page.includes('href="#unit-17"') && page.includes('value="unit-17"'));
 assert.ok(page.includes('href="#unit-18"') && page.includes('value="unit-18"'));
+assert.ok(page.includes('href="#unit-19"') && page.includes('value="unit-19"'));
 const metricsLesson = page.slice(page.indexOf('<section class="course-page" id="unit-7"'), page.indexOf('<section class="course-page" id="unit-8"'));
 assert.ok(metricsLesson.includes('href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification"'));
 const treeLesson = page.slice(page.indexOf('<section class="course-page" id="unit-8"'), page.indexOf('<section class="course-page" id="unit-9"'));
@@ -1377,9 +1471,14 @@ assert.equal(ngramLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(ngramLesson.includes('href="#unit-16"'));
 assert.ok(ngramLesson.includes('href="#unit-18"'));
 assert.ok(ngramLesson.includes('17-bigrams-naive-bayes.ipynb'));
-const textComparisonLesson = page.slice(page.indexOf('<section class="course-page" id="unit-18"'), page.indexOf('<section class="course-page" id="course"'));
+const textComparisonLesson = page.slice(page.indexOf('<section class="course-page" id="unit-18"'), page.indexOf('<section class="course-page" id="unit-19"'));
 assert.equal(textComparisonLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(textComparisonLesson.includes('href="#unit-17"'));
+assert.ok(textComparisonLesson.includes('href="#unit-19"'));
 assert.ok(textComparisonLesson.includes('18-logistic-regression-vs-naive-bayes.ipynb'));
+const embeddingLesson = page.slice(page.indexOf('<section class="course-page" id="unit-19"'), page.indexOf('<section class="course-page" id="course"'));
+assert.equal(embeddingLesson.match(/class="lab-quiz"/g).length, 4);
+assert.ok(embeddingLesson.includes('href="#unit-18"'));
+assert.ok(embeddingLesson.includes('19-word-embeddings.ipynb'));
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
-console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, Naive Bayes, n-grams, email classifier comparisons, notebooks, quizzes, and course links.');
+console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, Naive Bayes, n-grams, email classifier comparisons, word embeddings, notebooks, quizzes, and course links.');
