@@ -1,0 +1,243 @@
+<h2 id="unit-21-title">Same words, different context</h2>
+<p class="lede">Averaging word vectors in Unit 20 gave the same result when we swapped two words. Follow the same swap through a pretrained encoder. Can the representation of <code>important</code> change while the word stays in the same position?</p>
+
+<section class="panel" aria-labelledby="u21-input-title">
+  <h3 id="u21-input-title" data-lesson-jump="Swap words and inspect the input">Keep the target word in the same slot</h3>
+  <p>Use the two practice phrases from Unit 20 with lowercase letters and punctuation removed. They contain the same words. Swap <code>this</code> and <code>is</code>, leaving <code>important</code> third in both. Select a token to inspect the actual model input.</p>
+  <div class="u21-actions" role="group" aria-label="Choose a phrase or email excerpt">
+    <button id="u21-example-original" type="button" class="button" aria-pressed="true">Original phrase</button>
+    <button id="u21-example-reordered" type="button" class="button" aria-pressed="false">Swapped phrase</button>
+    <button id="u21-example-m05" type="button" class="button" aria-pressed="false">M05 email excerpt</button>
+  </div>
+  <div class="u21-input">
+    <div class="u21-input-heading">
+      <blockquote><p id="u21-excerpt">this is important</p></blockquote>
+      <button id="u21-swap-words" type="button" class="button">Swap the first two words</button>
+    </div>
+    <div id="u21-tokens" class="u21-tokens" role="group" aria-label="Model tokens in sequence order"></div>
+    <p id="u21-token-detail" class="u21-worked" aria-live="polite"></p>
+  </div>
+  <div class="u21-stage">
+    <label for="u21-layer">Encoder stage <output id="u21-layer-label" for="u21-layer">Input</output>
+      <input id="u21-layer" type="range" min="0" max="2" step="1" value="0" aria-describedby="u21-stage-help">
+    </label>
+    <ol id="u21-stage-help" class="u21-stage-key" aria-label="Encoder stage values"><li>Input</li><li>Layer 1</li><li>Layer 2</li></ol>
+    <p id="u21-layer-status" class="u21-callout" aria-live="polite"></p>
+  </div>
+  <details><summary>What exactly enters the encoder?</summary>
+    <p>The tokenizer assigns an integer vocabulary ID to each piece and adds <code>[CLS]</code> and <code>[SEP]</code>. Position numbering begins at zero for <code>[CLS]</code>, so <code>important</code> has position 3 in both inputs. The input representation combines token, position, and segment embeddings and applies layer normalization. Each phrase is one segment, so the segment ID is zero throughout. <a href="https://aclanthology.org/N19-1423/">Devlin and colleagues’ BERT paper</a></p>
+    <p>Use the frozen Google BERT-Tiny checkpoint <code>google/bert_uncased_L-2_H-128_A-2</code>. It has two encoder layers, 128 coordinates per token, and two attention heads per layer. The displayed values come from forward passes through that checkpoint. <a href="https://huggingface.co/google/bert_uncased_L-2_H-128_A-2">Google’s pretrained checkpoint</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u21-position-quiz">
+  <h3 id="u21-position-quiz" data-lesson-jump="Quiz 69 · Hold the target position fixed">Hold the target position fixed</h3>
+  <p>Why do we compare <code>important</code> in both versions of the word swap?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The same token stays in the same position.</li><li>It moves from the first position to the third.</li><li>Its spelling changes after tokenization.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. The same token stays in the same position.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The two inputs change only the order of <code>this</code> and <code>is</code>. The input representation for <code>important</code> stays fixed, so any change after encoding reflects the surrounding sequence.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u21-attention-title">
+  <h3 id="u21-attention-title" data-lesson-jump="Follow one attention head">How does one token gather information from the sequence?</h3>
+  <p>In self-attention, the <strong>query</strong> comes from the token being updated. Each input token supplies a <strong>key</strong> to compare with that query and a <strong>value vector</strong> to mix into the output. The query can look at tokens on either side in this encoder.</p>
+  <div class="u21-actions" role="group" aria-label="Choose the sequence for the attention calculation">
+    <button id="u21-trace-original" type="button" class="button">Trace the original phrase</button>
+    <button id="u21-trace-swap" type="button" class="button">Trace the swapped phrase</button>
+    <button id="u21-trace-m05" type="button" class="button">Trace M05</button>
+  </div>
+  <div class="u21-actions" role="group" aria-label="Choose an attention layer">
+    <button id="u21-layer-one" type="button" class="button" aria-pressed="false">Show Layer 1</button>
+    <button id="u21-layer-two" type="button" class="button" aria-pressed="false">Show Layer 2</button>
+  </div>
+  <p id="u21-attention-status" class="u21-callout" aria-live="polite"></p>
+  <div id="u21-attention-body" hidden>
+    <div class="u21-attention-controls">
+      <label for="u21-head">Attention head
+        <select id="u21-head"><option value="0">Head 1</option><option value="1">Head 2</option></select>
+      </label>
+      <label for="u21-query">Query token
+        <select id="u21-query"></select>
+      </label>
+      <label for="u21-key">Key token to inspect
+        <select id="u21-key"></select>
+      </label>
+    </div>
+    <figure class="u21-matrix" aria-labelledby="u21-matrix-title">
+      <figcaption id="u21-matrix-title">Attention weights by query row and key column</figcaption>
+      <p class="small">Read across one row to see how a query weights the keys. Select a cell to inspect that query and key. Use the arrow keys to move between cells. Each row sums to 1 before rounding.</p>
+      <div class="table-wrap" tabindex="0" aria-label="Scrollable self-attention weight matrix">
+        <table>
+          <thead><tr id="u21-attention-head"><th scope="col">Query ↓ · Key →</th></tr></thead>
+          <tbody id="u21-attention-rows"></tbody>
+        </table>
+      </div>
+      <div class="u21-scale-key" aria-label="Cell color represents a weight between zero and one">
+        <span>0</span><span class="u21-scale-ramp" aria-hidden="true"></span><span>1</span>
+      </div>
+    </figure>
+    <div class="u21-grid">
+      <article class="u21-card">
+        <h4>Compare and normalize</h4>
+        <p class="formula">Score = query · key ÷ √64</p>
+        <p class="formula">Attention weight = exp(score) ÷ sum of exp(scores in the query row)</p>
+        <p id="u21-softmax-working" class="u21-worked" aria-live="polite"></p>
+      </article>
+      <article class="u21-card">
+        <h4>Mix one value coordinate</h4>
+        <label for="u21-value-dimension" class="u21-compact-field">Value coordinate
+          <select id="u21-value-dimension"></select>
+        </label>
+        <p class="formula">Head output coordinate = sum of (attention weight × matching value coordinate)</p>
+        <p id="u21-value-working" class="u21-worked" aria-live="polite"></p>
+      </article>
+    </div>
+  </div>
+  <details><summary>Why do we divide by √64 before softmax?</summary>
+    <p>Each head uses 64-coordinate queries and keys. Their dot product sums 64 terms. Dividing by √64 = 8 scales the scores before exponentiation. Softmax gives each key a nonnegative weight and makes the weights for one query sum to 1. <a href="https://arxiv.org/abs/1706.03762">Vaswani and colleagues’ scaled dot-product attention, section 3.2.1</a></p>
+  </details>
+  <details><summary>Work out the weight on <code>this</code> and the first output coordinate</summary>
+    <p>Use the original phrase, Layer 1, Head 1, with <code>important</code> as the query. Its dot product with the key for <code>this</code> is about 8.21900. Divide by 8 to get a score of about 1.02738. The five keys together give a sum of exponentials of about 39.85271.</p>
+    <p class="formula">Weight on <code>this</code> ≈ exp(1.02738) ÷ 39.85271 ≈ 0.07010</p>
+    <p>The live calculation subtracts the largest score from every score before taking exponentials. That scales the numerator and denominator by the same amount and gives the same weight.</p>
+    <div class="table-wrap u21-table" tabindex="0" aria-label="Scrollable worked value coordinate for the five keys">
+      <table>
+        <thead><tr><th scope="col">Key</th><th scope="col">Scaled score</th><th scope="col">Weight</th><th scope="col">Value D1</th><th scope="col">Weighted D1</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>[CLS]</code></th><td>1.74402</td><td>0.14354</td><td>−0.01225</td><td>−0.00176</td></tr>
+          <tr><th scope="row"><code>this</code></th><td>1.02738</td><td>0.07010</td><td>−0.37000</td><td>−0.02594</td></tr>
+          <tr><th scope="row"><code>is</code></th><td>−0.61261</td><td>0.01360</td><td>−0.62515</td><td>−0.00850</td></tr>
+          <tr><th scope="row"><code>important</code></th><td>3.41440</td><td>0.76278</td><td>0.35852</td><td>0.27347</td></tr>
+          <tr><th scope="row"><code>[SEP]</code></th><td>−0.92130</td><td>0.00999</td><td>−0.68597</td><td>−0.00685</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The sum of the five weighted values, using unrounded inputs, is about <strong>0.23042</strong> for this head’s first output coordinate. Change the query, head, or layer to inspect a different mix.</p>
+  </details>
+  <details><summary>Which calculation produces the 128-coordinate layer output?</summary>
+    <p>Each head computes a 64-coordinate mixture. The layer joins both mixtures, applies a learned output projection, and uses residual connections, normalization, and a feed-forward network to update each token. The attention grid shows the weights for one mix inside that layer. A high weight describes that head’s calculation for the current query. <a href="https://aclanthology.org/N19-1423/">BERT’s encoder architecture</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u21-attention-quiz">
+  <h3 id="u21-attention-quiz" data-lesson-jump="Quiz 70 · Mix the value vectors">Mix the value vectors</h3>
+  <p>One attention head gives weights 0.25 and 0.75 to two tokens. What is its output coordinate if their matching value coordinates are 2 and 6?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>8.</li><li>5.</li><li>4.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. 5.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Multiply each value coordinate by its attention weight and add. 0.25 × 2 + 0.75 × 6 = 5.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u21-cosine-title">
+  <h3 id="u21-cosine-title" data-lesson-jump="Compare the same word at each layer">Compare one word’s vectors across the two phrases</h3>
+  <p>Slide through the input and encoder layers to compare the original and swapped phrases. Start with <code>important</code> to hold the token and its position fixed. Comparing <code>this</code> or <code>is</code> also changes the selected word’s position.</p>
+  <div class="u21-stage">
+    <label for="u21-compare-layer">Encoder stage <output id="u21-compare-layer-label" for="u21-compare-layer">Input</output>
+      <input id="u21-compare-layer" type="range" min="0" max="2" step="1" value="0" aria-describedby="u21-compare-stage-help">
+    </label>
+    <ol id="u21-compare-stage-help" class="u21-stage-key" aria-label="Encoder stage values"><li>Input</li><li>Layer 1</li><li>Layer 2</li></ol>
+  </div>
+  <div class="u21-grid u21-compare-controls">
+    <label for="u21-compare-word">Word to compare
+      <select id="u21-compare-word"><option value="this">this</option><option value="is">is</option><option value="important" selected>important</option></select>
+    </label>
+    <label for="u21-cosine-dimension">Coordinate to inspect
+      <select id="u21-cosine-dimension"></select>
+    </label>
+  </div>
+  <p id="u21-cosine-summary" class="u21-callout" aria-live="polite"></p>
+  <figure class="u21-similarity" aria-labelledby="u21-similarity-title">
+    <figcaption id="u21-similarity-title">Cosine on its full scale</figcaption>
+    <div id="u21-similarity-track" class="u21-similarity-track" aria-hidden="true"><span id="u21-similarity-marker" class="u21-similarity-marker" style="left:100%"></span></div>
+    <div class="u21-similarity-labels" aria-hidden="true"><span>−1 · Opposite</span><span>0</span><span>+1 · Same direction</span></div>
+  </figure>
+  <div class="table-wrap u21-table" tabindex="0" aria-label="Scrollable numerical comparison of original and swapped word vectors">
+    <table>
+      <caption>Selected coordinate and its contribution to the dot product</caption>
+      <thead><tr><th scope="col">Coordinate</th><th scope="col">Original</th><th scope="col">Swapped</th><th scope="col">Product</th></tr></thead>
+      <tbody id="u21-vector-rows"></tbody>
+    </table>
+  </div>
+  <p class="formula">Cosine = sum of the 128 coordinate products ÷ (length of original vector × length of swapped vector)</p>
+  <p id="u21-cosine-working" class="u21-worked" aria-live="polite"></p>
+  <details><summary>What changes for <code>important</code> as we move through the model?</summary>
+    <div class="table-wrap" tabindex="0" aria-label="Scrollable comparison through the three encoder stages">
+      <table>
+        <caption>Original vs. swapped representation of <code>important</code></caption>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Cosine</th><th scope="col">Euclidean distance</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Input</th><td>1.00000</td><td>0.00000</td></tr>
+          <tr><th scope="row">Layer 1</th><td>0.99767</td><td>0.96878</td></tr>
+          <tr><th scope="row">Layer 2</th><td>0.96953</td><td>3.04015</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Cosine describes how closely vectors point in the same direction. Euclidean distance gives the length of their difference. The input vectors match exactly here. After the encoder sees the surrounding sequence, the same token at the same position has two different vectors. <a href="#unit-19">Review cosine in Unit 19</a></p>
+  </details>
+  <details><summary>What happens if we average the contextual vectors?</summary>
+    <p>Unit 20 averages fixed word vectors. Here we average BERT’s Layer 2 vectors for the three phrase tokens, omitting the special tokens. The vectors reflect their sequences before averaging. <a href="#unit-20">Review mean pooling in Unit 20</a></p>
+    <p id="u21-static-summary" class="u21-worked"></p>
+    <p id="u21-pooled-summary" class="u21-worked"></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u21-cosine-quiz">
+  <h3 id="u21-cosine-quiz" data-lesson-jump="Quiz 71 · Read the cosine">Read the cosine</h3>
+  <p>The cosine for <code>important</code> falls from 1.000 at input to about 0.970 after the final encoder layer. What does that show here?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The vectors have become opposite.</li><li>The static average changed too.</li><li>The final vectors point in slightly different directions.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. The final vectors point in slightly different directions.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>A cosine below 1 means the directions differ. In this comparison the same token and position led to different final vectors after the encoder read the two sequences.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u21-m05-title">
+  <h3 id="u21-m05-title" data-lesson-jump="Inspect M05’s WordPieces">Follow M05 from a word to its pieces</h3>
+  <p>Return to the held-out SpamAssassin teaching excerpt. Unit 20 could use <code>latency</code> only where it had a fitted feature. BERT uses a fixed WordPiece vocabulary and represents <code>latency</code> as <code>late</code> followed by <code>##ncy</code>. Each piece has its own position and 128-coordinate vector. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+  <div class="u21-input">
+    <h4>M05 · Held-out excerpt</h4>
+    <blockquote><p id="u21-m05-excerpt">what's the deal with all this latency</p></blockquote>
+    <div id="u21-m05-tokens" class="u21-tokens" role="group" aria-label="Select one of M05’s WordPiece tokens"></div>
+    <p id="u21-m05-piece-detail" class="u21-worked" aria-live="polite"></p>
+  </div>
+  <details><summary>What does the tokenizer do with the apostrophe and the special tokens?</summary>
+    <p><code>what's</code> becomes <code>what</code>, <code>'</code>, and <code>s</code>. BERT’s tokenizer separates punctuation before breaking some words into pieces. It also inserts <code>[CLS]</code> at the start and <code>[SEP]</code> at the end. Their positions appear in the grid alongside the message pieces. <a href="https://huggingface.co/docs/transformers/model_doc/bert#transformers.BertTokenizer">BERT tokenizer reference</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u21-piece-quiz">
+  <h3 id="u21-piece-quiz" data-lesson-jump="Quiz 72 · Read a WordPiece continuation">Read a WordPiece continuation</h3>
+  <p>What does <code>##ncy</code> mean after <code>late</code> in M05’s token strip?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It is a continuation piece from the same word, latency.</li><li>It is a second word in the email.</li><li>It marks the Spam class.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. It is a continuation piece from the same word, latency.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>WordPiece represents <code>latency</code> as <code>late</code> followed by <code>##ncy</code>. The <code>##</code> prefix marks a continuation inside the original word.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u21-review-title">
+  <h3 id="u21-review-title" data-lesson-jump="Reproduce the encoder outputs in Colab">Reproduce the encoder outputs in Colab</h3>
+  <p>Tokenize the phrases and M05, extract the saved model stages, and recover one attention weight and one head output coordinate. Compare the word vectors before and after the swap.</p>
+  <div class="actions"><a class="button" href="#unit-20">Review Unit 20 · Averaged embeddings</a><a class="button" href="#course">Return to the course outline</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-21-data">{{UNIT_21_DATA}}</script>

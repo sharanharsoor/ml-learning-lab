@@ -22,6 +22,7 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 18. **Same email, different evidence.** Compare two models on the same word counts or TF-IDF inputs, trace how each feature moves the score, and check the disagreements on the reused test split.
 19. **How words become neighbors.** Slide a context window across an email, compare fitted word vectors with cosine similarity, explore their 2D projection, and pool the known words in M05.
 20. **Same classifier, different text features.** Trace logistic regression on pooled embeddings and on mixed TF-IDF, swap words, and compare paired errors on the reused SpamAssassin split.
+21. **Same words, different context.** Swap two words around a fixed token, trace an attention head, and follow M05 through WordPiece and the BERT-Tiny encoder.
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
@@ -50,6 +51,8 @@ Unit 17 keeps the same SpamAssassin teaching excerpts and test split. Two labele
 Unit 19 fits word vectors from the existing SpamAssassin training split. It uses positive pointwise mutual information (PPMI) and truncated SVD. The prepared fixture contains a small display vocabulary and derived statistics for the word map and M05 exercise.
 
 Unit 20 averages those 50-coordinate vectors per email and compares logistic regression on the averages with Unit 18’s mixed TF-IDF fit. Both train on the same 2,047 emails and use the same 683-email course benchmark.
+
+Unit 21 runs the practice word swap and M05’s existing redacted excerpt through a frozen Google BERT-Tiny checkpoint. The web build embeds numerical outputs for these examples. The Colab notebook fetches the pinned checkpoint to reproduce them. [Google BERT-Tiny model card](https://huggingface.co/google/bert_uncased_L-2_H-128_A-2)
 
 Build and check from the repository root.
 

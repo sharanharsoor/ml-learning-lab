@@ -106,7 +106,7 @@ Units 6–12 use Spambase’s recorded labels and measurements. Follow E17 from 
 
 ## Learning from email text
 
-Units 15–20 switch to SpamAssassin. M05 is the recurring held-out teaching excerpt. Units 15–18 use four short training excerpts for the step-by-step examples. Units 16–20 share a larger train/test split. Unit 19 fits its word vectors on the training side of that split. [SpamAssassin Public Corpus notes](https://spamassassin.apache.org/old/publiccorpus/readme.html)
+Units 15–21 use SpamAssassin for the text lessons. M05 is the recurring held-out teaching excerpt. Units 15–18 use four short training excerpts for the step-by-step examples. Units 16–20 share a larger train/test split. Unit 19 fits its word vectors on the training side of that split. [SpamAssassin Public Corpus notes](https://spamassassin.apache.org/old/publiccorpus/readme.html)
 
 ### 15. From email text to model features
 
@@ -142,4 +142,10 @@ Units 15–20 switch to SpamAssassin. M05 is the recurring held-out teaching exc
 
 - **First demo.** Trace M05 in both models with **Next step**. Inspect `latency` in TF-IDF and a known word in the embedding trace. Show the final scores and then open the paired test results. [Unit 20](https://sharanharsoor.github.io/ml-learning-lab/ml-foundations/#unit-20)
 - **Say.** “In the pooled fit, each known word’s dot product is divided by six. Both models predict Legitimate for M05. On the shared benchmark, TF-IDF catches 30 Spam emails while the embedding fit catches one different Spam email.”
-- **Handoff.** “If we tried a new cutoff or combined the models, we’d make that choice on validation data and check it on a fresh test set.” [Return to the course outline](https://sharanharsoor.github.io/ml-learning-lab/ml-foundations/#course)
+- **Handoff.** “The word swap kept the static average fixed. Let’s track one token in a model that can read its surroundings.”
+
+### 21. Same words, different context
+
+- **First demo.** Swap `this` and `is` while keeping `important` in the third word position. Slide from input through both encoder layers. [Unit 21](https://sharanharsoor.github.io/ml-learning-lab/ml-foundations/#unit-21)
+- **Say.** “The input vector for `important` matches in both phrases. Its final encoder vectors have a cosine of about 0.970. Inspect one attention row, then show that M05’s `latency` becomes `late` and `##ncy`.”
+- **Handoff.** “Review the sequence from word counts to vectors that depend on a token’s surroundings.” [Return to the course outline](https://sharanharsoor.github.io/ml-learning-lab/ml-foundations/#course)

@@ -43,6 +43,7 @@
         <option value="unit-18">18 · Logistic regression vs. Naive Bayes</option>
         <option value="unit-19">19 · Word embeddings</option>
         <option value="unit-20">20 · Averaged embeddings vs. TF-IDF</option>
+        <option value="unit-21">21 · Contextual embeddings</option>
         <option value="course">Course outline</option>
       </select>
       <div class="lesson-jump">
@@ -83,6 +84,7 @@
           <li><a href="#unit-18">Same email, different evidence</a></li>
           <li><a href="#unit-19">How words become neighbors</a></li>
           <li><a href="#unit-20">Same classifier, different text features</a></li>
+          <li><a href="#unit-21">Same words, different context</a></li>
         </ol>
         <a href="#course">Course outline and notebooks</a>
       </nav>
@@ -127,7 +129,7 @@
         </section>
         <section class="course-stage" aria-labelledby="course-text-title">
           <h3 id="course-text-title">Learn from the words in an email</h3>
-          <p>Switch to SpamAssassin because it supplies text. Follow M05 from word counts and TF-IDF to text classifiers, ordered phrases, and averaged word vectors.</p>
+          <p>Switch to SpamAssassin because it supplies text. Follow M05 from word counts and TF-IDF to text classifiers, ordered phrases, and static and contextual word vectors.</p>
           <ol class="course-outline" start="15">
             <li><a href="#unit-15">From email text to model features</a><p>Follow real email excerpts through tokenization, word counts, and TF-IDF, then transform a held-out message.</p></li>
             <li><a href="#unit-16">Naive Bayes for spam detection</a><p>Trace the word contributions to M05’s prediction, then compare the count and TF-IDF classifiers on the same SpamAssassin test emails.</p></li>
@@ -135,6 +137,7 @@
             <li><a href="#unit-18">Same email, different evidence</a><p>Compare logistic regression and Naive Bayes on the same words, pairs, and held-out SpamAssassin emails.</p></li>
             <li><a href="#unit-19">How words become neighbors</a><p>Count nearby words, explore a word embedding map, calculate cosine similarity, and average the vectors for M05.</p></li>
             <li><a href="#unit-20">Same classifier, different text features</a><p>Score the same emails with logistic regression on averaged embeddings and on TF-IDF. Compare feature contributions and held-out errors.</p></li>
+            <li><a href="#unit-21">Same words, different context</a><p>Swap the words around a fixed token, trace attention in a pretrained BERT encoder, and inspect M05’s subword tokens.</p></li>
           </ol>
         </section>
         <section class="panel" aria-labelledby="course-notebooks-title">
