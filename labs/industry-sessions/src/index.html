@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive industry session on linear regression, using real Ames house sales to teach data, model fitting, evaluation, and production.">
+  <title>Industry Sessions | ML Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <style>{{STYLES}}</style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to the lesson</a>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="../"><span aria-hidden="true">∑</span> ML Learning Lab</a>
+      <span class="top-section">Industry Sessions</span>
+      <button type="button" id="teaching-view" aria-pressed="false">Teaching view</button>
+    </div>
+  </header>
+  <noscript><p class="frame">Enable JavaScript to use the interactive plots and section navigation. The full lesson text appears below.</p></noscript>
+  <div class="frame layout">
+    <aside class="rail" aria-label="Session outline">
+      <div class="rail-title">Session outline</div>
+      <nav id="outline" aria-label="Core session chapters">
+        <a href="#story">Start with a house</a>
+        <a href="#line">Move the line</a>
+        <a href="#train">Train and predict</a>
+        <a href="#improve">Evaluate and improve</a>
+        <a href="#production">Put a model to work</a>
+        <a href="#interviews">Interview practice</a>
+        <a href="#extension" class="extension-link">Optional third hour</a>
+      </nav>
+      <div class="rail-resources">
+        <a href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+      </div>
+    </aside>
+    <main id="lesson" tabindex="-1">
+      <nav class="controls" aria-label="Lesson page navigation">
+        <label class="sr-only" for="chapter">Lesson chapter</label>
+        <select id="chapter">
+          <option value="story">Start with a house</option>
+          <option value="line">Move the line</option>
+          <option value="train">Train and predict</option>
+          <option value="improve">Evaluate and improve</option>
+          <option value="production">Put a model to work</option>
+          <option value="interviews">Interview practice</option>
+          <option value="extension">Optional third hour</option>
+        </select>
+        <div><button type="button" id="previous">Previous</button> <button type="button" id="next" class="primary">Next</button></div>
+      </nav>
+      <span id="linear-regression"></span>
+      <section id="story" class="chapter" aria-labelledby="story-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Industry Sessions / Linear regression</p>
+            <h1 id="story-title">What would this house sell for?</h1>
+            <p class="lead">A pricing analyst needs an initial estimate for a home. You know its size and a few details about the property. Can you make an estimate from past sales and show how much confidence to place in it?</p>
+            <p class="duration">2-hour session <span aria-hidden="true">·</span> Optional 1-hour lab</p>
+          </div>
+          <div class="house-sheet">
+            <p class="eyebrow">Ames, Iowa / House <span data-house-id></span></p>
+            <dl class="house-facts">
+              <div><dt>Living area</dt><dd><span data-house-area></span> ft²</dd></div>
+              <div><dt>Overall quality</dt><dd><span data-house-quality></span><small> / 10</small></dd></div>
+              <div><dt>Year built</dt><dd data-house-year></dd></div>
+            </dl>
+            <label for="guess">What price would you guess?</label>
+            <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
+            <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
+          </div>
+        </div>
+        <p class="subject">Predicting Numbers with Linear Regression in Real Business Problems</p>
+        <div class="split">
+          <div class="panel">
+            <h2>Our training examples are past sales</h2>
+            <p>One row represents one home sale. A <strong>feature</strong> is an input we can know before the sale. The <strong>target</strong> is what we want the model to predict. Here it is the actual sale price in dollars.</p>
+            <div class="table-wrap">
+              <table>
+                <caption>Three training rows and the house we’ve set aside</caption>
+                <thead><tr><th scope="col">House ID</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Sale price</th></tr></thead>
+                <tbody id="source-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="panel tinted">
+            <h2>What does ML engineering do?</h2>
+            <p>It turns a model trained on past examples into a repeatable process that can make and check predictions on new inputs.</p>
+            <ol class="mini-flow">
+              <li>Collect and check past sales</li><li>Fit a model on training rows</li><li>Evaluate it on unseen sales</li><li>Use estimates and monitor errors</li>
+            </ol>
+            <p>For the first model we’ll use <strong>living area</strong>, measured in square feet above ground. The overall quality rating scores the home’s materials and finish from 1 to 10. We’ll bring quality and year built back later.</p>
+          </aside>
+        </div>
+        <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
+      </section>
+
+      <section id="line" class="chapter" aria-labelledby="line-title">
+        <p class="eyebrow">Linear regression</p>
+        <h1 id="line-title">Draw a line through the sales</h1>
+        <p class="lead">Each point is a past sale. The line gives one estimate for each living area. Move it, click a training point, and see what the error does.</p>
+        <div class="panel plot-panel">
+          <div class="plot-heading">
+            <div><h2>Living area and sale price</h2><p class="quiet">Selected training rows for the plot. The MSE below uses all <span data-train-count></span> training rows.</p></div>
+            <div class="inline-actions"><button type="button" id="baseline-line">Show average-price baseline</button><button type="button" id="reset-line">Reset line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
+          </div>
+          <div class="chart-shell"><canvas id="line-chart" role="img" aria-label="Training sale prices against living area with an adjustable prediction line and a highlighted residual. Use the training house selector for a keyboard-accessible view of points."></canvas></div>
+          <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Predicted price</span><span class="legend-gap">Selected residual</span><strong class="plot-mse">Training MSE <output id="live-mse"></output> dollars²</strong></div>
+          <div class="slider-row">
+            <label for="intercept"><span>Intercept <output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
+            <label for="slope"><span>Slope <output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
+            <label for="training-house"><span>Training house</span><select id="training-house"></select></label>
+          </div>
+        </div>
+        <div class="split">
+          <div class="panel computation">
+            <h2>Work one prediction by hand</h2>
+            <dl id="line-calculation" class="worked" aria-live="off"></dl>
+          </div>
+          <div class="panel tinted">
+            <h2>Fit means minimize squared error</h2>
+            <p class="formula">ŷ = b₀ + b₁x <br> MSE = (1/n) Σ(yᵢ − ŷᵢ)²</p>
+            <p><strong>Linear</strong> describes the straight-line relationship in this one-feature model. <strong>Regression</strong> here means the output is numerical. The slope gives the change in estimated price for 1 extra ft², and the intercept sets the line’s height at 0 ft².</p>
+            <p>Squaring keeps positive and negative residuals from canceling and gives large misses more weight. Ordinary least squares finds the coefficients that minimize this training MSE.</p>
+            <p id="line-fit-message" class="status" role="status">Move either slider to try your own line.</p>
+          </div>
+        </div>
+        <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area can lie outside the feature range of the training houses. The intercept places the line vertically. It need not be a sensible estimate for a zero-area house.</p></details>
+        <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
+      </section>
+
+      <section id="train" class="chapter" aria-labelledby="train-title">
+        <p class="eyebrow">Colab / First model</p>
+        <h1 id="train-title">Train a model and read one prediction</h1>
+        <p class="lead">We split Kaggle’s labeled training file into three groups. A split gives the model some examples to learn from and gives us separate examples to check it.</p>
+        <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
+        <div class="split">
+          <div class="panel">
+            <h2>Fit on the training houses</h2>
+            <p><code>X</code> is the feature table. <code>y</code> is the sale price. <code>fit</code> learns the intercept and slope from the training houses. <code>predict</code> applies that learned equation to the opening house.</p>
+            <pre><code>area_model = LinearRegression()
+area_model.fit(train[["GrLivArea"]], train["SalePrice"])
+opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code></pre>
+            <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+          </div>
+          <div class="panel prediction-panel">
+            <h2>Predict House <span data-house-id></span></h2>
+            <p>Living area <strong><span data-house-area></span> ft²</strong></p>
+            <p id="trained-prediction" class="big-value"></p>
+            <p id="trained-formula" class="formula"></p>
+            <p id="guess-result" class="quiet" hidden></p>
+            <button type="button" id="reveal-price" aria-controls="price-result" aria-expanded="false" class="primary">Reveal actual sale price</button>
+            <div id="price-result" class="price-result" hidden></div>
+          </div>
+        </div>
+        <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
+        <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
+      </section>
+
+      <section id="improve" class="chapter" aria-labelledby="improve-title">
+        <p class="eyebrow">Evaluation / Model improvement</p>
+        <h1 id="improve-title">Did the model improve?</h1>
+        <p class="lead">One house gives us a single error. To compare models, score them on the same validation houses.</p>
+        <div class="panel">
+          <div class="plot-heading">
+            <div><h2>Compare three models</h2><p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p></div>
+            <label class="short-control" for="metric">Display metric<select id="metric"><option value="mae">MAE in dollars</option><option value="rmse">RMSE in dollars</option></select></label>
+          </div>
+          <div id="comparison" class="comparison"></div>
+          <div id="metric-explanation" class="callout"></div>
+          <details><summary>How did three features change this house’s estimate?</summary><p id="expanded-formula"></p><p>Each feature adds its coefficient times its value. The size coefficient describes how the estimate changes when area changes and quality and year built stay fixed.</p></details>
+          <div class="inline-actions">
+            <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false">Reveal final test result</button>
+          </div>
+          <div id="test-result" class="test-result" hidden></div>
+        </div>
+        <div class="panel">
+          <div class="plot-heading">
+            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Simulated house-price data for this demonstration. The real Ames comparison is above.</p></div>
+            <div id="complexity" class="button-group" aria-label="Model complexity">
+              <button type="button" data-complexity="0" aria-pressed="false">Too simple</button>
+              <button type="button" data-complexity="1" aria-pressed="true">Captures the pattern</button>
+              <button type="button" data-complexity="2" aria-pressed="false">Too flexible</button>
+            </div>
+          </div>
+          <div class="chart-shell small-chart"><canvas id="diagnostic-chart" role="img" aria-label="Simulated home sale observations showing the effect of changing model complexity and training samples. The error values and interpretation appear below."></canvas></div>
+          <div class="plot-legend"><span class="legend-point">Training sale A</span><span id="legend-sample-b" class="legend-sample-b" hidden>Training sale B</span><span class="legend-validation">Validation sale</span><span class="legend-line">Fit to sample A</span><span class="legend-other">Fit to sample B when shown</span></div>
+          <div class="diagnostic-output">
+            <div><span>Training A RMSE</span><strong id="diagnostic-train"></strong></div>
+            <div><span>Validation RMSE (fit A)</span><strong id="diagnostic-validation"></strong></div>
+            <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
+          </div>
+          <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
+          <p class="quiet">High bias can make a model miss a real pattern. High variance makes the fit sensitive to which sales happen to be in training. Change the model and turn on the second sample to see both behaviors.</p>
+        </div>
+        <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
+      </section>
+
+      <section id="production" class="chapter" aria-labelledby="production-title">
+        <p class="eyebrow">ML engineering / Serving and feedback</p>
+        <h1 id="production-title">Put a model to work</h1>
+        <p class="lead">A trained model becomes useful when someone can give it a new listing, get an estimate, and eventually check it against the sale. A scheduled pricing job or an application can run that same process for many listings.</p>
+        <div class="panel">
+          <ol class="process" id="process">
+            <li data-process="1"><strong>Receive a listing</strong><span>Read the available features.</span></li>
+            <li data-process="2"><strong>Check inputs and score</strong><span>Use the saved model and feature order.</span></li>
+            <li data-process="3"><strong>Review an estimate</strong><span>Give the analyst context to act on.</span></li>
+            <li data-process="4"><strong>Observe a later sale</strong><span>Log the error alongside the model version.</span></li>
+          </ol>
+          <form id="score-form">
+            <h2>Try the scoring workflow</h2>
+            <p>Start from the opening house or try a new listing. This browser demo uses the selected Ames model.</p>
+            <div class="production-inputs">
+              <label for="listing-area">Living area in ft²<input id="listing-area" type="number" min="1" step="1" required></label>
+              <label for="listing-quality">Overall quality from 1 to 10<input id="listing-quality" type="number" min="1" max="10" step="1" required></label>
+              <label for="listing-year">Year built<input id="listing-year" type="number" min="1800" step="1" required></label>
+            </div>
+            <button type="submit" class="primary">Check listing and score</button>
+          </form>
+          <div id="score-result" class="callout" aria-live="polite" hidden></div>
+          <form id="observe-form" hidden>
+            <label for="listing-actual">Later sale price in dollars<input id="listing-actual" type="number" min="1" step="1" required placeholder="Enter the observed sale price"></label>
+            <button type="submit">Calculate and log this error</button>
+          </form>
+          <div id="observe-result" class="callout" aria-live="polite" hidden></div>
+        </div>
+        <div class="split">
+          <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted coefficients and feature schema with a version. Check that the scoring service and the notebook predict the same values for a few known inputs. Decide how unusual listings reach an analyst.</p></div>
+          <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
+        </div>
+      </section>
+
+      <section id="interviews" class="chapter" aria-labelledby="interviews-title">
+        <p class="eyebrow">Transfer / Interview practice</p>
+        <h1 id="interviews-title">Use the same reasoning in a new business</h1>
+        <p class="lead">The workflow also applies to sales forecasting. We would choose our inputs, learn from past weeks, and compare predicted revenue with actual revenue later.</p>
+        <div class="panel sales">
+          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. In this <strong>illustrative</strong> equation, every additional $1 of ad spend raises the predicted revenue by $3.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p></div>
+          <div>
+            <label for="sales-spend"><span>Planned spend <output id="sales-spend-value"></output></span><input id="sales-spend" type="range" min="0" max="5000" step="250" value="2000"></label>
+            <p class="big-value" id="sales-forecast"></p>
+            <p id="sales-math" class="formula"></p>
+          </div>
+        </div>
+        <p>In an actual forecast, fit the relationship from historical data available at prediction time. Train on earlier weeks and check error on later weeks. Holiday weeks and promotions can change demand.</p>
+        <div class="panel interview-list">
+          <h2>Interview questions with answers</h2>
+          <details><summary>Why is it called linear regression?</summary><p>In simple linear regression the prediction is a straight line in the input. More generally, the model is linear in the coefficients it fits. The target is a number, such as a sale price.</p></details>
+          <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
+          <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same.</p></details>
+          <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
+          <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
+          <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
+          <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
+        </div>
+      </section>
+
+      <section id="extension" class="chapter" aria-labelledby="extension-title">
+        <p class="eyebrow">Optional third hour</p>
+        <h1 id="extension-title">Take the same model one step further</h1>
+        <p class="lead">Open the optional extension sections of the notebook for hands-on practice. The core session already covers the complete data-to-prediction story.</p>
+        <ol class="extension-agenda">
+          <li class="panel"><div class="duration">15 min</div><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
+          <li class="panel"><div class="duration">20 min</div><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
+          <li class="panel"><div class="duration">15 min</div><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
+          <li class="panel"><div class="duration">10 min</div><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
+        </ol>
+        <div class="inline-actions">
+          <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+          <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/description" target="_blank" rel="noopener">Kaggle competition instructions</a>
+        </div>
+      </section>
+      <footer class="lesson-footer">
+        <a href="../ml-foundations/#unit-5">Explore linear regression in Foundations</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
+      </footer>
+    </main>
+  </div>
+  <script type="application/json" id="housing-data">{{HOUSING_DATA}}</script>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

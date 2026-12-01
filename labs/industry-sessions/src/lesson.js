@@ -1,0 +1,606 @@
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const all = (selector) => Array.from(document.querySelectorAll(selector));
+const data = JSON.parse(byId("housing-data").textContent);
+const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const trainingPoints = points.filter((point) => point.split === "train");
+const modelEntries = [
+  { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
+  { key: "size", name: "Living area", features: "One feature" },
+  { key: "expanded", name: "Area, quality, year built", features: "Three features" },
+];
+const wholeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const decimalFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const calculationFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
+const whole = (number) => wholeFormat.format(number);
+const decimal = (number) => decimalFormat.format(number);
+const dollars = (number, precise = true) =>
+  (number < 0 ? "−" : "") + "$" + (precise ? decimal : whole)(Math.abs(number));
+const signedDollars = (number) => (number > 0 ? "+" : "") + dollars(number);
+const exactDollars = (number) =>
+  (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
+const color = {
+  grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
+  green: "#075f55", rust: "#9e4228",
+};
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function predict(model, house) {
+  return Object.entries(model.coefficients)
+    .reduce((price, [feature, coefficient]) => price + coefficient * house[feature], model.intercept);
+}
+
+function setFields() {
+  const display = {
+    id: whole(anchor.id).replaceAll(",", ""),
+    area: whole(anchor.area),
+    quality: anchor.quality,
+    year: anchor.year,
+  };
+  for (const [key, value] of Object.entries(display)) {
+    all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
+  }
+  all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
+  const rows = [...trainingPoints.slice(0, 3), anchor];
+  byId("source-rows").innerHTML = rows.map((row) =>
+    '<tr' + (row === anchor ? ' class="opening-row"' : "") + '><th scope="row">' + row.id +
+    '</th><td>' + whole(row.area) + ' ft²</td><td>' + row.quality + '</td><td>' + row.year +
+    '</td><td>' + (row === anchor ? "Hidden" : dollars(row.price, false)) + '</td></tr>'
+  ).join("");
+}
+
+const sections = all(".chapter");
+const navigate = {
+  previous: byId("previous"),
+  next: byId("next"),
+  chapter: byId("chapter"),
+};
+let activeSection = 0;
+
+function showChapter(focus = false) {
+  const chapterId = window.location.hash.slice(1);
+  activeSection = Math.max(0, sections.findIndex((section) => section.id === chapterId));
+  const current = sections[activeSection];
+  sections.forEach((section) => { section.hidden = section !== current; });
+  all("#outline a").forEach((link) => {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  navigate.chapter.value = current.id;
+  navigate.previous.disabled = activeSection === 0;
+  navigate.next.disabled = activeSection === sections.length - 1;
+  if (current.id === "train") renderGuess();
+  if (focus) {
+    window.scrollTo(0, 0);
+    const heading = current.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  redrawVisibleChart();
+}
+
+function goTo(index) {
+  if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
+}
+
+function setNavigation() {
+  document.querySelector(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    byId("lesson").focus();
+  });
+  window.addEventListener("hashchange", () => showChapter(true));
+  navigate.previous.addEventListener("click", () => goTo(activeSection - 1));
+  navigate.next.addEventListener("click", () => goTo(activeSection + 1));
+  navigate.chapter.addEventListener("change", () => { window.location.hash = navigate.chapter.value; });
+  byId("teaching-view").addEventListener("click", (event) => {
+    const enabled = document.body.classList.toggle("teaching");
+    event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    event.currentTarget.textContent = enabled ? "Exit teaching view" : "Teaching view";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    if (event.target.closest("input, button, select, textarea, a, summary, [contenteditable]")) return;
+    event.preventDefault();
+    goTo(activeSection + (event.key === "ArrowRight" ? 1 : -1));
+  });
+}
+
+function drawAxes(canvas, config) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const narrow = rect.width < 460;
+  const box = { left: narrow ? 53 : 70, right: rect.width - 17, top: 19, bottom: rect.height - 48 };
+  const x = (v) => box.left + (box.right - box.left) * (v - config.xMin) / (config.xMax - config.xMin);
+  const y = (v) => box.bottom - (box.bottom - box.top) * (v - config.yMin) / (config.yMax - config.yMin);
+  ctx.font = (narrow ? "11px" : "13px") + " system-ui";
+  ctx.strokeStyle = color.grid;
+  ctx.fillStyle = color.text;
+  ctx.lineWidth = 1;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const tick of config.yTicks) {
+    ctx.beginPath();
+    ctx.moveTo(box.left, y(tick));
+    ctx.lineTo(box.right, y(tick));
+    ctx.stroke();
+    ctx.fillText(config.yFormat(tick), box.left - 7, y(tick));
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (const tick of config.xTicks) {
+    ctx.beginPath();
+    ctx.moveTo(x(tick), box.top);
+    ctx.lineTo(x(tick), box.bottom);
+    ctx.stroke();
+    ctx.fillText(config.xFormat(tick), x(tick), box.bottom + 6);
+  }
+  ctx.fillStyle = color.ink;
+  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - 21);
+  ctx.strokeStyle = color.text;
+  ctx.beginPath();
+  ctx.moveTo(box.left, box.top);
+  ctx.lineTo(box.left, box.bottom);
+  ctx.lineTo(box.right, box.bottom);
+  ctx.stroke();
+
+  // Prices near the edge can extend beyond the plot when a slider moves the line.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+  ctx.clip();
+  return { ctx, x, y };
+}
+
+function strokeCurve(chart, values, ink, dashes = []) {
+  const { ctx, x, y } = chart;
+  ctx.beginPath();
+  values.forEach(([feature, target], index) => {
+    if (index === 0) ctx.moveTo(x(feature), y(target));
+    else ctx.lineTo(x(feature), y(target));
+  });
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.6;
+  ctx.setLineDash(dashes);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawPoint(chart, x, y, ink, radius, outline = false) {
+  const { ctx } = chart;
+  ctx.beginPath();
+  ctx.arc(chart.x(x), chart.y(y), radius, 0, 2 * Math.PI);
+  ctx.fillStyle = outline ? "#f8faf6" : ink;
+  ctx.fill();
+  if (outline) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+const lineCanvas = byId("line-chart");
+const sliders = { intercept: byId("intercept"), slope: byId("slope") };
+const selector = byId("training-house");
+const startLine = { intercept: 30000, slope: 75 };
+const line = { ...startLine };
+const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
+const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
+let lineChart = null;
+let animation = null;
+
+function plotLine() {
+  const selected = trainingPoints[selector.selectedIndex];
+  lineChart = drawAxes(lineCanvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
+    yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!lineChart) return;
+  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.green);
+  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.point, 4.2));
+  const predicted = line.intercept + line.slope * selected.area;
+  strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
+  drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
+  drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  lineChart.ctx.restore();
+}
+
+function mseForLine(intercept, slope) {
+  const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice, meanPriceSquared } = fitMoments;
+  return meanPriceSquared + intercept ** 2 + slope ** 2 * meanAreaSquared
+    - 2 * intercept * meanPrice - 2 * slope * meanAreaTimesPrice + 2 * intercept * slope * meanArea;
+}
+
+function workedList(rows) {
+  return rows.map(([label, value]) => "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>").join("");
+}
+
+function priceEquation(intercept, coefficient, area) {
+  return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
+}
+
+function renderLine() {
+  const selected = trainingPoints[selector.selectedIndex];
+  const { intercept, slope } = line;
+  const estimate = intercept + slope * selected.area;
+  const residual = selected.price - estimate;
+  const mse = mseForLine(intercept, slope);
+  const squared = residual ** 2;
+  sliders.intercept.value = intercept;
+  sliders.slope.value = slope;
+  byId("intercept-value").textContent = dollars(intercept);
+  byId("slope-value").textContent = dollars(slope) + " / ft²";
+  byId("live-mse").textContent = whole(mse);
+  byId("line-calculation").innerHTML = workedList([
+    ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
+    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
+    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars squared"],
+    ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
+      + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
+    ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
+  ]);
+  plotLine();
+}
+
+function cancelLineAnimation() {
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+}
+
+function setLine(intercept, slope, message, animate = false) {
+  cancelLineAnimation();
+  byId("line-fit-message").textContent = message;
+  if (!animate || motionPreference.matches) {
+    Object.assign(line, { intercept, slope });
+    renderLine();
+    return;
+  }
+  const start = performance.now();
+  const from = { ...line };
+  const draw = (now) => {
+    const progress = Math.min((now - start) / 520, 1);
+    const ease = 1 - (1 - progress) ** 3;
+    line.intercept = progress === 1 ? intercept : from.intercept + (intercept - from.intercept) * ease;
+    line.slope = progress === 1 ? slope : from.slope + (slope - from.slope) * ease;
+    renderLine();
+    animation = progress < 1 ? requestAnimationFrame(draw) : null;
+  };
+  animation = requestAnimationFrame(draw);
+}
+
+function setLineControls() {
+  selector.innerHTML = trainingPoints.map((house) =>
+    '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
+  ).join("");
+  selector.addEventListener("change", renderLine);
+  for (const name of Object.keys(sliders)) {
+    sliders[name].addEventListener("input", () => {
+      cancelLineAnimation();
+      line[name] = Number(sliders[name].value);
+      byId("line-fit-message").textContent = "Try to lower the training MSE.";
+      renderLine();
+    });
+  }
+  byId("baseline-line").addEventListener("click", () => setLine(
+    models.baseline.intercept,
+    0,
+    "Average-price baseline = " + dollars(fitMoments.meanPrice * split.train, false)
+      + " ÷ " + whole(split.train) + " = " + dollars(models.baseline.intercept) + ". Every house gets the same estimate.",
+    true,
+  ));
+  byId("reset-line").addEventListener("click", () => setLine(
+    startLine.intercept, startLine.slope, "Move either slider to try your own line.",
+  ));
+  byId("fit-line").addEventListener("click", () => setLine(
+    models.size.intercept,
+    models.size.coefficients.area,
+    "This line has the lowest training MSE among straight lines with an intercept.",
+    true,
+  ));
+  lineCanvas.addEventListener("click", (event) => {
+    if (!lineChart) return;
+    const rect = lineCanvas.getBoundingClientRect();
+    const hit = trainingPoints
+      .map((point) => ({
+        point,
+        distance: Math.hypot(event.clientX - rect.left - lineChart.x(point.area),
+          event.clientY - rect.top - lineChart.y(point.price)),
+      }))
+      .reduce((nearest, candidate) => candidate.distance < nearest.distance ? candidate : nearest);
+    if (hit.distance < 13) {
+      selector.value = hit.point.id;
+      renderLine();
+    }
+  });
+  renderLine();
+}
+
+function renderGuess() {
+  const guess = byId("guess");
+  const output = byId("guess-result");
+  output.hidden = guess.value === "" || !guess.validity.valid;
+  if (!output.hidden) output.textContent = "Your opening estimate was " + dollars(Number(guess.value)) + ".";
+}
+
+function reveal(button, target, openLabel, closeLabel) {
+  button.addEventListener("click", () => {
+    target.hidden = !target.hidden;
+    button.setAttribute("aria-expanded", String(!target.hidden));
+    button.textContent = target.hidden ? openLabel : closeLabel;
+  });
+}
+
+function setTraining() {
+  const groups = [
+    ["Train", split.train, "Learn the intercept and slopes. The baseline also comes from these rows."],
+    ["Validation", split.validation, "Compare models and choose one. The opening house lives here."],
+    ["Final test", split.test, "Check the chosen model once on a new group of houses."],
+  ];
+  byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
+    "<div><h2>" + label + " · " + whole(count) + "</h2><p>" + detail + "</p></div>"
+  ).join("");
+  const estimate = predict(models.size, anchor);
+  const residual = anchor.price - estimate;
+  byId("trained-prediction").textContent = dollars(estimate);
+  byId("trained-formula").textContent = priceEquation(models.size.intercept, models.size.coefficients.area, anchor.area)
+    + " ≈ " + dollars(estimate);
+  byId("price-result").innerHTML = '<dl class="worked">' + workedList([
+    ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
+    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
+  ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
+  reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
+}
+
+function renderComparison() {
+  const metric = byId("metric").value;
+  const largest = Math.max(...modelEntries.map(({ key }) => models[key].metrics.validation[metric]));
+  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }) => {
+    const isSelected = key === selectedModel;
+    const value = models[key].metrics.validation[metric];
+    return '<div class="comparison-row' + (isSelected ? ' is-selected' : '') + '"><div><span class="model-name">'
+      + name + '</span><small>' + features + '</small></div><div class="meter" aria-hidden="true"><span style="width:'
+      + (100 * value / largest) + '%"></span></div><strong>' + dollars(value) + '</strong></div>';
+  }).join("");
+  const demoError = anchor.price - predict(models.size, anchor);
+  const expanded = models.expanded;
+  const train = expanded.metrics.train;
+  const validation = expanded.metrics.validation;
+  const sizeValidation = models.size.metrics.validation;
+  const explanation = metric === "mae"
+    ? "MAE = Σ|actual − predicted| ÷ n. House " + anchor.id + " contributes " + dollars(Math.abs(demoError))
+      + " to the size-only total. Across validation, " + dollars(sizeValidation.mae * split.validation) + " ÷ "
+      + whole(split.validation) + " ≈ " + dollars(sizeValidation.mae) + "."
+    : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
+      + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
+      + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
+  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> We used the lowest validation RMSE. "
+    + "The three-feature model scored " + dollars(validation.rmse) + " on validation and " + dollars(train.rmse)
+    + " on training. It estimates House " + anchor.id + " at " + dollars(predict(expanded, anchor)) + ".</p>";
+}
+
+// The diagnostic uses two small illustrative datasets. Each coefficient array
+// represents least squares in the scaled coordinate z = (x - 4) / 4.
+const samples = [
+  [[0, 90], [0.9, 86], [2.12, 148], [3.5, 170], [4.35, 232], [5.4, 256], [6.6, 349], [7.5, 392]],
+  [[0, 70], [0.82, 109], [1.8, 116], [2.93, 181], [4.25, 203], [5.18, 271], [6.35, 313], [7.5, 405]],
+];
+const validationSample = [[0.35, 84], [1.5, 119], [2.7, 150], [3.2, 176], [3.95, 198], [4.85, 250], [5.95, 298], [7.05, 373]];
+const diagnosticFits = [
+  [
+    [215.375],
+    [202.78940567, 173.21882233, 54.2782939],
+    [208.0773316, 303.69702643, -218.47714688, -1601.35646426, 1250.66855886, 4298.90597557, -1251.29264449, -3102.27043866],
+  ],
+  [
+    [208.5],
+    [207.0353395, 175.57919526, 47.03039161],
+    [195.52074294, 85.81620206, 480.11634402, 1115.1522388, -1887.93039762, -3433.01027651, 1799.50249567, 2749.25102066],
+  ],
+];
+const diagnosticMessages = [
+  "One flat price misses the relationship between size and price. It performs poorly on both groups. Let the estimate change with size or try relevant pre-sale features.",
+  "This curve captures the broad pattern. Its validation error is lower than the other two fits. Refitting it on a second sample helps show how stable the estimate is.",
+  "The curve gets every training point right in this small example. Its validation error rises because the extra bends follow noise. Try using a simpler fit on the same split.",
+];
+let complexity = 1;
+
+function predictSample(coefficients, x) {
+  return coefficients.reduceRight((accumulator, coefficient) =>
+    accumulator * (x - 4) / 4 + coefficient, 0);
+}
+
+function diagnosticError(sample, coefficients) {
+  const squared = sample.reduce((sum, [x, price]) => sum + (price - predictSample(coefficients, x)) ** 2, 0);
+  return Math.sqrt(squared / sample.length) * 1000;
+}
+
+function renderDiagnostic() {
+  const first = diagnosticFits[0][complexity];
+  const second = diagnosticFits[1][complexity];
+  const showSecond = byId("second-sample").checked;
+  byId("legend-sample-b").hidden = !showSecond;
+  byId("diagnostic-train").textContent = dollars(diagnosticError(samples[0], first), false);
+  byId("diagnostic-validation").textContent = dollars(diagnosticError(validationSample, first), false);
+  const compare = showSecond
+    ? " At 1,980 ft², fit A estimates " + dollars(predictSample(first, 5.9) * 1000, false)
+      + " and fit B estimates " + dollars(predictSample(second, 5.9) * 1000, false) + "."
+    : "";
+  byId("diagnostic-meaning").textContent = diagnosticMessages[complexity] + compare;
+  const chart = drawAxes(byId("diagnostic-chart"), {
+    xMin: 0, xMax: 7.5, yMin: 0, yMax: 500,
+    xTicks: [0, 1.5, 3, 4.5, 6, 7.5], yTicks: [0, 100, 200, 300, 400, 500],
+    xFormat: (x) => whole(800 + 200 * x), yFormat: (y) => "$" + whole(y) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const curve = (coefficients) => Array.from({ length: 101 }, (_, index) => {
+    const x = index * .075;
+    return [x, predictSample(coefficients, x)];
+  });
+  strokeCurve(chart, curve(first), color.green);
+  if (showSecond) {
+    strokeCurve(chart, curve(second), color.rust, [6, 5]);
+    const { ctx } = chart;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.strokeStyle = color.text;
+    ctx.lineWidth = 1;
+    ctx.moveTo(chart.x(5.9), chart.y(0));
+    ctx.lineTo(chart.x(5.9), chart.y(500));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawPoint(chart, 5.9, predictSample(first, 5.9), color.green, 5, true);
+    drawPoint(chart, 5.9, predictSample(second, 5.9), color.rust, 5, true);
+    ctx.fillStyle = color.rust;
+    samples[1].forEach(([x, price]) => {
+      ctx.save();
+      ctx.translate(chart.x(x), chart.y(price));
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    });
+  }
+  samples[0].forEach(([x, price]) => drawPoint(chart, x, price, color.point, 4));
+  validationSample.forEach(([x, price]) => {
+    const { ctx } = chart;
+    ctx.strokeStyle = color.point;
+    ctx.lineWidth = 1.7;
+    ctx.strokeRect(chart.x(x) - 3.5, chart.y(price) - 3.5, 7, 7);
+  });
+  chart.ctx.restore();
+}
+
+function setEvaluation() {
+  byId("metric").addEventListener("change", renderComparison);
+  renderComparison();
+  const expanded = models.expanded;
+  const formula = Object.entries(expanded.coefficients).map(([key, coefficient]) =>
+    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
+  byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
+    + " ≈ " + dollars(predict(expanded, anchor));
+  const result = models[selectedModel].metrics.test;
+  byId("test-result").innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
+    + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
+    + ". These houses played no part in training or choosing the model.</p>";
+  reveal(byId("reveal-test"), byId("test-result"), "Reveal final test result", "Hide final test result");
+  const complexityButtons = all("[data-complexity]");
+  for (const button of complexityButtons) {
+    button.addEventListener("click", () => {
+      complexity = Number(button.dataset.complexity);
+      complexityButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      renderDiagnostic();
+    });
+  }
+  byId("second-sample").addEventListener("change", renderDiagnostic);
+  renderDiagnostic();
+}
+
+function setProduction() {
+  const inputKeys = ["area", "quality", "year"];
+  const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
+  inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
+  inputs.year.max = String(new Date().getFullYear());
+  const score = byId("score-result");
+  const observeForm = byId("observe-form");
+  const observeResult = byId("observe-result");
+  let price = null;
+  const setStep = (step) => {
+    all("[data-process]").forEach((item) => {
+      item.classList.toggle("active", Number(item.dataset.process) === step);
+      if (Number(item.dataset.process) === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+  };
+  const reset = () => {
+    price = null;
+    score.hidden = true;
+    observeForm.hidden = true;
+    byId("listing-actual").value = "";
+    observeResult.hidden = true;
+    setStep(1);
+  };
+  byId("score-form").addEventListener("input", reset);
+  byId("score-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const house = Object.fromEntries(inputKeys.map((key) => [key, Number(inputs[key].value)]));
+    const outside = inputKeys.filter((key) => house[key] < domains[key][0] || house[key] > domains[key][1]);
+    score.hidden = false;
+    score.dataset.review = String(outside.length > 0);
+    if (outside.length > 0) {
+      const labels = { area: "living area", quality: "overall quality", year: "year built" };
+      score.textContent = "Send to analyst review. Outside the training range for "
+        + outside.map((key) => labels[key] + " (" + whole(domains[key][0]) + " to " + whole(domains[key][1]) + ")").join(", ")
+        + ". The example workflow holds the estimate until someone checks the listing.";
+      setStep(2);
+      return;
+    }
+    const estimate = predict(models[selectedModel], house);
+    if (estimate <= 0) {
+      score.dataset.review = "true";
+      score.textContent = "Send to analyst review. The model returned a nonpositive price for these inputs.";
+      setStep(2);
+      return;
+    }
+    price = estimate;
+    score.innerHTML = "<strong>Estimate " + dollars(price) + "</strong><p>Model Ames v1 received area "
+      + whole(house.area) + " ft², quality " + house.quality + ", and year built " + house.year
+      + ". Send the estimate to the analyst with the model version. Here it’s a starting point for reviewing comparable sales.</p>";
+    observeForm.hidden = false;
+    setStep(3);
+  });
+  observeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (price === null) return;
+    const actual = Number(byId("listing-actual").value);
+    const residual = actual - price;
+    observeResult.hidden = false;
+    observeResult.textContent = "Example monitoring record from Ames v1. Actual " + dollars(actual) + " − predicted "
+      + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
+      + dollars(Math.abs(residual)) + ".";
+    setStep(4);
+  });
+  setStep(1);
+}
+
+function setSales() {
+  const spend = byId("sales-spend");
+  const update = () => {
+    const amount = Number(spend.value);
+    const forecast = 4000 + 3 * amount;
+    byId("sales-spend-value").textContent = dollars(amount, false);
+    byId("sales-forecast").textContent = dollars(forecast, false);
+    byId("sales-math").textContent = "$4,000 + 3 × " + dollars(amount, false) + " = " + dollars(forecast, false);
+  };
+  spend.addEventListener("input", update);
+  update();
+}
+
+function redrawVisibleChart() {
+  if (!byId("line").hidden) plotLine();
+  if (!byId("improve").hidden) renderDiagnostic();
+}
+
+setFields();
+setNavigation();
+setLineControls();
+setTraining();
+setEvaluation();
+setProduction();
+setSales();
+showChapter();
+const resize = new ResizeObserver(redrawVisibleChart);
+resize.observe(lineCanvas.parentElement);
+resize.observe(byId("diagnostic-chart").parentElement);

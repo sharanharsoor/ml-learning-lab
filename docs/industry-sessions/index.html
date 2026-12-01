@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive industry session on linear regression, using real Ames house sales to teach data, model fitting, evaluation, and production.">
+  <title>Industry Sessions | ML Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <style>:root {
+  color-scheme: light;
+  --page: #f4f2eb;
+  --paper: #fffefa;
+  --ink: #17312d;
+  --muted: #506660;
+  --line: #ccd7cc;
+  --green: #075f55;
+  --pale: #e6f0e7;
+  --rust: #9e4228;
+  --indigo: #534984;
+  --grid: #dce4db;
+  --serif: Georgia, "Times New Roman", serif;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+.frame { width: min(100% - 3rem, 1420px); margin-inline: auto; }
+a { color: var(--green); text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: .12em; }
+:focus-visible { outline: 3px solid #ab5624; outline-offset: 3px; }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; inset: .5rem auto auto .5rem; padding: .5rem 1rem; background: var(--paper); z-index: 5; }
+.top { border-bottom: 1px solid var(--line); background: var(--paper); }
+.top-inner { min-height: 68px; display: flex; gap: 1rem; align-items: center; }
+.brand { display: flex; gap: .65rem; align-items: center; color: var(--ink); font-weight: 720; text-decoration: none; }
+.brand span { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--green); border-radius: 50%; color: var(--green); font: 23px var(--serif); }
+.top-section { border-left: 1px solid var(--line); padding-left: 1rem; color: var(--muted); }
+.top button { margin-left: auto; }
+.layout { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 2.65rem); align-items: start; }
+.rail { position: sticky; top: 1.4rem; padding: 1.5rem 0; }
+.rail-title, .eyebrow { color: var(--green); font-weight: 750; font-size: .79rem; text-transform: uppercase; letter-spacing: .105em; }
+.rail nav { margin: .75rem 0 1.25rem; display: grid; gap: .16rem; }
+.rail nav a { display: block; padding: .51rem .7rem; color: var(--ink); font-size: .98rem; text-decoration: none; border-left: 3px solid transparent; border-radius: 0 .45rem .45rem 0; }
+.rail nav a:hover, .rail nav a[aria-current="location"] { background: var(--pale); }
+.rail nav a[aria-current="location"] { border-color: var(--green); color: var(--green); font-weight: 720; }
+.rail nav .extension-link { margin-top: .55rem; color: var(--green); }
+.rail-resources { display: grid; gap: .42rem; padding: .9rem 0; border-top: 1px solid var(--line); font-size: .93rem; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .68rem 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; background: var(--page); }
+.controls > div { display: flex; gap: .35rem; }
+.controls select { width: min(100%, 16rem); }
+button, select, input, .button { font: inherit; }
+button, .button, select, input[type="number"] { min-height: 44px; color: var(--ink); border: 1px solid #aabeb2; background: var(--paper); border-radius: .45rem; padding: .48rem .78rem; }
+button, select, .button { cursor: pointer; }
+button, .button { color: var(--green); font-weight: 660; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+button:hover, .button:hover { background: var(--pale); }
+button:disabled { cursor: default; opacity: .52; }
+button.primary, .button.primary, .button-group button[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+button.primary:hover, .button.primary:hover { background: #064b42; }
+button.primary:disabled:hover { background: var(--green); }
+input[type="range"] { width: 100%; min-height: 30px; margin: .2rem 0 0; accent-color: var(--green); cursor: pointer; }
+input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--green); }
+h1, h2 { font-family: var(--serif); letter-spacing: -.03em; line-height: 1.1; font-weight: 500; margin: 0 0 .6rem; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 4.45rem); max-width: 20ch; }
+h2 { font-size: clamp(1.32rem, 2.3vw, 2rem); }
+h3 { font-size: 1.04rem; line-height: 1.35; margin: 0; }
+p { margin: 0 0 .76rem; }
+p:last-child { margin-bottom: 0; }
+.chapter { padding: clamp(1.25rem, 3vw, 3rem) 0 1.6rem; }
+.chapter > .eyebrow, .hero .eyebrow { margin-bottom: .62rem; }
+.lead { font-size: clamp(1.05rem, 1.5vw, 1.25rem); max-width: 67ch; margin-bottom: 1.2rem; color: var(--muted); line-height: 1.55; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.29fr) minmax(0, 1fr); align-items: center; gap: 1.7rem; margin-bottom: .85rem; }
+.hero h1 { font-size: clamp(2.5rem, 5.65vw, 5.65rem); max-width: 12ch; margin-bottom: .94rem; }
+.hero .lead { max-width: 46ch; }
+.duration { color: var(--green); font-size: .9rem; font-weight: 700; }
+.duration span { margin-inline: .24rem; }
+.subject { color: var(--muted); font-size: .94rem; border-bottom: 1px solid var(--line); padding-bottom: .6rem; margin-bottom: 1.15rem; }
+.house-sheet { background: #153f37; color: #f9fffa; padding: clamp(1.15rem, 2.5vw, 2.15rem); border-radius: 1.1rem; box-shadow: 0 12px 30px #17312d1a; }
+.house-sheet .eyebrow { color: #b3e0cd; }
+.house-facts { margin: 0 0 1.25rem; }
+.house-facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid #6d9689; padding: .25rem 0; }
+dt, dd { margin: 0; }
+.house-facts dt { color: #d5e7df; }
+.house-facts dd { font-size: clamp(1rem, 2vw, 1.46rem); font-variant-numeric: tabular-nums; font-weight: 710; }
+.house-facts small { font-size: .85rem; color: #d5e7df; }
+.house-sheet label { display: block; margin-bottom: .25rem; font-weight: 680; }
+.house-sheet .quiet { color: #d0e5da; }
+.guess { display: flex; gap: .45rem; align-items: center; margin: 0 0 .45rem; }
+.guess input { flex: 1; min-width: 0; }
+.quiet { color: var(--muted); font-size: .93rem; }
+.split { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); gap: .95rem; align-items: start; }
+.panel { padding: clamp(.95rem, 2.25vw, 1.6rem); border: 1px solid var(--line); background: var(--paper); border-radius: .85rem; margin-bottom: .95rem; min-width: 0; }
+.tinted { background: #eef4eb; }
+.panel > h2 { margin-bottom: .65rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; font-size: .92rem; }
+caption { text-align: left; color: var(--muted); font-size: .87rem; margin-bottom: .3rem; }
+th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 640; }
+.opening-row { background: var(--pale); font-weight: 660; }
+.mini-flow { padding-left: 1.45rem; }
+.mini-flow li { margin: .26rem 0; }
+.mini-flow li::marker { color: var(--green); font-weight: 700; }
+details { border-bottom: 1px solid var(--line); padding: .66rem 0; }
+summary { cursor: pointer; font-weight: 670; color: var(--green); }
+details p { margin: .46rem 0 0 1rem; }
+.plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
+.plot-heading h2 { margin-bottom: .27rem; }
+.chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
+.chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
+.small-chart canvas { height: clamp(250px, 30vw, 366px); }
+#line-chart { cursor: crosshair; }
+.plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
+.plot-legend span { white-space: nowrap; }
+.plot-mse { margin-left: auto; color: var(--green); font-variant-numeric: tabular-nums; }
+.plot-legend span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
+.plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
+.plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
+.plot-legend .legend-gap::before { background: var(--rust); }
+.plot-legend .legend-other::before, .plot-legend .legend-sample-b::before { background: var(--rust); }
+.plot-legend .legend-sample-b::before { border-radius: 0; transform: rotate(45deg) scale(.75); }
+.slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
+.slider-row label, .production-inputs label, .sales label, .short-control, #observe-form label { display: grid; gap: .22rem; color: var(--ink); font-weight: 650; min-width: 0; }
+.slider-row label > span, .sales label > span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
+output { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+.formula, pre { background: #edf3ec; border-radius: .48rem; padding: .64rem .77rem; color: #194e43; font-family: ui-monospace, monospace; font-size: .94rem; overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; line-height: 1.65; }
+.tinted .formula { background: #e1eee3; }
+.worked { margin: 0; }
+.worked > div { display: grid; grid-template-columns: minmax(6rem, .65fr) minmax(0, 1.35fr); gap: .5rem; border-bottom: 1px solid var(--line); padding: .42rem 0; align-items: baseline; }
+.worked dt { color: var(--muted); font-weight: 660; font-size: .92rem; }
+.worked dd { font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.status { color: var(--green); font-weight: 640; margin-top: .7rem; }
+.split-flow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .65rem; margin: 0 0 1rem; }
+.split-flow > div { padding: .9rem 1rem; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: .58rem; background: var(--paper); }
+.split-flow > div:nth-child(2) { border-top-color: var(--indigo); }
+.split-flow > div:nth-child(3) { border-top-color: var(--rust); }
+.split-flow h2 { font-size: 1.3rem; }
+.split-flow p { font-size: .93rem; }
+.prediction-panel { background: #f2f6ee; }
+.big-value { color: var(--green); font-size: clamp(1.55rem, 3.6vw, 2.9rem); font-family: var(--serif); line-height: 1.14; margin: .25rem 0 .52rem; font-variant-numeric: tabular-nums; }
+.price-result, .test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
+.price-result .worked > div { grid-template-columns: minmax(6rem, .67fr) minmax(0, 1.33fr); }
+.comparison { display: grid; gap: .55rem; }
+.comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
+.comparison-row strong { color: var(--green); font-variant-numeric: tabular-nums; text-align: right; }
+.comparison-row small { display: block; color: var(--muted); }
+.meter { height: .79rem; border-radius: .5rem; background: #e4e8df; overflow: hidden; }
+.meter span { display: block; border-radius: inherit; height: 100%; background: #4d6e64; transition: width 240ms ease; }
+.comparison-row.is-selected .meter span { background: var(--green); }
+.comparison-row.is-selected .model-name { font-weight: 730; }
+#metric-explanation { margin-block: .95rem; }
+.button-group { display: flex; flex-wrap: wrap; gap: .36rem; }
+.button-group button { min-height: 42px; font-size: .93rem; }
+.diagnostic-output { display: flex; gap: .6rem 1.55rem; flex-wrap: wrap; align-items: center; }
+.diagnostic-output > div { display: grid; gap: .12rem; }
+.diagnostic-output strong { color: var(--green); }
+.checkbox { display: flex; align-items: center; gap: .4rem; cursor: pointer; }
+#diagnostic-meaning { margin-bottom: .65rem; }
+.process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 1rem; gap: .5rem; }
+.process li { border: 1px solid var(--line); padding: .65rem; border-radius: .55rem; color: var(--muted); }
+.process li.active { background: var(--pale); border-color: var(--green); }
+.process li strong, .process li span { display: block; }
+.process li strong { color: var(--ink); line-height: 1.25; }
+.process li span { margin-top: .24rem; font-size: .86rem; line-height: 1.45; }
+.production-inputs { margin-bottom: .85rem; }
+.production-inputs input, #observe-form input { width: 100%; }
+#observe-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .85rem; }
+#observe-form label { flex: 1 1 15rem; }
+#score-result[data-review="true"] { background: #faebe3; border-color: var(--rust); }
+.sales { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 1.05rem; }
+.interview-list { margin-top: .95rem; }
+.interview-list details:last-child { border-bottom: 0; }
+.extension-agenda { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.extension-agenda .panel { margin: 0; }
+.extension-agenda .duration { margin-bottom: .55rem; }
+.lesson-footer { display: flex; gap: .55rem 1.25rem; flex-wrap: wrap; padding: .95rem 0 2.2rem; font-size: .93rem; border-top: 1px solid var(--line); }
+.teaching .layout { grid-template-columns: minmax(0, 1fr); width: min(100% - 3rem, 1200px); }
+.teaching .rail { display: none; }
+.teaching .chapter { font-size: 1.13rem; }
+.teaching .controls { padding-inline: .15rem; }
+@media (max-width: 1020px) {
+  .layout { grid-template-columns: 174px minmax(0, 1fr); }
+  .hero, .split { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .hero h1 { max-width: 16ch; }
+}
+@media (max-width: 760px) {
+  .frame, .teaching .layout { width: calc(100% - 1.35rem); }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .top-inner { min-height: 59px; }
+  .extension-agenda { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+}
+@media (max-width: 555px) {
+  .top-section { display: none; }
+  .controls { gap: .35rem; }
+  .controls select { min-width: 0; max-width: 53%; font-size: .9rem; }
+  .controls button { padding-inline: .45rem; }
+  .table-wrap table { font-size: .83rem; }
+  .table-wrap th, .table-wrap td { padding-inline: .23rem; }
+  .table-wrap thead th { white-space: normal; }
+  .plot-mse { margin-left: 0; }
+  .slider-row, .production-inputs, .sales { grid-template-columns: minmax(0, 1fr); }
+  .split-flow { grid-template-columns: minmax(0, 1fr); }
+  .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
+  .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
+  .comparison-row strong { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to the lesson</a>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="../"><span aria-hidden="true">∑</span> ML Learning Lab</a>
+      <span class="top-section">Industry Sessions</span>
+      <button type="button" id="teaching-view" aria-pressed="false">Teaching view</button>
+    </div>
+  </header>
+  <noscript><p class="frame">Enable JavaScript to use the interactive plots and section navigation. The full lesson text appears below.</p></noscript>
+  <div class="frame layout">
+    <aside class="rail" aria-label="Session outline">
+      <div class="rail-title">Session outline</div>
+      <nav id="outline" aria-label="Core session chapters">
+        <a href="#story">Start with a house</a>
+        <a href="#line">Move the line</a>
+        <a href="#train">Train and predict</a>
+        <a href="#improve">Evaluate and improve</a>
+        <a href="#production">Put a model to work</a>
+        <a href="#interviews">Interview practice</a>
+        <a href="#extension" class="extension-link">Optional third hour</a>
+      </nav>
+      <div class="rail-resources">
+        <a href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+      </div>
+    </aside>
+    <main id="lesson" tabindex="-1">
+      <nav class="controls" aria-label="Lesson page navigation">
+        <label class="sr-only" for="chapter">Lesson chapter</label>
+        <select id="chapter">
+          <option value="story">Start with a house</option>
+          <option value="line">Move the line</option>
+          <option value="train">Train and predict</option>
+          <option value="improve">Evaluate and improve</option>
+          <option value="production">Put a model to work</option>
+          <option value="interviews">Interview practice</option>
+          <option value="extension">Optional third hour</option>
+        </select>
+        <div><button type="button" id="previous">Previous</button> <button type="button" id="next" class="primary">Next</button></div>
+      </nav>
+      <span id="linear-regression"></span>
+      <section id="story" class="chapter" aria-labelledby="story-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Industry Sessions / Linear regression</p>
+            <h1 id="story-title">What would this house sell for?</h1>
+            <p class="lead">A pricing analyst needs an initial estimate for a home. You know its size and a few details about the property. Can you make an estimate from past sales and show how much confidence to place in it?</p>
+            <p class="duration">2-hour session <span aria-hidden="true">·</span> Optional 1-hour lab</p>
+          </div>
+          <div class="house-sheet">
+            <p class="eyebrow">Ames, Iowa / House <span data-house-id></span></p>
+            <dl class="house-facts">
+              <div><dt>Living area</dt><dd><span data-house-area></span> ft²</dd></div>
+              <div><dt>Overall quality</dt><dd><span data-house-quality></span><small> / 10</small></dd></div>
+              <div><dt>Year built</dt><dd data-house-year></dd></div>
+            </dl>
+            <label for="guess">What price would you guess?</label>
+            <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
+            <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
+          </div>
+        </div>
+        <p class="subject">Predicting Numbers with Linear Regression in Real Business Problems</p>
+        <div class="split">
+          <div class="panel">
+            <h2>Our training examples are past sales</h2>
+            <p>One row represents one home sale. A <strong>feature</strong> is an input we can know before the sale. The <strong>target</strong> is what we want the model to predict. Here it is the actual sale price in dollars.</p>
+            <div class="table-wrap">
+              <table>
+                <caption>Three training rows and the house we’ve set aside</caption>
+                <thead><tr><th scope="col">House ID</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Sale price</th></tr></thead>
+                <tbody id="source-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <aside class="panel tinted">
+            <h2>What does ML engineering do?</h2>
+            <p>It turns a model trained on past examples into a repeatable process that can make and check predictions on new inputs.</p>
+            <ol class="mini-flow">
+              <li>Collect and check past sales</li><li>Fit a model on training rows</li><li>Evaluate it on unseen sales</li><li>Use estimates and monitor errors</li>
+            </ol>
+            <p>For the first model we’ll use <strong>living area</strong>, measured in square feet above ground. The overall quality rating scores the home’s materials and finish from 1 to 10. We’ll bring quality and year built back later.</p>
+          </aside>
+        </div>
+        <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
+      </section>
+
+      <section id="line" class="chapter" aria-labelledby="line-title">
+        <p class="eyebrow">Linear regression</p>
+        <h1 id="line-title">Draw a line through the sales</h1>
+        <p class="lead">Each point is a past sale. The line gives one estimate for each living area. Move it, click a training point, and see what the error does.</p>
+        <div class="panel plot-panel">
+          <div class="plot-heading">
+            <div><h2>Living area and sale price</h2><p class="quiet">Selected training rows for the plot. The MSE below uses all <span data-train-count></span> training rows.</p></div>
+            <div class="inline-actions"><button type="button" id="baseline-line">Show average-price baseline</button><button type="button" id="reset-line">Reset line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
+          </div>
+          <div class="chart-shell"><canvas id="line-chart" role="img" aria-label="Training sale prices against living area with an adjustable prediction line and a highlighted residual. Use the training house selector for a keyboard-accessible view of points."></canvas></div>
+          <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Predicted price</span><span class="legend-gap">Selected residual</span><strong class="plot-mse">Training MSE <output id="live-mse"></output> dollars²</strong></div>
+          <div class="slider-row">
+            <label for="intercept"><span>Intercept <output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
+            <label for="slope"><span>Slope <output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
+            <label for="training-house"><span>Training house</span><select id="training-house"></select></label>
+          </div>
+        </div>
+        <div class="split">
+          <div class="panel computation">
+            <h2>Work one prediction by hand</h2>
+            <dl id="line-calculation" class="worked" aria-live="off"></dl>
+          </div>
+          <div class="panel tinted">
+            <h2>Fit means minimize squared error</h2>
+            <p class="formula">ŷ = b₀ + b₁x <br> MSE = (1/n) Σ(yᵢ − ŷᵢ)²</p>
+            <p><strong>Linear</strong> describes the straight-line relationship in this one-feature model. <strong>Regression</strong> here means the output is numerical. The slope gives the change in estimated price for 1 extra ft², and the intercept sets the line’s height at 0 ft².</p>
+            <p>Squaring keeps positive and negative residuals from canceling and gives large misses more weight. Ordinary least squares finds the coefficients that minimize this training MSE.</p>
+            <p id="line-fit-message" class="status" role="status">Move either slider to try your own line.</p>
+          </div>
+        </div>
+        <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area can lie outside the feature range of the training houses. The intercept places the line vertically. It need not be a sensible estimate for a zero-area house.</p></details>
+        <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
+      </section>
+
+      <section id="train" class="chapter" aria-labelledby="train-title">
+        <p class="eyebrow">Colab / First model</p>
+        <h1 id="train-title">Train a model and read one prediction</h1>
+        <p class="lead">We split Kaggle’s labeled training file into three groups. A split gives the model some examples to learn from and gives us separate examples to check it.</p>
+        <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
+        <div class="split">
+          <div class="panel">
+            <h2>Fit on the training houses</h2>
+            <p><code>X</code> is the feature table. <code>y</code> is the sale price. <code>fit</code> learns the intercept and slope from the training houses. <code>predict</code> applies that learned equation to the opening house.</p>
+            <pre><code>area_model = LinearRegression()
+area_model.fit(train[["GrLivArea"]], train["SalePrice"])
+opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code></pre>
+            <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+          </div>
+          <div class="panel prediction-panel">
+            <h2>Predict House <span data-house-id></span></h2>
+            <p>Living area <strong><span data-house-area></span> ft²</strong></p>
+            <p id="trained-prediction" class="big-value"></p>
+            <p id="trained-formula" class="formula"></p>
+            <p id="guess-result" class="quiet" hidden></p>
+            <button type="button" id="reveal-price" aria-controls="price-result" aria-expanded="false" class="primary">Reveal actual sale price</button>
+            <div id="price-result" class="price-result" hidden></div>
+          </div>
+        </div>
+        <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
+        <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
+      </section>
+
+      <section id="improve" class="chapter" aria-labelledby="improve-title">
+        <p class="eyebrow">Evaluation / Model improvement</p>
+        <h1 id="improve-title">Did the model improve?</h1>
+        <p class="lead">One house gives us a single error. To compare models, score them on the same validation houses.</p>
+        <div class="panel">
+          <div class="plot-heading">
+            <div><h2>Compare three models</h2><p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p></div>
+            <label class="short-control" for="metric">Display metric<select id="metric"><option value="mae">MAE in dollars</option><option value="rmse">RMSE in dollars</option></select></label>
+          </div>
+          <div id="comparison" class="comparison"></div>
+          <div id="metric-explanation" class="callout"></div>
+          <details><summary>How did three features change this house’s estimate?</summary><p id="expanded-formula"></p><p>Each feature adds its coefficient times its value. The size coefficient describes how the estimate changes when area changes and quality and year built stay fixed.</p></details>
+          <div class="inline-actions">
+            <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false">Reveal final test result</button>
+          </div>
+          <div id="test-result" class="test-result" hidden></div>
+        </div>
+        <div class="panel">
+          <div class="plot-heading">
+            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Simulated house-price data for this demonstration. The real Ames comparison is above.</p></div>
+            <div id="complexity" class="button-group" aria-label="Model complexity">
+              <button type="button" data-complexity="0" aria-pressed="false">Too simple</button>
+              <button type="button" data-complexity="1" aria-pressed="true">Captures the pattern</button>
+              <button type="button" data-complexity="2" aria-pressed="false">Too flexible</button>
+            </div>
+          </div>
+          <div class="chart-shell small-chart"><canvas id="diagnostic-chart" role="img" aria-label="Simulated home sale observations showing the effect of changing model complexity and training samples. The error values and interpretation appear below."></canvas></div>
+          <div class="plot-legend"><span class="legend-point">Training sale A</span><span id="legend-sample-b" class="legend-sample-b" hidden>Training sale B</span><span class="legend-validation">Validation sale</span><span class="legend-line">Fit to sample A</span><span class="legend-other">Fit to sample B when shown</span></div>
+          <div class="diagnostic-output">
+            <div><span>Training A RMSE</span><strong id="diagnostic-train"></strong></div>
+            <div><span>Validation RMSE (fit A)</span><strong id="diagnostic-validation"></strong></div>
+            <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
+          </div>
+          <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
+          <p class="quiet">High bias can make a model miss a real pattern. High variance makes the fit sensitive to which sales happen to be in training. Change the model and turn on the second sample to see both behaviors.</p>
+        </div>
+        <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
+      </section>
+
+      <section id="production" class="chapter" aria-labelledby="production-title">
+        <p class="eyebrow">ML engineering / Serving and feedback</p>
+        <h1 id="production-title">Put a model to work</h1>
+        <p class="lead">A trained model becomes useful when someone can give it a new listing, get an estimate, and eventually check it against the sale. A scheduled pricing job or an application can run that same process for many listings.</p>
+        <div class="panel">
+          <ol class="process" id="process">
+            <li data-process="1"><strong>Receive a listing</strong><span>Read the available features.</span></li>
+            <li data-process="2"><strong>Check inputs and score</strong><span>Use the saved model and feature order.</span></li>
+            <li data-process="3"><strong>Review an estimate</strong><span>Give the analyst context to act on.</span></li>
+            <li data-process="4"><strong>Observe a later sale</strong><span>Log the error alongside the model version.</span></li>
+          </ol>
+          <form id="score-form">
+            <h2>Try the scoring workflow</h2>
+            <p>Start from the opening house or try a new listing. This browser demo uses the selected Ames model.</p>
+            <div class="production-inputs">
+              <label for="listing-area">Living area in ft²<input id="listing-area" type="number" min="1" step="1" required></label>
+              <label for="listing-quality">Overall quality from 1 to 10<input id="listing-quality" type="number" min="1" max="10" step="1" required></label>
+              <label for="listing-year">Year built<input id="listing-year" type="number" min="1800" step="1" required></label>
+            </div>
+            <button type="submit" class="primary">Check listing and score</button>
+          </form>
+          <div id="score-result" class="callout" aria-live="polite" hidden></div>
+          <form id="observe-form" hidden>
+            <label for="listing-actual">Later sale price in dollars<input id="listing-actual" type="number" min="1" step="1" required placeholder="Enter the observed sale price"></label>
+            <button type="submit">Calculate and log this error</button>
+          </form>
+          <div id="observe-result" class="callout" aria-live="polite" hidden></div>
+        </div>
+        <div class="split">
+          <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted coefficients and feature schema with a version. Check that the scoring service and the notebook predict the same values for a few known inputs. Decide how unusual listings reach an analyst.</p></div>
+          <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
+        </div>
+      </section>
+
+      <section id="interviews" class="chapter" aria-labelledby="interviews-title">
+        <p class="eyebrow">Transfer / Interview practice</p>
+        <h1 id="interviews-title">Use the same reasoning in a new business</h1>
+        <p class="lead">The workflow also applies to sales forecasting. We would choose our inputs, learn from past weeks, and compare predicted revenue with actual revenue later.</p>
+        <div class="panel sales">
+          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. In this <strong>illustrative</strong> equation, every additional $1 of ad spend raises the predicted revenue by $3.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p></div>
+          <div>
+            <label for="sales-spend"><span>Planned spend <output id="sales-spend-value"></output></span><input id="sales-spend" type="range" min="0" max="5000" step="250" value="2000"></label>
+            <p class="big-value" id="sales-forecast"></p>
+            <p id="sales-math" class="formula"></p>
+          </div>
+        </div>
+        <p>In an actual forecast, fit the relationship from historical data available at prediction time. Train on earlier weeks and check error on later weeks. Holiday weeks and promotions can change demand.</p>
+        <div class="panel interview-list">
+          <h2>Interview questions with answers</h2>
+          <details><summary>Why is it called linear regression?</summary><p>In simple linear regression the prediction is a straight line in the input. More generally, the model is linear in the coefficients it fits. The target is a number, such as a sale price.</p></details>
+          <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
+          <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same.</p></details>
+          <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
+          <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
+          <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
+          <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
+        </div>
+      </section>
+
+      <section id="extension" class="chapter" aria-labelledby="extension-title">
+        <p class="eyebrow">Optional third hour</p>
+        <h1 id="extension-title">Take the same model one step further</h1>
+        <p class="lead">Open the optional extension sections of the notebook for hands-on practice. The core session already covers the complete data-to-prediction story.</p>
+        <ol class="extension-agenda">
+          <li class="panel"><div class="duration">15 min</div><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
+          <li class="panel"><div class="duration">20 min</div><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
+          <li class="panel"><div class="duration">15 min</div><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
+          <li class="panel"><div class="duration">10 min</div><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
+        </ol>
+        <div class="inline-actions">
+          <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+          <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/description" target="_blank" rel="noopener">Kaggle competition instructions</a>
+        </div>
+      </section>
+      <footer class="lesson-footer">
+        <a href="../ml-foundations/#unit-5">Explore linear regression in Foundations</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+        <a href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
+      </footer>
+    </main>
+  </div>
+  <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
+  <script>"use strict";
+
+const byId = (id) => document.getElementById(id);
+const all = (selector) => Array.from(document.querySelectorAll(selector));
+const data = JSON.parse(byId("housing-data").textContent);
+const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const trainingPoints = points.filter((point) => point.split === "train");
+const modelEntries = [
+  { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
+  { key: "size", name: "Living area", features: "One feature" },
+  { key: "expanded", name: "Area, quality, year built", features: "Three features" },
+];
+const wholeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const decimalFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const calculationFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
+const whole = (number) => wholeFormat.format(number);
+const decimal = (number) => decimalFormat.format(number);
+const dollars = (number, precise = true) =>
+  (number < 0 ? "−" : "") + "$" + (precise ? decimal : whole)(Math.abs(number));
+const signedDollars = (number) => (number > 0 ? "+" : "") + dollars(number);
+const exactDollars = (number) =>
+  (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
+const color = {
+  grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
+  green: "#075f55", rust: "#9e4228",
+};
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function predict(model, house) {
+  return Object.entries(model.coefficients)
+    .reduce((price, [feature, coefficient]) => price + coefficient * house[feature], model.intercept);
+}
+
+function setFields() {
+  const display = {
+    id: whole(anchor.id).replaceAll(",", ""),
+    area: whole(anchor.area),
+    quality: anchor.quality,
+    year: anchor.year,
+  };
+  for (const [key, value] of Object.entries(display)) {
+    all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
+  }
+  all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
+  const rows = [...trainingPoints.slice(0, 3), anchor];
+  byId("source-rows").innerHTML = rows.map((row) =>
+    '<tr' + (row === anchor ? ' class="opening-row"' : "") + '><th scope="row">' + row.id +
+    '</th><td>' + whole(row.area) + ' ft²</td><td>' + row.quality + '</td><td>' + row.year +
+    '</td><td>' + (row === anchor ? "Hidden" : dollars(row.price, false)) + '</td></tr>'
+  ).join("");
+}
+
+const sections = all(".chapter");
+const navigate = {
+  previous: byId("previous"),
+  next: byId("next"),
+  chapter: byId("chapter"),
+};
+let activeSection = 0;
+
+function showChapter(focus = false) {
+  const chapterId = window.location.hash.slice(1);
+  activeSection = Math.max(0, sections.findIndex((section) => section.id === chapterId));
+  const current = sections[activeSection];
+  sections.forEach((section) => { section.hidden = section !== current; });
+  all("#outline a").forEach((link) => {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  navigate.chapter.value = current.id;
+  navigate.previous.disabled = activeSection === 0;
+  navigate.next.disabled = activeSection === sections.length - 1;
+  if (current.id === "train") renderGuess();
+  if (focus) {
+    window.scrollTo(0, 0);
+    const heading = current.querySelector("h1");
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+  redrawVisibleChart();
+}
+
+function goTo(index) {
+  if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
+}
+
+function setNavigation() {
+  document.querySelector(".skip").addEventListener("click", (event) => {
+    event.preventDefault();
+    byId("lesson").focus();
+  });
+  window.addEventListener("hashchange", () => showChapter(true));
+  navigate.previous.addEventListener("click", () => goTo(activeSection - 1));
+  navigate.next.addEventListener("click", () => goTo(activeSection + 1));
+  navigate.chapter.addEventListener("change", () => { window.location.hash = navigate.chapter.value; });
+  byId("teaching-view").addEventListener("click", (event) => {
+    const enabled = document.body.classList.toggle("teaching");
+    event.currentTarget.setAttribute("aria-pressed", String(enabled));
+    event.currentTarget.textContent = enabled ? "Exit teaching view" : "Teaching view";
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    if (event.target.closest("input, button, select, textarea, a, summary, [contenteditable]")) return;
+    event.preventDefault();
+    goTo(activeSection + (event.key === "ArrowRight" ? 1 : -1));
+  });
+}
+
+function drawAxes(canvas, config) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const narrow = rect.width < 460;
+  const box = { left: narrow ? 53 : 70, right: rect.width - 17, top: 19, bottom: rect.height - 48 };
+  const x = (v) => box.left + (box.right - box.left) * (v - config.xMin) / (config.xMax - config.xMin);
+  const y = (v) => box.bottom - (box.bottom - box.top) * (v - config.yMin) / (config.yMax - config.yMin);
+  ctx.font = (narrow ? "11px" : "13px") + " system-ui";
+  ctx.strokeStyle = color.grid;
+  ctx.fillStyle = color.text;
+  ctx.lineWidth = 1;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (const tick of config.yTicks) {
+    ctx.beginPath();
+    ctx.moveTo(box.left, y(tick));
+    ctx.lineTo(box.right, y(tick));
+    ctx.stroke();
+    ctx.fillText(config.yFormat(tick), box.left - 7, y(tick));
+  }
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (const tick of config.xTicks) {
+    ctx.beginPath();
+    ctx.moveTo(x(tick), box.top);
+    ctx.lineTo(x(tick), box.bottom);
+    ctx.stroke();
+    ctx.fillText(config.xFormat(tick), x(tick), box.bottom + 6);
+  }
+  ctx.fillStyle = color.ink;
+  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - 21);
+  ctx.strokeStyle = color.text;
+  ctx.beginPath();
+  ctx.moveTo(box.left, box.top);
+  ctx.lineTo(box.left, box.bottom);
+  ctx.lineTo(box.right, box.bottom);
+  ctx.stroke();
+
+  // Prices near the edge can extend beyond the plot when a slider moves the line.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+  ctx.clip();
+  return { ctx, x, y };
+}
+
+function strokeCurve(chart, values, ink, dashes = []) {
+  const { ctx, x, y } = chart;
+  ctx.beginPath();
+  values.forEach(([feature, target], index) => {
+    if (index === 0) ctx.moveTo(x(feature), y(target));
+    else ctx.lineTo(x(feature), y(target));
+  });
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.6;
+  ctx.setLineDash(dashes);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawPoint(chart, x, y, ink, radius, outline = false) {
+  const { ctx } = chart;
+  ctx.beginPath();
+  ctx.arc(chart.x(x), chart.y(y), radius, 0, 2 * Math.PI);
+  ctx.fillStyle = outline ? "#f8faf6" : ink;
+  ctx.fill();
+  if (outline) {
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+const lineCanvas = byId("line-chart");
+const sliders = { intercept: byId("intercept"), slope: byId("slope") };
+const selector = byId("training-house");
+const startLine = { intercept: 30000, slope: 75 };
+const line = { ...startLine };
+const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
+const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
+let lineChart = null;
+let animation = null;
+
+function plotLine() {
+  const selected = trainingPoints[selector.selectedIndex];
+  lineChart = drawAxes(lineCanvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
+    yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!lineChart) return;
+  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.green);
+  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.point, 4.2));
+  const predicted = line.intercept + line.slope * selected.area;
+  strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
+  drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
+  drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  lineChart.ctx.restore();
+}
+
+function mseForLine(intercept, slope) {
+  const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice, meanPriceSquared } = fitMoments;
+  return meanPriceSquared + intercept ** 2 + slope ** 2 * meanAreaSquared
+    - 2 * intercept * meanPrice - 2 * slope * meanAreaTimesPrice + 2 * intercept * slope * meanArea;
+}
+
+function workedList(rows) {
+  return rows.map(([label, value]) => "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>").join("");
+}
+
+function priceEquation(intercept, coefficient, area) {
+  return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
+}
+
+function renderLine() {
+  const selected = trainingPoints[selector.selectedIndex];
+  const { intercept, slope } = line;
+  const estimate = intercept + slope * selected.area;
+  const residual = selected.price - estimate;
+  const mse = mseForLine(intercept, slope);
+  const squared = residual ** 2;
+  sliders.intercept.value = intercept;
+  sliders.slope.value = slope;
+  byId("intercept-value").textContent = dollars(intercept);
+  byId("slope-value").textContent = dollars(slope) + " / ft²";
+  byId("live-mse").textContent = whole(mse);
+  byId("line-calculation").innerHTML = workedList([
+    ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
+    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
+    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars squared"],
+    ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
+      + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
+    ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
+  ]);
+  plotLine();
+}
+
+function cancelLineAnimation() {
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+}
+
+function setLine(intercept, slope, message, animate = false) {
+  cancelLineAnimation();
+  byId("line-fit-message").textContent = message;
+  if (!animate || motionPreference.matches) {
+    Object.assign(line, { intercept, slope });
+    renderLine();
+    return;
+  }
+  const start = performance.now();
+  const from = { ...line };
+  const draw = (now) => {
+    const progress = Math.min((now - start) / 520, 1);
+    const ease = 1 - (1 - progress) ** 3;
+    line.intercept = progress === 1 ? intercept : from.intercept + (intercept - from.intercept) * ease;
+    line.slope = progress === 1 ? slope : from.slope + (slope - from.slope) * ease;
+    renderLine();
+    animation = progress < 1 ? requestAnimationFrame(draw) : null;
+  };
+  animation = requestAnimationFrame(draw);
+}
+
+function setLineControls() {
+  selector.innerHTML = trainingPoints.map((house) =>
+    '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
+  ).join("");
+  selector.addEventListener("change", renderLine);
+  for (const name of Object.keys(sliders)) {
+    sliders[name].addEventListener("input", () => {
+      cancelLineAnimation();
+      line[name] = Number(sliders[name].value);
+      byId("line-fit-message").textContent = "Try to lower the training MSE.";
+      renderLine();
+    });
+  }
+  byId("baseline-line").addEventListener("click", () => setLine(
+    models.baseline.intercept,
+    0,
+    "Average-price baseline = " + dollars(fitMoments.meanPrice * split.train, false)
+      + " ÷ " + whole(split.train) + " = " + dollars(models.baseline.intercept) + ". Every house gets the same estimate.",
+    true,
+  ));
+  byId("reset-line").addEventListener("click", () => setLine(
+    startLine.intercept, startLine.slope, "Move either slider to try your own line.",
+  ));
+  byId("fit-line").addEventListener("click", () => setLine(
+    models.size.intercept,
+    models.size.coefficients.area,
+    "This line has the lowest training MSE among straight lines with an intercept.",
+    true,
+  ));
+  lineCanvas.addEventListener("click", (event) => {
+    if (!lineChart) return;
+    const rect = lineCanvas.getBoundingClientRect();
+    const hit = trainingPoints
+      .map((point) => ({
+        point,
+        distance: Math.hypot(event.clientX - rect.left - lineChart.x(point.area),
+          event.clientY - rect.top - lineChart.y(point.price)),
+      }))
+      .reduce((nearest, candidate) => candidate.distance < nearest.distance ? candidate : nearest);
+    if (hit.distance < 13) {
+      selector.value = hit.point.id;
+      renderLine();
+    }
+  });
+  renderLine();
+}
+
+function renderGuess() {
+  const guess = byId("guess");
+  const output = byId("guess-result");
+  output.hidden = guess.value === "" || !guess.validity.valid;
+  if (!output.hidden) output.textContent = "Your opening estimate was " + dollars(Number(guess.value)) + ".";
+}
+
+function reveal(button, target, openLabel, closeLabel) {
+  button.addEventListener("click", () => {
+    target.hidden = !target.hidden;
+    button.setAttribute("aria-expanded", String(!target.hidden));
+    button.textContent = target.hidden ? openLabel : closeLabel;
+  });
+}
+
+function setTraining() {
+  const groups = [
+    ["Train", split.train, "Learn the intercept and slopes. The baseline also comes from these rows."],
+    ["Validation", split.validation, "Compare models and choose one. The opening house lives here."],
+    ["Final test", split.test, "Check the chosen model once on a new group of houses."],
+  ];
+  byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
+    "<div><h2>" + label + " · " + whole(count) + "</h2><p>" + detail + "</p></div>"
+  ).join("");
+  const estimate = predict(models.size, anchor);
+  const residual = anchor.price - estimate;
+  byId("trained-prediction").textContent = dollars(estimate);
+  byId("trained-formula").textContent = priceEquation(models.size.intercept, models.size.coefficients.area, anchor.area)
+    + " ≈ " + dollars(estimate);
+  byId("price-result").innerHTML = '<dl class="worked">' + workedList([
+    ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
+    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
+  ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
+  reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
+}
+
+function renderComparison() {
+  const metric = byId("metric").value;
+  const largest = Math.max(...modelEntries.map(({ key }) => models[key].metrics.validation[metric]));
+  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }) => {
+    const isSelected = key === selectedModel;
+    const value = models[key].metrics.validation[metric];
+    return '<div class="comparison-row' + (isSelected ? ' is-selected' : '') + '"><div><span class="model-name">'
+      + name + '</span><small>' + features + '</small></div><div class="meter" aria-hidden="true"><span style="width:'
+      + (100 * value / largest) + '%"></span></div><strong>' + dollars(value) + '</strong></div>';
+  }).join("");
+  const demoError = anchor.price - predict(models.size, anchor);
+  const expanded = models.expanded;
+  const train = expanded.metrics.train;
+  const validation = expanded.metrics.validation;
+  const sizeValidation = models.size.metrics.validation;
+  const explanation = metric === "mae"
+    ? "MAE = Σ|actual − predicted| ÷ n. House " + anchor.id + " contributes " + dollars(Math.abs(demoError))
+      + " to the size-only total. Across validation, " + dollars(sizeValidation.mae * split.validation) + " ÷ "
+      + whole(split.validation) + " ≈ " + dollars(sizeValidation.mae) + "."
+    : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
+      + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
+      + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
+  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> We used the lowest validation RMSE. "
+    + "The three-feature model scored " + dollars(validation.rmse) + " on validation and " + dollars(train.rmse)
+    + " on training. It estimates House " + anchor.id + " at " + dollars(predict(expanded, anchor)) + ".</p>";
+}
+
+// The diagnostic uses two small illustrative datasets. Each coefficient array
+// represents least squares in the scaled coordinate z = (x - 4) / 4.
+const samples = [
+  [[0, 90], [0.9, 86], [2.12, 148], [3.5, 170], [4.35, 232], [5.4, 256], [6.6, 349], [7.5, 392]],
+  [[0, 70], [0.82, 109], [1.8, 116], [2.93, 181], [4.25, 203], [5.18, 271], [6.35, 313], [7.5, 405]],
+];
+const validationSample = [[0.35, 84], [1.5, 119], [2.7, 150], [3.2, 176], [3.95, 198], [4.85, 250], [5.95, 298], [7.05, 373]];
+const diagnosticFits = [
+  [
+    [215.375],
+    [202.78940567, 173.21882233, 54.2782939],
+    [208.0773316, 303.69702643, -218.47714688, -1601.35646426, 1250.66855886, 4298.90597557, -1251.29264449, -3102.27043866],
+  ],
+  [
+    [208.5],
+    [207.0353395, 175.57919526, 47.03039161],
+    [195.52074294, 85.81620206, 480.11634402, 1115.1522388, -1887.93039762, -3433.01027651, 1799.50249567, 2749.25102066],
+  ],
+];
+const diagnosticMessages = [
+  "One flat price misses the relationship between size and price. It performs poorly on both groups. Let the estimate change with size or try relevant pre-sale features.",
+  "This curve captures the broad pattern. Its validation error is lower than the other two fits. Refitting it on a second sample helps show how stable the estimate is.",
+  "The curve gets every training point right in this small example. Its validation error rises because the extra bends follow noise. Try using a simpler fit on the same split.",
+];
+let complexity = 1;
+
+function predictSample(coefficients, x) {
+  return coefficients.reduceRight((accumulator, coefficient) =>
+    accumulator * (x - 4) / 4 + coefficient, 0);
+}
+
+function diagnosticError(sample, coefficients) {
+  const squared = sample.reduce((sum, [x, price]) => sum + (price - predictSample(coefficients, x)) ** 2, 0);
+  return Math.sqrt(squared / sample.length) * 1000;
+}
+
+function renderDiagnostic() {
+  const first = diagnosticFits[0][complexity];
+  const second = diagnosticFits[1][complexity];
+  const showSecond = byId("second-sample").checked;
+  byId("legend-sample-b").hidden = !showSecond;
+  byId("diagnostic-train").textContent = dollars(diagnosticError(samples[0], first), false);
+  byId("diagnostic-validation").textContent = dollars(diagnosticError(validationSample, first), false);
+  const compare = showSecond
+    ? " At 1,980 ft², fit A estimates " + dollars(predictSample(first, 5.9) * 1000, false)
+      + " and fit B estimates " + dollars(predictSample(second, 5.9) * 1000, false) + "."
+    : "";
+  byId("diagnostic-meaning").textContent = diagnosticMessages[complexity] + compare;
+  const chart = drawAxes(byId("diagnostic-chart"), {
+    xMin: 0, xMax: 7.5, yMin: 0, yMax: 500,
+    xTicks: [0, 1.5, 3, 4.5, 6, 7.5], yTicks: [0, 100, 200, 300, 400, 500],
+    xFormat: (x) => whole(800 + 200 * x), yFormat: (y) => "$" + whole(y) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const curve = (coefficients) => Array.from({ length: 101 }, (_, index) => {
+    const x = index * .075;
+    return [x, predictSample(coefficients, x)];
+  });
+  strokeCurve(chart, curve(first), color.green);
+  if (showSecond) {
+    strokeCurve(chart, curve(second), color.rust, [6, 5]);
+    const { ctx } = chart;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.strokeStyle = color.text;
+    ctx.lineWidth = 1;
+    ctx.moveTo(chart.x(5.9), chart.y(0));
+    ctx.lineTo(chart.x(5.9), chart.y(500));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawPoint(chart, 5.9, predictSample(first, 5.9), color.green, 5, true);
+    drawPoint(chart, 5.9, predictSample(second, 5.9), color.rust, 5, true);
+    ctx.fillStyle = color.rust;
+    samples[1].forEach(([x, price]) => {
+      ctx.save();
+      ctx.translate(chart.x(x), chart.y(price));
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    });
+  }
+  samples[0].forEach(([x, price]) => drawPoint(chart, x, price, color.point, 4));
+  validationSample.forEach(([x, price]) => {
+    const { ctx } = chart;
+    ctx.strokeStyle = color.point;
+    ctx.lineWidth = 1.7;
+    ctx.strokeRect(chart.x(x) - 3.5, chart.y(price) - 3.5, 7, 7);
+  });
+  chart.ctx.restore();
+}
+
+function setEvaluation() {
+  byId("metric").addEventListener("change", renderComparison);
+  renderComparison();
+  const expanded = models.expanded;
+  const formula = Object.entries(expanded.coefficients).map(([key, coefficient]) =>
+    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
+  byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
+    + " ≈ " + dollars(predict(expanded, anchor));
+  const result = models[selectedModel].metrics.test;
+  byId("test-result").innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
+    + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
+    + ". These houses played no part in training or choosing the model.</p>";
+  reveal(byId("reveal-test"), byId("test-result"), "Reveal final test result", "Hide final test result");
+  const complexityButtons = all("[data-complexity]");
+  for (const button of complexityButtons) {
+    button.addEventListener("click", () => {
+      complexity = Number(button.dataset.complexity);
+      complexityButtons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      renderDiagnostic();
+    });
+  }
+  byId("second-sample").addEventListener("change", renderDiagnostic);
+  renderDiagnostic();
+}
+
+function setProduction() {
+  const inputKeys = ["area", "quality", "year"];
+  const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
+  inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
+  inputs.year.max = String(new Date().getFullYear());
+  const score = byId("score-result");
+  const observeForm = byId("observe-form");
+  const observeResult = byId("observe-result");
+  let price = null;
+  const setStep = (step) => {
+    all("[data-process]").forEach((item) => {
+      item.classList.toggle("active", Number(item.dataset.process) === step);
+      if (Number(item.dataset.process) === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+  };
+  const reset = () => {
+    price = null;
+    score.hidden = true;
+    observeForm.hidden = true;
+    byId("listing-actual").value = "";
+    observeResult.hidden = true;
+    setStep(1);
+  };
+  byId("score-form").addEventListener("input", reset);
+  byId("score-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const house = Object.fromEntries(inputKeys.map((key) => [key, Number(inputs[key].value)]));
+    const outside = inputKeys.filter((key) => house[key] < domains[key][0] || house[key] > domains[key][1]);
+    score.hidden = false;
+    score.dataset.review = String(outside.length > 0);
+    if (outside.length > 0) {
+      const labels = { area: "living area", quality: "overall quality", year: "year built" };
+      score.textContent = "Send to analyst review. Outside the training range for "
+        + outside.map((key) => labels[key] + " (" + whole(domains[key][0]) + " to " + whole(domains[key][1]) + ")").join(", ")
+        + ". The example workflow holds the estimate until someone checks the listing.";
+      setStep(2);
+      return;
+    }
+    const estimate = predict(models[selectedModel], house);
+    if (estimate <= 0) {
+      score.dataset.review = "true";
+      score.textContent = "Send to analyst review. The model returned a nonpositive price for these inputs.";
+      setStep(2);
+      return;
+    }
+    price = estimate;
+    score.innerHTML = "<strong>Estimate " + dollars(price) + "</strong><p>Model Ames v1 received area "
+      + whole(house.area) + " ft², quality " + house.quality + ", and year built " + house.year
+      + ". Send the estimate to the analyst with the model version. Here it’s a starting point for reviewing comparable sales.</p>";
+    observeForm.hidden = false;
+    setStep(3);
+  });
+  observeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (price === null) return;
+    const actual = Number(byId("listing-actual").value);
+    const residual = actual - price;
+    observeResult.hidden = false;
+    observeResult.textContent = "Example monitoring record from Ames v1. Actual " + dollars(actual) + " − predicted "
+      + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
+      + dollars(Math.abs(residual)) + ".";
+    setStep(4);
+  });
+  setStep(1);
+}
+
+function setSales() {
+  const spend = byId("sales-spend");
+  const update = () => {
+    const amount = Number(spend.value);
+    const forecast = 4000 + 3 * amount;
+    byId("sales-spend-value").textContent = dollars(amount, false);
+    byId("sales-forecast").textContent = dollars(forecast, false);
+    byId("sales-math").textContent = "$4,000 + 3 × " + dollars(amount, false) + " = " + dollars(forecast, false);
+  };
+  spend.addEventListener("input", update);
+  update();
+}
+
+function redrawVisibleChart() {
+  if (!byId("line").hidden) plotLine();
+  if (!byId("improve").hidden) renderDiagnostic();
+}
+
+setFields();
+setNavigation();
+setLineControls();
+setTraining();
+setEvaluation();
+setProduction();
+setSales();
+showChapter();
+const resize = new ResizeObserver(redrawVisibleChart);
+resize.observe(lineCanvas.parentElement);
+resize.observe(byId("diagnostic-chart").parentElement);
+</script>
+</body>
+</html>

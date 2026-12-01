@@ -1,0 +1,183 @@
+# Predicting Numbers with Linear Regression in Real Business Problems
+
+Industry Sessions · Presenter notes · Two-hour core with an optional third hour
+
+[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story) · [Open the instructor notebook in Colab](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb) · [Browse the Kaggle data description](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
+
+## Before learners arrive
+
+- Open the teaching page at **The business question** and leave the opening house’s sale price hidden. Rehearse the fitted-line view and price reveal once, then refresh.
+- Open the Colab notebook and run the data-loading and split cells. Keep the official labeled `train.csv` downloaded from Kaggle on the teaching laptop so you can upload it if needed. Use `test.csv` only for the optional submission exercise. Kaggle may ask you to sign in and accept the competition’s rules before you download the files. [Kaggle data and download](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data)
+- Verify that the notebook shows 876 training rows, 292 validation rows, and 292 local test rows, and that the opening house matches the UI. Pre-run a second copy of the notebook as a backup. Keep the live copy at **Train the first model**.
+- In a portal session, prepare the four quizzes from these notes. Start each timer at 30 seconds and reserve another minute to discuss the answer. With no portal, read the options and take answers by chat or a show of hands.
+- Keep the lab or Colab as the shared window and these notes on the second screen. If Colab cannot connect, teach the fitting and held-out prediction from the browser, then share the notebook link for learners to run later.
+
+## Numbers to keep beside the demo
+
+- **Opening house.** Kaggle row 1319 is a validation house with 1,787 square feet above ground, quality 8, and year built 2001. Reveal its actual sale price of $275,000 after predicting.
+- **Size-only line.** The intercept is about $10,729.08 and the slope is about $112.98 per square foot. Using the full-precision coefficients gives $212,615.89 for this house. The residual is $275,000 − $212,615.89 ≈ +$62,384.11, so the estimate is low. Squaring the unrounded residual gives about 3,891,777,312.89 dollars squared.
+- **Validation RMSE.** The training-mean baseline gets $70,968.27, the size-only model gets $49,111.76, and the three-feature model gets $32,944.09 on the same 292 houses. The three-feature model estimates the opening house at $261,755.14.
+- **Final local test.** The three-feature model was selected on validation. On the 292 test houses it gives RMSE of $46,673.49 and MAE of $28,959.99. The test split contains different houses, so its error can differ from validation.
+
+## Two-hour core
+
+### 0:00–0:15 · Start with a prediction someone needs
+
+[The business question](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story)
+
+**Say.** “A pricing analyst needs a starting estimate for this house. We know its above-ground living area and a few other details. The house’s sale price is hidden for now. If I show you similar past sales, how would you turn those examples into an estimate?”
+
+Show the opening house and a few rows from the historical Ames, Iowa records. Point to one row and read it as a sentence. One row describes a property that sold. `GrLivArea` is above-ground living area in square feet. `SalePrice` is the actual sale price in US dollars, the target. The competition comes from historical 2006–2010 sales, so use the predictions to understand the workflow in that market and period. [Ames data paper](https://jse.amstat.org/v19n3/decock.pdf) · [Kaggle data dictionary](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
+
+Ask what the analyst knows at prediction time. Accept features such as living area and year built. The eventual sale price becomes available after closing and supplies the target for past supervised examples. Exclude identifier `Id` from model inputs. Use it to locate the same house throughout the class.
+
+**Define ML engineering.** It is the work of turning data and a trained model into a repeatable prediction workflow that people can use and maintain. Draw the sequence with the house example. Start with a business decision, collect labeled examples, separate training from evaluation, train and compare models, deliver predictions, then monitor how they perform.
+
+**Quiz 1.** Ask learners to identify the target and the input they can use today.
+
+**Hand off.** “Our first benchmark would predict the same price for every house. What should that one number be? Let’s plot the data and see what we gain by giving size a slope.”
+
+### 0:15–0:40 · Let learners fit a line
+
+[Move the line and read its errors](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line)
+
+- **Start with the baseline.** Use the mean of the training prices. On the plot, show that it is a horizontal line. Under squared error, the training mean is the best constant prediction.
+- **Show the units.** Each point is living area on the horizontal axis and sale price on the vertical axis. Ask learners to estimate the direction of the association. Move the slope at a fixed intercept. Then change the intercept at a fixed slope and observe that both ends move by the same number of dollars.
+- **Trace one dot.** Pick one training sale. Draw a vertical line from the observation to its prediction. The difference is the signed residual, `actual − predicted`. A positive residual means the model predicted too little. A negative residual means the model predicted too much.
+- **Work the arithmetic.** Read the plot’s area, slope, and intercept aloud and multiply before adding the intercept. Read the observed price, subtract the prediction, and square the resulting error. Then show how the mean of those squared errors changes when you move the line.
+- **Name the model.** In one feature, `predicted price = intercept + slope × living area`, so the model draws a straight line. The slope is a change in predicted price per square foot. Multiply by 100 to read it in dollars per 100 square feet. With more inputs, each coefficient multiplies its own feature and all terms add.
+- **Quiz 2.** Ask for the change in predicted price under an $80-per-square-foot slope. A change in a model estimate by itself says nothing about the effect of adding a room to a real house.
+
+**Common follow-up.** “Why square errors?” Signed misses can cancel when a model underestimates one house and overestimates another. Squaring makes each contribution nonnegative and gives large misses extra weight. The average is MSE, measured in dollars squared. Its square root is RMSE, measured in dollars. MAE averages the magnitude of the misses and also reads in dollars.
+
+**Hand off.** “You’ve been testing slopes and intercepts by moving controls. We can ask Python to find the pair that minimizes the training squared loss.”
+
+### 0:40–1:05 · Train the first model in Colab
+
+[Trace the training and prediction steps](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#train) · [Open the notebook](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb)
+
+Give the split a job before showing code. **Training** supplies the examples that fit coefficients. **Validation** compares candidate models. **Local test** estimates performance after the choice is locked. The ordered row IDs are shuffled once with seed 42 for this demonstration. Keep the same split for every model.
+
+Show these operations in order. Keep the notebook’s data-loading cell pre-run.
+
+1. Compute the training mean of `SalePrice` with `train["SalePrice"].mean()`. Ask where its line will sit.
+2. Run `LinearRegression().fit(train[["GrLivArea"]], train["SalePrice"])`. Read `coef_` and `intercept_` aloud. Point out the area column as the feature matrix and the past prices as the target. Ordinary least squares chooses the weights that minimize the sum of squared training errors. Dividing the sum by a fixed row count gives the same minimizer. [scikit-learn LinearRegression reference](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html)
+3. Give `.predict()` the opening house’s one-row feature frame. Ask learners what a value in dollars means to the analyst. Return to the browser to connect the number with the line.
+4. Reveal the validation house’s actual sale price and compute `actual − predicted`. Teach the sign before considering the size of the miss. One house makes the model’s behavior visible. The whole validation split is how we compare candidates.
+5. Compare the baseline and the size-only model on the same validation rows. Read RMSE in dollars, explain what a smaller value means under this scoring rule, and ask where the line still misses. If learners ask about a single number in dollars that averages the size of the misses directly, show the notebook’s MAE column.
+
+**Quiz 3.** Ask what data should be used to evaluate a model after choosing it on validation.
+
+**Hand off.** “We learned a useful pattern from one column, but two houses of the same size can sell for different amounts. What have we left out?”
+
+### 1:05–1:30 · Improve the model and check the result
+
+[Compare the fitted models](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#improve)
+
+- **Compare the same houses.** Start with the average-price benchmark and size-only line. Add `OverallQual` and `YearBuilt` in the three-feature model. Quality is a numeric rating of overall material and finish. The model adds an intercept and one product per feature. Its size coefficient describes a size change with the other model inputs held fixed. Compare their validation errors and choose before revealing test results.
+- **Explain underfitting.** A limited model can miss real structure. The baseline gives every house an identical prediction. If training and validation errors are both high, look for a missing relevant input such as quality or a pattern the model cannot represent. Checking plots and business knowledge helps diagnose the cause.
+- **Explain overfitting.** A flexible model can adapt to peculiarities in the training sample. In the complexity demo, compare a straight or smooth fit with a highly flexible curve on the same example. Point out where training error decreases and validation error increases. Show why we might simplify that fit, collect better examples, or regularize in a follow-up lesson.
+- **Explain bias and variance at a high level.** Think across repeated training samples. A model that repeatedly misses a real pattern shows bias from restrictive assumptions. Predictions that swing a lot when training examples change show high variance. The train/validation error pattern is a diagnostic clue, and the repeated-sample idea explains why the pattern can occur.
+- **Reveal the local test.** Evaluate the choice on the previously untouched split. Keep the target of practical use in view. A lower error on these historical sales supports the model comparison here. A rollout needs recent comparable examples and an acceptable error for the analyst’s decision.
+
+**Quiz 4.** Ask what to investigate when training error falls and validation error rises.
+
+**Hand off.** “We’ve picked a model and checked it on homes it didn’t train on. How does a price estimate get to the person who needs it?”
+
+### 1:30–1:45 · Follow the model to a user and transfer the idea to sales
+
+[From a listing to a price estimate](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#production)
+
+Walk a listing through the on-screen flow.
+
+1. A listing arrives with its area, quality, and year built in the expected units and schema. Check each input and flag an unusual or incomplete listing for review.
+2. A batch pricing job or an application loads the saved model and its expected feature names. The model returns an estimated sale price. The pricing analyst sees the estimate with the model version and can review it alongside comparable sales.
+3. Log the prediction and inputs under a property identifier. When the house sells, join the sale price to its earlier estimate, then calculate the dollar error. Track performance over time or across price ranges. Recent changes in the market or inputs can trigger review, retraining, and fresh evaluation.
+
+**Sales transfer example.** “A retail planner needs a forecast of next week’s sales dollars. We know next week’s planned promotion budget and can use prior weekly sales as labels. The same baseline and linear model apply.” Use an illustrative line with base weekly sales of $4,000 and a slope of $3 in predicted weekly sales per additional advertising dollar. For a planned $2,000 budget, the line predicts `$4,000 + 3 × $2,000 = $10,000`. Pay attention to what is known before the week. Train on earlier weeks and evaluate on later weeks. Season, stock, and promotions can affect both advertising spend and sales, so describe the slope as a predictive association.
+
+### 1:45–2:00 · Practice an interview answer and recap
+
+[Interview questions and answers](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#interviews)
+
+Ask for a 30-second answer before opening each explanation.
+
+- **What makes the model linear?** The prediction is an intercept plus a weighted sum of the input features. With one untransformed feature, the plot is a straight line. With several inputs, read each slope holding the other model inputs fixed.
+- **What does fitting minimize?** Ordinary least squares minimizes the sum of squared residuals on training data. The least-squares solver finds the coefficients and intercept. A metric on validation tells us how the fitted model predicts elsewhere.
+- **When might we report MAE instead of RMSE?** Both are in dollars. MAE weights a $20,000 miss twice as much as a $10,000 miss. In the squared error that RMSE is based on, that miss contributes four times as much to the average. Use the metric that reflects what costly errors mean for the decision.
+- **How do you detect and respond to overfitting?** Compare training and validation errors on appropriate splits. A widening gap as flexibility increases is a sign to investigate. Try a simpler model or regularization and compare again on validation. Reserve test for the final choice.
+- **What about a house far larger than anything in training?** Check the training area range. The line can extrapolate, but there is little evidence the relationship holds that far. Flag the estimate for closer review or gather comparable sales.
+- **Does a positive area coefficient prove a renovation pays for itself?** The coefficient describes a fitted prediction for a change in an input. Larger houses can also differ in neighborhood, age, and condition. Estimating the effect of a renovation needs a suitable causal design.
+
+**Close.** “We started with a price estimate, used past sales to fit it, checked the estimate against sales the model had never seen, and decided how someone could use and monitor it.”
+
+## Quiz copy for Drona
+
+### Quiz 1 · Read a supervised example
+
+**When to use it.** After the opening data rows, before showing the scatterplot.
+
+**Question.** We are estimating a home's sale price before it is sold. Which column is the target we learn from in the historical data?
+
+- A. Above-ground living area in square feet
+- B. Actual sale price in dollars
+- C. Year the house was built
+- D. Row ID in the dataset
+
+**Correct answer.** B
+
+**Explain.** Prior sales tell us the outcome the model should learn to predict. Living area and year built are possible inputs available before the sale.
+
+### Quiz 2 · Read the slope
+
+**When to use it.** After changing the slope and reading a residual, before live code.
+
+**Question.** A fitted line has a slope of $80 per square foot. How much does the predicted price change when living area increases by 100 square feet?
+
+- A. It increases by $80.
+- B. It increases by $800.
+- C. It decreases by $8,000.
+- D. It increases by $8,000.
+
+**Correct answer.** D
+
+**Explain.** Multiply the change in area by the slope. `100 × $80 = $8,000`. The intercept stays the same.
+
+### Quiz 3 · Protect the final evaluation
+
+**When to use it.** After training and predicting one validation house, before the model comparison.
+
+**Question.** You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?
+
+- A. The untouched local test houses
+- B. The same training houses
+- C. The same validation houses used to choose the model
+- D. All houses combined, including the training houses
+
+**Correct answer.** A
+
+**Explain.** Training fits the models and validation helps select one. The untouched test rows provide an independent check once the choice is locked.
+
+### Quiz 4 · Spot a warning sign
+
+**When to use it.** After showing the complexity demo, before the production flow.
+
+**Question.** A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?
+
+- A. Whether to always add more features
+- B. Whether the validation labels should be used for fitting
+- C. Whether the flexible model is overfitting
+- D. Whether training error alone is enough to choose it
+
+**Correct answer.** C
+
+**Explain.** The model improved on examples it fitted and got worse on new examples. Compare simpler candidates on the same validation rows before choosing.
+
+## Optional third hour
+
+[Practice and Kaggle extension](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#extension)
+
+- **2:00–2:15 · Diagnose errors.** In Colab, find validation houses with the largest absolute residuals and look at errors by quality rating. Ask which differences the one-feature model cannot represent.
+- **2:15–2:35 · Compare another feature set.** Start with area and year built in the notebook. Ask learners to swap year built for quality and rerun the comparison on the same validation split. Treat this comparison as practice and keep the core lesson’s reported test result attached to the model evaluated there.
+- **2:35–2:50 · Prepare a submission.** Upload the official Kaggle `test.csv` into the optional section. Predict its rows with the selected model and show the required `Id` and `SalePrice` columns. The classroom can generate the file without submitting it. Kaggle evaluates RMSE between the logs of positive predictions and observed prices. The notebook’s main evaluation reports plain-dollar RMSE and MAE on labeled rows from `train.csv`. [Kaggle metric and format](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/description)
+- **2:50–3:00 · Reverse teach.** Ask one learner to explain how the house prediction was calculated and another to explain how they would check and deliver it. Open the interview answers after they respond.

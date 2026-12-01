@@ -1,0 +1,494 @@
+{
+  "source": {
+    "title": "Kaggle House Prices and the Ames Housing dataset",
+    "url": "https://jse.amstat.org/v19n3/decock.pdf",
+    "dataUrl": "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data",
+    "mirrorUrl": "https://www.openml.org/d/42165",
+    "publicRecordsUrl": "https://www.openintro.org/data/index.php?data=ames",
+    "licenseNote": "Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.",
+    "rows": 1460,
+    "recordsSha256": "b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"
+  },
+  "split": {
+    "seed": 42,
+    "train": 876,
+    "validation": 292,
+    "test": 292
+  },
+  "anchor": {
+    "id": 1319,
+    "area": 1787,
+    "quality": 8,
+    "year": 2001,
+    "price": 275000
+  },
+  "points": [
+    {
+      "id": 723,
+      "area": 864,
+      "quality": 4,
+      "year": 1970,
+      "price": 124500,
+      "split": "train"
+    },
+    {
+      "id": 56,
+      "area": 1425,
+      "quality": 6,
+      "year": 1964,
+      "price": 180500,
+      "split": "train"
+    },
+    {
+      "id": 47,
+      "area": 2149,
+      "quality": 7,
+      "year": 2003,
+      "price": 239686,
+      "split": "train"
+    },
+    {
+      "id": 281,
+      "area": 1982,
+      "quality": 7,
+      "year": 1989,
+      "price": 228500,
+      "split": "train"
+    },
+    {
+      "id": 735,
+      "area": 948,
+      "quality": 5,
+      "year": 1968,
+      "price": 108000,
+      "split": "train"
+    },
+    {
+      "id": 1384,
+      "area": 1416,
+      "quality": 5,
+      "year": 1918,
+      "price": 112000,
+      "split": "train"
+    },
+    {
+      "id": 1246,
+      "area": 1868,
+      "quality": 6,
+      "year": 1984,
+      "price": 178000,
+      "split": "train"
+    },
+    {
+      "id": 310,
+      "area": 1944,
+      "quality": 9,
+      "year": 2003,
+      "price": 360000,
+      "split": "train"
+    },
+    {
+      "id": 184,
+      "area": 2082,
+      "quality": 7,
+      "year": 2003,
+      "price": 200000,
+      "split": "train"
+    },
+    {
+      "id": 370,
+      "area": 1287,
+      "quality": 5,
+      "year": 1959,
+      "price": 162000,
+      "split": "train"
+    },
+    {
+      "id": 233,
+      "area": 987,
+      "quality": 6,
+      "year": 1972,
+      "price": 94500,
+      "split": "train"
+    },
+    {
+      "id": 1080,
+      "area": 990,
+      "quality": 5,
+      "year": 1994,
+      "price": 126000,
+      "split": "train"
+    },
+    {
+      "id": 1223,
+      "area": 1846,
+      "quality": 6,
+      "year": 1949,
+      "price": 143000,
+      "split": "train"
+    },
+    {
+      "id": 1165,
+      "area": 1432,
+      "quality": 5,
+      "year": 1978,
+      "price": 194000,
+      "split": "train"
+    },
+    {
+      "id": 290,
+      "area": 1396,
+      "quality": 6,
+      "year": 1915,
+      "price": 153575,
+      "split": "train"
+    },
+    {
+      "id": 538,
+      "area": 864,
+      "quality": 4,
+      "year": 1972,
+      "price": 111250,
+      "split": "train"
+    },
+    {
+      "id": 862,
+      "area": 1039,
+      "quality": 5,
+      "year": 1965,
+      "price": 131500,
+      "split": "train"
+    },
+    {
+      "id": 1159,
+      "area": 1580,
+      "quality": 8,
+      "year": 2007,
+      "price": 235128,
+      "split": "train"
+    },
+    {
+      "id": 1055,
+      "area": 1989,
+      "quality": 8,
+      "year": 2002,
+      "price": 255000,
+      "split": "train"
+    },
+    {
+      "id": 1273,
+      "area": 935,
+      "quality": 5,
+      "year": 1965,
+      "price": 137000,
+      "split": "train"
+    },
+    {
+      "id": 1097,
+      "area": 1355,
+      "quality": 6,
+      "year": 1914,
+      "price": 127000,
+      "split": "train"
+    },
+    {
+      "id": 1362,
+      "area": 1530,
+      "quality": 7,
+      "year": 2005,
+      "price": 260000,
+      "split": "train"
+    },
+    {
+      "id": 123,
+      "area": 1080,
+      "quality": 6,
+      "year": 1958,
+      "price": 136000,
+      "split": "train"
+    },
+    {
+      "id": 1120,
+      "area": 1040,
+      "quality": 5,
+      "year": 1959,
+      "price": 133700,
+      "split": "train"
+    },
+    {
+      "id": 198,
+      "area": 3112,
+      "quality": 8,
+      "year": 1918,
+      "price": 235000,
+      "split": "train"
+    },
+    {
+      "id": 1346,
+      "area": 960,
+      "quality": 4,
+      "year": 1920,
+      "price": 108500,
+      "split": "train"
+    },
+    {
+      "id": 831,
+      "area": 1392,
+      "quality": 6,
+      "year": 1957,
+      "price": 166000,
+      "split": "train"
+    },
+    {
+      "id": 1275,
+      "area": 1250,
+      "quality": 5,
+      "year": 1910,
+      "price": 139000,
+      "split": "train"
+    },
+    {
+      "id": 915,
+      "area": 1224,
+      "quality": 6,
+      "year": 2009,
+      "price": 173733,
+      "split": "train"
+    },
+    {
+      "id": 278,
+      "area": 864,
+      "quality": 4,
+      "year": 1951,
+      "price": 141000,
+      "split": "train"
+    },
+    {
+      "id": 465,
+      "area": 1040,
+      "quality": 5,
+      "year": 1978,
+      "price": 124000,
+      "split": "train"
+    },
+    {
+      "id": 954,
+      "area": 1968,
+      "quality": 5,
+      "year": 1969,
+      "price": 172000,
+      "split": "train"
+    },
+    {
+      "id": 1186,
+      "area": 1221,
+      "quality": 5,
+      "year": 1924,
+      "price": 104900,
+      "split": "train"
+    },
+    {
+      "id": 1457,
+      "area": 2073,
+      "quality": 6,
+      "year": 1978,
+      "price": 210000,
+      "split": "train"
+    },
+    {
+      "id": 1027,
+      "area": 1264,
+      "quality": 5,
+      "year": 1960,
+      "price": 167500,
+      "split": "train"
+    },
+    {
+      "id": 353,
+      "area": 1111,
+      "quality": 5,
+      "year": 1941,
+      "price": 95000,
+      "split": "train"
+    },
+    {
+      "id": 1319,
+      "area": 1787,
+      "quality": 8,
+      "year": 2001,
+      "price": 275000,
+      "split": "validation"
+    },
+    {
+      "id": 406,
+      "area": 1620,
+      "quality": 4,
+      "year": 1976,
+      "price": 150000,
+      "split": "validation"
+    },
+    {
+      "id": 154,
+      "area": 1252,
+      "quality": 6,
+      "year": 1960,
+      "price": 235000,
+      "split": "validation"
+    },
+    {
+      "id": 771,
+      "area": 858,
+      "quality": 5,
+      "year": 1982,
+      "price": 134900,
+      "split": "validation"
+    },
+    {
+      "id": 228,
+      "area": 987,
+      "quality": 6,
+      "year": 1970,
+      "price": 106000,
+      "split": "validation"
+    },
+    {
+      "id": 870,
+      "area": 1949,
+      "quality": 7,
+      "year": 1993,
+      "price": 236000,
+      "split": "validation"
+    },
+    {
+      "id": 1062,
+      "area": 894,
+      "quality": 3,
+      "year": 1935,
+      "price": 81000,
+      "split": "validation"
+    },
+    {
+      "id": 1028,
+      "area": 1646,
+      "quality": 8,
+      "year": 2007,
+      "price": 293077,
+      "split": "validation"
+    },
+    {
+      "id": 1293,
+      "area": 2372,
+      "quality": 5,
+      "year": 1892,
+      "price": 107500,
+      "split": "validation"
+    }
+  ],
+  "models": {
+    "baseline": {
+      "intercept": 183797.52283105024,
+      "coefficients": {},
+      "metrics": {
+        "train": {
+          "mae": 59654.17971372574,
+          "mse": 6738257737.270026,
+          "rmse": 82086.891385105,
+          "r2": 0.0
+        },
+        "validation": {
+          "mae": 53002.1592856696,
+          "mse": 5036494760.645374,
+          "rmse": 70968.26587035487,
+          "r2": -0.024646634813336288
+        },
+        "test": {
+          "mae": 58769.45721523738,
+          "mse": 6324041237.638274,
+          "rmse": 79523.84068716924,
+          "r2": -0.0018043744853513122
+        }
+      }
+    },
+    "size": {
+      "intercept": 10729.083427662757,
+      "coefficients": {
+        "area": 112.97526889264516
+      },
+      "metrics": {
+        "train": {
+          "mae": 38683.4734593849,
+          "mse": 3176285851.6591797,
+          "rmse": 56358.547281305786,
+          "r2": 0.5286191215140374
+        },
+        "validation": {
+          "mae": 35386.74861237393,
+          "mse": 2411964551.121694,
+          "rmse": 49111.7557324282,
+          "r2": 0.5092993285911376
+        },
+        "test": {
+          "mae": 38245.49019622776,
+          "mse": 3810708329.983171,
+          "rmse": 61730.93495147446,
+          "r2": 0.3963378587501759
+        }
+      }
+    },
+    "expanded": {
+      "intercept": -1106919.861438125,
+      "coefficients": {
+        "area": 67.01459533919555,
+        "quality": 24382.643276533952,
+        "year": 526.6660536000376
+      },
+      "metrics": {
+        "train": {
+          "mae": 28232.56455868566,
+          "mse": 1681466838.315868,
+          "rmse": 41005.69275498059,
+          "r2": 0.7504597028078202
+        },
+        "validation": {
+          "mae": 24633.88529903202,
+          "mse": 1085313186.1295469,
+          "rmse": 32944.091824324845,
+          "r2": 0.7791991143174184
+        },
+        "test": {
+          "mae": 28959.987073639317,
+          "mse": 2178414560.780078,
+          "rmse": 46673.48884302606,
+          "r2": 0.654912870674596
+        }
+      }
+    }
+  },
+  "selectedModel": "expanded",
+  "fitMoments": {
+    "n": 876,
+    "meanArea": 1531.914383561644,
+    "meanPrice": 183797.52283105024,
+    "meanAreaSquared": 2625838.4691780824,
+    "meanAreaTimesPrice": 313090844.34931505,
+    "meanPriceSquared": 40519787136.10046
+  },
+  "domains": {
+    "area": [
+      334,
+      4676
+    ],
+    "price": [
+      34900,
+      755000
+    ],
+    "quality": [
+      1,
+      10
+    ],
+    "year": [
+      1872,
+      2009
+    ]
+  }
+}
