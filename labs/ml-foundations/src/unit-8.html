@@ -1,5 +1,5 @@
 <h2 id="unit-8-title">Which questions help us spot spam?</h2>
-<p class="lede">In Unit 7 we changed the cutoff on a Spam score. Now we’ll train a model that learns yes-or-no questions about the email itself. Follow the questions to see how a decision tree predicts.</p>
+<p class="lede">In <a href="#unit-7">Unit 7</a> the cutoff chose a folder from a fitted Spam score. Here a tree first asks yes-or-no questions about the email’s measurements to produce its score. We still need a cutoff on that score to choose a folder.</p>
 
 <section class="panel" aria-labelledby="u8-start-title">
   <h3 id="u8-start-title" data-lesson-jump="Compare two familiar emails">Two emails with the same score</h3>
@@ -165,6 +165,9 @@
     </table>
   </div>
   <div class="u8-callout u8-working" id="u8-child-working"></div>
+  <details><summary>Why give one child more weight?</summary>
+    <p>At this node, find the option that asks whether exclamation marks are at most 0.005%. Its Yes child contains 1,326 rows and its No child contains 176. Picture picking one email from the 1,502 rows at this node. It lands in the Yes child about 88% of the time, so the Yes impurity gets about 88% of the weight. Giving the children 50% each would give the 176-row child too much influence. Compare the two gains in the table using the actual weights. <a href="https://scikit-learn.org/stable/modules/tree.html#mathematical-formulation">scikit-learn’s candidate-split formula</a></p>
+  </details>
   <details><summary>Route eight nearby training emails at this node</summary>
     <p>All eight already passed the root’s Yes test. Now follow each under either of the two questions at this node. The weighted impurity uses all 1,502 rows that reach this parent.</p>
     <div class="table-wrap">
@@ -237,6 +240,9 @@
   <details><summary>When can a branch stop before the depth limit?</summary>
     <p>A pure node already has one class. A mixed node also becomes a leaf if no eligible question improves Gini. The depth limit can turn a mixed node into a leaf even when another split could improve the training fit.</p>
   </details>
+  <details><summary>Could we grow a larger tree and prune it?</summary>
+    <p>Yes. A depth limit prevents new questions once a path reaches its limit. Cost-complexity pruning instead starts from a larger fitted tree and removes branches that provide too little improvement for the number of leaves they add. The <code>ccp_alpha</code> parameter sets the cost of extra leaves in scikit-learn. Choose that cost on validation data, just as this lesson chooses a depth on validation data. <a href="https://scikit-learn.org/stable/auto_examples/tree/plot_cost_complexity_pruning.html">scikit-learn’s worked pruning example</a></p>
+  </details>
   <details><summary>How can two depths tie while making different predictions?</summary>
     <p>At depth 4, E20 changes from Legitimate to Spam, which fixes a mistake. E54 changes from Spam to Legitimate, which creates a mistake. Across the validation fold, the extra level fixes 38 cases and introduces 38 other mistakes. Both depths get the same number right, even though they disagree on some emails.</p>
   </details>
@@ -262,7 +268,7 @@
 <section class="exercise" aria-labelledby="u8-handoff-title">
   <h3 id="u8-handoff-title" data-lesson-jump="Continue in the Decision Trees lab">Continue with a split you can calculate by hand</h3>
   <p>The Decision Trees lab starts from a small selection of Spambase rows and uses its own inputs and fitted trees. Work through its first split, then click a deeper tree to follow the rows. The same questions about local counts, impurity and leaf predictions apply.</p>
-  <p>In Unit 9, we’ll keep these two measurements and use different training samples to fit several trees for the same inbox.</p>
+  <p>In Unit 9, we’ll keep the two measurements, the depth-3 limit, and the two steps you used here. Fit questions from training counts, then route a validation email to a leaf. We’ll change the training sample for each tree and see what happens when we average their leaf scores. <a href="#unit-9">Continue to Bagging and random forests</a></p>
   <div class="actions">
     <a class="button primary" href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#split">Find the first split</a>
     <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/decision-trees/#tree">Grow a classification tree</a>

@@ -87,7 +87,7 @@ figcaption, .small { color: var(--muted); font-size: .9em; }
 .course-page { scroll-margin-top: 4.6rem; }
 .course-page > :is(h2,h3) { scroll-margin-top: 5rem; }
 .course-page > :is(h2,h3):focus { outline: none; }
-.course-page [data-lesson-jump] { scroll-margin-top: 5rem; }
+.course-page :is([data-lesson-jump], :target) { scroll-margin-top: 5rem; }
 .eyebrow { margin: 0 0 .5rem; color: var(--teal); font-size: .75rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .lede { color: var(--muted); font-size: clamp(1.05rem, 1.4vw, 1.22rem); max-width: 48rem; }
 .panel, .exercise {
@@ -109,6 +109,9 @@ figcaption, .small { color: var(--muted); font-size: .9em; }
 .course-outline li { padding: .45rem .15rem; border-bottom: 1px solid var(--line); }
 .course-outline a { font-weight: 750; }
 .course-outline p { margin-top: .2rem; color: var(--muted); }
+.course-stage { margin-block: 1.55rem; }
+.course-stage > h3 { margin-block-end: .25rem; }
+.course-stage > p { margin-block-start: 0; }
 .notebook-list { display: grid; gap: .5rem; margin-block: .75rem; }
 .notebook-list > div { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
 .notebook-list strong { margin-inline-end: auto; }
@@ -129,7 +132,7 @@ figcaption, .small { color: var(--muted); font-size: .9em; }
 @media (max-width: 45rem) {
   .toolbar-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .toolbar-buttons { grid-column: 1 / -1; margin: 0; justify-content: space-between; }
-  .course-page [data-lesson-jump] { scroll-margin-top: 8rem; }
+  .course-page :is([data-lesson-jump], :target) { scroll-margin-top: 8rem; }
 }
 @media (max-width: 38rem) {
   .shell { width: calc(100% - 1.25rem); }

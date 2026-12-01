@@ -1,5 +1,5 @@
 <h2 id="unit-10-title">What can the next tree learn from the current model?</h2>
-<p class="lede">Unit 9 sent E196 through five independently fitted trees and averaged their Spam scores. Keep the same email, then let each new tree learn from the model we have so far.</p>
+<p class="lede"><a href="#unit-9">Unit 9</a> sent E196 through five independently fitted trees and averaged their Spam scores. Keep the same email. Each new boosting tree learns from the model we have so far, using the sigmoid and log loss from <a href="#unit-6">Unit 6</a>.</p>
 
 <section class="panel" aria-labelledby="u10-compare-title">
   <h3 id="u10-compare-title" data-lesson-jump="Compare bagging and boosting">Follow the same email through both models</h3>
@@ -115,6 +115,7 @@
     <summary>Why does log loss lead to the target y − p?</summary>
     <p>For one email, the loss is <span class="formula">L = −y ln(p) − (1 − y) ln(1 − p)</span>. Its slope with respect to the current log-odds <var>F</var> is <span class="formula">dL/dF = p − y</span>. Negate the slope to point toward lower loss and you get <strong><var>y − p</var></strong>.</p>
     <p>At the baseline the Spam training email E1151 has <span class="formula">p − y ≈ −0.595</span>. Nudging its log-odds up lowers its loss. For E2917, <span class="formula">p − y ≈ +0.405</span>, so we nudge its log-odds down.</p>
+    <p>The same slope explains the starting probability. If every row gets the same <var>p</var>, the total slope is <span class="formula">2,654p − 1,075</span>. It reaches zero at the training Spam rate, 1,075 ÷ 2,654. That is where the constant prediction minimizes training log loss. <a href="https://doi.org/10.1214/aos/1013203451">Friedman’s tree-boosting algorithm</a></p>
   </details>
 </section>
 
@@ -141,7 +142,7 @@
   <div class="u10-working">
     <div>
       <h4>Choose the tree’s question</h4>
-      <p>The targets <var>y − p</var> are numbers, so this is a <strong>regression tree</strong>. In this demo it has depth 1, with one question about an email feature. For each candidate question, calculate the two leaves’ mean target values. Choose the split with the smallest sum of squared differences between targets and their leaf means.</p>
+      <p>The targets <var>y − p</var> are numbers, so this is a <strong>regression tree</strong>. In this demo it has depth 1, with one question about an email feature. For each candidate question, calculate the two leaves’ mean target values. Choose the split with the smallest sum of squared differences between targets and their leaf means. That uses the squared-error idea from Unit 5, with one mean for each group of email targets.</p>
     </div>
     <div>
       <h4>Set the leaf’s correction</h4>
@@ -164,6 +165,10 @@
     </ol>
   </details>
   <p class="small">Step to round 2 at learning rate 0.50 and E196 falls back to around 46.44%. At 0.15, the first tree makes a smaller move to 45.24%. Watch both sequences using the same email.</p>
+  <details>
+    <summary>Can the probability improve before the folder changes?</summary>
+    <p>Set learning rate 0.15 and move E196 from round 0 to round 1. It is recorded Spam. Its Spam probability rises from 40.50% to 45.24%. Its contribution to log loss drops from −ln(0.4050) ≈ 0.904 to −ln(0.4524) ≈ 0.793. At a 50% cutoff it still goes to the inbox, so both rounds contribute one false negative for this email. Log loss can see improvement before the confusion matrix does.</p>
+  </details>
   <details>
     <summary>Why can E196’s score move the other way in round 2?</summary>
     <p>Tree 2 learns from the updated targets for all the training emails. E196 is a validation email, so its own label plays no role. Its score moves according to the training examples in its leaf. A correction can improve the average training loss and move one validation email’s score farther from its ground truth.</p>
@@ -201,6 +206,7 @@
   <h3 id="u10-evaluation-title" data-lesson-jump="Choose when to stop">Choose when to stop using validation log loss</h3>
   <p>Compare average log loss on the 2,654 training emails and the 1,011 validation emails after each round. A lower value means better probability predictions on that fold. More trees can improve training fit. Watch the validation curve to see whether those additional corrections also help on unseen emails.</p>
   <p class="small">Try learning rate 0.50 and compare rounds 20, 40, and 80. The training loss keeps falling while the validation loss rises across those checkpoints.</p>
+  <p><strong>Compare learning rates before choosing a round.</strong> At 0.50, validation log loss rises from about 0.3769 at round 20 to 0.3795 at round 80. At 0.05, it falls from about 0.4964 to 0.3959 over those same rounds. The learning rate changes how soon extra trees stop helping. A production early-stopping rule can monitor validation and stop after several rounds without enough improvement. This exercise lets you pick from a fixed set of checkpoints. <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_gradient_boosting_early_stopping.html">scikit-learn’s early-stopping example</a></p>
   <div class="u10-evaluation-grid">
     <figure class="u10-chart">
       <figcaption>Mean log loss by boosting round</figcaption>
@@ -295,7 +301,7 @@
     <a class="button" href="#unit-9">Go to Unit 9</a>
     <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#bootstrap">Open the Bagging lab</a>
   </div>
-  <p>Next, keep the same Spambase folds and see how a penalty changes each correction tree. <a href="#unit-11">Continue to XGBoost</a></p>
+  <p>Next, return to E196’s first correction. Here the learning rate scales the leaf correction after it is computed. In XGBoost, one penalty changes how large a leaf correction can be and another changes whether the split is worth adding. <a href="#unit-11">Continue to XGBoost</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-10-data">{{UNIT_10_DATA}}</script>

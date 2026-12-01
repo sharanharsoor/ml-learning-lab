@@ -49,6 +49,7 @@
   </div>
   <details><summary>Why alternate between these steps?</summary>
     <p>Assignment sends each point to the nearest current center. Updating the centers puts each one at the mean of the points assigned to it, which minimizes the sum of squared distances within that group. Repeat until the assignments and centers settle. Different starting centers can lead to different results. <a href="https://scikit-learn.org/stable/modules/clustering.html#k-means">Scikit-learn’s K-means guide</a></p>
+    <p>After a reset, press <strong>Assign emails</strong> and then <strong>Move centers</strong>. The status above shows how the same eight assignments cost about <strong>287.91</strong> before the move and <strong>154.03</strong> after it. Assign again with those new positions. Each step lowers or preserves the same objective, with either the centers or the assignments held fixed.</p>
   </details>
 </section>
 
@@ -158,6 +159,9 @@
     <p id="u13-silhouette-detail" class="u13-worked" aria-live="polite"></p>
     <p>A score near 1 means the point is much closer to its group. A score near 0 means the groups are similarly close. Negative scores indicate that another group is closer on average. Here the raw two-cluster fit scores about 0.992 even though one group contains just E1754. Read the scores alongside group sizes and the scatterplot. <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html">Scikit-learn’s silhouette example</a></p>
   </details>
+  <details><summary>What shape does a nearest-center rule tend to find?</summary>
+    <p>Between two centers, the boundary lies where a point is equally far from both. In this two-feature plane that boundary is a straight line, so the groups favor compact regions around their centers. Elongated groups or groups with very different spreads can be divided in unexpected places. With raw coordinates, assigning E1754 its own center removes its large squared distance and leaves one center for the other 3,664 emails. The objective rewards this even if two groups are intended to summarize the main body of data. <a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_assumptions.html">Scikit-learn’s examples with elongated groups and unequal spreads</a></p>
+  </details>
 </section>
 
 <section class="lab-quiz" aria-labelledby="u13-inertia-quiz">
@@ -215,7 +219,7 @@
   <h3 id="u13-review-title" data-lesson-jump="Reproduce the K-means experiment">Reproduce the K-means experiment in Colab</h3>
   <p>The notebook works through the eight-email assignment and update steps, refits on the full development set, and compares the cluster counts before looking at the labels. <a href="https://doi.org/10.24432/C53G6X">UCI Spambase dataset</a></p>
   <div class="actions"><a class="button" href="#unit-12">Review Unit 12</a></div>
-  <p>Next, keep the same measurements and explore how to represent each email with one number. <a href="#unit-14">Continue to PCA and dimensionality reduction</a></p>
+  <p>K-means used distances between points and centers to assign group IDs. Unit 14 keeps these points and asks how to preserve their spread when each email gets one coordinate along a line. Both fits depend on the scale of the two features. <a href="#unit-14">Continue to PCA and dimensionality reduction</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-13-data">{{UNIT_13_DATA}}</script>

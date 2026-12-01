@@ -36,6 +36,10 @@
   <details><summary>Why do the pairs overlap?</summary>
     <p>Start at the first token, take two tokens, then move one place to the right. Three tokens produce two pairs, and M05’s seven tokens produce six. Adjacent means neighbors in the tokenizer output. The tokenizer lowercases the text, treats punctuation as a boundary between tokens, and drops single-character tokens. For example, “What’s” supplies <code>what</code> and drops the lone <code>s</code>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.CountVectorizer.html">Scikit-learn’s token pattern and n-gram ranges</a></p>
   </details>
+  <details><summary>Try one wider window</summary>
+    <p>Start with the three tokens in “This is important.” Slide a window two tokens wide and you find two bigram positions. With a three-token window, you get one position and the trigram <code>this is important</code>. In a row of W tokens, an n-token window has max(0, W − n + 1) positions before we look up the sequences in the training vocabulary.</p>
+    <p>In this lesson each known sequence gives the spam classifier a feature. A next-word language model can use the same windows to learn what token tends to follow a prefix, such as <code>this is</code>. The question being predicted determines what we do with the counts. <a href="https://web.stanford.edu/~jurafsky/slp3/3.pdf#page=2">Stanford’s introduction to n-gram windows</a></p>
+  </details>
 </section>
 
 <section class="lab-quiz" aria-labelledby="u17-order-quiz">
@@ -245,6 +249,7 @@
 <section class="exercise" aria-labelledby="u17-review-title">
   <h3 id="u17-review-title" data-lesson-jump="Reproduce the comparison in Colab">Reproduce the comparison in Colab</h3>
   <p>Extract adjacent pairs from the practice lines and M05, fit the six pipelines, and check how feature coverage changes the prediction. In the larger experiment, compare the pipelines on the same unseen emails.</p>
+  <p>Take the mixed count row and the same cutoff to Unit 18. Keep those inputs fixed while switching from Naive Bayes to logistic regression, then compare the evidence they learn.</p>
   <div class="actions"><a class="button" href="#unit-16">Review Unit 16 · Naive Bayes</a><a class="button primary" href="#unit-18">Next · Compare with logistic regression</a></div>
 </section>
 

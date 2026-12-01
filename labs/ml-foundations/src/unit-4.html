@@ -1,5 +1,5 @@
 <h2 id="unit-4-title">Test whether a model generalizes</h2>
-<p class="unit-4-lede">We forecast 470 rentals for 8 a.m. on November 1, 2012. Capital Bikeshare recorded 680. Our forecast missed by 210 rentals. Would the same method work across many future hours?</p>
+<p class="unit-4-lede">The <a href="#u3-eda-title">historical charts in Unit 3</a> show different rental patterns for workdays and non-workdays. On November 1 our forecast of 470 missed the recorded 680 by 210 rentals. Does using the calendar improve forecasts across many future hours?</p>
 
 <section class="panel unit-4-panel" aria-labelledby="unit-4-workflow-title">
   <h3 id="unit-4-workflow-title" data-lesson-jump="Train, validate, refit, test">Learn from the past, then test on later hours</h3>
@@ -127,6 +127,22 @@
     <summary>How large should each split be?</summary>
     <p>Choose enough training rows to fit your models, enough validation rows to compare them, and enough test rows to judge performance in the situation that matters. Here we use whole months in calendar order so test hours come after model selection. A fixed percentage is a starting choice for some datasets, and the time, group, and class requirements determine whether it fits yours.</p>
   </details>
+  <details class="teaching-note">
+    <summary>What if October alone gives an unusual validation result?</summary>
+    <p>Try evaluating each candidate on several earlier months, always fitting the rule on rows that come before the month you score. These three folds illustrate that design. The demonstration above runs the October fold.</p>
+    <div class="table-wrap">
+      <table class="unit-4-results">
+        <caption>Practice plan for time-ordered validation</caption>
+        <thead><tr><th scope="col">Fit on recorded hours from January 2011 through</th><th scope="col">Then validate on</th></tr></thead>
+        <tbody>
+          <tr><td>July 2012</td><td>August 2012</td></tr>
+          <tr><td>August 2012</td><td>September 2012</td></tr>
+          <tr><td>September 2012</td><td>October 2012</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Compare both rules inside each month and look for changes in performance. November and December remain the final check. If you use those months to choose a new rule, you’ll need a fresh test period. <a href="https://scikit-learn.org/stable/modules/cross_validation.html#cross-validation-of-time-series-data">scikit-learn guide to time series validation</a> · <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Google’s guide to training, validation, and test sets</a></p>
+  </details>
 </section>
 
 <section class="panel unit-4-panel" aria-labelledby="unit-4-leakage-title">
@@ -153,6 +169,7 @@
       <li><strong>Preprocessing.</strong> If you fill missing training values with a mean computed over all rows, that mean already depends on future rows. Fit the mean, category encoding, or scaling rule on training rows and apply the fitted rule to validation and test rows.</li>
       <li><strong>Repeated testing.</strong> Trying many models and selecting the one with the best test result uses that test for model selection. Make those choices on validation and reserve an independent final check.</li>
     </ul>
+    <p><a href="https://scikit-learn.org/stable/common_pitfalls.html#data-leakage">scikit-learn examples of preprocessing leakage</a></p>
   </details>
 </section>
 
@@ -200,5 +217,5 @@ test_errors = evaluate(
     <summary>Check your work</summary>
     <p>|331 − 238| = 93 rentals. November 1 is after the training and validation cutoffs. Compare new rules using validation data. If the final test has already been used to guide changes, choose a fresh, later period to check the new decision.</p>
   </details>
-  <p>In Unit 5, we’ll use yesterday’s 8 a.m. count to fit a line for the same forecast. We’ll compare both rules on the same eligible workdays.</p>
+  <p>We now have a way to compare forecasts fairly. <a href="#unit-5">Continue to Unit 5</a> to test whether a line using yesterday’s 8 a.m. count improves on the calendar forecast for the same eligible workdays.</p>
 </section>

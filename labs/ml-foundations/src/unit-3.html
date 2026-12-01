@@ -1,5 +1,5 @@
 <h2 id="unit-3-title">Understand the data before fitting a model</h2>
-<p class="lede">The workday forecast came from averaging older 08:00 counts. Look at those rows first. How much do the counts vary, and is it useful to group workdays and non-workdays separately?</p>
+<p class="lede">You <a href="#py-filter-title">filtered the historical table in Unit 2</a>. Now look at what those rows can tell us before fitting a new model. How much do rental counts vary, and is it useful to group workdays and non-workdays separately?</p>
 
 <section class="panel" aria-labelledby="u3-row-title">
   <h3 id="u3-row-title" data-lesson-jump="Read a data row">Read a real row</h3>
@@ -128,6 +128,15 @@
     <p>At 08:00, the two groups in these training records have different distributions. A single shared average would mix them. The day-type comparison motivates a forecasting feature we can know in advance. It also helps us spot which subgroups have fewer examples.</p>
   </details>
   <details>
+    <summary>How do we compare bars when the groups have different sizes?</summary>
+    <p>Set the range width to 100 rentals. Find the 0–99 bin for each day type. The bars count hours. To compare how common that range was within each group, divide by that group’s number of observed 08:00 hours.</p>
+    <ul>
+      <li><strong>Workdays</strong> had 8 of 456 hours in that range, about 1.8%.</li>
+      <li><strong>Non-workdays</strong> had 111 of 210 hours in that range, about 52.9%.</li>
+    </ul>
+    <p>A count answers how many observed hours fell in the bin. A relative frequency answers what share of the observed group fell there. The chart still displays counts. <a href="https://www.itl.nist.gov/div898/handbook/eda/section3/histogra.htm">NIST guide to count and relative-frequency histograms</a></p>
+  </details>
+  <details>
     <summary>Does the scatterplot prove that temperature changes demand?</summary>
     <p>It shows recorded pairs for this date range. Temperature moves with season and weather, and the number of riders can also change over time. To estimate the effect of temperature itself, we would need a study that accounts for these other differences.</p>
   </details>
@@ -171,6 +180,7 @@ eight_am.groupby("workingday")["cnt"].agg(["size", "mean", "median"])</code></pr
       <p id="u3-exercise-answer"></p>
     </details>
   </div>
+  <p>The historical charts suggest that day type is worth trying. <a href="#unit-4">Continue to Unit 4</a> to test that idea on hours the model never used to pick its averages.</p>
   <p>Source observations from the UCI Bike Sharing archive, Fanaee-T and Gama. <a href="https://doi.org/10.24432/C5W894">UCI dataset and license</a></p>
 </section>
 <script type="application/json" id="foundations-unit-3-data">{{UNIT_3_DATA}}</script>

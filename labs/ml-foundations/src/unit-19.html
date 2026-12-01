@@ -16,6 +16,9 @@
   </dl>
   <p id="u19-opening-result" class="u19-callout" aria-live="polite"></p>
   <p>Both words appear near <code>web</code>, among other shared context words. The vectors learn such patterns from the <strong>2,047 training emails</strong> using plain-text tokens. Spam and Legitimate labels play no role in the embedding fit. The benchmark test emails and the five emails used for teaching excerpts stay out of the fit. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+  <details><summary>Can two zero-count pairs have different cosine scores?</summary>
+    <p>Keep <code>software</code> as the anchor and compare it with <code>network</code>, then with <code>cash</code>. Both pairs have zero direct window counts. The full-vector cosine is about 0.725 with <code>network</code> and 0.227 with <code>cash</code>. Look at the shared-context rows and explain how information in the other columns can produce two different scores. <a href="https://web.stanford.edu/~jurafsky/slp3/5.pdf">Jurafsky and Martin’s chapter on embeddings and cosine</a> · <a href="https://www.youtube.com/watch?v=rmVRLeJRkl4&amp;t=1227s">Stanford CS224N’s word-vectors lecture</a></p>
+  </details>
 </section>
 
 <section class="panel" aria-labelledby="u19-window-title">
@@ -181,6 +184,9 @@
     <p>Try <code>money</code> as the anchor. On this map, <code>bank</code> is closest by straight-line distance. Across all 50 coordinates, <code>cash</code> ranks first by cosine at about 0.704. The two plotted directions capture about 38.4% of the variation among the 16 displayed words, so some of the relationships change in the projection. <a href="#unit-14">Review PCA in Unit 14</a></p>
     <p>The relationship between words depends on the training corpus. A high cosine can reflect similar topics or repeated wording in these emails. Each word has one fitted vector that combines evidence across its different uses.</p>
   </details>
+  <details><summary>Do two uses of the same word get the same vector?</summary>
+    <p>Imagine “download the file” and “file the receipt.” This unit looks up the same fitted vector for <code>file</code> in either phrase. A contextual embedding can use the surrounding tokens to produce a different vector for each occurrence. That gives a model a way to represent the two uses differently. <a href="https://ocw.mit.edu/courses/15-773-hands-on-deep-learning-spring-2024/resources/15773-sp24-lecture-6-version-2_mp4/">MIT OpenCourseWare’s lecture on stand-alone and contextual embeddings</a></p>
+  </details>
 </section>
 
 <section class="panel" aria-labelledby="u19-cosine-title">
@@ -260,6 +266,7 @@
 <section class="exercise" aria-labelledby="u19-review-title">
   <h3 id="u19-review-title" data-lesson-jump="Reproduce the embeddings in Colab">Reproduce the embeddings in Colab</h3>
   <p>Count training contexts, build the PPMI matrix, and check the nearest neighbors and the pooled M05 row against the lesson.</p>
+  <p>Save one mental picture of M05’s pooled row, with one mean per coordinate. In Unit 20, each email gets a row like this and logistic regression learns a weight for each of the 50 columns.</p>
   <div class="actions"><a class="button" href="#unit-18">Review Unit 18 · Compare text classifiers</a><a class="button primary" href="#unit-20">Next · Classify emails with averaged embeddings</a></div>
 </section>
 

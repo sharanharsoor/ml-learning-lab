@@ -1486,7 +1486,7 @@ assert.equal(m05Features.embedding.spamScore.toFixed(4), '0.1276');
 assert.equal(m05Features.tfidf.spamScore.toFixed(4), '0.0734');
 
 const downloads = embedded('foundation-downloads');
-const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb'));
+const notebookNames = fs.readdirSync(path.join(lab, 'notebooks')).filter(name => name.endsWith('.ipynb')).sort();
 assert.equal(notebookNames.length, 20);
 assert.ok(notebookNames.includes('09-random-forests.ipynb'));
 assert.ok(notebookNames.includes('10-gradient-boosting.ipynb'));
@@ -1597,5 +1597,41 @@ const representationLesson = page.slice(page.indexOf('<section class="course-pag
 assert.equal(representationLesson.match(/class="lab-quiz"/g).length, 4);
 assert.ok(representationLesson.includes('href="#unit-19"'));
 assert.ok(representationLesson.includes('20-embeddings-vs-tfidf.ipynb'));
+
+const markup = page.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+const courseIds = notebookNames.map((_, i) => 'unit-' + (i + 1));
+const pagePattern = /<section class="course-page" id="([^"]+)"[^>]*>/g;
+const pages = [...markup.matchAll(pagePattern)];
+assert.deepEqual(pages.map(match => match[1]), [...courseIds, 'course']);
+const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+assert.equal(ids.length, new Set(ids).size, 'Duplicate HTML id');
+const localTargets = new Set(ids);
+for (const [, target] of markup.matchAll(/\shref="#([^"]+)"/g)) {
+  assert.ok(localTargets.has(target), `Missing anchor #${target}`);
+}
+
+const ownerById = new Map();
+const chapterBodies = pages.map((match, i) => {
+  const body = markup.slice(match.index, pages[i + 1]?.index);
+  for (const [, id] of body.matchAll(/\sid="([^"]+)"/g)) ownerById.set(id, match[1]);
+  return body;
+});
+for (const [i, id] of courseIds.entries()) {
+  const targetUnits = [...chapterBodies[i].matchAll(/\shref="#([^"]+)"/g)]
+    .map(match => ownerById.get(match[1]));
+  if (i) assert.ok(targetUnits.includes(courseIds[i - 1]), `${id} is missing its prerequisite link`);
+  assert.ok(targetUnits.includes(courseIds[i + 1] ?? 'course'), `${id} is missing its handoff link`);
+
+  const notebook = JSON.parse(fs.readFileSync(path.join(lab, 'notebooks', notebookNames[i]), 'utf8'));
+  const handoff = notebook.cells.at(-1);
+  const destinations = [...handoff.source.join('').matchAll(/ml-foundations\/#(unit-\d+|course)\)/g)]
+    .map(match => match[1]);
+  assert.equal(handoff.cell_type, 'markdown');
+  assert.deepEqual(destinations, [...(i ? [courseIds[i - 1]] : []), id, courseIds[i + 1] ?? 'course']);
+}
+const outlineStages = [...chapterBodies.at(-1).matchAll(/<ol class="course-outline" start="(\d+)">([\s\S]*?)<\/ol>/g)];
+assert.deepEqual(outlineStages.map(match => Number(match[1])), [1, 6, 13, 15]);
+assert.deepEqual(outlineStages.flatMap(match =>
+  [...match[2].matchAll(/href="#(unit-\d+)"/g)].map(link => link[1])), courseIds);
 assert.doesNotMatch(page, /\{\{[A-Z0-9_]+\}\}/);
 console.log('Verified Foundations model fits, held-out metrics, ROC ranking, tree splits, ensemble draws, boosting rounds, cross-validation, K-means, PCA, text features, Naive Bayes, n-grams, email classifier comparisons, word embeddings, text representation comparisons, notebooks, quizzes, and course links.');

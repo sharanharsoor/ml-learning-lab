@@ -25,6 +25,10 @@ The ML Foundations course opens with one held-out hour from the Capital Bikeshar
 
 Each unit has a Colab notebook and a downloadable copy on the course page. The starter CSV contains a few observed past rows and one held-out row for practice. The fitted group uses the full training period.
 
+The course outline groups the units into bike-share forecasting, supervised spam classification, structure in numerical data, and text features. Follow the links inside each lesson to its prerequisite and next unit. Each notebook ends with the same course links. References sit beside the worked examples they inform.
+
+Before class, use the [teaching preparation guide](TEACHING_PREP.md) to rehearse a worked example, choose where to pause for a prediction, and plan the handoff to the next unit.
+
 The fixtures preserve source row IDs and derivation details. Bike counts come from Fanaee-T (2013). Spambase measurements and labels come from Hopkins, Reeber, Forman, and Suermondt (1999). [UCI Bike Sharing](https://doi.org/10.24432/C5W894) · [UCI Spambase](https://doi.org/10.24432/C53G6X) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 The preparation scripts derive the bike fixtures from `hour.csv` inside the source archive and the logistic regression fixture from `spambase.data`. The browser build also embeds the existing Regression Metrics fixture so the established calendar and baseline results stay aligned.

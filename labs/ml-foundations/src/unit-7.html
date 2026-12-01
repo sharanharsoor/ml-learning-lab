@@ -97,6 +97,7 @@
 <section class="panel" aria-labelledby="u7-validation-title">
   <h3 id="u7-validation-title" data-lesson-jump="Read five validation metrics">Read metrics as fractions of the matrix</h3>
   <p>Count all <strong>1,011 validation emails</strong> the same way. Move the cutoff to see how many fall into each cell. The 386 recorded Spam and 625 recorded Legitimate emails stay fixed.</p>
+  <p><strong>Predict before moving.</strong> Start at 50%. Before pressing 35%, predict which column will gain emails in each row. Check the totals to see what stays fixed. Lowering the cutoff can only add to the predicted Spam column, so recall can rise or stay level. Precision depends on the mix of labels in the added emails. <a href="https://scikit-learn.org/stable/modules/classification_threshold.html">scikit-learn’s guide to threshold tuning</a></p>
   <div class="u7-count-layout">
     <div class="u7-control">
       <div class="u7-range-header">
@@ -302,6 +303,7 @@
   </details>
   <details><summary>When should we read a precision–recall curve?</summary>
     <p>When Spam is rare, a small false-positive rate can still mean many Legitimate messages go to Spam. Precision shows how often a flagged message is actually Spam. A precision–recall curve plots precision against recall across the same cutoffs, so you can see that trade-off directly.</p>
+    <p>For a worked example, imagine 10,000 emails with 1,000 Spam and 9,000 Legitimate. If recall and FPR stay at the 50% cutoff’s 36.53% and 3.36%, we expect about 365 caught Spam emails and about 302 false alarms. Precision is then about 365 ÷ (365 + 302) ≈ 55%, compared with 141 ÷ 162 ≈ 87% on our validation fold. The new inbox and stable rates are assumptions for this calculation. <a href="https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html">scikit-learn’s precision–recall example</a></p>
   </details>
 </section>
 
@@ -322,7 +324,7 @@
 <section class="exercise" aria-labelledby="u7-handoff-title">
   <h3 id="u7-handoff-title" data-lesson-jump="Continue in the Metrics lab">Apply the same questions to another spam model</h3>
   <p>The Classification Metrics lab uses the same UCI Spambase source. It fits a logistic regression with all 57 features on a different split, so its scores and counts belong to that model and split. Open <strong>Read matrix and rates</strong> to work with its teaching emails, then <strong>Read ROC and AUC</strong> to replay its ranking.</p>
-  <p>In Unit 8, we’ll keep the same email records and use the confusion matrix to compare a decision tree with logistic regression.</p>
+  <p>E8 and E3383 tied because the fitted model saw the same input for both. Every cutoff puts a tied pair in the same prediction column. In Unit 8 we’ll give the model another measurement, trace the two emails through a fitted tree, and compare models with the same confusion-matrix rules. <a href="#unit-8">Continue to Decision trees</a></p>
   <div class="actions">
     <a class="button primary" href="https://sharanharsoor.github.io/ml-learning-lab/classification-regression-metrics/#classification">Open Classification Metrics</a>
     <a class="button" href="#unit-6">Review the Unit 6 model</a>

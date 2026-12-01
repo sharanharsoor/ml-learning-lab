@@ -1,5 +1,5 @@
 <h2 id="unit-6-title">Should this email go to Spam?</h2>
-<p class="lede">In Unit 5, a line estimated a rental count. Here a line gives each email a score. Logistic regression turns that score into a Spam probability, and a threshold turns the probability into a label.</p>
+<p class="lede">In <a href="#unit-5">Unit 5</a>, we used an intercept and slope to predict a rental count. Here we use the same linear calculation to get a score for each email. Logistic regression turns that score into a Spam probability, and a threshold turns the probability into a label.</p>
 
 <section class="panel" aria-labelledby="u6-opening-title">
   <h3 id="u6-opening-title" data-lesson-jump="Predict one email">Start with email E17</h3>
@@ -53,6 +53,7 @@
     <div><h4>Read the feature in percentage points</h4><p>One exclamation mark in 200 characters is 0.5%. This model uses <var>x</var> = 0.5 for that rate. Moving from 0.5% to 1.5% adds one percentage point to <var>x</var>.</p></div>
     <div><h4>Read probability and odds separately</h4><p>If <var>p</var> = 0.75, the odds in favor of Spam are 0.75 ÷ 0.25 = 3, or 3 to 1. The score <var>z</var> is the natural log of those odds, so the odds are e<sup>z</sup>.</p></div>
   </div>
+  <p><strong>Try it at a 50% cutoff.</strong> Select E17, whose exclamation-mark rate is 0.428%. Before moving the feature slider to 0.500%, predict which way the linear score and probability will move. Use the three-step readout to check the score, probability, and final label in that order. <a href="https://developers.google.com/machine-learning/crash-course/logistic-regression/sigmoid-function">Google’s worked sigmoid exercise</a></p>
   <details><summary>What do the fitted coefficients mean?</summary>
     <p>The intercept <var>b</var> is the log odds at <var>x</var> = 0. Here <var>b</var> ≈ −0.7957, which gives a fitted Spam probability of about 31.1% with no exclamation marks. Adding one percentage point to <var>x</var> adds about 1.7336 to the log odds and multiplies the odds by e<sup>1.7336</sup> ≈ 5.66. The curve bends, so the probability increase depends on where we start. The relationship describes this fitted model and dataset.</p>
   </details>
@@ -60,7 +61,10 @@
     <p>Choose E3383 and then E8. Both have 0% exclamation marks and get the same fitted probability of about 31.1%. The recorded label is Legitimate for E3383 and Spam for E8. One measurement can leave emails indistinguishable to this model.</p>
   </details>
   <details><summary>What if the display rounds to 0%, 50% or 100%?</summary>
-    <p>Finite scores give sigmoid probabilities strictly between 0 and 1. The display rounds for reading. The decision compares the full-precision value to the threshold. An exact tie meets the threshold and predicts Spam. A fitted probability describes the model’s estimate. Calibration would check whether similarly scored emails really occur in the predicted proportion.</p>
+    <p>Finite scores give sigmoid probabilities strictly between 0 and 1 in the formula. The display rounds for reading. The decision compares the stored full-precision value to the threshold. An exact tie meets the threshold and predicts Spam.</p>
+  </details>
+  <details><summary>Do the fitted probabilities match observed frequencies?</summary>
+    <p>That is a calibration question. Group the validation emails whose fitted probabilities are at least 45% and below 55%. Across those 93 emails, the average prediction is about 49.43% and the observed Spam rate is 78 ÷ 93 ≈ 83.87%. That gap describes this group on this validation split. A calibration curve repeats the comparison over several score ranges. <a href="https://scikit-learn.org/stable/modules/calibration.html#calibration-curves">scikit-learn’s calibration-curve guide</a></p>
   </details>
 </section>
 
@@ -236,6 +240,6 @@ prediction = "Spam" if p_spam &gt;= threshold else "Legitimate"</code></pre>
   <details><summary>Check the calculation</summary>
     <p>Its Spam odds are e<sup>ln(3)</sup> = 3. The probability is 3 ÷ (1 + 3) = 0.75. It meets 0.50, so that rule predicts Spam. It falls below 0.80, so that rule predicts Legitimate. The probability stays at 0.75 for both decisions.</p>
   </details>
-  <p>The Colab notebook reproduces the split, the fitted probabilities, and the threshold calculations. In Unit 7, we’ll use these same probabilities to compare cutoffs and work through the confusion matrix and ROC curve.</p>
+  <p>The Colab notebook reproduces the split, fitted probabilities, and threshold calculations. In Unit 7, we’ll keep this fitted curve and follow E17 and E3027 into the confusion matrix. From those counts we can choose a cutoff, then ask how well the scores rank Spam across all cutoffs. <a href="#unit-7">Continue to Classification metrics</a></p>
 </section>
 <script type="application/json" id="foundations-unit-6-data">{{UNIT_6_DATA}}</script>

@@ -1,5 +1,6 @@
 <h2 id="unit-20-title">Same classifier, different text features</h2>
 <p class="lede">Give M05 to two logistic regression models. One sees its words and word pairs as TF-IDF features. The other sees an average of its word vectors. Follow how each representation contributes to the Spam score, then compare both models on the same unseen emails.</p>
+<p>Bring <a href="#unit-19">Unit 19’s averaged row for M05</a> and <a href="#unit-18">Unit 18’s TF-IDF model</a> into one comparison. Each branch fits the same kind of classifier on the same training emails with its own input representation.</p>
 
 <section class="panel" aria-labelledby="u20-input-title">
   <h3 id="u20-input-title" data-lesson-jump="Compare two text representations">What does each model see in M05?</h3>
@@ -205,6 +206,10 @@
     <p>Each test email has at least one known embedding token. The gap in Spam recall occurs even though every test email receives a pooled vector. The two models also miss different messages. The embedding model’s single Spam detection is an email the TF-IDF model missed.</p>
     <p>The result describes this corpus split, fitted feature sets, regularization, and cutoff. Averaging can dilute the influence of a rare word or phrase. A different model, representation, or cutoff could perform differently. Compare candidate settings with validation data before measuring performance on a final test set. <a href="#unit-12">Review model selection in Unit 12</a></p>
   </details>
+  <details><summary>Account for the disagreement, then design the next comparison</summary>
+    <p>Imagine flagging a message if either model flags it. On these saved predictions, the number of Spam emails caught would be 30 + 1 − 0 = 31. Subtract the overlap so an email caught twice contributes once. That would give 31 ÷ 65 ≈ 47.69% recall and zero false positives on the displayed split.</p>
+    <p>Revisit <a href="#unit-9">Unit 9’s aggregation</a> and <a href="#unit-12">Unit 12’s validation protocol</a>. To study a combined rule, choose the rule and cutoffs on validation data, then reserve a fresh test set for its final evaluation. The arithmetic above accounts for the predictions we have already seen.</p>
+  </details>
 </section>
 
 <section class="lab-quiz" aria-labelledby="u20-metrics-quiz">
@@ -224,7 +229,8 @@
 <section class="exercise" aria-labelledby="u20-review-title">
   <h3 id="u20-review-title" data-lesson-jump="Reproduce both classifiers in Colab">Reproduce both classifiers in Colab</h3>
   <p>Fit the two feature pipelines, recover their scores from the signed contributions, and reproduce the paired test results.</p>
-  <div class="actions"><a class="button" href="#unit-19">Review Unit 19 · Word embeddings</a></div>
+  <p>Averaging embeddings and then scoring the resulting vector is a pattern you will meet again in text classification. The fastText paper shows an example where the training objective learns both representations and classifier weights. This unit fits its word vectors from context counts and freezes them before fitting logistic regression. <a href="https://aclanthology.org/E17-2068/">Joulin and colleagues’ fastText paper</a></p>
+  <div class="actions"><a class="button" href="#unit-19">Review Unit 19 · Word embeddings</a><a class="button" href="#course">Review the course outline</a></div>
 </section>
 
 <script type="application/json" id="foundations-unit-20-data">{{UNIT_20_DATA}}</script>

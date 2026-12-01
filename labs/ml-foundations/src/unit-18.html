@@ -1,5 +1,6 @@
 <h2 id="unit-18-title">Same email, different evidence</h2>
 <p class="lede">Give Naive Bayes and logistic regression the same SpamAssassin email. Both add up evidence from its words and word pairs. Follow their scores side by side to see how the weights they learn can lead to different predictions.</p>
+<p><a href="#unit-6">Unit 6</a> used one measured email feature and one fitted weight. Here we keep the same score and sigmoid, with a weight for every column in <a href="#unit-17">Unit 17’s text representation</a>.</p>
 
 <section class="panel" aria-labelledby="u18-input-title">
   <h3 id="u18-input-title" data-lesson-jump="Build one shared input">Turn one email into one feature row</h3>
@@ -123,6 +124,10 @@
   </div>
   <details><summary>Why do the two score calculations look so similar?</summary>
     <p>In binary Naive Bayes, subtract the Legitimate log score from the Spam log score. That leaves a log-prior ratio plus one weighted log-likelihood ratio per feature. Logistic regression already fits the Spam log-odds as an intercept plus a weighted sum. Once both are written as log-odds, the same sigmoid converts the total to a score between 0 and 1.</p>
+  </details>
+  <details><summary>How do I read one coefficient in terms of odds?</summary>
+    <p>Hold the other feature values fixed and add one to the count of <code>the</code> in the mixed-count trace. Naive Bayes adds about −0.1306 to the log-odds, so the Spam-to-Legitimate odds are multiplied by exp(−0.1306) ≈ 0.878. Logistic regression adds about +0.0154, so its odds are multiplied by exp(0.0154) ≈ 1.016. Read those as changes of roughly 12.2% down and 1.6% up in the odds.</p>
+    <p>For a raw-text edit under L2-normalized TF-IDF, recompute the feature row first. Changing one count can alter the length used to scale every active column. <a href="https://ds100.org/course-notes/logistic-reg-1/">UC Berkeley Data 100’s logistic regression notes</a></p>
   </details>
   <details><summary>Show the complete M05 calculation with mixed counts</summary>
     <p>The only features in both M05 and the fitted vocabulary are <code>the</code> and <code>this</code>. Each has an input value of 1. Notice that <code>the</code> lowers the Naive Bayes score and raises the logistic regression score slightly.</p>
@@ -278,6 +283,7 @@
 <section class="exercise" aria-labelledby="u18-review-title">
   <h3 id="u18-review-title" data-lesson-jump="Reproduce the comparison in Colab">Reproduce the comparison in Colab</h3>
   <p>Fit the models on a shared sparse feature matrix, recover the log-odds from their feature weights, then reproduce the paired test results.</p>
+  <p>So far every word or pair has its own input column. Unit 19 turns each word into a vector using its neighbors in the same training corpus. Unit 20 brings those vectors back to logistic regression.</p>
   <div class="actions"><a class="button" href="#unit-17">Review Unit 17 · Bigrams</a><a class="button primary" href="#unit-19">Next · Explore word embeddings</a></div>
 </section>
 

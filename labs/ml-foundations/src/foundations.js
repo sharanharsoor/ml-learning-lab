@@ -21,12 +21,25 @@
 
   const pages = [...document.querySelectorAll('.course-page')];
   const railLinks = [...document.querySelectorAll('.course-rail a')];
+  const pageNames = new Map(railLinks.map(link => [link.hash.slice(1), link.textContent.trim()]));
+  pageNames.set('course', 'Course outline');
   const selector = get('course-unit');
   const jump = get('lesson-jump');
   const previous = [get('previous-unit'), get('bottom-previous')];
   const next = [get('next-unit'), get('bottom-next')];
   const teaching = get('teaching-view');
   let active = -1;
+
+  function showDestination(buttons, page, shortLabel, direction) {
+    const name = pageNames.get(page?.id);
+    for (const button of buttons) {
+      button.disabled = !page;
+      button.textContent = page?.id === 'course' ? name :
+        name && button.id.startsWith('bottom-') ? direction + ' · ' + name : shortLabel;
+      if (name) button.setAttribute('aria-label', direction + ' · ' + name);
+      else button.removeAttribute('aria-label');
+    }
+  }
 
   function show(index) {
     if (index === active) return;
@@ -45,11 +58,8 @@
       new Option('Top of unit', current.id),
       ...headings.map(heading => new Option(heading.dataset.lessonJump, heading.id))
     );
-    for (const button of previous) button.disabled = index === 0;
-    for (const button of next) {
-      button.disabled = index === pages.length - 1;
-      button.textContent = index === pages.length - 2 ? 'Course outline' : 'Next unit';
-    }
+    showDestination(previous, pages[index - 1], 'Previous', 'Previous');
+    showDestination(next, pages[index + 1], 'Next unit', 'Next');
     get('course-position').textContent = current.id === 'course' ? 'Course outline' : `Unit ${index + 1} of ${pages.length - 1}`;
   }
 
@@ -60,8 +70,7 @@
 
   function readHash(focus) {
     const target = get(location.hash.slice(1));
-    const isSection = target?.hasAttribute('data-lesson-jump');
-    const page = isSection ? target.closest('.course-page') : target;
+    const page = target?.closest('.course-page');
     const index = pages.indexOf(page);
     if (index === -1) {
       if (active === -1 || !location.hash) show(0);
@@ -69,10 +78,10 @@
     }
     show(index);
     if (focus) {
-      const heading = isSection ? target : get(page.getAttribute('aria-labelledby'));
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-      if (isSection) heading.scrollIntoView({ block: 'start' });
+      const destination = target === page ? get(page.getAttribute('aria-labelledby')) : target;
+      if (!destination.hasAttribute('tabindex') && destination.tabIndex < 0) destination.tabIndex = -1;
+      destination.focus({ preventScroll: true });
+      if (target !== page) destination.scrollIntoView({ block: 'start' });
       else window.scrollTo(0, 0);
     }
   }

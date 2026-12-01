@@ -1,5 +1,5 @@
 <h2 id="unit-11-title">What does XGBoost change about the next tree?</h2>
-<p class="lede">In Unit 10, each tree added a new correction to the spam filter. XGBoost keeps that sequence and gives us two ways to control the next tree. We can shrink its leaf corrections and require a worthwhile gain before adding a split.</p>
+<p class="lede">In Unit 10, each tree added a correction to the spam filter’s log-odds. Keep that update rule and revisit E196’s first tree. XGBoost uses the slope and curvature of the loss to compare possible trees, with penalties for large corrections and extra leaves.</p>
 
 <section class="panel" aria-labelledby="u11-leaf-title">
   <h3 id="u11-leaf-title" data-lesson-jump="Shrink E196’s leaf correction">Shrink one correction while keeping the leaf fixed</h3>
@@ -26,6 +26,10 @@
     </article>
   </div>
   <p>At λ = 0, this reproduces Unit 10’s first correction. At λ = 200, the correction drops from <strong>+1.29094</strong> to <strong>+0.75036</strong>. Multiply each correction by 0.50, add it to the starting log-odds of −0.38447, and apply the sigmoid. E196 moves from <strong>56.49%</strong> to <strong>49.77%</strong> for the same leaf.</p>
+  <details><summary>Get the gradient and curvature sums from the rows</summary>
+    <p>The starting Spam probability is 1,075 ÷ 2,654 ≈ 0.40505. For a training email labeled Spam, the gradient is <span class="formula">p − 1 ≈ −0.59495</span>. Increasing its log-odds lowers its loss. For a Legitimate email, the gradient is <span class="formula">p − 0 ≈ +0.40505</span>. Increasing its log-odds raises its loss.</p>
+    <p>In E196’s No leaf, sum those gradients across all training emails. Using the unrounded starting probability gives <span class="formula">G = 825(p − 1) + 327p ≈ −358.38357</span>. At this round every row has the same curvature, so <span class="formula">H = 1,152 × p(1 − p) ≈ 277.61392</span>. The validation email E196 uses the fitted correction from that leaf. <a href="https://arxiv.org/abs/1603.02754">Chen and Guestrin’s XGBoost paper, section 2.2</a></p>
+  </details>
   <details><summary>Why does λ go in the denominator?</summary>
     <p>Let <var>G</var> be the sum of <var>p − y</var> and <var>H</var> be the sum of <var>p(1 − p)</var> for the leaf’s training rows. <var>G</var> measures the slope of log loss with respect to the log-odds. <var>H</var> describes how quickly that slope changes.</p>
     <p>The approximate loss change for a leaf correction <var>w</var>, including the penalty for a large correction, is <span class="formula">Gw + ½Hw² + ½λw²</span>. Its slope with respect to <var>w</var> is <span class="formula">G + (H + λ)w</span>. Set that slope to zero and you get <span class="formula">w = −G ÷ (H + λ)</span>. Because <var>G</var> adds <var>p − y</var>, <var>−G</var> is Unit 10’s familiar residual sum.</p>
@@ -229,7 +233,7 @@
   <h3 id="u11-review-title" data-lesson-jump="Review the boosting sequence">Review how each tree supplies a correction</h3>
   <p>Return to Unit 10 to work through the residual targets and Newton update. Use the notebook below to fit XGBoost and reproduce the round-by-round scores on the same folds.</p>
   <div class="actions"><a class="button" href="#unit-10">Go to Unit 10</a></div>
-  <p>Next, rotate the validation fold and see how model settings compare across five different groups of these emails. <a href="#unit-12">Continue to Cross-validation and model tuning</a></p>
+  <p>We picked a penalty and round count using one validation group. How would the decision change if a different group supplied the score? Unit 12 rotates that role across five folds and compares model settings using their mean loss. <a href="#unit-12">Continue to Cross-validation and model tuning</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-11-data">{{UNIT_11_DATA}}</script>

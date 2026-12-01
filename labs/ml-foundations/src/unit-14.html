@@ -1,5 +1,5 @@
 <h2 id="unit-14-title">Which direction keeps the most spread?</h2>
-<p class="lede">Keep the same 3,665 Spambase development emails and two features from Unit 13. With the labels hidden, give each email one number for its position along a line. Principal component analysis (PCA) finds the line along which those positions vary the most.</p>
+<p class="lede">Unit 13 used two Spambase features to assign each email to a group. Keep those features, the 3,665 development emails, and the hidden labels. This time give each email a coordinate along a line. Principal component analysis (PCA) finds the line along which those coordinates vary the most.</p>
 
 <section class="panel" aria-labelledby="u14-explore-title">
   <h3 id="u14-explore-title" data-lesson-jump="Rotate the projection line">Rotate a line through the center</h3>
@@ -127,6 +127,9 @@
   <p id="u14-reconstruction-working" class="u14-callout" aria-live="polite"></p>
   <p id="u14-error-working" class="u14-worked" aria-live="polite"></p>
   <p class="small">With one component, squared reconstruction error is the squared distance between the original point and its PC1 projection in the selected coordinate units. Explained variance describes spread across the dataset. Individual emails can still move by different amounts.</p>
+  <details><summary>How does the dropped variance turn into reconstruction error?</summary>
+    <p>PC1 and PC2 meet at a right angle. When we keep PC1, the missing displacement lies entirely along PC2. For E196 in the log-transformed and standardized view, its PC2 score is about 0.4083, so its squared error is <span class="formula">0.4083² ≈ 0.1667</span>. Across the fitted emails, the sum of these squared PC2 scores accounts for <strong>35.76%</strong> of the total squared spread. PC1 preserves the other 64.24% in this representation. Choosing the line that keeps the most spread therefore minimizes the total squared reconstruction error. <a href="https://cs229.stanford.edu/notes2022fall/pca-annotated.pdf#page=14">Stanford CS229’s projection and reconstruction slides</a></p>
+  </details>
   <p><a href="#u14-explore-title">Return to the projection plot</a> to check the selected email’s reconstructed position.</p>
 </section>
 
@@ -177,7 +180,7 @@
   <h3 id="u14-review-title" data-lesson-jump="Reproduce the projection">Reproduce the PCA fit in Colab</h3>
   <p>The notebook rebuilds the feature representations, fits the axes, projects and reconstructs E196, then overlays the original labels. <a href="https://doi.org/10.24432/C53G6X">UCI Spambase dataset</a></p>
   <div class="actions"><a class="button" href="#unit-13">Review Unit 13</a></div>
-  <p>Next, open a new email corpus and build features directly from the text. <a href="#unit-15">Continue to From email text to model features</a></p>
+  <p>PCA started from two numeric columns per email. Where can those columns come from when all we have is message text? Unit 15 switches from Spambase’s measurements to redacted SpamAssassin excerpts and builds the feature rows from the words. <a href="#unit-15">Continue to From email text to model features</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-14-data">{{UNIT_14_DATA}}</script>

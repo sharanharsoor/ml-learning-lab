@@ -3,7 +3,7 @@
 
 <section class="panel" aria-labelledby="u5-opening-title">
   <h3 id="u5-opening-title" data-lesson-jump="Yesterday, today, and the forecast">Return to November 1, 2012</h3>
-  <p>At 7:59 a.m., the bike-share operator wants to know how many rentals to expect during the 8 a.m. hour. The calendar forecast from Unit 4 gives us 470. We also have a new clue in the rental log.</p>
+  <p>At 7:59 a.m., the bike-share operator wants to know how many rentals to expect during the 8 a.m. hour. The <a href="#unit-4-workflow-title">calendar model from Unit 4</a> gives us 470. We also have a new clue in the rental log.</p>
   <ol class="u5-timing">
     <li><span>Oct 31 · 8 a.m. hour</span><strong>621 rentals</strong><span>Yesterday’s count, available today.</span></li>
     <li><span>Nov 1 · 7:59 a.m.</span><strong>470 rentals</strong><span>The calendar forecast for the coming hour.</span></li>
@@ -28,7 +28,7 @@
   <p>A <strong>lag feature</strong> is a value from an earlier time. Here “yesterday” means the previous <em>calendar</em> date. A Monday target can use Sunday’s count. If yesterday’s exact 8 a.m. record is absent, this line has no input for that date.</p>
   <p>Linear regression turns the input into a <strong>numeric prediction</strong> using a straight-line rule. We write the predicted value as <var>ŷ</var> and the recorded value as <var>y</var>.</p>
   <details><summary>Why is yesterday’s count safe to use at 7:59 a.m.?</summary>
-    <p>Yesterday’s 8 a.m. hour has already ended. Today’s hour has yet to finish, so its recorded count is only used later to score the prediction. We build the training and test rows using the same timing.</p>
+    <p>Yesterday’s 8 a.m. hour has already ended. Today’s hour has yet to finish, so its recorded count is only used later to score the prediction. We build the training and test rows using the same timing. <a href="https://scikit-learn.org/stable/auto_examples/applications/plot_time_series_lagged_features.html">scikit-learn example of a bike forecast with lagged inputs</a></p>
   </details>
   <details><summary>What does a missing previous day look like in the source data?</summary>
     <p>October 31 has a recorded 8 a.m. count of 621. October 30 has no 8 a.m. record. We skip October 31 as a target in the paired evaluation. That same count of 621 can still serve as the input for the November 1 target.</p>
@@ -182,6 +182,20 @@
   <details><summary>Why fit with MSE and report MAE?</summary>
     <p>Squaring is the fitting rule for ordinary least squares. Mean absolute error reports an average miss in rentals, which is easy to compare and explain. Minimizing training MSE does not guarantee the lowest MAE on later data.</p>
   </details>
+  <details><summary>Can the same input give two different observed outcomes?</summary>
+    <p>These two training dates both had 128 rentals the previous day. Predict whether the fitted line gives them the same estimate. Then compare their residuals.</p>
+    <div class="table-wrap">
+      <table class="u5-numeric u5-worked-table">
+        <caption>Two outcomes with the same lag input</caption>
+        <thead><tr><th scope="col">Target date</th><th scope="col">Yesterday’s rentals</th><th scope="col">Fitted estimate</th><th scope="col">Observed today</th><th scope="col">Residual</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Jan 13, 2011</th><td>128</td><td>332.49</td><td>202</td><td>−130.49</td></tr>
+          <tr><th scope="row">Sep 17, 2012</th><td>128</td><td>332.49</td><td>683</td><td>+350.51</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A one-input line gives the same estimate whenever that input repeats. The opposite residual signs show how differently the two days turned out. Across many rows, a consistent pattern in residuals by month or by input range can suggest what the fit misses. Keep model changes and their checks inside the training and validation periods. <a href="https://itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm">NIST guide to checking residuals</a></p>
+  </details>
   <details><summary>See the same fit in Python</summary>
     <pre><code>def fit_line(rows):
     x_mean = mean(x for x, y in rows)
@@ -269,6 +283,6 @@
       <li><strong>Squared error</strong> · (169.5)² = 28,730.25 rentals².</li>
     </ol>
   </details>
-  <p>The Colab notebook reproduces the pairing, fit, and time-based evaluation in a few cells. In Unit 6, we’ll use a similar score to predict a class by turning it into a probability.</p>
+  <p>The Colab notebook reproduces the pairing, fit, and time-based evaluation in a few cells. A linear rule gave us a rental count here. <a href="#unit-6">Continue to Unit 6</a> to see a similar linear score become a Spam probability and then a class decision.</p>
 </section>
 <script type="application/json" id="foundations-unit-5-data">{{UNIT_5_DATA}}</script>

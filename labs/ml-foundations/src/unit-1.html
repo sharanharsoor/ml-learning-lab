@@ -17,7 +17,7 @@
     </div>
     <span class="first-hour">08:00–08:59</span>
   </div>
-  <p>Each <strong>row</strong> in the source data describes one observed hour across the system. The <strong>features</strong> are measurements we can use as inputs. The <strong>target</strong> is the outcome we’re trying to predict.</p>
+  <p>Each <strong>row</strong> in the source data describes one observed hour across the system. The <strong>features</strong> are information we can use as inputs. The <strong>target</strong>, also called the <strong>label</strong> in supervised learning, is the outcome we’re trying to predict.</p>
   <dl class="first-row">
     <div><dt>Hour · Feature</dt><dd>08:00</dd></div>
     <div><dt>Workday · Feature</dt><dd>Yes</dd></div>
@@ -40,6 +40,14 @@
   <details>
     <summary>Why use the hour and the workday flag?</summary>
     <p>Rental activity can change through the day. October 26 recorded 734 at 08:00 and 403 at 09:00. Commuting patterns can also differ on workdays and weekends. Saturday, October 27 recorded 213 at 08:00. This rule calculates a separate average for each combination of clock hour and workday flag. In Unit 4, we’ll check whether those groups improve predictions on unseen hours.</p>
+  </details>
+  <details>
+    <summary>Which past hours could help us forecast a Sunday?</summary>
+    <p>Open the six historical rows and find the ones this rule can use for a non-workday at 08:00. What average would those two records give?</p>
+    <details>
+      <summary>Check the group and the average</summary>
+      <p>October 27 and 28 are the matching non-workdays. Their excerpt average is <strong>(213 + 173) ÷ 2 = 193 rentals</strong>. A full forecast would use all earlier matching non-workdays. Even hundreds of workday examples would leave us without evidence about this group if no non-workdays were recorded. <a href="https://developers.google.com/machine-learning/intro-to-ml/supervised#dataset_characteristics">Google’s lesson on dataset coverage</a></p>
+    </details>
   </details>
   <div class="actions first-actions">
     <button class="button primary" type="button" id="first-reveal">Reveal forecast</button>
@@ -96,5 +104,5 @@
   <h3 id="first-exercise" data-lesson-jump="Try the 09:00 forecast">Try the next hour</h3>
   <p id="first-practice-prompt"></p>
   <details><summary>Check your work</summary><p id="first-practice-answer" class="formula"></p></details>
-  <p>In Unit 2, you’ll use Python to select these rows and calculate the same forecasts yourself.</p>
+  <p>The same procedure works for either hour. Keep the earlier rows that match the inputs, average their counts, and check the forecast once the actual arrives. <a href="#unit-2">Continue to Unit 2 to reproduce those steps in Python.</a></p>
 </section>

@@ -1,5 +1,5 @@
 <h2 id="unit-9-title">What if we fit more than one spam tree?</h2>
-<p class="lede">In Unit 8, one depth-3 tree learned questions from the training emails. Keep those emails, the two measurements, and the depth limit. See what changes when each tree learns from a different sample.</p>
+<p class="lede">In <a href="#unit-8">Unit 8</a>, one depth-3 tree learned questions from the training emails. Keep those emails, the two measurements, and the depth limit. See what changes when each tree learns from a different sample.</p>
 
 <section class="panel" aria-labelledby="u9-bootstrap-title">
   <h3 id="u9-bootstrap-title" data-lesson-jump="Draw a bootstrap sample">Draw a training tray for one tree</h3>
@@ -37,7 +37,7 @@
   <p class="small" id="u9-oob-example"></p>
   <details><summary>Which emails are out of bag for this tree?</summary>
     <p>Check the <strong>full tray</strong>. A row is <strong>out of bag</strong> for a tree when that tree never drew it. Another tree can draw that same email. To make an out-of-bag prediction for a training row, average only the trees that left it out. This lesson compares models on the separate validation and test folds from Unit 8.</p>
-    <p>For one particular row, one draw misses it with probability 1 − 1 ÷ n. A tray of n independent draws misses it with probability <span class="formula">(1 − 1 ÷ n)<sup>n</sup></span>. With n = 2,654, that is about 36.8%. The fraction left out in a particular tray can differ. <a href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#oob">Work through out-of-bag scoring in the Bagging lab</a></p>
+    <p>For one particular row, one draw misses it with probability 1 − 1 ÷ n. A tray of n independent draws misses it with probability <span class="formula">(1 − 1 ÷ n)<sup>n</sup></span>. With n = 2,654, that is about 36.8%. For example, the full tray for Tree 1 contains 1,683 distinct rows, so it leaves out 2,654 − 1,683 = 971 rows, or about 36.6%. A different tray can leave out a different number. <a href="https://www.stat.berkeley.edu/~breiman/RandomForests/cc_home.htm">Breiman and Cutler’s out-of-bag example</a> · <a href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#oob">Work through out-of-bag scoring in the Bagging lab</a></p>
   </details>
 </section>
 
@@ -129,6 +129,9 @@
   </div>
   <p id="u9-mean" class="u9-callout u9-worked" aria-live="polite"></p>
   <p id="u9-votes" class="u9-callout u9-worked" aria-live="polite"></p>
+  <details><summary>Check the two decisions for E196</summary>
+    <p>Load E196 with five bagged trees. From the leaf table, average 59.24%, 52.83%, 32.41%, 28.29%, and 52.74%. The mean is about 45.10%, so the score rule predicts Legitimate. Three trees individually reach 50%, so the majority vote predicts Spam. The two low scores are far enough below 50% to offset the other trees’ margins above it. When counting votes, each of those low scores supplies just one Legitimate vote. Scikit-learn’s random forest also averages per-tree class probabilities. <a href="https://scikit-learn.org/stable/modules/ensemble.html#forests-of-randomized-trees">scikit-learn’s random-forest guide</a></p>
+  </details>
   <details><summary>Why can the two rules disagree?</summary>
     <p>Scores retain how strongly each leaf leans toward Spam or Legitimate. A class vote gives every tree one vote. As a worked arithmetic example, scores of 0.90, 0.45, and 0.45 average to 0.60, so the average-score rule predicts Spam. Only one score reaches 0.50 on its own, so majority vote predicts Legitimate.</p>
     <p>With two trees, a one-to-one class vote would need an explicit tie rule. Our model uses the average score and sends an exact average of 0.50 to Spam.</p>
@@ -179,7 +182,7 @@
     <p>The forest found its best eligible question with the uppercase feature it drew. The stronger exclamation-mark split was available to the bagged tree. In the explorer, inspect the root’s children to see the class counts behind their impurities.</p>
   </details>
   <details><summary>Why can feature sampling make the average steadier?</summary>
-    <p>Imagine refitting the model on different samples and following one fixed email each time. Some trees may score it high while others score it low. Those movements can partly cancel in the average. If the trees move up and down together, the shared movement remains. Giving a node fewer candidate features can lead to less similar trees.</p>
+    <p>Each tree can fit without waiting for the others. Their scores can still move together across repeated training samples, because the trees learn from the same original pool and look for similar clues. Imagine refitting and following one fixed email each time. Changes in opposite directions can partly cancel in the average. Shared changes remain. Giving a node fewer candidate features can lead to less similar trees. <a href="https://www.stat.berkeley.edu/users/breiman/randomforest2001.pdf">Breiman’s study of tree strength and correlation</a></p>
     <p>If B tree scores have the same variance σ² and average pairwise correlation ρ, their mean has variance <span class="formula">σ² × [ρ + (1 − ρ) ÷ B]</span>. For an illustrative ρ = 0.30 and B = 5, the mean keeps 0.30 + 0.70 ÷ 5 = 0.44 of one tree’s variance. The 0.30 term stays when we increase B under those assumptions. The 0.70 ÷ B term shrinks.</p>
     <p>These are example values for the formula. Use validation results to see how the models perform on the actual email task. <a href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#variance">Explore the variance and correlation controls</a></p>
   </details>
@@ -277,7 +280,7 @@
     <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#variance">Explore variance</a>
     <a class="button" href="https://sharanharsoor.github.io/ml-learning-lab/bagging/#oob">Work out OOB scoring</a>
   </div>
-  <p>Next, keep the same validation email and see how a tree can correct the current model’s score. <a href="#unit-10">Continue to Gradient boosting</a></p>
+  <p>Next, bring E196 and these same five bagged trees along as the comparison. Each bagged tree learns from its own tray. In boosting, the next tree learns from what the current model still gets wrong. <a href="#unit-10">Continue to Gradient boosting</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-9-data">{{UNIT_9_DATA}}</script>

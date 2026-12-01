@@ -1,5 +1,6 @@
 <h2 id="unit-16-title">How does the model decide where this email belongs?</h2>
 <p class="lede">Unit 15 turned email text into word counts and TF-IDF weights. This time Multinomial Naive Bayes learns from those features, makes a prediction for M05, and then faces a separate test on a larger SpamAssassin sample.</p>
+<p>Carry over two columns from <a href="#unit-15">Unit 15’s M05 row</a>, <code>the</code> and <code>this</code>. The feature values say how much of each word the model sees. The class likelihoods now tell us which way each word moves the score.</p>
 
 <section class="panel" aria-labelledby="u16-prior-title">
   <h3 id="u16-prior-title" data-lesson-jump="Learn the prior">Start with what the training labels tell us</h3>
@@ -197,9 +198,15 @@
   </details>
 </section>
 
+<details><summary>Predict the folder before adding the second word</summary>
+  <p>Use the count trace. Start from equal priors, then click <code>the</code> and pause. The Spam-to-Legitimate odds are about exp(−0.1335) = 0.875, or 46.67% Spam. At the 50% cutoff the current score favors Legitimate. Ask which way <code>this</code> must move the score to cross the cutoff.</p>
+  <p>Add <code>this</code>. Its +0.2719 contribution takes the total to about +0.1384 log-odds, or 53.45% Spam. One strong clue can outweigh another clue pointing in the opposite direction. The log scores add because the underlying likelihood factors multiply. <a href="https://web.stanford.edu/~jurafsky/slp3/B.pdf#page=7">Stanford’s worked introduction to Naive Bayes text classification</a></p>
+</details>
+
 <section class="exercise" aria-labelledby="u16-review-title">
   <h3 id="u16-review-title" data-lesson-jump="Reproduce both Naive Bayes fits">Reproduce both Naive Bayes fits in Colab</h3>
   <p>Work through M05’s two nonzero features, then fit and test the two pipelines on the larger SpamAssassin split. The source messages stay local to the notebook calculation, and the lesson publishes the short excerpt and aggregate test counts.</p>
+  <p>The score treats the two word columns the same way regardless of their order. Unit 17 adds adjacent phrases so the model can learn separate evidence for <code>this is</code> and <code>is this</code>.</p>
   <div class="actions"><a class="button" href="#unit-15">Review Unit 15</a><a class="button primary" href="#unit-17">Next · Add word order with bigrams</a></div>
 </section>
 

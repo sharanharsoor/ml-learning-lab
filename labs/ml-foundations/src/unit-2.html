@@ -1,5 +1,5 @@
 <h2 id="unit-2-title">Python and Colab for ML</h2>
-<p class="lede">Turn the 8 a.m. forecast into code you can explain, then use Python to find the training rows, check their shape, and plot predictions against observations.</p>
+<p class="lede">In <a href="#first-case-title">Unit 1</a>, we selected workday records at 08:00 and averaged their counts. Now trace those same steps in Python, from the CSV to the forecast and its error.</p>
 
 <section class="panel" aria-labelledby="py-cells-title">
   <h3 id="py-cells-title" data-lesson-jump="Colab controls">Run your first notebook cells</h3>
@@ -56,6 +56,7 @@ How many values? 3
 734
 403</samp></div>
     </div>
+    <p class="small"><a href="https://docs.python.org/3/tutorial/controlflow.html#for-statements">Python tutorial on loops and functions</a></p>
   </details>
   <details>
     <summary>Why might a cell raise <code>NameError</code>?</summary>
@@ -119,6 +120,20 @@ group_totals = history.groupby(["hour", "workingday"])["rentals"]
 preview_summary = group_totals.agg(["count", "sum"])
 display(preview_summary.loc[(8, 1)])</code></pre>
     <p><code>=</code> assigns a value to a name. <code>==</code> tests equality for each row. <code>&amp;</code> requires both tests to pass. <code>.loc</code> keeps the rows that pass the condition.</p>
+    <p>Read the three checks for each example below, then find the surviving row in the interactive table. A Boolean value is <code>True</code> or <code>False</code>. The sequence of those values tells pandas which rows to keep.</p>
+    <div class="table-wrap">
+      <table class="py-table">
+        <caption>Trace the date filter and the two matching conditions</caption>
+        <thead><tr><th scope="col">Record</th><th scope="col">Earlier than Nov 1?</th><th scope="col">Hour equals 8?</th><th scope="col">Workday flag equals 1?</th><th scope="col">Kept?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Oct 26 · 07:00</th><td>True</td><td>False</td><td>True</td><td>No</td></tr>
+          <tr><th scope="row">Oct 27 · 08:00</th><td>True</td><td>True</td><td>False</td><td>No</td></tr>
+          <tr><th scope="row">Oct 31 · 08:00</th><td>True</td><td>True</td><td>True</td><td><strong>Yes</strong></td></tr>
+          <tr><th scope="row">Nov 1 · 08:00</th><td>False</td><td>True</td><td>True</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>October 26 at 08:00 also passes in the full excerpt. The code groups only the rows that passed the earlier-date filter. <a href="https://pandas.pydata.org/docs/getting_started/intro_tutorials/03_subset_data.html#how-do-i-filter-specific-rows-from-a-dataframe">pandas tutorial on filtering rows</a></p>
     <p><code>groupby</code> puts each combination of hour and day type in its own group. <code>agg</code> counts the recorded rows and adds their rentals. The last <code>.loc</code> looks up the group labeled <code>(8, 1)</code>. On the excerpt it returns <code>count = 2</code> and <code>sum = 1355</code>. The notebook’s next section uses the saved full-history aggregates for the forecast.</p>
   </details>
   <section class="lab-quiz">
@@ -155,6 +170,7 @@ display(preview_summary.loc[(8, 1)])</code></pre>
 y = morning["rentals"].to_numpy()
 print(X.shape, y.shape)</code></pre>
     <p>Use a list of column names inside brackets to get a table, and a single column name to get a one-dimensional series. <code>.to_numpy()</code> changes each into an array with the same values and dimensions.</p>
+    <p>Predict what <code>X[1]</code> and <code>y[1]</code> return before checking the displays above. Position 1 is the second row, so <code>X[1]</code> is <code>[8, 1]</code> and <code>y[1]</code> is <code>680</code>. The calendar forecast can use <code>[8, 1]</code> before 08:00. The model needs <code>680</code> afterward to measure the miss.</p>
   </details>
 
   <h4 id="py-plot-title" data-lesson-jump="Forecast and actual chart">Read predictions and observations on the same scale</h4>
@@ -171,7 +187,7 @@ print(X.shape, y.shape)</code></pre>
     <li>Read the recorded 09:00 count and compute actual minus prediction. Explain what the sign tells you.</li>
   </ol>
   <details><summary>Check your calculation</summary><p>The training group has 108,510 rentals over 456 hours. <strong>108,510 ÷ 456 ≈ 237.96</strong>, so the forecast is <strong>238</strong>. The recorded count is 331. <strong>331 − 238 = +93 rentals</strong>. A positive residual means the observed count was higher than the prediction.</p></details>
-  <p>We’ve turned each observed hour into two inputs and one target. In Unit 3, we’ll use charts and summaries to check how those observations vary and which hours the dataset is missing.</p>
+  <p>We’ve turned each observed hour into two inputs and one target. <a href="#unit-3">Continue to Unit 3</a> to check how those observations vary and which recorded hours are missing.</p>
 </section>
 
 <p class="small">The rows and group totals come from Fanaee-T (2013), UCI Bike Sharing, original <code>hour.csv</code>. The training groups use rows dated before November 1, 2012. <a href="https://doi.org/10.24432/C5W894" target="_blank" rel="noopener noreferrer">Dataset and license</a></p>

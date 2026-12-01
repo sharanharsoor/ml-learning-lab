@@ -1,5 +1,5 @@
 <h2 id="unit-15-title">How does an email become a row of numbers?</h2>
-<p class="lede">We started with numeric email measurements in Spambase, including exclamation-mark frequency and longest uppercase run. Now start one step earlier with real email text. Follow the same excerpt through tokens, counts, and TF-IDF weights.</p>
+<p class="lede">Unit 14 projected numbers that Spambase had already measured for each email. Start one step earlier with redacted SpamAssassin messages. Follow an excerpt through tokens, counts, and TF-IDF weights to build the numeric row a model will receive.</p>
 
 <section class="panel" aria-labelledby="u15-token-title">
   <h3 id="u15-token-title" data-lesson-jump="Watch the text become tokens">Turn an email excerpt into tokens</h3>
@@ -115,6 +115,12 @@
   <details><summary>Why does the same count get different weights?</summary>
     <p>A term found in every training document has IDF of 1. A rarer term has a smaller denominator inside the log, so its IDF is larger. The added ones smooth the document counts. The final <code>+ 1</code> keeps a term found in every training document at weight 1 before multiplying by its count. L2 normalization uses all columns in that email’s row, including columns off screen. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html">Scikit-learn’s TF-IDF reference</a></p>
   </details>
+  <details><summary>Can two terms have the same IDF and different total counts?</summary>
+    <p>In the training rows, <code>this</code> occurs twice in M01 and once in M02. <code>of</code> appears once in M02 and once in M03. Count occurrences and the totals are three and two. Count training documents containing each term and both have DF = 2. With four training documents, each term gets <span class="formula">IDF = 1 + ln(5 ÷ 3) ≈ 1.5108</span>. M01 still gives <code>of</code> zero weight because its count there is zero. <a href="https://web.stanford.edu/~jurafsky/slp3/11.pdf#page=6">Stanford’s Introduction to Information Retrieval on document and collection frequency</a></p>
+  </details>
+  <details><summary>What would happen if M01 repeated every token twice?</summary>
+    <p>Keep vocabulary and IDF fixed. In this thought experiment, every TF doubles, which doubles both the weights and the row length. For <code>this</code>, M01’s normalized weight is <span class="formula">3.0217 ÷ 6.1740 ≈ 0.4894</span>. The doubled row has <span class="formula">6.0433 ÷ 12.3480 ≈ 0.4894</span> using the unrounded values. Doubling just one word changes its share of the row. <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting">Scikit-learn’s worked example of row normalization</a></p>
+  </details>
 </section>
 
 <section class="lab-quiz" aria-labelledby="u15-frequency-quiz">
@@ -138,6 +144,9 @@
   <p id="u15-heldout-detail" class="u15-callout" aria-live="polite"></p>
   <p id="u15-oov" class="u15-worked"></p>
   <p><a href="#u15-token-title">Check the tokens</a> and <a href="#u15-count-title">read the held-out count row</a>.</p>
+  <details><summary>What if every token is out of vocabulary?</summary>
+    <p>The email keeps the fitted columns and every entry is zero. This row stays zero through normalization. Imagine an excerpt containing only <code>latency</code>. The training excerpts used here never contain it, so that input supplies no word evidence to the classifier. When you fit a larger vocabulary later, it can include terms that this small fit misses. <a href="https://scikit-learn.org/stable/modules/feature_extraction.html#the-bag-of-words-representation">Scikit-learn’s examples of unseen words and zero rows</a></p>
+  </details>
 </section>
 
 <section class="lab-quiz" aria-labelledby="u15-heldout-quiz">
@@ -158,7 +167,7 @@
   <h3 id="u15-review-title" data-lesson-jump="Reproduce the text features">Reproduce the text features in Colab</h3>
   <p>The notebook uses the same teaching excerpts to rebuild the counts, apply TF-IDF, and transform the held-out row. Follow the selected term from plain text to the feature matrix. <a href="https://spamassassin.apache.org/old/publiccorpus/">Apache SpamAssassin corpus archives</a></p>
   <div class="actions"><a class="button" href="#unit-14">Review Unit 14</a></div>
-  <p>Next, take M05’s feature row into a classifier and see how each word affects its Spam score. <a href="#unit-16">Continue to Naive Bayes for spam detection</a></p>
+  <p>We can now give M05 the same feature columns as the training excerpts. In Unit 16, add the training labels and learn how the known words <code>the</code> and <code>this</code> move M05’s score. <a href="#unit-16">Continue to Naive Bayes for spam detection</a></p>
 </section>
 
 <script type="application/json" id="foundations-unit-15-data">{{UNIT_15_DATA}}</script>
