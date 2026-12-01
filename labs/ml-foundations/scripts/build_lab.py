@@ -32,6 +32,7 @@ UNITS = {
     17: ("How word order changes a spam prediction", "17-bigrams-naive-bayes.ipynb"),
     18: ("Same email, different evidence", "18-logistic-regression-vs-naive-bayes.ipynb"),
     19: ("How words become neighbors", "19-word-embeddings.ipynb"),
+    20: ("Same classifier, different text features", "20-embeddings-vs-tfidf.ipynb"),
 }
 COLAB = ("https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
          "blob/main/labs/ml-foundations/notebooks/")
@@ -115,6 +116,7 @@ def build():
         "UNIT_17_DATA": compact_json(data_file("unit-17.json")),
         "UNIT_18_DATA": compact_json(data_file("unit-18.json")),
         "UNIT_19_DATA": compact_json(data_file("unit-19.json")),
+        "UNIT_20_DATA": compact_json(data_file("unit-20.json")),
         "DOWNLOADS": compact_json(downloads),
         "EXTRA_DATA": '<script id="foundations-unit-4-data" type="application/json">'
                       + compact_json(data_file("unit-4.json")) + "</script>",

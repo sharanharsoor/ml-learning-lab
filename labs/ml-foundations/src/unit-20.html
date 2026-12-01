@@ -1,0 +1,230 @@
+<h2 id="unit-20-title">Same classifier, different text features</h2>
+<p class="lede">Give M05 to two logistic regression models. One sees its words and word pairs as TF-IDF features. The other sees an average of its word vectors. Follow how each representation contributes to the Spam score, then compare both models on the same unseen emails.</p>
+
+<section class="panel" aria-labelledby="u20-input-title">
+  <h3 id="u20-input-title" data-lesson-jump="Compare two text representations">What does each model see in M05?</h3>
+  <p>Both models fit on the same 2,047 SpamAssassin training emails and use the same logistic regression settings. Each learns its own weights because its feature columns mean different things. M05 and the practice phrases stay outside the fit. <a href="https://spamassassin.apache.org/old/publiccorpus/readme.html">Apache’s SpamAssassin corpus notes</a></p>
+  <div class="u20-actions" role="group" aria-label="Choose the text to score">
+    <button id="u20-example-m05" type="button" class="button" aria-pressed="true">M05 email excerpt</button>
+    <button id="u20-example-original" type="button" class="button" aria-pressed="false">Original phrase</button>
+    <button id="u20-example-reordered" type="button" class="button" aria-pressed="false">Reordered phrase</button>
+  </div>
+  <div class="u20-input">
+    <div class="u20-input-heading">
+      <blockquote><p id="u20-excerpt">what's the deal with all this latency</p></blockquote>
+      <button id="u20-swap-words" type="button" class="button" hidden>Swap the first two words</button>
+    </div>
+    <div id="u20-tokens" class="u20-tokens" role="group" aria-label="Tokens in reading order"></div>
+  </div>
+  <div class="u20-grid">
+    <article class="u20-card u20-tfidf">
+      <h4>Mixed TF-IDF</h4>
+      <p class="u20-column-count">230,818 feature columns</p>
+      <p>One column for each unigram or ordered bigram seen in training. TF-IDF weights the counts using training document frequencies and scales the row to length one. The representation is <strong>sparse</strong> because most columns are zero in any one email. <a href="#unit-18">Review Unit 18’s TF-IDF classifier</a></p>
+    </article>
+    <article class="u20-card u20-embedding">
+      <h4>Averaged embeddings</h4>
+      <p class="u20-column-count">50 feature columns</p>
+      <p>One column per coordinate of the average word vector. Look up the training-fitted vectors and include each known token occurrence equally. Use the mean directly. This is a <strong>dense</strong> representation whose coordinates summarize patterns across many words. <a href="#unit-19">Review Unit 19’s word vectors</a></p>
+    </article>
+  </div>
+  <p id="u20-input-summary" class="u20-callout" aria-live="polite"></p>
+  <div class="table-wrap u20-table" tabindex="0" aria-label="Scrollable coverage of tokens by both vocabularies">
+    <table>
+      <caption>Which tokens have a place in each representation?</caption>
+      <thead><tr><th scope="col">Token</th><th scope="col">Training frequency</th><th scope="col">TF-IDF unigram</th><th scope="col">Embedding vector</th></tr></thead>
+      <tbody id="u20-input-rows"></tbody>
+    </table>
+  </div>
+  <details><summary>How do we keep the comparison on the same footing?</summary>
+    <p>Use the same training and test split as Units 16–19. The TF-IDF vocabulary, document frequencies, and word embeddings learn from training only. Both logistic regression fits use L2 regularization with C = 1. The TF-IDF input is L2-normalized, while the embedding model receives the average as computed, with no extra normalization. We use the 50% cutoff in both cases. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.linear_model.LogisticRegression.html">Scikit-learn’s logistic regression reference</a></p>
+    <p>Unit 18’s M05 walkthrough used a fit on four teaching excerpts. Here M05 goes through the full-training TF-IDF fit we also use for the test comparison. Its score can change because those fits learn different weights.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u20-input-quiz">
+  <h3 id="u20-input-quiz" data-lesson-jump="Quiz 65 · Read the two inputs">Read the two inputs</h3>
+  <p>Why does <code>latency</code> enter M05’s TF-IDF score and get skipped in the embedding average?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>The fitted TF-IDF vocabulary includes it, and the embedding fit requires at least 20 training occurrences.</li><li>Averaging keeps only the longest words.</li><li>Both models remove <code>latency</code> before tokenization.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. The fitted TF-IDF vocabulary includes it, and the embedding fit requires at least 20 training occurrences.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p><code>Latency</code> appears twice in the training emails. TF-IDF keeps its column in this fit. The embedding vocabulary skips it because its count is below 20.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u20-trace-title">
+  <h3 id="u20-trace-title" data-lesson-jump="Trace both predictions">Add the evidence to each starting score</h3>
+  <p>Both waterfalls use the same Spam log-odds axis. Each bar moves from the previous total to the next one. Pick a row to inspect its calculation, or step through both models together. The shorter trace holds its final total while the longer one continues.</p>
+  <div class="u20-actions" role="group" aria-label="Choose a text example to trace">
+    <button id="u20-trace-m05" type="button" class="button">Trace M05</button>
+    <button id="u20-trace-phrase" type="button" class="button">Trace “This is important”</button>
+    <button id="u20-trace-swap-words" type="button" class="button" hidden>Swap the first two words</button>
+  </div>
+  <p id="u20-trace-context" class="u20-callout" aria-live="polite"></p>
+  <div id="u20-trace-tokens" class="u20-tokens" role="group" aria-label="Highlighted tokens in the prediction trace"></div>
+  <div class="u20-actions" role="group" aria-label="Play both predictions">
+    <button id="u20-next" type="button" class="button primary">Next step</button>
+    <button id="u20-finish" type="button" class="button">Show final scores</button>
+    <button id="u20-replay" type="button" class="button">Replay</button>
+    <button id="u20-reset" type="button" class="button">Reset</button>
+  </div>
+  <p id="u20-step-status" class="u20-step-status" aria-live="polite"></p>
+  <div class="u20-traces">
+    <figure class="u20-figure u20-tfidf" aria-labelledby="u20-tfidf-chart-title">
+      <figcaption id="u20-tfidf-chart-title">Mixed TF-IDF · by feature</figcaption>
+      <div id="u20-tfidf-waterfall" class="u20-waterfall" role="group" aria-label="Mixed TF-IDF waterfall of signed Spam log-odds contributions" aria-describedby="u20-tfidf-working"></div>
+    </figure>
+    <figure class="u20-figure u20-embedding" aria-labelledby="u20-embedding-chart-title">
+      <figcaption id="u20-embedding-chart-title">Averaged embeddings · by token</figcaption>
+      <div id="u20-embedding-waterfall" class="u20-waterfall" role="group" aria-label="Averaged embedding waterfall of signed Spam log-odds contributions" aria-describedby="u20-embedding-working"></div>
+    </figure>
+  </div>
+  <ul class="u20-legend" aria-label="Waterfall legend">
+    <li class="u20-key-total">Intercept and total</li><li class="u20-key-down">Toward Legitimate</li><li class="u20-key-up">Toward Spam</li>
+  </ul>
+  <p class="small">Zero log-odds corresponds to 50%. A final score at or above 50% gets the Spam label.</p>
+
+  <div class="u20-grid u20-calculations">
+    <article class="u20-card u20-tfidf">
+      <h4>Mixed TF-IDF calculation</h4>
+      <p class="formula">Feature contribution = TF-IDF value × fitted coefficient</p>
+      <p id="u20-tfidf-feature" class="u20-selected"></p>
+      <p id="u20-tfidf-working" class="u20-worked"></p>
+      <p id="u20-tfidf-score" class="u20-model-score"></p>
+    </article>
+    <article class="u20-card u20-embedding">
+      <h4>Averaged embedding calculation</h4>
+      <p class="formula">Token contribution = (token vector · classifier weights) ÷ known occurrences</p>
+      <p id="u20-embedding-feature" class="u20-selected"></p>
+      <p id="u20-embedding-working" class="u20-worked"></p>
+      <p id="u20-embedding-score" class="u20-model-score"></p>
+    </article>
+  </div>
+  <p class="formula">Log-odds = fitted intercept + sum of contributions</p>
+  <p class="formula">Spam odds = exp(log-odds) · Spam score = odds ÷ (1 + odds)</p>
+  <div class="u20-label-check">
+    <p>Finish both traces for M05, then compare the predictions with its ground truth. The practice phrases have no ground-truth label.</p>
+    <button id="u20-reveal-label" type="button" class="button" aria-controls="u20-label-result" aria-expanded="false" disabled>Reveal M05’s ground truth</button>
+    <p id="u20-label-result" class="u20-callout" aria-live="polite" hidden></p>
+  </div>
+  <details><summary>Why does the token’s dot product get divided by the number of known occurrences?</summary>
+    <p>Suppose an email contains known token vectors v₁ through vₙ. The classifier takes the dot product of its weight vector w with their mean. Distributing that dot product across the sum gives (w · v₁ + … + w · vₙ) ÷ n. Each bar contributes one term of that sum. For M05, n = 6 because six token occurrences have vectors.</p>
+    <p>For <code>what</code>, multiply each of its 50 coordinates by the matching classifier weight. The first product is 0.762344 × 0.794828 ≈ 0.6059. All 50 products sum to approximately −1.872850. Dividing by 6 gives a contribution of about −0.312142 log-odds.</p>
+    <p>Repeated known words count once per occurrence. If there are no known tokens, the demo uses an all-zero row and the score comes from the intercept.</p>
+  </details>
+  <details><summary>How does M05’s <code>latency</code> get its TF-IDF contribution?</summary>
+    <p><code>latency</code> appears once in M05 and in two of the 2,047 training emails. Its document frequency is 2. Smoothed IDF adds 1 to the document counts inside the logarithm.</p>
+    <p class="formula">IDF = 1 + ln((2,047 + 1) ÷ (2 + 1)) ≈ 7.526007</p>
+    <p class="formula">TF-IDF = (1 × 7.526007) ÷ 15.584356 ≈ 0.482921</p>
+    <p>The denominator 15.584356 is the length of M05’s unnormalized TF-IDF row across all 12 active features. Multiply the normalized value by the fitted coefficient of −0.006262 to get about <strong>−0.003024 log-odds</strong>. <a href="https://scikit-learn.org/1.6/modules/generated/sklearn.feature_extraction.text.TfidfTransformer.html">Scikit-learn’s smoothed IDF formula</a></p>
+  </details>
+  <details><summary>Check both complete M05 scores</summary>
+    <div class="u20-grid">
+      <article class="u20-card u20-tfidf">
+        <h4>Mixed TF-IDF</h4>
+        <p class="formula">Log-odds ≈ −2.548331 + 0.012535 = −2.535796</p>
+        <p class="formula">Spam odds ≈ exp(−2.535796) = 0.079199</p>
+        <p class="formula">Spam score ≈ 0.079199 ÷ 1.079199 = 7.34%</p>
+      </article>
+      <article class="u20-card u20-embedding">
+        <h4>Averaged embeddings</h4>
+        <p class="formula">Log-odds ≈ −2.658924 + 0.736631 = −1.922293</p>
+        <p class="formula">Spam odds ≈ exp(−1.922293) = 0.146271</p>
+        <p class="formula">Spam score ≈ 0.146271 ÷ 1.146271 = 12.76%</p>
+      </article>
+    </div>
+    <p>Both predict Legitimate at the 50% cutoff.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u20-average-quiz">
+  <h3 id="u20-average-quiz" data-lesson-jump="Quiz 66 · Divide the token contribution">Divide the token contribution</h3>
+  <p>A word vector dotted with the classifier weights gives 1.2. If the email has six known token occurrences, what does this occurrence add to the log-odds?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>1.2.</li><li>0.2.</li><li>7.2.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>B. 0.2.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>The email vector is an average. This occurrence contributes 1.2 ÷ 6 = 0.2 before the intercept and the other token contributions are added.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u20-swap-title">
+  <h3 id="u20-swap-title" data-lesson-jump="Compare the word swap">What changes when the order changes?</h3>
+  <p>Use “This is important” and swap its first two words. Both versions contain one <code>this</code>, one <code>is</code>, and one <code>important</code>. Each version averages the same three word vectors. Their mixed TF-IDF rows can differ because they contain different bigrams.</p>
+  <div id="u20-swap-comparison" class="u20-grid u20-swap-results" aria-live="polite"></div>
+  <details><summary>Does the embedding retain context from training?</summary>
+    <p>The word embeddings learn patterns from neighboring words in training. At prediction time, each word uses its fitted vector and contributes to a mean that ignores the order of the current email. A classifier on those averages cannot use an order change by itself to distinguish the two phrases.</p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u20-order-quiz">
+  <h3 id="u20-order-quiz" data-lesson-jump="Quiz 67 · Compare word order">Compare word order</h3>
+  <p>What happens to the averaged embedding when we swap the first two words in <code>This is important</code>?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>It changes because the embedding combines consecutive pairs.</li><li>It becomes a zero vector.</li><li>It stays the same because the same word vectors are averaged.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>C. It stays the same because the same word vectors are averaged.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Averaging preserves the sum and the number of known occurrences when their order changes. The mixed TF-IDF input can change because its bigrams are ordered.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="panel" aria-labelledby="u20-benchmark-title">
+  <h3 id="u20-benchmark-title" data-lesson-jump="Compare their test errors">How many Spam emails did each representation help catch?</h3>
+  <p>Score the same 683 held-out emails with both models. At a 50% cutoff, compare Spam caught, legitimate mail incorrectly flagged, and the differences on individual Spam emails. The baseline predicts Legitimate for every email.</p>
+  <p id="u20-set-summary" class="u20-callout"></p>
+  <figure class="u20-figure" aria-labelledby="u20-benchmark-chart-title">
+    <figcaption id="u20-benchmark-chart-title">Spam caught out of 65 actual Spam emails</figcaption>
+    <div id="u20-benchmark-bars" class="u20-benchmarks"></div>
+  </figure>
+  <div class="table-wrap u20-metrics" tabindex="0" aria-label="Scrollable test metrics for both representations and the baseline">
+    <table>
+      <caption>Evaluation on the same unseen test emails</caption>
+      <thead><tr><th scope="col">Representation</th><th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th><th scope="col">TN</th><th scope="col">Spam precision</th><th scope="col">Spam recall</th><th scope="col">Accuracy</th></tr></thead>
+      <tbody id="u20-metric-rows"></tbody>
+    </table>
+  </div>
+  <p id="u20-benchmark-working" class="u20-worked"></p>
+  <p id="u20-paired-outcomes" class="u20-callout"></p>
+  <p id="u20-coverage" class="u20-worked"></p>
+  <details><summary>How can high precision and low recall happen together?</summary>
+    <p>Precision measures correctness among emails the model flags as Spam. Recall measures coverage among emails actually labeled Spam. The embedding model flags only one email and gets it right. It leaves 64 of the 65 Spam emails in the inbox.</p>
+    <p class="formula">Precision = TP ÷ (TP + FP) · Recall = TP ÷ (TP + FN)</p>
+    <p>For the embedding fit, precision is 1 ÷ (1 + 0) = 100%, and recall is 1 ÷ (1 + 64) ≈ 1.54%. The always-Legitimate baseline leaves precision undefined because it flags zero emails. <a href="#unit-7">Review precision, recall, and accuracy in Unit 7</a></p>
+  </details>
+  <details><summary>What does this comparison tell us about the representations?</summary>
+    <p>Each test email has at least one known embedding token. The gap in Spam recall occurs even though every test email receives a pooled vector. The two models also miss different messages. The embedding model’s single Spam detection is an email the TF-IDF model missed.</p>
+    <p>The result describes this corpus split, fitted feature sets, regularization, and cutoff. Averaging can dilute the influence of a rare word or phrase. A different model, representation, or cutoff could perform differently. Compare candidate settings with validation data before measuring performance on a final test set. <a href="#unit-12">Review model selection in Unit 12</a></p>
+  </details>
+</section>
+
+<section class="lab-quiz" aria-labelledby="u20-metrics-quiz">
+  <h3 id="u20-metrics-quiz" data-lesson-jump="Quiz 68 · Read precision and recall together">Read precision and recall together</h3>
+  <p>How can the embedding model have 100% Spam precision and catch only one of 65 Spam emails?</p>
+  <details><summary>Show options</summary>
+    <ol type="A"><li>Its one Spam prediction was correct, and it missed the other 64.</li><li>It caught all 65 and mislabeled one Legitimate email.</li><li>Precision uses all 65 actual Spam emails as its denominator.</li></ol>
+    <details><summary>What is the right answer?</summary>
+      <p><strong>A. Its one Spam prediction was correct, and it missed the other 64.</strong></p>
+      <details><summary>Show explanation</summary>
+        <p>Precision divides by the number flagged as Spam, so it is 1 ÷ 1 = 100%. Recall divides by the number of actual Spam emails, so it is 1 ÷ 65 ≈ 1.54%.</p>
+      </details>
+    </details>
+  </details>
+</section>
+
+<section class="exercise" aria-labelledby="u20-review-title">
+  <h3 id="u20-review-title" data-lesson-jump="Reproduce both classifiers in Colab">Reproduce both classifiers in Colab</h3>
+  <p>Fit the two feature pipelines, recover their scores from the signed contributions, and reproduce the paired test results.</p>
+  <div class="actions"><a class="button" href="#unit-19">Review Unit 19 · Word embeddings</a></div>
+</section>
+
+<script type="application/json" id="foundations-unit-20-data">{{UNIT_20_DATA}}</script>
