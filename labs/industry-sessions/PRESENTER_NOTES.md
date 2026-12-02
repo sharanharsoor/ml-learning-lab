@@ -2,11 +2,11 @@
 
 Industry Sessions · Presenter notes · Two-hour core with an optional third hour
 
-[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story) · [Open the instructor notebook in Colab](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb) · [Browse the Kaggle data description](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
+[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#intro) · [Open the instructor notebook in Colab](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb) · [Browse the Kaggle data description](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
 
 ## Before learners arrive
 
-- Open the teaching page at **The business question** and leave the opening house’s sale price hidden. Rehearse the fitted-line view and price reveal once, then refresh.
+- Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, then step through the opening house, fitted line, and price reveal. Return to the introduction and leave the actual price hidden for class.
 - Open the Colab notebook and run the data-loading and split cells. Keep the official labeled `train.csv` downloaded from Kaggle on the teaching laptop so you can upload it if needed. Use `test.csv` only for the optional submission exercise. Kaggle may ask you to sign in and accept the competition’s rules before you download the files. [Kaggle data and download](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data)
 - Verify that the notebook shows 876 training rows, 292 validation rows, and 292 local test rows, and that the opening house matches the UI. Pre-run a second copy of the notebook as a backup. Keep the live copy at **Train the first model**.
 - In a portal session, prepare the four quizzes from these notes. Start each timer at 30 seconds and reserve another minute to discuss the answer. With no portal, read the options and take answers by chat or a show of hands.
@@ -21,17 +21,33 @@ Industry Sessions · Presenter notes · Two-hour core with an optional third hou
 
 ## Two-hour core
 
-### 0:00–0:15 · Start with a prediction someone needs
+### 0:00–0:07 · From past sales to a price estimate
 
-[The business question](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story)
+[From past sales to a price estimate](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#intro)
 
-**Say.** “A pricing analyst needs a starting estimate for this house. We know its above-ground living area and a few other details. The house’s sale price is hidden for now. If I show you similar past sales, how would you turn those examples into an estimate?”
+**Say.** “A pricing analyst wants a starting estimate before a house sells. They have a record of past sales, with a price for each one. How can they use that history to make an estimate for the next listing?”
+
+Point through the three stages before showing an individual house.
+
+1. **Past sales.** Each example pairs details of a house, such as its living area, with the price it actually sold for.
+2. **Fit a model.** Training uses the sales with known prices to learn a pattern. In this lesson the model learns a formula that turns house details into estimated dollars. The known prices let us measure how far the formula’s guesses are from past outcomes.
+3. **Predict a price.** Give the fitted model the details of a house and it applies the formula to make an estimate. The home’s final sale price may only become known later.
+
+**Put names to the stages.** Machine learning uses examples to learn a pattern for making predictions. When the examples include known answers, we call it supervised learning. A task where the outcome we want to predict is a number, such as a sale price, is regression. Ask which stage uses known sale prices and where the new listing enters the flow.
+
+**Bridge to ML engineering.** It is the work of turning the model into a repeatable prediction workflow that someone can use and maintain. Follow the workflow from collecting examples through testing the model, delivering estimates, and checking them when actual prices arrive.
+
+**Hand off.** “Let’s put one house through that workflow. Before we build a model, what do we know about this house and what are we trying to find out?”
+
+### 0:07–0:15 · Meet the house and read a past sale
+
+[Opening house and past sales](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story)
+
+**Say.** “Here is House 1319. We know its above-ground living area and a few other details. Its actual sale price is hidden for now. With the past sales on screen, what would you guess?” Take two estimates and ask what evidence each learner used. Keep the actual price hidden until the model makes its prediction in Colab.
 
 Show the opening house and a few rows from the historical Ames, Iowa records. Point to one row and read it as a sentence. One row describes a property that sold. `GrLivArea` is above-ground living area in square feet. `SalePrice` is the actual sale price in US dollars, the target. The competition comes from historical 2006–2010 sales, so use the predictions to understand the workflow in that market and period. [Ames data paper](https://jse.amstat.org/v19n3/decock.pdf) · [Kaggle data dictionary](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
 
 Ask what the analyst knows at prediction time. Accept features such as living area and year built. The eventual sale price becomes available after closing and supplies the target for past supervised examples. Exclude identifier `Id` from model inputs. Use it to locate the same house throughout the class.
-
-**Define ML engineering.** It is the work of turning data and a trained model into a repeatable prediction workflow that people can use and maintain. Draw the sequence with the house example. Start with a business decision, collect labeled examples, separate training from evaluation, train and compare models, deliver predictions, then monitor how they perform.
 
 **Quiz 1.** Ask learners to identify the target and the input they can use today.
 
@@ -175,7 +191,7 @@ Ask for a 30-second answer before opening each explanation.
 
 ## Optional third hour
 
-[Practice and Kaggle extension](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#extension)
+[Practice lab](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#extension)
 
 - **2:00–2:15 · Diagnose errors.** In Colab, find validation houses with the largest absolute residuals and look at errors by quality rating. Ask which differences the one-feature model cannot represent.
 - **2:15–2:35 · Compare another feature set.** Start with area and year built in the notebook. Ask learners to swap year built for quality and rerun the comparison on the same validation split. Treat this comparison as practice and keep the core lesson’s reported test result attached to the model evaluated there.

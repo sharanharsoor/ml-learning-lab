@@ -21,14 +21,15 @@
   <div class="frame layout">
     <aside class="rail" aria-label="Session outline">
       <div class="rail-title">Session outline</div>
-      <nav id="outline" aria-label="Core session chapters">
-        <a href="#story">Start with a house</a>
+      <nav id="outline" aria-label="Lesson sections">
+        <a href="#intro">How predictions work</a>
+        <a href="#story">Meet the house</a>
         <a href="#line">Move the line</a>
         <a href="#train">Train and predict</a>
         <a href="#improve">Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
         <a href="#interviews">Interview practice</a>
-        <a href="#extension" class="extension-link">Optional third hour</a>
+        <a href="#extension" class="extension-link">Practice lab</a>
       </nav>
       <div class="rail-resources">
         <a href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
@@ -39,24 +40,64 @@
       <nav class="controls" aria-label="Lesson page navigation">
         <label class="sr-only" for="chapter">Lesson chapter</label>
         <select id="chapter">
-          <option value="story">Start with a house</option>
+          <option value="intro">How predictions work</option>
+          <option value="story">Meet the house</option>
           <option value="line">Move the line</option>
           <option value="train">Train and predict</option>
           <option value="improve">Evaluate and improve</option>
           <option value="production">Put a model to work</option>
           <option value="interviews">Interview practice</option>
-          <option value="extension">Optional third hour</option>
+          <option value="extension">Practice lab</option>
         </select>
         <div><button type="button" id="previous">Previous</button> <button type="button" id="next" class="primary">Next</button></div>
       </nav>
       <span id="linear-regression"></span>
+      <section id="intro" class="chapter" aria-labelledby="intro-title">
+        <p class="eyebrow">Machine learning / Linear regression</p>
+        <h1 id="intro-title">From past sales to a price estimate</h1>
+        <p class="lead">When a home goes on the market, a pricing analyst needs a starting estimate. The final sale price will only be known after it sells. The analyst has records of homes that already sold. Can those records help estimate the price of a new listing?</p>
+        <p class="intro-definition"><strong>Machine learning</strong> uses data to find a pattern that can help with a new case. Here we want to predict a number, the sale price. That makes it a <strong>regression</strong> task.</p>
+        <ol class="prediction-flow" aria-label="From past sales to a price estimate">
+          <li>
+            <h2>Past sales</h2>
+            <div class="flow-visual past-sales">
+              <table>
+                <caption class="sr-only">A few examples from the training data</caption>
+                <thead><tr><th scope="col">Living area</th><th scope="col">Actual price</th></tr></thead>
+                <tbody id="intro-sale-rows"></tbody>
+              </table>
+            </div>
+            <p>For each sale, we know the home’s measurements and the actual price. Learning from examples with known outcomes is called <strong>supervised learning</strong>.</p>
+          </li>
+          <li>
+            <h2>Fit a model</h2>
+            <div class="flow-visual mini-plot">
+              <canvas id="intro-chart" role="img" aria-label="Past home sales plotted by living area and actual sale price, with a fitted line sloping up through the sales."></canvas>
+            </div>
+            <p>To <strong>fit</strong> the model, we use the past sales to find a line whose predictions are close to the known prices.</p>
+          </li>
+          <li>
+            <h2>Predict a price</h2>
+            <div class="flow-visual listing-flow">
+              <div><span>Input</span><strong>Living area of a new listing</strong></div>
+              <span class="listing-arrow"><span aria-hidden="true">↓</span> Apply the fitted line</span>
+              <div><span>Output</span><strong>Estimated sale price</strong></div>
+            </div>
+            <p>For a new listing, put its living area into the fitted line. The output is the model’s <strong>prediction</strong>.</p>
+          </li>
+        </ol>
+        <div class="intro-next">
+          <p><strong>ML engineering</strong> makes this a repeatable workflow. We prepare the inputs, check the model on other sales, deliver estimates to the analyst, and track errors when actual prices become known.</p>
+          <a href="#story" class="button primary">Meet the house</a>
+        </div>
+      </section>
+
       <section id="story" class="chapter" aria-labelledby="story-title">
         <div class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Industry Sessions / Linear regression</p>
-            <h1 id="story-title">What would this house sell for?</h1>
-            <p class="lead">A pricing analyst needs an initial estimate for a home. You know its size and a few details about the property. Can you make an estimate from past sales and show how much confidence to place in it?</p>
-            <p class="duration">2-hour session <span aria-hidden="true">·</span> Optional 1-hour lab</p>
+            <p class="eyebrow">Ames housing / The listing</p>
+            <h1 id="story-title">Meet House <span data-house-id></span></h1>
+            <p class="lead">This is a real home from the Ames sales records. Imagine seeing its listing before the sale. You know the living area, quality, and year built. Use the past sales below to make your first estimate.</p>
           </div>
           <div class="house-sheet">
             <p class="eyebrow">Ames, Iowa / House <span data-house-id></span></p>
@@ -65,12 +106,11 @@
               <div><dt>Overall quality</dt><dd><span data-house-quality></span><small> / 10</small></dd></div>
               <div><dt>Year built</dt><dd data-house-year></dd></div>
             </dl>
-            <label for="guess">What price would you guess?</label>
+            <label for="guess">Your price estimate</label>
             <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
             <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
           </div>
         </div>
-        <p class="subject">Predicting Numbers with Linear Regression in Real Business Problems</p>
         <div class="split">
           <div class="panel">
             <h2>Our training examples are past sales</h2>
@@ -84,12 +124,9 @@
             </div>
           </div>
           <aside class="panel tinted">
-            <h2>What does ML engineering do?</h2>
-            <p>It turns a model trained on past examples into a repeatable process that can make and check predictions on new inputs.</p>
-            <ol class="mini-flow">
-              <li>Collect and check past sales</li><li>Fit a model on training rows</li><li>Evaluate it on unseen sales</li><li>Use estimates and monitor errors</li>
-            </ol>
-            <p>For the first model we’ll use <strong>living area</strong>, measured in square feet above ground. The overall quality rating scores the home’s materials and finish from 1 to 10. We’ll bring quality and year built back later.</p>
+            <h2>Which input do we try first?</h2>
+            <p>Start with <strong>living area</strong>, measured in square feet above ground. With one input, we can plot the training sales and see how the line turns size into an estimate.</p>
+            <p>The <strong>quality</strong> score rates the home’s materials and finish from 1 to 10. We’ll come back to it and the <strong>year built</strong> when we compare models.</p>
           </aside>
         </div>
         <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
@@ -98,7 +135,7 @@
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">Each point is a past sale. The line gives one estimate for each living area. Move it, click a training point, and see what the error does.</p>
+        <p class="lead">Each dot is a house that already sold. Move the line with the sliders, then click a dot to compare the line’s estimate with the actual sale price.</p>
         <div class="panel plot-panel">
           <div class="plot-heading">
             <div><h2>Living area and sale price</h2><p class="quiet">Selected training rows for the plot. The MSE below uses all <span data-train-count></span> training rows.</p></div>
@@ -256,14 +293,14 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
 
       <section id="extension" class="chapter" aria-labelledby="extension-title">
-        <p class="eyebrow">Optional third hour</p>
+        <p class="eyebrow">Hands-on practice</p>
         <h1 id="extension-title">Take the same model one step further</h1>
-        <p class="lead">Open the optional extension sections of the notebook for hands-on practice. The core session already covers the complete data-to-prediction story.</p>
+        <p class="lead">Use the same data in Colab to dig into prediction errors, try other inputs, and prepare a submission for the Kaggle challenge.</p>
         <ol class="extension-agenda">
-          <li class="panel"><div class="duration">15 min</div><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
-          <li class="panel"><div class="duration">20 min</div><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
-          <li class="panel"><div class="duration">15 min</div><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
-          <li class="panel"><div class="duration">10 min</div><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
+          <li class="panel"><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
+          <li class="panel"><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
+          <li class="panel"><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
+          <li class="panel"><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
         </ol>
         <div class="inline-actions">
           <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
@@ -272,8 +309,8 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
       <footer class="lesson-footer">
         <a href="../ml-foundations/#unit-5">Explore linear regression in Foundations</a>
-        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
-        <a href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
+        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
       </footer>
     </main>
   </div>

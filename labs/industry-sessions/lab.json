@@ -1,12 +1,12 @@
 {
   "slug": "industry-sessions",
   "title": "Industry Sessions",
-  "description": "Teach a complete ML workflow with real data. Start with house-price prediction, fit a line live, and follow an estimate into a production workflow.",
+  "description": "See how past house sales become price estimates. Fit a regression line, check predictions on new sales, and follow a model into a production workflow.",
   "order": 5,
   "topics": ["Linear regression", "Kaggle", "Live coding"],
   "lesson_links": {
     "linear-regression": "Open house-price session",
-    "extension": "Hands-on extension"
+    "extension": "Practice lab"
   },
   "builder": "scripts/build_lab.py"
 }

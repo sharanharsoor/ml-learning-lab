@@ -69,15 +69,33 @@ h2 { font-size: clamp(1.32rem, 2.3vw, 2rem); }
 h3 { font-size: 1.04rem; line-height: 1.35; margin: 0; }
 p { margin: 0 0 .76rem; }
 p:last-child { margin-bottom: 0; }
-.chapter { padding: clamp(1.25rem, 3vw, 3rem) 0 1.6rem; }
+.chapter { padding: clamp(1.25rem, 3vw, 3rem) 0 1.6rem; scroll-margin-top: 4.6rem; }
 .chapter > .eyebrow, .hero .eyebrow { margin-bottom: .62rem; }
 .lead { font-size: clamp(1.05rem, 1.5vw, 1.25rem); max-width: 67ch; margin-bottom: 1.2rem; color: var(--muted); line-height: 1.55; }
+#intro h1 { max-width: 25ch; }
+.intro-definition { max-width: 74ch; }
+.prediction-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.7rem; list-style: none; padding: 0; margin: 1.25rem 0 .85rem; }
+.prediction-flow > li { display: grid; grid-template-rows: auto auto 1fr; position: relative; padding: clamp(.85rem, 2vw, 1.3rem); border: 1px solid var(--line); background: var(--paper); border-radius: .85rem; min-width: 0; }
+.prediction-flow > li + li::before { content: ""; position: absolute; top: 45%; left: -1.2rem; width: .58rem; height: .58rem; border: solid var(--green); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.prediction-flow h2 { margin-bottom: .62rem; }
+.prediction-flow p { font-size: .98em; line-height: 1.5; }
+.flow-visual { display: grid; align-content: center; min-height: 152px; margin-bottom: .75rem; border-radius: .52rem; border: 1px solid var(--line); background: #f5f8f3; }
+.past-sales { padding: .25rem .65rem; }
+.past-sales th, .past-sales td { padding: .28rem .25rem; }
+.past-sales tr:last-child td { border-bottom: 0; }
+.mini-plot canvas { display: block; width: 100%; height: 150px; }
+.listing-flow { padding: .44rem .65rem; }
+.listing-flow div { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); align-items: center; gap: .5rem; padding: .42rem .55rem; border-radius: .38rem; background: var(--paper); }
+.listing-flow div:last-child { background: var(--pale); color: var(--green); }
+.listing-flow div span { color: var(--muted); font-size: .87rem; }
+.listing-flow strong { font-size: .94rem; line-height: 1.32; }
+.listing-arrow { padding: .26rem 0; text-align: center; color: var(--green); font-size: .84rem; line-height: 1.25; }
+.listing-arrow span { margin-right: .18rem; }
+.intro-next { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem 1rem; padding: .88rem 1rem; border-left: 3px solid var(--green); background: var(--pale); border-radius: .55rem; }
+.intro-next p { flex: 1 1 30rem; margin: 0; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.29fr) minmax(0, 1fr); align-items: center; gap: 1.7rem; margin-bottom: .85rem; }
 .hero h1 { font-size: clamp(2.5rem, 5.65vw, 5.65rem); max-width: 12ch; margin-bottom: .94rem; }
 .hero .lead { max-width: 46ch; }
-.duration { color: var(--green); font-size: .9rem; font-weight: 700; }
-.duration span { margin-inline: .24rem; }
-.subject { color: var(--muted); font-size: .94rem; border-bottom: 1px solid var(--line); padding-bottom: .6rem; margin-bottom: 1.15rem; }
 .house-sheet { background: #153f37; color: #f9fffa; padding: clamp(1.15rem, 2.5vw, 2.15rem); border-radius: 1.1rem; box-shadow: 0 12px 30px #17312d1a; }
 .house-sheet .eyebrow { color: #b3e0cd; }
 .house-facts { margin: 0 0 1.25rem; }
@@ -101,9 +119,6 @@ caption { text-align: left; color: var(--muted); font-size: .87rem; margin-botto
 th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 640; }
 .opening-row { background: var(--pale); font-weight: 660; }
-.mini-flow { padding-left: 1.45rem; }
-.mini-flow li { margin: .26rem 0; }
-.mini-flow li::marker { color: var(--green); font-weight: 700; }
 details { border-bottom: 1px solid var(--line); padding: .66rem 0; }
 summary { cursor: pointer; font-weight: 670; color: var(--green); }
 details p { margin: .46rem 0 0 1rem; }
@@ -177,16 +192,19 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .interview-list details:last-child { border-bottom: 0; }
 .extension-agenda { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .extension-agenda .panel { margin: 0; }
-.extension-agenda .duration { margin-bottom: .55rem; }
 .lesson-footer { display: flex; gap: .55rem 1.25rem; flex-wrap: wrap; padding: .95rem 0 2.2rem; font-size: .93rem; border-top: 1px solid var(--line); }
 .teaching .layout { grid-template-columns: minmax(0, 1fr); width: min(100% - 3rem, 1200px); }
-.teaching .rail { display: none; }
+.teaching .rail, .teaching .instructor-link { display: none; }
 .teaching .chapter { font-size: 1.13rem; }
 .teaching .controls { padding-inline: .15rem; }
 @media (max-width: 1020px) {
   .layout { grid-template-columns: 174px minmax(0, 1fr); }
   .hero, .split { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .hero h1 { max-width: 16ch; }
+}
+@media (max-width: 920px) {
+  .prediction-flow { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .prediction-flow > li + li::before { top: -.75rem; left: calc(50% - .29rem); transform: rotate(135deg); }
 }
 @media (max-width: 760px) {
   .frame, .teaching .layout { width: calc(100% - 1.35rem); }
@@ -229,14 +247,15 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   <div class="frame layout">
     <aside class="rail" aria-label="Session outline">
       <div class="rail-title">Session outline</div>
-      <nav id="outline" aria-label="Core session chapters">
-        <a href="#story">Start with a house</a>
+      <nav id="outline" aria-label="Lesson sections">
+        <a href="#intro">How predictions work</a>
+        <a href="#story">Meet the house</a>
         <a href="#line">Move the line</a>
         <a href="#train">Train and predict</a>
         <a href="#improve">Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
         <a href="#interviews">Interview practice</a>
-        <a href="#extension" class="extension-link">Optional third hour</a>
+        <a href="#extension" class="extension-link">Practice lab</a>
       </nav>
       <div class="rail-resources">
         <a href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
@@ -247,24 +266,64 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <nav class="controls" aria-label="Lesson page navigation">
         <label class="sr-only" for="chapter">Lesson chapter</label>
         <select id="chapter">
-          <option value="story">Start with a house</option>
+          <option value="intro">How predictions work</option>
+          <option value="story">Meet the house</option>
           <option value="line">Move the line</option>
           <option value="train">Train and predict</option>
           <option value="improve">Evaluate and improve</option>
           <option value="production">Put a model to work</option>
           <option value="interviews">Interview practice</option>
-          <option value="extension">Optional third hour</option>
+          <option value="extension">Practice lab</option>
         </select>
         <div><button type="button" id="previous">Previous</button> <button type="button" id="next" class="primary">Next</button></div>
       </nav>
       <span id="linear-regression"></span>
+      <section id="intro" class="chapter" aria-labelledby="intro-title">
+        <p class="eyebrow">Machine learning / Linear regression</p>
+        <h1 id="intro-title">From past sales to a price estimate</h1>
+        <p class="lead">When a home goes on the market, a pricing analyst needs a starting estimate. The final sale price will only be known after it sells. The analyst has records of homes that already sold. Can those records help estimate the price of a new listing?</p>
+        <p class="intro-definition"><strong>Machine learning</strong> uses data to find a pattern that can help with a new case. Here we want to predict a number, the sale price. That makes it a <strong>regression</strong> task.</p>
+        <ol class="prediction-flow" aria-label="From past sales to a price estimate">
+          <li>
+            <h2>Past sales</h2>
+            <div class="flow-visual past-sales">
+              <table>
+                <caption class="sr-only">A few examples from the training data</caption>
+                <thead><tr><th scope="col">Living area</th><th scope="col">Actual price</th></tr></thead>
+                <tbody id="intro-sale-rows"></tbody>
+              </table>
+            </div>
+            <p>For each sale, we know the home’s measurements and the actual price. Learning from examples with known outcomes is called <strong>supervised learning</strong>.</p>
+          </li>
+          <li>
+            <h2>Fit a model</h2>
+            <div class="flow-visual mini-plot">
+              <canvas id="intro-chart" role="img" aria-label="Past home sales plotted by living area and actual sale price, with a fitted line sloping up through the sales."></canvas>
+            </div>
+            <p>To <strong>fit</strong> the model, we use the past sales to find a line whose predictions are close to the known prices.</p>
+          </li>
+          <li>
+            <h2>Predict a price</h2>
+            <div class="flow-visual listing-flow">
+              <div><span>Input</span><strong>Living area of a new listing</strong></div>
+              <span class="listing-arrow"><span aria-hidden="true">↓</span> Apply the fitted line</span>
+              <div><span>Output</span><strong>Estimated sale price</strong></div>
+            </div>
+            <p>For a new listing, put its living area into the fitted line. The output is the model’s <strong>prediction</strong>.</p>
+          </li>
+        </ol>
+        <div class="intro-next">
+          <p><strong>ML engineering</strong> makes this a repeatable workflow. We prepare the inputs, check the model on other sales, deliver estimates to the analyst, and track errors when actual prices become known.</p>
+          <a href="#story" class="button primary">Meet the house</a>
+        </div>
+      </section>
+
       <section id="story" class="chapter" aria-labelledby="story-title">
         <div class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">Industry Sessions / Linear regression</p>
-            <h1 id="story-title">What would this house sell for?</h1>
-            <p class="lead">A pricing analyst needs an initial estimate for a home. You know its size and a few details about the property. Can you make an estimate from past sales and show how much confidence to place in it?</p>
-            <p class="duration">2-hour session <span aria-hidden="true">·</span> Optional 1-hour lab</p>
+            <p class="eyebrow">Ames housing / The listing</p>
+            <h1 id="story-title">Meet House <span data-house-id></span></h1>
+            <p class="lead">This is a real home from the Ames sales records. Imagine seeing its listing before the sale. You know the living area, quality, and year built. Use the past sales below to make your first estimate.</p>
           </div>
           <div class="house-sheet">
             <p class="eyebrow">Ames, Iowa / House <span data-house-id></span></p>
@@ -273,12 +332,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               <div><dt>Overall quality</dt><dd><span data-house-quality></span><small> / 10</small></dd></div>
               <div><dt>Year built</dt><dd data-house-year></dd></div>
             </dl>
-            <label for="guess">What price would you guess?</label>
+            <label for="guess">Your price estimate</label>
             <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
             <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
           </div>
         </div>
-        <p class="subject">Predicting Numbers with Linear Regression in Real Business Problems</p>
         <div class="split">
           <div class="panel">
             <h2>Our training examples are past sales</h2>
@@ -292,12 +350,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </div>
           </div>
           <aside class="panel tinted">
-            <h2>What does ML engineering do?</h2>
-            <p>It turns a model trained on past examples into a repeatable process that can make and check predictions on new inputs.</p>
-            <ol class="mini-flow">
-              <li>Collect and check past sales</li><li>Fit a model on training rows</li><li>Evaluate it on unseen sales</li><li>Use estimates and monitor errors</li>
-            </ol>
-            <p>For the first model we’ll use <strong>living area</strong>, measured in square feet above ground. The overall quality rating scores the home’s materials and finish from 1 to 10. We’ll bring quality and year built back later.</p>
+            <h2>Which input do we try first?</h2>
+            <p>Start with <strong>living area</strong>, measured in square feet above ground. With one input, we can plot the training sales and see how the line turns size into an estimate.</p>
+            <p>The <strong>quality</strong> score rates the home’s materials and finish from 1 to 10. We’ll come back to it and the <strong>year built</strong> when we compare models.</p>
           </aside>
         </div>
         <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
@@ -306,7 +361,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">Each point is a past sale. The line gives one estimate for each living area. Move it, click a training point, and see what the error does.</p>
+        <p class="lead">Each dot is a house that already sold. Move the line with the sliders, then click a dot to compare the line’s estimate with the actual sale price.</p>
         <div class="panel plot-panel">
           <div class="plot-heading">
             <div><h2>Living area and sale price</h2><p class="quiet">Selected training rows for the plot. The MSE below uses all <span data-train-count></span> training rows.</p></div>
@@ -464,14 +519,14 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
 
       <section id="extension" class="chapter" aria-labelledby="extension-title">
-        <p class="eyebrow">Optional third hour</p>
+        <p class="eyebrow">Hands-on practice</p>
         <h1 id="extension-title">Take the same model one step further</h1>
-        <p class="lead">Open the optional extension sections of the notebook for hands-on practice. The core session already covers the complete data-to-prediction story.</p>
+        <p class="lead">Use the same data in Colab to dig into prediction errors, try other inputs, and prepare a submission for the Kaggle challenge.</p>
         <ol class="extension-agenda">
-          <li class="panel"><div class="duration">15 min</div><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
-          <li class="panel"><div class="duration">20 min</div><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
-          <li class="panel"><div class="duration">15 min</div><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
-          <li class="panel"><div class="duration">10 min</div><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
+          <li class="panel"><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
+          <li class="panel"><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
+          <li class="panel"><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
+          <li class="panel"><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
         </ol>
         <div class="inline-actions">
           <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
@@ -480,8 +535,8 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
       <footer class="lesson-footer">
         <a href="../ml-foundations/#unit-5">Explore linear regression in Foundations</a>
-        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
-        <a href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
+        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
+        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
       </footer>
     </main>
   </div>
@@ -533,7 +588,11 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
-  const rows = [...trainingPoints.slice(0, 3), anchor];
+  const exampleSales = trainingPoints.slice(0, 3);
+  byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
+    '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
+  ).join("");
+  const rows = [...exampleSales, anchor];
   byId("source-rows").innerHTML = rows.map((row) =>
     '<tr' + (row === anchor ? ' class="opening-row"' : "") + '><th scope="row">' + row.id +
     '</th><td>' + whole(row.area) + ' ft²</td><td>' + row.quality + '</td><td>' + row.year +
@@ -607,6 +666,7 @@ function drawAxes(canvas, config) {
   ctx.scale(ratio, ratio);
   const narrow = rect.width < 460;
   const box = { left: narrow ? 53 : 70, right: rect.width - 17, top: 19, bottom: rect.height - 48 };
+  if (config.compact) Object.assign(box, { left: 45, top: 12, bottom: rect.height - 37 });
   const x = (v) => box.left + (box.right - box.left) * (v - config.xMin) / (config.xMax - config.xMin);
   const y = (v) => box.bottom - (box.bottom - box.top) * (v - config.yMin) / (config.yMax - config.yMin);
   ctx.font = (narrow ? "11px" : "13px") + " system-ui";
@@ -632,7 +692,7 @@ function drawAxes(canvas, config) {
     ctx.fillText(config.xFormat(tick), x(tick), box.bottom + 6);
   }
   ctx.fillStyle = color.ink;
-  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - 21);
+  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - (config.compact ? 15 : 21));
   ctx.strokeStyle = color.text;
   ctx.beginPath();
   ctx.moveTo(box.left, box.top);
@@ -684,6 +744,20 @@ const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area))
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
 let lineChart = null;
 let animation = null;
+
+function plotIntro() {
+  const chart = drawAxes(byId("intro-chart"), {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [1000, 2000, 3000], yTicks: [100000, 200000, 300000],
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)", compact: true,
+  });
+  if (!chart) return;
+  const fitted = models.size;
+  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.green);
+  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.point, 2.2));
+  chart.ctx.restore();
+}
 
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
@@ -1077,6 +1151,7 @@ function setSales() {
 }
 
 function redrawVisibleChart() {
+  if (!byId("intro").hidden) plotIntro();
   if (!byId("line").hidden) plotLine();
   if (!byId("improve").hidden) renderDiagnostic();
 }
@@ -1090,6 +1165,7 @@ setProduction();
 setSales();
 showChapter();
 const resize = new ResizeObserver(redrawVisibleChart);
+resize.observe(byId("intro-chart").parentElement);
 resize.observe(lineCanvas.parentElement);
 resize.observe(byId("diagnostic-chart").parentElement);
 </script>

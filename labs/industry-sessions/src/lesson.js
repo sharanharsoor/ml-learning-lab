@@ -45,7 +45,11 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
-  const rows = [...trainingPoints.slice(0, 3), anchor];
+  const exampleSales = trainingPoints.slice(0, 3);
+  byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
+    '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
+  ).join("");
+  const rows = [...exampleSales, anchor];
   byId("source-rows").innerHTML = rows.map((row) =>
     '<tr' + (row === anchor ? ' class="opening-row"' : "") + '><th scope="row">' + row.id +
     '</th><td>' + whole(row.area) + ' ft²</td><td>' + row.quality + '</td><td>' + row.year +
@@ -119,6 +123,7 @@ function drawAxes(canvas, config) {
   ctx.scale(ratio, ratio);
   const narrow = rect.width < 460;
   const box = { left: narrow ? 53 : 70, right: rect.width - 17, top: 19, bottom: rect.height - 48 };
+  if (config.compact) Object.assign(box, { left: 45, top: 12, bottom: rect.height - 37 });
   const x = (v) => box.left + (box.right - box.left) * (v - config.xMin) / (config.xMax - config.xMin);
   const y = (v) => box.bottom - (box.bottom - box.top) * (v - config.yMin) / (config.yMax - config.yMin);
   ctx.font = (narrow ? "11px" : "13px") + " system-ui";
@@ -144,7 +149,7 @@ function drawAxes(canvas, config) {
     ctx.fillText(config.xFormat(tick), x(tick), box.bottom + 6);
   }
   ctx.fillStyle = color.ink;
-  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - 21);
+  ctx.fillText(config.xLabel, (box.left + box.right) / 2, rect.height - (config.compact ? 15 : 21));
   ctx.strokeStyle = color.text;
   ctx.beginPath();
   ctx.moveTo(box.left, box.top);
@@ -196,6 +201,20 @@ const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area))
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
 let lineChart = null;
 let animation = null;
+
+function plotIntro() {
+  const chart = drawAxes(byId("intro-chart"), {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [1000, 2000, 3000], yTicks: [100000, 200000, 300000],
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)", compact: true,
+  });
+  if (!chart) return;
+  const fitted = models.size;
+  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.green);
+  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.point, 2.2));
+  chart.ctx.restore();
+}
 
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
@@ -589,6 +608,7 @@ function setSales() {
 }
 
 function redrawVisibleChart() {
+  if (!byId("intro").hidden) plotIntro();
   if (!byId("line").hidden) plotLine();
   if (!byId("improve").hidden) renderDiagnostic();
 }
@@ -602,5 +622,6 @@ setProduction();
 setSales();
 showChapter();
 const resize = new ResizeObserver(redrawVisibleChart);
+resize.observe(byId("intro-chart").parentElement);
 resize.observe(lineCanvas.parentElement);
 resize.observe(byId("diagnostic-chart").parentElement);
