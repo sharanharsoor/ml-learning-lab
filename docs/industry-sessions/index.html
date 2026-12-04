@@ -147,7 +147,7 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 .lesson-example { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem .8rem; align-items: center; padding: .75rem .85rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
@@ -238,6 +238,15 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .r2-bar { height: 1rem; margin: .7rem 0 .45rem; overflow: hidden; border-radius: 1rem; background: #dcd4e8; }
 .r2-bar span { display: block; width: 0; max-width: 100%; height: 100%; border-radius: inherit; background: var(--sale); transition: width 400ms ease; }
 #r2-bar-label { font-weight: 660; font-variant-numeric: tabular-nums; }
+.detail-demo > p, .detail-demo .lab-plot-pair p { margin-left: 0; }
+.detail-demo > .button-group { margin-top: .65rem; }
+.direction-legend { display: grid; gap: .24rem; margin-top: .42rem; font-size: .9rem; color: var(--muted); }
+.direction-legend > div { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: .35rem; }
+.direction-mark { text-align: center; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+.direction-horizontal { color: var(--fit); }
+.direction-vertical { color: var(--rust); }
+.metric-bridge { padding: .8rem 1rem; margin-block: .8rem; border: 1px solid var(--line); border-radius: .55rem; }
+.metric-bridge > :last-child { margin-bottom: 0; }
 .feature-model-formula { margin-top: .7rem; }
 .feature-workbench > div { min-width: 0; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .feature-workbench .worked + p { margin-top: .7rem; }
@@ -345,7 +354,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .lesson-example { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
-  .r2-summary .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
+  :is(.r2-summary, .detail-demo, .metric-bridge) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
@@ -824,9 +833,37 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <p class="quiet">The full bar is the mean-price rule’s squared error. Green shows the share removed. Both sums use dollars², so the units cancel when we divide.</p>
             </div>
           </div>
-          <details><summary>Why compare with the mean, and why does SST stay fixed?</summary>
-            <p>Imagine shifting the horizontal reference line up or down. At the mean, the signed gaps balance to zero. Move the constant price by <var>d</var> dollars and the sum of squares grows by <var>n</var> × <var>d</var>². The mean gives the smallest squared error a single constant can achieve.</p>
-            <p>SST measures the spread of the actual prices around that mean. These are the same training sales under either button, so the reference total stays fixed. SSE uses whichever estimates you selected. If you select the mean-price rule, its SSE equals SST and its R² is zero.</p>
+          <details id="mean-shift"><summary>Why compare with the mean, and why does SST stay fixed?</summary>
+            <div class="detail-demo">
+              <p>Predict one price for every house. Start at the training mean, then move that price down or up by $10,000. The sale dots stay in place while the prediction moves.</p>
+              <div class="button-group" role="group" aria-label="Move the constant price away from the training mean">
+                <button type="button" data-mean-offset="-10000" aria-pressed="false">$10,000 lower</button>
+                <button type="button" data-mean-offset="0" aria-pressed="true">At the mean</button>
+                <button type="button" data-mean-offset="10000" aria-pressed="false">$10,000 higher</button>
+              </div>
+              <div class="lab-plot-pair">
+                <figure>
+                  <figcaption>Actual sale price vs. living area</figcaption>
+                  <div class="chart-shell"><canvas id="mean-shift-chart" role="img" aria-label="Three Ames sales plotted by living area and actual price. The solid horizontal line is the selected constant estimate. An orange vertical line measures the gap for House 723. A dashed line marks the fixed training mean when the estimate is shifted."></canvas></div>
+                  <div class="direction-legend">
+                    <div><span class="direction-mark direction-horizontal" aria-hidden="true">↔</span><span><strong>Horizontal goes left to right.</strong> Travel along the purple line. The area changes and the estimate stays the same.</span></div>
+                    <div><span class="direction-mark direction-vertical" aria-hidden="true">↕</span><span><strong>Vertical goes up and down.</strong> At House 723’s living area, follow the orange gap from the estimate to the blue sale-price dot.</span></div>
+                  </div>
+                </figure>
+                <div>
+                  <p class="callout" id="mean-shift-price" aria-live="polite"></p>
+                  <dl class="worked" id="mean-shift-work"></dl>
+                  <p class="quiet">Three sales are shown. Both totals use all <span data-train-count></span>.</p>
+                </div>
+              </div>
+              <p class="callout" id="mean-shift-meaning" aria-live="polite"></p>
+              <p><strong>SST stays fixed</strong> because the actual prices and their mean stay fixed. <strong>SSE uses the selected estimates</strong> to measure their total squared error. When the estimate is the mean, SSE equals SST and R² is zero.</p>
+              <details><summary>Where does the extra squared error come from?</summary>
+                <p>At the mean, the positive and negative residuals across all the training houses add to zero. Call the residual at the mean <var>eᵢ</var> and the shift in the prediction <var>d</var>. Changing the estimate by <var>d</var> changes each residual from <var>eᵢ</var> to <var>eᵢ − d</var>.</p>
+                <p class="formula">Σ(eᵢ − d)² = Σeᵢ² − 2d × Σeᵢ + n × d²<br>Σeᵢ = 0, so the new SSE is SST + n × d²</p>
+                <p>Every house adds one <var>d</var>² to the total after the middle term cancels. Both directions give the same extra squared error because squaring removes the sign of <var>d</var>.</p>
+              </details>
+            </div>
           </details>
           <details><summary>What do 1, 0, and negative R² mean?</summary>
             <p><strong>1</strong> means all estimates match their actual prices, so SSE is zero. <strong>0</strong> means the model’s SSE equals the reference total. A <strong>negative score</strong> means the model’s SSE is bigger than the reference total. This can happen on held-out houses. If every sale in the group has the same price, SST is zero and the formula is undefined.</p>
@@ -907,7 +944,15 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <div class="panel" id="compare">
           <h2>Compare the models on the same validation houses</h2>
           <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
-          <p>For model selection, use the lowest <strong>root mean squared error (RMSE)</strong> on validation. It reports error in dollars and gives bigger misses more weight. Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
+          <section id="rmse-bridge" class="tinted metric-bridge" aria-labelledby="rmse-bridge-title">
+            <h3 id="rmse-bridge-title">From MSE to an error scale in dollars</h3>
+            <p>We used <strong>mean squared error (MSE)</strong> to fit the area-only line on the training houses. Squaring each price gap gives dollars². Take the square root of that average to get back to dollars. This is <strong>root mean squared error (RMSE)</strong>.</p>
+            <dl class="worked" id="training-rmse-work"></dl>
+            <p class="quiet">The <a href="#line-fit">least-squares fit</a> showed <span id="fit-mse-thousands"></span> in (thousand dollars)². The calculation above uses the same fit and sales with prices in dollars. A thousand squared is a million, so the MSE in dollars² is a million times larger before rounding.</p>
+            <p><strong>Same houses, same ranking.</strong> A smaller MSE always gives a smaller RMSE on the same group. The square root changes how we read the score. The fitted line stays the same.</p>
+          </section>
+          <p><strong>Now change the houses we score.</strong> Keep each trained model fixed, predict the <span data-validation-count></span> validation prices, then square those new errors, average, and take the root. Choose the lowest validation RMSE. The squaring step gives larger misses extra weight.</p>
+          <p>Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
           <p>After the reveal, use <strong>Work out a model</strong> to trace its error on House <span data-house-id></span> and see how the metric combines results across all validation sales. The highlighted row still marks the lowest-RMSE choice.</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
@@ -954,7 +999,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </div>
         <div class="panel" id="diagnostic">
           <div class="plot-heading">
-            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Use simulated sales to see what happens as we change how flexible a model is. Start with the middle fit, then choose Too flexible and compare its two errors.</p></div>
+            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">We used validation RMSE to choose the Ames model. Now compare training and validation RMSE together. These simulated sales let us see what happens when a fit gets too flexible. Start with the middle fit, then choose Too flexible and watch both scores.</p></div>
             <div id="complexity" class="button-group" aria-label="Model complexity">
               <button type="button" data-complexity="0" aria-pressed="false">Too simple</button>
               <button type="button" data-complexity="1" aria-pressed="true">Captures the pattern</button>
@@ -1065,7 +1110,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, calculate the <strong>mean absolute error (MAE)</strong>.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p>If House <span data-house-id></span> were the only closed sale, the MAE would be <strong data-house-sale-absolute-error></strong> ÷ 1 = <strong data-house-sale-absolute-error></strong>. Over a monitoring period, add the absolute errors for all closed sales with saved estimates, then divide by that count.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? We chose a model using RMSE to give large misses extra weight. Once sales close, we can report <strong>mean absolute error (MAE)</strong> to answer a different question. By how many dollars did we miss the sale price on average?</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p>If House <span data-house-id></span> were the only closed sale, the MAE would be <strong data-house-sale-absolute-error></strong> ÷ 1 = <strong data-house-sale-absolute-error></strong>. Over a monitoring period, add the absolute errors for all closed sales with saved estimates, then divide by that count.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
@@ -2247,6 +2292,14 @@ function renderDiagnostic() {
 }
 
 function setEvaluation() {
+  const { mse } = models.size.metrics.train;
+  byId("fit-mse-thousands").textContent = decimal(mse / 1000 ** 2);
+  byId("training-rmse-work").innerHTML = workedList([
+    ["1. Average the squared gaps", decimal(mse * split.train) + " dollars² ÷ " + whole(split.train)
+      + " training houses ≈ <strong>" + decimal(mse) + " dollars²</strong>", "MSE = SSE ÷ n"],
+    ["2. Take the square root", "√(" + decimal(mse) + " dollars²) ≈ <strong>" + dollars(Math.sqrt(mse))
+      + "</strong>", "RMSE = √MSE"],
+  ]);
   const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
   byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
     const estimate = predict(models.size, house);
@@ -2409,6 +2462,7 @@ function redrawVisibleChart() {
   }
   if (!byId("improve").hidden) {
     plotRSquared();
+    plotMeanShift();
     plotFeatureModel();
     renderDiagnostic();
   }
@@ -2525,6 +2579,88 @@ function setRSquared() {
     });
   }));
   showRule("mean");
+}
+
+let displayedMeanOffset = 0;
+
+function plotMeanShift() {
+  if (!byId("mean-shift").open) return;
+  const chart = drawAxes(byId("mean-shift-chart"), {
+    xMin: 0, xMax: 2800, yMin: 100000, yMax: 255000,
+    xTicks: [0, 1000, 2000], yTicks: [100000, 150000, 200000, 250000],
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const { ctx, x, y, box } = chart;
+  const { mean } = targetReference.train;
+  const price = mean + displayedMeanOffset;
+  const [focus, ...otherSales] = exampleSales;
+  strokeCurve(chart, [[0, mean], [2800, mean]], color.text, [5, 5]);
+  strokeCurve(chart, [[0, price], [2800, price]], color.regression);
+  ctx.save();
+  ctx.globalAlpha = 0.36;
+  for (const house of otherSales) {
+    strokeCurve(chart, [[house.area, house.price], [house.area, price]], color.rust);
+  }
+  ctx.restore();
+  strokeCurve(chart, [[focus.area, focus.price], [focus.area, price]], color.rust);
+  ctx.restore();
+  for (const house of otherSales) drawPoint(chart, house.area, house.price, color.observed, 4);
+  drawPoint(chart, focus.area, focus.price, color.houseTrace, 5);
+  drawPoint(chart, focus.area, price, color.rust, 4, true);
+  ctx.font = "600 12px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("House " + focus.id, x(focus.area) + 7, y(focus.price) + 4);
+  ctx.textAlign = "right";
+  const labelBelow = displayedMeanOffset < 0;
+  ctx.textBaseline = labelBelow ? "top" : "bottom";
+  ctx.fillStyle = color.regression;
+  ctx.fillText("Constant estimate", box.right - 5, y(price) + (labelBelow ? 6 : -6));
+}
+
+function setMeanShift() {
+  const demo = byId("mean-shift");
+  const controls = all("[data-mean-offset]");
+  const { mean, sst } = targetReference.train;
+  const n = split.train;
+  const focus = exampleSales[0];
+  let stopAnimation;
+  function showShift(offset) {
+    const price = mean + offset;
+    const extraSse = n * offset ** 2;
+    controls.forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.meanOffset) === offset)));
+    byId("mean-shift-price").textContent = "Every house gets " + dollars(price) + ". "
+      + (offset ? "The dashed line marks the training mean." : "The estimate sits at the training mean.");
+    byId("mean-shift-work").innerHTML = workedList([
+      ["House " + focus.id + "’s vertical gap", dollars(focus.price) + " − " + dollars(price)
+        + " ≈ <strong>" + signedDollars(focus.price - price) + "</strong>", "actual price − estimate"],
+      ["Fixed SST", decimal(sst) + " dollars²", "sum of squared gaps to the mean"],
+      ["Extra squared error", whole(n) + " × (" + signedDollars(offset) + ")² = <strong>"
+        + whole(extraSse) + " dollars²</strong>", "number of houses × price shift²"],
+      ["SSE at this estimate", "≈ " + decimal(sst + extraSse) + " dollars²", "SST + extra squared error"],
+    ]);
+    byId("mean-shift-meaning").textContent = offset < 0
+      ? "House " + focus.id + "’s estimate moves closer to its actual price. Across all the sales, the sum of squared errors still grows. Try shifting the estimate up by the same amount."
+      : offset > 0
+        ? "The higher estimate adds exactly as much squared error as the lower estimate. The $10,000 shift has the same square in either direction."
+        : "Some actual prices are above the mean and some are below. Across all " + whole(n)
+          + " sales, the signed gaps add to zero here. The mean is where the total squared error is smallest.";
+  }
+  controls.forEach((button) => button.addEventListener("click", () => {
+    const target = Number(button.dataset.meanOffset);
+    const start = displayedMeanOffset;
+    stopAnimation?.();
+    showShift(target);
+    stopAnimation = animatePlot((progress) => {
+      displayedMeanOffset = start + (target - start) * progress;
+      plotMeanShift();
+    });
+  }));
+  demo.addEventListener("toggle", plotMeanShift);
+  showShift(0);
 }
 
 const featureTerms = [
@@ -2763,6 +2899,7 @@ setOptimization();
 setTraining();
 setEvaluation();
 setRSquared();
+setMeanShift();
 setFeatureModels();
 setProduction();
 setSales();

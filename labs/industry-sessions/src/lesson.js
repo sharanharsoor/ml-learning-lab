@@ -1108,6 +1108,14 @@ function renderDiagnostic() {
 }
 
 function setEvaluation() {
+  const { mse } = models.size.metrics.train;
+  byId("fit-mse-thousands").textContent = decimal(mse / 1000 ** 2);
+  byId("training-rmse-work").innerHTML = workedList([
+    ["1. Average the squared gaps", decimal(mse * split.train) + " dollars² ÷ " + whole(split.train)
+      + " training houses ≈ <strong>" + decimal(mse) + " dollars²</strong>", "MSE = SSE ÷ n"],
+    ["2. Take the square root", "√(" + decimal(mse) + " dollars²) ≈ <strong>" + dollars(Math.sqrt(mse))
+      + "</strong>", "RMSE = √MSE"],
+  ]);
   const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
   byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
     const estimate = predict(models.size, house);
@@ -1270,6 +1278,7 @@ function redrawVisibleChart() {
   }
   if (!byId("improve").hidden) {
     plotRSquared();
+    plotMeanShift();
     plotFeatureModel();
     renderDiagnostic();
   }
@@ -1386,6 +1395,88 @@ function setRSquared() {
     });
   }));
   showRule("mean");
+}
+
+let displayedMeanOffset = 0;
+
+function plotMeanShift() {
+  if (!byId("mean-shift").open) return;
+  const chart = drawAxes(byId("mean-shift-chart"), {
+    xMin: 0, xMax: 2800, yMin: 100000, yMax: 255000,
+    xTicks: [0, 1000, 2000], yTicks: [100000, 150000, 200000, 250000],
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const { ctx, x, y, box } = chart;
+  const { mean } = targetReference.train;
+  const price = mean + displayedMeanOffset;
+  const [focus, ...otherSales] = exampleSales;
+  strokeCurve(chart, [[0, mean], [2800, mean]], color.text, [5, 5]);
+  strokeCurve(chart, [[0, price], [2800, price]], color.regression);
+  ctx.save();
+  ctx.globalAlpha = 0.36;
+  for (const house of otherSales) {
+    strokeCurve(chart, [[house.area, house.price], [house.area, price]], color.rust);
+  }
+  ctx.restore();
+  strokeCurve(chart, [[focus.area, focus.price], [focus.area, price]], color.rust);
+  ctx.restore();
+  for (const house of otherSales) drawPoint(chart, house.area, house.price, color.observed, 4);
+  drawPoint(chart, focus.area, focus.price, color.houseTrace, 5);
+  drawPoint(chart, focus.area, price, color.rust, 4, true);
+  ctx.font = "600 12px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("House " + focus.id, x(focus.area) + 7, y(focus.price) + 4);
+  ctx.textAlign = "right";
+  const labelBelow = displayedMeanOffset < 0;
+  ctx.textBaseline = labelBelow ? "top" : "bottom";
+  ctx.fillStyle = color.regression;
+  ctx.fillText("Constant estimate", box.right - 5, y(price) + (labelBelow ? 6 : -6));
+}
+
+function setMeanShift() {
+  const demo = byId("mean-shift");
+  const controls = all("[data-mean-offset]");
+  const { mean, sst } = targetReference.train;
+  const n = split.train;
+  const focus = exampleSales[0];
+  let stopAnimation;
+  function showShift(offset) {
+    const price = mean + offset;
+    const extraSse = n * offset ** 2;
+    controls.forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.meanOffset) === offset)));
+    byId("mean-shift-price").textContent = "Every house gets " + dollars(price) + ". "
+      + (offset ? "The dashed line marks the training mean." : "The estimate sits at the training mean.");
+    byId("mean-shift-work").innerHTML = workedList([
+      ["House " + focus.id + "’s vertical gap", dollars(focus.price) + " − " + dollars(price)
+        + " ≈ <strong>" + signedDollars(focus.price - price) + "</strong>", "actual price − estimate"],
+      ["Fixed SST", decimal(sst) + " dollars²", "sum of squared gaps to the mean"],
+      ["Extra squared error", whole(n) + " × (" + signedDollars(offset) + ")² = <strong>"
+        + whole(extraSse) + " dollars²</strong>", "number of houses × price shift²"],
+      ["SSE at this estimate", "≈ " + decimal(sst + extraSse) + " dollars²", "SST + extra squared error"],
+    ]);
+    byId("mean-shift-meaning").textContent = offset < 0
+      ? "House " + focus.id + "’s estimate moves closer to its actual price. Across all the sales, the sum of squared errors still grows. Try shifting the estimate up by the same amount."
+      : offset > 0
+        ? "The higher estimate adds exactly as much squared error as the lower estimate. The $10,000 shift has the same square in either direction."
+        : "Some actual prices are above the mean and some are below. Across all " + whole(n)
+          + " sales, the signed gaps add to zero here. The mean is where the total squared error is smallest.";
+  }
+  controls.forEach((button) => button.addEventListener("click", () => {
+    const target = Number(button.dataset.meanOffset);
+    const start = displayedMeanOffset;
+    stopAnimation?.();
+    showShift(target);
+    stopAnimation = animatePlot((progress) => {
+      displayedMeanOffset = start + (target - start) * progress;
+      plotMeanShift();
+    });
+  }));
+  demo.addEventListener("toggle", plotMeanShift);
+  showShift(0);
 }
 
 const featureTerms = [
@@ -1624,6 +1715,7 @@ setOptimization();
 setTraining();
 setEvaluation();
 setRSquared();
+setMeanShift();
 setFeatureModels();
 setProduction();
 setSales();

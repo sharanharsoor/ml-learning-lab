@@ -404,9 +404,37 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <p class="quiet">The full bar is the mean-price rule’s squared error. Green shows the share removed. Both sums use dollars², so the units cancel when we divide.</p>
             </div>
           </div>
-          <details><summary>Why compare with the mean, and why does SST stay fixed?</summary>
-            <p>Imagine shifting the horizontal reference line up or down. At the mean, the signed gaps balance to zero. Move the constant price by <var>d</var> dollars and the sum of squares grows by <var>n</var> × <var>d</var>². The mean gives the smallest squared error a single constant can achieve.</p>
-            <p>SST measures the spread of the actual prices around that mean. These are the same training sales under either button, so the reference total stays fixed. SSE uses whichever estimates you selected. If you select the mean-price rule, its SSE equals SST and its R² is zero.</p>
+          <details id="mean-shift"><summary>Why compare with the mean, and why does SST stay fixed?</summary>
+            <div class="detail-demo">
+              <p>Predict one price for every house. Start at the training mean, then move that price down or up by $10,000. The sale dots stay in place while the prediction moves.</p>
+              <div class="button-group" role="group" aria-label="Move the constant price away from the training mean">
+                <button type="button" data-mean-offset="-10000" aria-pressed="false">$10,000 lower</button>
+                <button type="button" data-mean-offset="0" aria-pressed="true">At the mean</button>
+                <button type="button" data-mean-offset="10000" aria-pressed="false">$10,000 higher</button>
+              </div>
+              <div class="lab-plot-pair">
+                <figure>
+                  <figcaption>Actual sale price vs. living area</figcaption>
+                  <div class="chart-shell"><canvas id="mean-shift-chart" role="img" aria-label="Three Ames sales plotted by living area and actual price. The solid horizontal line is the selected constant estimate. An orange vertical line measures the gap for House 723. A dashed line marks the fixed training mean when the estimate is shifted."></canvas></div>
+                  <div class="direction-legend">
+                    <div><span class="direction-mark direction-horizontal" aria-hidden="true">↔</span><span><strong>Horizontal goes left to right.</strong> Travel along the purple line. The area changes and the estimate stays the same.</span></div>
+                    <div><span class="direction-mark direction-vertical" aria-hidden="true">↕</span><span><strong>Vertical goes up and down.</strong> At House 723’s living area, follow the orange gap from the estimate to the blue sale-price dot.</span></div>
+                  </div>
+                </figure>
+                <div>
+                  <p class="callout" id="mean-shift-price" aria-live="polite"></p>
+                  <dl class="worked" id="mean-shift-work"></dl>
+                  <p class="quiet">Three sales are shown. Both totals use all <span data-train-count></span>.</p>
+                </div>
+              </div>
+              <p class="callout" id="mean-shift-meaning" aria-live="polite"></p>
+              <p><strong>SST stays fixed</strong> because the actual prices and their mean stay fixed. <strong>SSE uses the selected estimates</strong> to measure their total squared error. When the estimate is the mean, SSE equals SST and R² is zero.</p>
+              <details><summary>Where does the extra squared error come from?</summary>
+                <p>At the mean, the positive and negative residuals across all the training houses add to zero. Call the residual at the mean <var>eᵢ</var> and the shift in the prediction <var>d</var>. Changing the estimate by <var>d</var> changes each residual from <var>eᵢ</var> to <var>eᵢ − d</var>.</p>
+                <p class="formula">Σ(eᵢ − d)² = Σeᵢ² − 2d × Σeᵢ + n × d²<br>Σeᵢ = 0, so the new SSE is SST + n × d²</p>
+                <p>Every house adds one <var>d</var>² to the total after the middle term cancels. Both directions give the same extra squared error because squaring removes the sign of <var>d</var>.</p>
+              </details>
+            </div>
           </details>
           <details><summary>What do 1, 0, and negative R² mean?</summary>
             <p><strong>1</strong> means all estimates match their actual prices, so SSE is zero. <strong>0</strong> means the model’s SSE equals the reference total. A <strong>negative score</strong> means the model’s SSE is bigger than the reference total. This can happen on held-out houses. If every sale in the group has the same price, SST is zero and the formula is undefined.</p>
@@ -487,7 +515,15 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <div class="panel" id="compare">
           <h2>Compare the models on the same validation houses</h2>
           <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
-          <p>For model selection, use the lowest <strong>root mean squared error (RMSE)</strong> on validation. It reports error in dollars and gives bigger misses more weight. Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
+          <section id="rmse-bridge" class="tinted metric-bridge" aria-labelledby="rmse-bridge-title">
+            <h3 id="rmse-bridge-title">From MSE to an error scale in dollars</h3>
+            <p>We used <strong>mean squared error (MSE)</strong> to fit the area-only line on the training houses. Squaring each price gap gives dollars². Take the square root of that average to get back to dollars. This is <strong>root mean squared error (RMSE)</strong>.</p>
+            <dl class="worked" id="training-rmse-work"></dl>
+            <p class="quiet">The <a href="#line-fit">least-squares fit</a> showed <span id="fit-mse-thousands"></span> in (thousand dollars)². The calculation above uses the same fit and sales with prices in dollars. A thousand squared is a million, so the MSE in dollars² is a million times larger before rounding.</p>
+            <p><strong>Same houses, same ranking.</strong> A smaller MSE always gives a smaller RMSE on the same group. The square root changes how we read the score. The fitted line stays the same.</p>
+          </section>
+          <p><strong>Now change the houses we score.</strong> Keep each trained model fixed, predict the <span data-validation-count></span> validation prices, then square those new errors, average, and take the root. Choose the lowest validation RMSE. The squaring step gives larger misses extra weight.</p>
+          <p>Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
           <p>After the reveal, use <strong>Work out a model</strong> to trace its error on House <span data-house-id></span> and see how the metric combines results across all validation sales. The highlighted row still marks the lowest-RMSE choice.</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
@@ -522,7 +558,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </div>
         <div class="panel" id="diagnostic">
           <div class="plot-heading">
-            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Use simulated sales to see what happens as we change how flexible a model is. Start with the middle fit, then choose Too flexible and compare its two errors.</p></div>
+            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">We used validation RMSE to choose the Ames model. Now compare training and validation RMSE together. These simulated sales let us see what happens when a fit gets too flexible. Start with the middle fit, then choose Too flexible and watch both scores.</p></div>
             <div id="complexity" class="button-group" aria-label="Model complexity">
               <button type="button" data-complexity="0" aria-pressed="false">Too simple</button>
               <button type="button" data-complexity="1" aria-pressed="true">Captures the pattern</button>
@@ -609,7 +645,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, calculate the <strong>mean absolute error (MAE)</strong>.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p>If House <span data-house-id></span> were the only closed sale, the MAE would be <strong data-house-sale-absolute-error></strong> ÷ 1 = <strong data-house-sale-absolute-error></strong>. Over a monitoring period, add the absolute errors for all closed sales with saved estimates, then divide by that count.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? We chose a model using RMSE to give large misses extra weight. Once sales close, we can report <strong>mean absolute error (MAE)</strong> to answer a different question. By how many dollars did we miss the sale price on average?</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p>If House <span data-house-id></span> were the only closed sale, the MAE would be <strong data-house-sale-absolute-error></strong> ÷ 1 = <strong data-house-sale-absolute-error></strong>. Over a monitoring period, add the absolute errors for all closed sales with saved estimates, then divide by that count.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
