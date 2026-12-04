@@ -77,7 +77,7 @@ function setFields() {
   all("[data-plotted-count]").forEach((element) => { element.textContent = whole(trainingPoints.length); });
   all("[data-baseline-price]").forEach((element) => { element.textContent = dollars(models.baseline.intercept); });
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
-    '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
+    '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
   byId("source-rows").innerHTML = exampleSales.map((row) =>
     '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>'
@@ -90,7 +90,7 @@ function setFields() {
   if (smaller && larger) {
     const average = (smaller.price + larger.price) / 2;
     byId("guess-example-calculation").textContent = "House " + anchor.id + " sits between House " + smaller.id
-      + " and House " + larger.id + " in size. One rough guess is their average sale price, ("
+      + " and House " + larger.id + " in size. Give both prices equal weight for a rough starting guess ("
       + dollars(smaller.price, false) + " + " + dollars(larger.price, false) + ") ÷ 2 = " + dollars(average, false) + ".";
   }
 }
@@ -280,6 +280,8 @@ function plotIntro() {
   const fitted = models.size;
   strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.regression);
   trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.observed, 2.2));
+  const example = exampleSales[0];
+  drawPoint(chart, example.area, example.price, color.observed, 5, true);
   chart.ctx.restore();
 }
 
@@ -927,9 +929,9 @@ function setTraining() {
   reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
-function validationWorkedExample(metric) {
-  const demoError = anchor.price - predict(models.size, anchor);
-  const { mae, mse, rmse, r2 } = models.size.metrics.validation;
+function validationWorkedExample(metric, model) {
+  const demoError = anchor.price - predict(model, anchor);
+  const { mae, mse, rmse, r2 } = model.metrics.validation;
   const n = split.validation;
   const sse = mse * n;
   if (metric === "r2") {
@@ -938,12 +940,14 @@ function validationWorkedExample(metric) {
       name: "Coefficient of determination (R²)",
       formula: "R² = 1 − SSE ÷ SST",
       rows: [
+        ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
         ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
         ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
         ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
         ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
       ],
-      meaning: "The fitted line has about " + decimal(100 * r2) + "% less squared error than predicting the validation mean for every house. "
+      meaning: "This model has about " + decimal(100 * Math.abs(r2)) + (r2 < 0 ? "% more" : "% less")
+        + " squared error than predicting the validation mean for every house. "
         + "R² = 1 means every estimate matches its actual price. R² = 0 means the model and the mean-price reference have the same total squared error. A negative value means larger squared error than that reference.",
       detail: "<p>For R² the reference is the mean actual price of the group you score. The mean-price model in the chart uses the training mean, "
         + dollars(models.baseline.intercept) + ", which we can compute before predicting validation houses.</p>"
@@ -960,7 +964,7 @@ function validationWorkedExample(metric) {
         ["Sum of absolute errors", dollars(mae * n) + " across all " + whole(n) + " validation houses", "Σ |eᵢ|"],
         ["Average miss", dollars(mae * n) + " ÷ " + whole(n) + " ≈ <strong>" + dollars(mae) + "</strong>", "MAE = Σ |eᵢ| ÷ n"],
       ],
-      meaning: "On validation, this line missed by " + dollars(mae) + " on average in either direction.",
+      meaning: "On validation, the predictions missed by " + dollars(mae) + " on average in either direction.",
     };
   }
   return {
@@ -997,9 +1001,10 @@ function renderComparison() {
       + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? rSquared(value) : dollars(value)) + '</strong></div>';
   }).join("");
 
-  const example = validationWorkedExample(metric);
+  const exampleModel = modelEntries.find(({ key }) => key === byId("validation-model").value);
+  const example = validationWorkedExample(metric, models[exampleModel.key]);
   byId("metric-explanation").innerHTML = "<h3>" + example.name + '</h3><p class="formula">'
-    + example.formula + '</p><p class="quiet">This example scores the size-only line. Each i is one validation house. Here n = ' + whole(split.validation)
+    + example.formula + '</p><p class="quiet">Model in this example <strong>' + exampleModel.name + '</strong>. Each i is one validation house. Here n = ' + whole(split.validation)
     + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
     + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
     + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
@@ -1049,9 +1054,13 @@ function renderDiagnostic() {
   byId("legend-sample-b").hidden = !showSecond;
   byId("diagnostic-train").textContent = dollars(diagnosticError(samples[0], first), false);
   byId("diagnostic-validation").textContent = dollars(diagnosticError(validationSample, first), false);
+  const probe = 5.9;
+  const estimateA = predictSample(first, probe);
+  const estimateB = predictSample(second, probe);
   const compare = showSecond
-    ? " At 1,980 ft², fit A estimates " + dollars(predictSample(first, 5.9) * 1000, false)
-      + " and fit B estimates " + dollars(predictSample(second, 5.9) * 1000, false) + "."
+    ? " At 1,980 ft², fit A estimates " + dollars(estimateA * 1000, false)
+      + " and fit B estimates " + dollars(estimateB * 1000, false)
+      + ". The gap between these estimates is about " + dollars(Math.abs(estimateA - estimateB) * 1000, false) + "."
     : "";
   byId("diagnostic-meaning").textContent = diagnosticMessages[complexity] + compare;
   const chart = drawAxes(byId("diagnostic-chart"), {
@@ -1073,12 +1082,12 @@ function renderDiagnostic() {
     ctx.beginPath();
     ctx.strokeStyle = color.text;
     ctx.lineWidth = 1;
-    ctx.moveTo(chart.x(5.9), chart.y(0));
-    ctx.lineTo(chart.x(5.9), chart.y(500));
+    ctx.moveTo(chart.x(probe), chart.y(0));
+    ctx.lineTo(chart.x(probe), chart.y(500));
     ctx.stroke();
     ctx.setLineDash([]);
-    drawPoint(chart, 5.9, predictSample(first, 5.9), color.green, 5, true);
-    drawPoint(chart, 5.9, predictSample(second, 5.9), color.rust, 5, true);
+    drawPoint(chart, probe, estimateA, color.green, 5, true);
+    drawPoint(chart, probe, estimateB, color.rust, 5, true);
     ctx.fillStyle = color.rust;
     samples[1].forEach(([x, price]) => {
       ctx.save();
@@ -1106,6 +1115,10 @@ function setEvaluation() {
       dollars(house.price), signedDollars(house.price - estimate)];
     return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
   }).join("");
+  const modelControl = byId("validation-model");
+  modelControl.innerHTML = modelEntries.map(({ key, name }) => '<option value="' + key + '">' + name + "</option>").join("");
+  modelControl.value = "size";
+  modelControl.addEventListener("change", renderComparison);
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
 
@@ -1127,7 +1140,8 @@ function setEvaluation() {
   test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
     + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
     + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
-    + " and its test R² was " + rSquared(scores.test.r2) + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
+    + " and its test R² was " + rSquared(scores.test.r2) + ". The coefficients stayed fixed, and the homes being scored changed. "
+    + "The test score checks the choice we already made. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
@@ -1145,6 +1159,7 @@ function setProduction() {
   const inputKeys = ["area", "quality", "year"];
   const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
   inputs.year.max = String(new Date().getFullYear());
+  byId("listing-max-training-area").textContent = whole(domains.area[1]);
   const score = byId("score-result");
   const observeForm = byId("observe-form");
   const observeResult = byId("observe-result");
@@ -1221,10 +1236,13 @@ function setProduction() {
     const residual = actual - price;
     observeResult.hidden = false;
     const listing = usingOpeningHouse && actual === anchor.price ? "House " + anchor.id : "illustrative sale";
+    const meaning = residual === 0 ? " The estimate matches the sale price."
+      : residual > 0 ? " The positive residual means the estimate was too low."
+        : " The negative residual means the estimate was too high.";
     observeResult.textContent = "Ames v1 · " + listing
       + ". Actual " + dollars(actual) + " − predicted "
       + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
-      + dollars(Math.abs(residual)) + ".";
+      + dollars(Math.abs(residual)) + "." + meaning;
     setStep(4);
   });
   loadOpeningHouse();
@@ -1497,6 +1515,38 @@ function plotFeatureModel() {
   chart.ctx.fillText("House " + anchor.id, Math.min(chart.box.right - 76, chart.x(slice.area) + 7), chart.y(estimate) - 7);
 }
 
+function renderFeatureRefit() {
+  const detail = byId("feature-refit-detail");
+  const note = byId("feature-refit-note");
+  detail.hidden = featureKey === "size";
+  if (detail.hidden) {
+    note.textContent = "The area-only model starts at " + dollars(predict(models.size, anchor))
+      + " for House " + anchor.id + ". It uses the same slope and intercept as the fitted line in Colab.";
+    return;
+  }
+  const index = modelEntries.findIndex(({ key }) => key === featureKey);
+  const beforeEntry = modelEntries[index - 1];
+  const afterEntry = modelEntries[index];
+  const before = models[beforeEntry.key];
+  const after = models[afterEntry.key];
+  const oldEstimate = predict(before, anchor);
+  const newEstimate = predict(after, anchor);
+  const featureName = featureKey === "areaYear" ? "year built" : "overall quality";
+  note.textContent = "Adding " + featureName + " and refitting changes the original House " + anchor.id
+    + " estimate from " + dollars(oldEstimate) + " to " + dollars(newEstimate) + " ("
+    + signedDollars(newEstimate - oldEstimate) + "). The fitted area coefficient changes from "
+    + dollars(before.coefficients.area) + " to " + dollars(after.coefficients.area) + " per ft².";
+  byId("feature-refit-caption").textContent = beforeEntry.name + " → " + afterEntry.name;
+  const terms = featureTerms.filter(({ key }) => key in after.coefficients).map(({ key, label }) => [
+    label, key in before.coefficients ? before.coefficients[key] * anchor[key] : null, after.coefficients[key] * anchor[key],
+  ]);
+  const rows = [["Intercept", before.intercept, after.intercept], ...terms, ["Total estimate", oldEstimate, newEstimate]];
+  byId("feature-refit-rows").innerHTML = rows.map(([label, oldTerm, newTerm]) => (
+    '<tr><th scope="row">' + label + "</th><td>" + (oldTerm === null ? "Unused" : dollars(oldTerm))
+    + "</td><td>" + dollars(newTerm) + "</td><td>" + signedDollars(newTerm - (oldTerm ?? 0)) + "</td></tr>"
+  )).join("");
+}
+
 function setFeatureModels() {
   const modelButtons = all("[data-feature-model]");
   const scenarioButtons = all("[data-house-change]");
@@ -1519,10 +1569,16 @@ function setFeatureModels() {
     byId("feature-equation").textContent = "ŷ = b₀" + featureTerms.filter(({ key }) => key in model.coefficients)
       .map(({ label, weight }) => " + " + weight + " × " + label.toLowerCase()).join("");
     byId("feature-substitution").innerHTML = workedList(featureWork(model, house));
-    byId("feature-effect").textContent = change
-      ? "Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
-        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed."
-      : "The original house gets an estimate of " + dollars(predict(model, anchor)) + ". Its recorded sale price was " + dollars(anchor.price) + ".";
+    const effect = byId("feature-effect");
+    if (change) {
+      const format = change.key === "year" ? String : whole;
+      effect.textContent = change.label + " " + format(anchor[change.key]) + " → " + format(house[change.key])
+        + ". Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
+        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed.";
+    } else {
+      effect.textContent = "The original house gets an estimate of " + dollars(predict(model, anchor))
+        + ". Use the controls above to try one input change.";
+    }
     const assumption = includesYear ? "At year " + house.year + (includesQuality ? " and quality " + house.quality : "") + ". " : "";
     const note = includesYear
       ? "Holding these inputs fixed gives a straight line as area changes. "
@@ -1544,7 +1600,8 @@ function setFeatureModels() {
   }
   modelButtons.forEach((button) => button.addEventListener("click", () => {
     featureKey = button.dataset.featureModel;
-    if (!(featureChange in models[featureKey].coefficients)) featureChange = "none";
+    featureChange = "none";
+    renderFeatureRefit();
     moveFeature();
   }));
   scenarioButtons.forEach((button) => button.addEventListener("click", () => {
@@ -1556,6 +1613,7 @@ function setFeatureModels() {
     plotFeatureModel();
   });
   byId("expanded-formula").innerHTML = workedList(featureWork(models.expanded, anchor));
+  renderFeatureRefit();
   updateFeatureView();
 }
 

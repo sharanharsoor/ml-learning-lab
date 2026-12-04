@@ -414,7 +414,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <div class="flow-visual past-sales">
               <table>
                 <caption class="sr-only">A few examples from the training data</caption>
-                <thead><tr><th scope="col">Living area</th><th scope="col">Actual price</th></tr></thead>
+                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Actual price</th></tr></thead>
                 <tbody id="intro-sale-rows"></tbody>
               </table>
             </div>
@@ -425,7 +425,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <div class="flow-visual mini-plot">
               <canvas id="intro-chart" role="img" aria-label="Preview of a fitted line through past home sales plotted by living area and actual sale price."></canvas>
             </div>
-            <p>This is a preview of the fitted line. We’ll use the past sales to choose its position and tilt, then try it on a house we set aside.</p>
+            <p>This is a preview of the fitted line. The circled dot is House 723 from the table. Its position shows 864 ft² across and $124,500 up. The purple line estimates a price at that same area. We’ll learn how the training sales set the line’s position and tilt.</p>
           </li>
           <li>
             <h2>Predict a price</h2>
@@ -506,6 +506,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </details>
           </details>
         </section>
+        <p class="chapter-bridge">On the next plot, the blue diamond is your guess and the blue circle is the line’s estimate. The actual sale price comes later. <a href="#line">Compare your guess with the line</a></p>
       </section>
 
       <section id="line" class="chapter" aria-labelledby="line-title">
@@ -591,6 +592,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </div>
         </div>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
+        <details><summary>How can I tell a shift from a tilt?</summary><p>Reset the trial line and select <strong>Add $10,000 to intercept</strong>. Both x = 0 and x = 1 rise by $10,000. Reset, then select <strong>Add $10/ft² to slope</strong>. The estimate at x = 0 stays at $30,000 and x = 1 rises by $10,000 because it is 1,000 ft² to the right.</p><p>When you select <strong>Use average price</strong>, the slope becomes zero. Every house gets the training mean as its estimate. We’ll use this same rule as the reference when we explain R².</p></details>
         <section class="lab-quiz" id="quiz-3" aria-labelledby="quiz-3-title">
           <p class="eyebrow">Quiz 3 · Read the slope</p>
           <h2 id="quiz-3-title">A fitted line has a slope of $80 per square foot. How much does the predicted price change when living area increases by 100 square feet?</h2>
@@ -660,11 +662,15 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <dl class="worked" id="cost-work"></dl>
           <p class="status" id="cost-direction" aria-live="polite"></p>
           <p class="quiet">The plot shows <span data-plotted-count></span> sales. The cost uses all <span data-train-count></span>. The curve’s lowest point gives the best slope for this fixed intercept. Next, let both numbers move.</p>
+          <details><summary>Why did the squared error numbers get smaller on this page?</summary>
+            <p>On the starting line, House 723’s residual is $29,700. In thousands of dollars that is 29.70. Squaring gives 882,090,000 in dollars² or 882.09 in (thousand dollars)². Dividing each residual by 1,000 divides each squared error and the MSE by 1,000,000. The lowest-cost line is the same in either unit.</p>
+          </details>
         </section>
 
         <section class="panel" id="gradient-descent" aria-labelledby="gradient-title">
           <h2 id="gradient-title">Take a downhill step</h2>
           <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
+          <p>The house-price slope tells us how price changes with area. The cost gradient tells us how error changes as we adjust a coefficient. The demo below restarts from our original line and lets both coefficients move.</p>
           <p class="formula">next parameter = current parameter − learning rate × cost gradient</p>
           <div class="lab-control-row gradient-controls">
             <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
@@ -730,16 +736,21 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <div class="split">
           <div class="panel">
             <h2>Fit on the training houses</h2>
-            <p><code>GrLivArea</code> is above-ground living area in sq ft. <code>SalePrice</code> is the price in dollars. <code>fit</code> learns from the training houses. <code>opening_house</code> contains the row for House <span data-house-id></span>, whose area goes into <code>predict</code>.</p>
-            <pre><code>area_model = LinearRegression()
-area_model.fit(train[["GrLivArea"]], train["SalePrice"])
-opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code></pre>
+            <pre><code>area_columns = ["GrLivArea"]
+target = "SalePrice"
+area_model = LinearRegression().fit(train[area_columns], train[target])
+opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></pre>
+            <ol class="lab-steps">
+              <li><strong>Give the model X and y.</strong> <code>train[area_columns]</code> is a table with <span data-train-count></span> rows and one column, above-ground living area in ft². <code>train[target]</code> supplies the actual sale price in dollars for each of those rows.</li>
+              <li><strong>Fit the line.</strong> <code>fit(X, y)</code> learns the slope and intercept that minimize the total squared error on the training prices. Those are the two numbers in the prediction formula.</li>
+              <li><strong>Predict from one input row.</strong> Pass only House <span data-house-id></span>’s living area to <code>predict</code>. <code>[0]</code> takes the first estimate returned. Use the recorded sale price after making the estimate to measure its error.</li>
+            </ol>
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
             <details><summary>Get the data into Colab</summary>
               <ol class="lab-steps">
                 <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
-                <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. Run <strong>0. Load the house sales data</strong> to see the rows.</li>
-                <li>Follow the line, cost, and gradient calculations in the notebook, then run the cell that fits <code>LinearRegression</code>. Check its estimate against the card beside this code.</li>
+                <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. In <strong>0. Load the Ames sales</strong>, run <strong>Imports and table formatting (run once)</strong>, then the cells that read and split the sales.</li>
+                <li>Follow the line, cost, and gradient calculations. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
               </ol>
             </details>
           </div>
@@ -842,13 +853,17 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </div>
         <section class="panel" id="more-features" aria-labelledby="more-features-title">
           <h2 id="more-features-title">From one feature to three</h2>
-          <p>Use the same target, the same squared loss, and the same <span data-train-count></span> training houses. Add one column at a time and refit every coefficient together. A linear model with more than one input is called <strong>multiple linear regression</strong>.</p>
-          <p class="quiet">House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>.</p>
+          <p>House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>. Start with the area-only line. Then give the model one more piece of information at a time.</p>
+          <div class="equation-terms">
+            <div><h3>Add an input and refit</h3><p>Click <strong>Area</strong>, then <strong>Area + year</strong>, then <strong>Area + year + quality</strong>. Each button returns to the original house and loads a different model fitted on the same <span data-train-count></span> sales. Adding a feature can change the old coefficients and the intercept too. A linear model with multiple inputs is called <strong>multiple linear regression</strong>.</p></div>
+            <div><h3>Change one input with the fit fixed</h3><p>After comparing the models, try <strong>+5 years</strong> or <strong>+1 quality point</strong> in a model that uses that input. This shows what the selected coefficient does while the other house details and all coefficients stay fixed.</p></div>
+          </div>
           <div class="button-group" aria-label="Select the model for House 1319">
             <button type="button" data-feature-model="size" aria-pressed="true">Area</button>
             <button type="button" data-feature-model="areaYear" aria-pressed="false">Area + year</button>
             <button type="button" data-feature-model="expanded" aria-pressed="false">Area + year + quality</button>
           </div>
+          <p id="feature-refit-note" class="callout" aria-live="polite"></p>
           <p class="formula feature-model-formula" id="feature-equation"></p>
           <div class="lab-plot-pair feature-workbench">
             <figure>
@@ -869,6 +884,20 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             </div>
           </div>
           <p id="feature-slice-note" class="quiet"></p>
+          <details id="feature-refit-detail" hidden><summary>Break down the change from the previous model</summary>
+            <p>Both columns use the original facts for House <span data-house-id></span>. Each term is its fitted coefficient times the house’s input. The changes in the intercept and all feature terms add up to the difference in the final estimate.</p>
+            <div class="table-wrap">
+              <table class="wide-table">
+                <caption id="feature-refit-caption"></caption>
+                <thead><tr><th scope="col">Term in the estimate</th><th scope="col">Earlier model</th><th scope="col">Refitted model</th><th scope="col">Change</th></tr></thead>
+                <tbody id="feature-refit-rows"></tbody>
+              </table>
+            </div>
+            <p class="quiet">The table rounds each dollar amount for display.</p>
+          </details>
+          <details><summary>Why can the intercept become a large negative number?</summary>
+            <p>The raw intercept is what the equation returns when all its inputs are zero. Year zero and zero living area are outside these data. For an actual home, you add the year and area terms, plus the quality term if the model uses it, to read the estimate.</p>
+          </details>
           <p class="quiet">In Colab, add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. The target <code>y</code> remains <code>SalePrice</code>.</p>
           <details><summary>Plug House <span data-house-id></span> into the three-feature model</summary>
             <dl id="expanded-formula" class="worked"></dl>
@@ -879,11 +908,15 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <h2>Compare the models on the same validation houses</h2>
           <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
           <p>For model selection, use the lowest <strong>root mean squared error (RMSE)</strong> on validation. It reports error in dollars and gives bigger misses more weight. Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
+          <p>After the reveal, use <strong>Work out a model</strong> to trace its error on House <span data-house-id></span> and see how the metric combines results across all validation sales. The highlighted row still marks the lowest-RMSE choice.</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">
               <p class="quiet" id="metric-direction">Lower error is better. Each bar represents the model’s error in dollars.</p>
-              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option><option value="r2">R²</option></select></label>
+              <div class="inline-actions">
+                <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option><option value="r2">R²</option></select></label>
+                <label class="short-control" for="validation-model">Work out a model<select id="validation-model"></select></label>
+              </div>
             </div>
             <div id="comparison" class="comparison"></div>
             <div id="metric-explanation" class="callout"></div>
@@ -913,7 +946,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </section>
         <div class="panel">
           <h2>Check the chosen model on fresh sales</h2>
-          <p>Compare the candidates on validation first. Then check the chosen model on <span data-test-count></span> different sales held aside from every model choice.</p>
+          <p>The validation scores decide which feature set to use. Freeze that choice and the coefficients, then check the chosen model on <span data-test-count></span> different sales held aside from training and selection. This score estimates how the chosen model performs on fresh sales.</p>
           <div class="inline-actions">
             <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false" disabled>Reveal final test result</button>
           </div>
@@ -937,7 +970,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           </div>
           <p class="quiet">Root mean squared error (RMSE) = √(Σ(actual − predicted)² ÷ n). Here each group has eight simulated sales.</p>
           <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
-          <p class="quiet">A fit with high bias can miss a real pattern. To see what high variance means, show a fit to a second training sample. The two fits predict the same 1,980 sq ft home. Compare how much those estimates differ for the middle fit and the flexible one.</p>
+          <p class="quiet">A fit with high bias can miss a real pattern. To see how much an estimate can move when training data changes, turn on the second training sample. Both fits predict the same 1,980 sq ft home. Compare the dollar gap for <strong>Captures the pattern</strong> and <strong>Too flexible</strong>. The gap illustrates sensitivity to the sample for this one house.</p>
         </div>
         <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
         <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
@@ -968,6 +1001,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           </ol>
           <form id="score-form">
             <h2>Try the scoring workflow</h2>
+            <p>Choose <strong>Use House <span data-house-id></span></strong> to fill in the details known when it was listed. Choose <strong>Check listing and score</strong> to see the estimate from Ames v1. When the sale price arrives, use <strong>Load recorded sale price</strong> and <strong>Calculate and log this error</strong> to compare it with the saved estimate.</p>
             <div class="inline-actions listing-example">
               <p id="listing-example-label" role="status"></p>
               <button type="button" id="use-opening-house">Use House <span data-house-id></span></button>
@@ -986,6 +1020,9 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <button type="submit">Calculate and log this error</button>
           </form>
           <div id="observe-result" class="callout" aria-live="polite" hidden></div>
+          <details><summary>When should the analyst review a listing?</summary>
+            <p>Try changing living area to 5,000 ft² and score again. The workflow flags it for review because the largest training house had <span id="listing-max-training-area"></span> ft². Choose <strong>Use House <span data-house-id></span></strong> to return to the original listing.</p>
+          </details>
         </div>
         <div class="split">
           <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted model, its version, and the input columns and units it expects. Give the notebook and the scoring service the same examples and check that their predictions match. Decide how unusual listings reach an analyst.</p></div>
@@ -1009,7 +1046,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="lifecycle" class="chapter" aria-labelledby="lifecycle-title">
         <p class="eyebrow">ML engineering / Lifecycle overview</p>
         <h1 id="lifecycle-title">What happens after the model goes live?</h1>
-        <p class="lead">Return to our House <span data-house-id></span> example. Imagine the team saved its Ames v1 estimate on listing day. Follow that estimate through closing to see what the team can check, and when.</p>
+        <p class="lead">Return to our House <span data-house-id></span> example. Imagine the team saved its Ames v1 estimate on listing day. The team can check request health and input data as soon as listings arrive. To check prediction error, it needs the actual sale price and the estimate saved for that listing.</p>
 
         <ol class="lifecycle-flow" aria-label="Machine learning lifecycle">
           <li><strong>Define the goal</strong><span>Estimate a sale price for the analyst.</span></li>
@@ -1028,7 +1065,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, calculate the <strong>mean absolute error (MAE)</strong>. House <span data-house-id></span> contributes <strong data-house-sale-absolute-error></strong> to the sum.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p class="quiet">Here n counts closed sales with a saved estimate.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, calculate the <strong>mean absolute error (MAE)</strong>.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p>If House <span data-house-id></span> were the only closed sale, the MAE would be <strong data-house-sale-absolute-error></strong> ÷ 1 = <strong data-house-sale-absolute-error></strong>. Over a monitoring period, add the absolute errors for all closed sales with saved estimates, then divide by that count.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
@@ -1048,7 +1085,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <h1 id="interviews-title">Use the same reasoning in a new business</h1>
         <p class="lead">For houses, we measured living area before the sale and checked the price afterward. A retailer can use the same workflow with planned ad spend before the week and actual revenue after the week ends.</p>
         <div class="panel sales">
-          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. In this <strong>illustrative</strong> equation, every additional $1 of ad spend raises the predicted revenue by $3.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p></div>
+          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. The <strong>intercept</strong> is a forecast of $4,000 at zero spend. The <strong>slope</strong> adds $3 to the forecast for every extra dollar of planned spend.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p><p class="quiet">Move the slider one step to the right. In this illustrative model, $250 more spend means 3 × $250 = $750 more in predicted weekly sales.</p></div>
           <div>
             <label for="sales-spend"><span>Planned spend <output id="sales-spend-value"></output></span><input id="sales-spend" type="range" min="0" max="5000" step="250" value="2000"></label>
             <p class="big-value" id="sales-forecast"></p>
@@ -1060,9 +1097,9 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <h2>Interview questions with answers</h2>
           <details><summary>Why is it called linear regression?</summary><p>In simple linear regression the prediction is a straight line in the input. More generally, the model is linear in the coefficients it fits. The target is a number, such as a sale price.</p></details>
           <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
-          <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same.</p></details>
+          <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same. The house-price graph shows the price change per unit of area. The cost curve shows how MSE changes as we try different slope values. <a href="#cost-curve">Review the two plots</a></p></details>
           <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
-          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. For the worked numbers, choose R² in the validation comparison.</p></details>
+          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. Open the validation comparison and choose R² to see a worked example. <a href="#compare">Review validation scores</a></p></details>
           <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
@@ -1085,10 +1122,10 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="extension" class="chapter" aria-labelledby="extension-title">
         <p class="eyebrow">Hands-on practice</p>
         <h1 id="extension-title">Take the same model one step further</h1>
-        <p class="lead">Open <strong>4. Practice with features and errors</strong> in Colab to start from the same labeled validation houses. Then you can try the Kaggle submission exercise with a separate file.</p>
+        <p class="lead">Run the earlier Colab cells to load the sales, create the split, and fit the models. Then open <strong>8. Practice with features and errors</strong> to work with the same labeled validation houses.</p>
         <ol class="extension-agenda">
-          <li class="panel"><h2>Investigate large misses</h2><p>Run the size-only residual comparison. Use the ranked validation rows to find one overestimate and one underestimate, then suggest a feature worth checking.</p></li>
-          <li class="panel"><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
+          <li class="panel"><h2>Investigate large misses</h2><p>Run <strong>Inspect the area-only model's largest misses</strong>. Find the largest overestimate and underestimate by the sign of each residual, then compare the two homes’ year and quality to propose a feature worth checking.</p></li>
+          <li class="panel"><h2>Compare feature sets</h2><p>Run <strong>Try another feature set</strong> with living area and year built, then rerun both cells with living area and overall quality. Keep the same validation houses. Compare the RMSE with the area-only model and explain which feature set reduced the error.</p></li>
           <li class="panel"><h2>Make a submission file</h2><p>Our classroom test was a labeled group from <code>train.csv</code>. For Kaggle, upload the separate <code>test.csv</code> with no sale prices and create an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices.</p></li>
           <li class="panel"><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
         </ol>
@@ -1179,7 +1216,7 @@ function setFields() {
   all("[data-plotted-count]").forEach((element) => { element.textContent = whole(trainingPoints.length); });
   all("[data-baseline-price]").forEach((element) => { element.textContent = dollars(models.baseline.intercept); });
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
-    '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
+    '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
   byId("source-rows").innerHTML = exampleSales.map((row) =>
     '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>'
@@ -1192,7 +1229,7 @@ function setFields() {
   if (smaller && larger) {
     const average = (smaller.price + larger.price) / 2;
     byId("guess-example-calculation").textContent = "House " + anchor.id + " sits between House " + smaller.id
-      + " and House " + larger.id + " in size. One rough guess is their average sale price, ("
+      + " and House " + larger.id + " in size. Give both prices equal weight for a rough starting guess ("
       + dollars(smaller.price, false) + " + " + dollars(larger.price, false) + ") ÷ 2 = " + dollars(average, false) + ".";
   }
 }
@@ -1382,6 +1419,8 @@ function plotIntro() {
   const fitted = models.size;
   strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.regression);
   trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.observed, 2.2));
+  const example = exampleSales[0];
+  drawPoint(chart, example.area, example.price, color.observed, 5, true);
   chart.ctx.restore();
 }
 
@@ -2029,9 +2068,9 @@ function setTraining() {
   reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
-function validationWorkedExample(metric) {
-  const demoError = anchor.price - predict(models.size, anchor);
-  const { mae, mse, rmse, r2 } = models.size.metrics.validation;
+function validationWorkedExample(metric, model) {
+  const demoError = anchor.price - predict(model, anchor);
+  const { mae, mse, rmse, r2 } = model.metrics.validation;
   const n = split.validation;
   const sse = mse * n;
   if (metric === "r2") {
@@ -2040,12 +2079,14 @@ function validationWorkedExample(metric) {
       name: "Coefficient of determination (R²)",
       formula: "R² = 1 − SSE ÷ SST",
       rows: [
+        ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
         ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
         ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
         ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
         ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
       ],
-      meaning: "The fitted line has about " + decimal(100 * r2) + "% less squared error than predicting the validation mean for every house. "
+      meaning: "This model has about " + decimal(100 * Math.abs(r2)) + (r2 < 0 ? "% more" : "% less")
+        + " squared error than predicting the validation mean for every house. "
         + "R² = 1 means every estimate matches its actual price. R² = 0 means the model and the mean-price reference have the same total squared error. A negative value means larger squared error than that reference.",
       detail: "<p>For R² the reference is the mean actual price of the group you score. The mean-price model in the chart uses the training mean, "
         + dollars(models.baseline.intercept) + ", which we can compute before predicting validation houses.</p>"
@@ -2062,7 +2103,7 @@ function validationWorkedExample(metric) {
         ["Sum of absolute errors", dollars(mae * n) + " across all " + whole(n) + " validation houses", "Σ |eᵢ|"],
         ["Average miss", dollars(mae * n) + " ÷ " + whole(n) + " ≈ <strong>" + dollars(mae) + "</strong>", "MAE = Σ |eᵢ| ÷ n"],
       ],
-      meaning: "On validation, this line missed by " + dollars(mae) + " on average in either direction.",
+      meaning: "On validation, the predictions missed by " + dollars(mae) + " on average in either direction.",
     };
   }
   return {
@@ -2099,9 +2140,10 @@ function renderComparison() {
       + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? rSquared(value) : dollars(value)) + '</strong></div>';
   }).join("");
 
-  const example = validationWorkedExample(metric);
+  const exampleModel = modelEntries.find(({ key }) => key === byId("validation-model").value);
+  const example = validationWorkedExample(metric, models[exampleModel.key]);
   byId("metric-explanation").innerHTML = "<h3>" + example.name + '</h3><p class="formula">'
-    + example.formula + '</p><p class="quiet">This example scores the size-only line. Each i is one validation house. Here n = ' + whole(split.validation)
+    + example.formula + '</p><p class="quiet">Model in this example <strong>' + exampleModel.name + '</strong>. Each i is one validation house. Here n = ' + whole(split.validation)
     + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
     + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
     + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
@@ -2151,9 +2193,13 @@ function renderDiagnostic() {
   byId("legend-sample-b").hidden = !showSecond;
   byId("diagnostic-train").textContent = dollars(diagnosticError(samples[0], first), false);
   byId("diagnostic-validation").textContent = dollars(diagnosticError(validationSample, first), false);
+  const probe = 5.9;
+  const estimateA = predictSample(first, probe);
+  const estimateB = predictSample(second, probe);
   const compare = showSecond
-    ? " At 1,980 ft², fit A estimates " + dollars(predictSample(first, 5.9) * 1000, false)
-      + " and fit B estimates " + dollars(predictSample(second, 5.9) * 1000, false) + "."
+    ? " At 1,980 ft², fit A estimates " + dollars(estimateA * 1000, false)
+      + " and fit B estimates " + dollars(estimateB * 1000, false)
+      + ". The gap between these estimates is about " + dollars(Math.abs(estimateA - estimateB) * 1000, false) + "."
     : "";
   byId("diagnostic-meaning").textContent = diagnosticMessages[complexity] + compare;
   const chart = drawAxes(byId("diagnostic-chart"), {
@@ -2175,12 +2221,12 @@ function renderDiagnostic() {
     ctx.beginPath();
     ctx.strokeStyle = color.text;
     ctx.lineWidth = 1;
-    ctx.moveTo(chart.x(5.9), chart.y(0));
-    ctx.lineTo(chart.x(5.9), chart.y(500));
+    ctx.moveTo(chart.x(probe), chart.y(0));
+    ctx.lineTo(chart.x(probe), chart.y(500));
     ctx.stroke();
     ctx.setLineDash([]);
-    drawPoint(chart, 5.9, predictSample(first, 5.9), color.green, 5, true);
-    drawPoint(chart, 5.9, predictSample(second, 5.9), color.rust, 5, true);
+    drawPoint(chart, probe, estimateA, color.green, 5, true);
+    drawPoint(chart, probe, estimateB, color.rust, 5, true);
     ctx.fillStyle = color.rust;
     samples[1].forEach(([x, price]) => {
       ctx.save();
@@ -2208,6 +2254,10 @@ function setEvaluation() {
       dollars(house.price), signedDollars(house.price - estimate)];
     return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
   }).join("");
+  const modelControl = byId("validation-model");
+  modelControl.innerHTML = modelEntries.map(({ key, name }) => '<option value="' + key + '">' + name + "</option>").join("");
+  modelControl.value = "size";
+  modelControl.addEventListener("change", renderComparison);
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
 
@@ -2229,7 +2279,8 @@ function setEvaluation() {
   test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
     + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
     + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
-    + " and its test R² was " + rSquared(scores.test.r2) + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
+    + " and its test R² was " + rSquared(scores.test.r2) + ". The coefficients stayed fixed, and the homes being scored changed. "
+    + "The test score checks the choice we already made. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
@@ -2247,6 +2298,7 @@ function setProduction() {
   const inputKeys = ["area", "quality", "year"];
   const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
   inputs.year.max = String(new Date().getFullYear());
+  byId("listing-max-training-area").textContent = whole(domains.area[1]);
   const score = byId("score-result");
   const observeForm = byId("observe-form");
   const observeResult = byId("observe-result");
@@ -2323,10 +2375,13 @@ function setProduction() {
     const residual = actual - price;
     observeResult.hidden = false;
     const listing = usingOpeningHouse && actual === anchor.price ? "House " + anchor.id : "illustrative sale";
+    const meaning = residual === 0 ? " The estimate matches the sale price."
+      : residual > 0 ? " The positive residual means the estimate was too low."
+        : " The negative residual means the estimate was too high.";
     observeResult.textContent = "Ames v1 · " + listing
       + ". Actual " + dollars(actual) + " − predicted "
       + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
-      + dollars(Math.abs(residual)) + ".";
+      + dollars(Math.abs(residual)) + "." + meaning;
     setStep(4);
   });
   loadOpeningHouse();
@@ -2599,6 +2654,38 @@ function plotFeatureModel() {
   chart.ctx.fillText("House " + anchor.id, Math.min(chart.box.right - 76, chart.x(slice.area) + 7), chart.y(estimate) - 7);
 }
 
+function renderFeatureRefit() {
+  const detail = byId("feature-refit-detail");
+  const note = byId("feature-refit-note");
+  detail.hidden = featureKey === "size";
+  if (detail.hidden) {
+    note.textContent = "The area-only model starts at " + dollars(predict(models.size, anchor))
+      + " for House " + anchor.id + ". It uses the same slope and intercept as the fitted line in Colab.";
+    return;
+  }
+  const index = modelEntries.findIndex(({ key }) => key === featureKey);
+  const beforeEntry = modelEntries[index - 1];
+  const afterEntry = modelEntries[index];
+  const before = models[beforeEntry.key];
+  const after = models[afterEntry.key];
+  const oldEstimate = predict(before, anchor);
+  const newEstimate = predict(after, anchor);
+  const featureName = featureKey === "areaYear" ? "year built" : "overall quality";
+  note.textContent = "Adding " + featureName + " and refitting changes the original House " + anchor.id
+    + " estimate from " + dollars(oldEstimate) + " to " + dollars(newEstimate) + " ("
+    + signedDollars(newEstimate - oldEstimate) + "). The fitted area coefficient changes from "
+    + dollars(before.coefficients.area) + " to " + dollars(after.coefficients.area) + " per ft².";
+  byId("feature-refit-caption").textContent = beforeEntry.name + " → " + afterEntry.name;
+  const terms = featureTerms.filter(({ key }) => key in after.coefficients).map(({ key, label }) => [
+    label, key in before.coefficients ? before.coefficients[key] * anchor[key] : null, after.coefficients[key] * anchor[key],
+  ]);
+  const rows = [["Intercept", before.intercept, after.intercept], ...terms, ["Total estimate", oldEstimate, newEstimate]];
+  byId("feature-refit-rows").innerHTML = rows.map(([label, oldTerm, newTerm]) => (
+    '<tr><th scope="row">' + label + "</th><td>" + (oldTerm === null ? "Unused" : dollars(oldTerm))
+    + "</td><td>" + dollars(newTerm) + "</td><td>" + signedDollars(newTerm - (oldTerm ?? 0)) + "</td></tr>"
+  )).join("");
+}
+
 function setFeatureModels() {
   const modelButtons = all("[data-feature-model]");
   const scenarioButtons = all("[data-house-change]");
@@ -2621,10 +2708,16 @@ function setFeatureModels() {
     byId("feature-equation").textContent = "ŷ = b₀" + featureTerms.filter(({ key }) => key in model.coefficients)
       .map(({ label, weight }) => " + " + weight + " × " + label.toLowerCase()).join("");
     byId("feature-substitution").innerHTML = workedList(featureWork(model, house));
-    byId("feature-effect").textContent = change
-      ? "Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
-        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed."
-      : "The original house gets an estimate of " + dollars(predict(model, anchor)) + ". Its recorded sale price was " + dollars(anchor.price) + ".";
+    const effect = byId("feature-effect");
+    if (change) {
+      const format = change.key === "year" ? String : whole;
+      effect.textContent = change.label + " " + format(anchor[change.key]) + " → " + format(house[change.key])
+        + ". Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
+        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed.";
+    } else {
+      effect.textContent = "The original house gets an estimate of " + dollars(predict(model, anchor))
+        + ". Use the controls above to try one input change.";
+    }
     const assumption = includesYear ? "At year " + house.year + (includesQuality ? " and quality " + house.quality : "") + ". " : "";
     const note = includesYear
       ? "Holding these inputs fixed gives a straight line as area changes. "
@@ -2646,7 +2739,8 @@ function setFeatureModels() {
   }
   modelButtons.forEach((button) => button.addEventListener("click", () => {
     featureKey = button.dataset.featureModel;
-    if (!(featureChange in models[featureKey].coefficients)) featureChange = "none";
+    featureChange = "none";
+    renderFeatureRefit();
     moveFeature();
   }));
   scenarioButtons.forEach((button) => button.addEventListener("click", () => {
@@ -2658,6 +2752,7 @@ function setFeatureModels() {
     plotFeatureModel();
   });
   byId("expanded-formula").innerHTML = workedList(featureWork(models.expanded, anchor));
+  renderFeatureRefit();
   updateFeatureView();
 }
 
