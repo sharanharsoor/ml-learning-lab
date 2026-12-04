@@ -122,6 +122,7 @@ dt, dd { margin: 0; }
 .panel > h2 { margin-bottom: .65rem; }
 .table-wrap { overflow-x: auto; }
 .wide-table { min-width: 32rem; }
+.house-model-table thead th, .house-model-table :is(th, td):first-child { white-space: normal; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; font-size: .92rem; }
 caption { text-align: left; color: var(--muted); font-size: .87rem; margin-bottom: .3rem; }
 th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -147,6 +148,10 @@ details p { margin: .46rem 0 0 1rem; }
 .house-line-trace { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .8rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
 .house-line-trace h3 { margin-bottom: .22rem; }
 .house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
+.house-line-trace p { overflow-wrap: anywhere; }
+.lab-steps { margin: .55rem 0 0; padding-left: 1.4rem; }
+.lab-steps li + li { margin-top: .32rem; }
+.chapter-bridge { padding: .72rem .96rem; margin-top: 1rem; border-left: 3px solid var(--green); background: var(--pale); border-radius: .4rem; }
 .house-line-trace label { display: grid; gap: .22rem; }
 .house-line-trace input { width: 100%; min-width: 0; }
 .line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
@@ -229,6 +234,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .process li strong { color: var(--ink); line-height: 1.25; }
 .process li span { margin-top: .24rem; font-size: .86rem; line-height: 1.45; }
 .production-inputs { margin-bottom: .85rem; }
+.listing-example { justify-content: space-between; margin-bottom: .72rem; }
+.listing-example p { margin: 0; }
 .production-inputs input, #observe-form input { width: 100%; }
 #observe-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .85rem; }
 #observe-form label { flex: 1 1 15rem; }

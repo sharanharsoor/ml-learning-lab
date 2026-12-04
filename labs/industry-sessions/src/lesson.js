@@ -54,6 +54,10 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
+  all("[data-validation-count]").forEach((element) => { element.textContent = whole(split.validation); });
+  all("[data-test-count]").forEach((element) => { element.textContent = whole(split.test); });
+  all("[data-plotted-count]").forEach((element) => { element.textContent = whole(trainingPoints.length); });
+  all("[data-baseline-price]").forEach((element) => { element.textContent = dollars(models.baseline.intercept); });
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
@@ -72,6 +76,7 @@ const navigate = {
   chapter: byId("chapter"),
 };
 let activeSection = 0;
+let visitedLine = false;
 
 function showChapter(focus = false) {
   const target = byId(window.location.hash.slice(1));
@@ -86,8 +91,14 @@ function showChapter(focus = false) {
   navigate.chapter.value = current.id;
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
-  if (current.id === "line") lineGuess.value = openingGuess.value;
-  if (current.id === "train") renderGuess();
+  if (current.id === "line") {
+    visitedLine = true;
+    lineGuess.value = openingGuess.value;
+  }
+  if (current.id === "train") {
+    renderGuess();
+    renderLineHandoff();
+  }
   if (targetChapter && target !== current) {
     requestAnimationFrame(() => {
       target.scrollIntoView();
@@ -268,6 +279,7 @@ function plotLine() {
   const guess = readGuess();
   const guessOutside = guess !== null && guess > maxPrice;
   byId("line-house-estimate").textContent = dollars(anchorEstimate);
+  byId("line-house-calculation").textContent = priceEquation(line.intercept, line.slope, anchor.area);
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
   byId("line-guess-key").hidden = guess === null || guessOutside;
@@ -365,7 +377,7 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
-  byId("live-equation").textContent = "ŷ ≈ " + dollars(intercept) + " + " + dollars(slope) + " × x";
+  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(intercept) + " + " + exactDollars(slope) + " × x";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
@@ -487,8 +499,24 @@ function readGuess() {
 function renderGuess() {
   const guess = readGuess();
   const output = byId("guess-result");
+  const error = byId("guess-error");
   output.hidden = guess === null;
+  error.hidden = guess === null;
   if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
+  if (!error.hidden) error.textContent = "Your guess differed from the recorded price by "
+    + dollars(Math.abs(anchor.price - guess)) + ".";
+}
+
+function renderLineHandoff() {
+  const fitted = models.size;
+  const lastLineWasFitted = line.intercept === fitted.intercept && line.slope === fitted.coefficients.area;
+  const notice = byId("line-handoff");
+  notice.hidden = !visitedLine || lastLineWasFitted;
+  if (!notice.hidden) {
+    notice.textContent = "Your last line estimated " + dollars(line.intercept + line.slope * anchor.area)
+      + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
+      + whole(split.train) + " training houses.";
+  }
 }
 
 function reveal(button, target, openLabel, closeLabel) {
@@ -502,7 +530,7 @@ function reveal(button, target, openLabel, closeLabel) {
 function setTraining() {
   const groups = [
     ["Train", split.train, "Learn the intercept and slopes. The baseline also comes from these rows."],
-    ["Validation", split.validation, "Compare models and choose one. The opening house lives here."],
+    ["Validation", split.validation, "Compare models and choose one. House " + anchor.id + " is one of these sales."],
     ["Final test", split.test, "Check the chosen model once on a new group of houses."],
   ];
   byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
@@ -513,7 +541,7 @@ function setTraining() {
   byId("trained-prediction").textContent = dollars(estimate);
   byId("trained-formula").textContent = priceEquation(models.size.intercept, models.size.coefficients.area, anchor.area)
     + " ≈ " + dollars(estimate);
-  byId("price-result").innerHTML = '<dl class="worked">' + workedList([
+  byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
     ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
     ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
     ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
@@ -533,7 +561,6 @@ function renderComparison() {
   }).join("");
   const demoError = anchor.price - predict(models.size, anchor);
   const expanded = models.expanded;
-  const train = expanded.metrics.train;
   const validation = expanded.metrics.validation;
   const sizeValidation = models.size.metrics.validation;
   const explanation = metric === "mae"
@@ -543,9 +570,8 @@ function renderComparison() {
     : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
       + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
       + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
-  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> We used the lowest validation RMSE. "
-    + "The three-feature model scored " + dollars(validation.rmse) + " on validation and " + dollars(train.rmse)
-    + " on training. It estimates House " + anchor.id + " at " + dollars(predict(expanded, anchor)) + ".</p>";
+  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
+    + dollars(validation.rmse) + ", so we chose it for final testing.</p>";
 }
 
 // The diagnostic uses two small illustrative datasets. Each coefficient array
@@ -650,11 +676,23 @@ function setEvaluation() {
   }).join("");
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
+
+  byId("house-model-comparison").innerHTML = modelEntries.slice(1).map(({ key, name }) => {
+    const price = predict(models[key], anchor);
+    return '<tr><th scope="row">' + name + "</th><td>" + dollars(price)
+      + "</td><td>" + signedDollars(anchor.price - price) + "</td></tr>";
+  }).join("");
   const expanded = models.expanded;
-  const formula = Object.entries(expanded.coefficients).map(([key, coefficient]) =>
-    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
-  byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
-    + " ≈ " + dollars(predict(expanded, anchor));
+  const featureLabels = { area: "Living area", quality: "Overall quality", year: "Year built" };
+  const terms = Object.entries(expanded.coefficients).map(([key, coefficient]) => [
+    featureLabels[key],
+    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key]))
+      + " ≈ " + dollars(coefficient * anchor[key]),
+  ]);
+  byId("expanded-formula").innerHTML = workedList([
+    ["Intercept", dollars(expanded.intercept)], ...terms,
+    ["Add all four terms", "<strong>" + dollars(predict(expanded, anchor)) + "</strong>"],
+  ]);
   const validationButton = byId("reveal-validation");
   const validation = byId("validation-result");
   const testButton = byId("reveal-test");
@@ -664,10 +702,11 @@ function setEvaluation() {
     if (validation.hidden && !test.hidden) testButton.click();
     testButton.disabled = validation.hidden;
   });
-  const result = models[selectedModel].metrics.test;
-  test.innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
-    + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
-    + ". These houses played no part in training or choosing the model.</p>";
+  const scores = models[selectedModel].metrics;
+  test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
+    + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
+    + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
+    + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
@@ -684,11 +723,14 @@ function setEvaluation() {
 function setProduction() {
   const inputKeys = ["area", "quality", "year"];
   const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
-  inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
   inputs.year.max = String(new Date().getFullYear());
   const score = byId("score-result");
   const observeForm = byId("observe-form");
   const observeResult = byId("observe-result");
+  const actualInput = byId("listing-actual");
+  const recordedSale = byId("use-recorded-sale");
+  const listingLabel = byId("listing-example-label");
+  let usingOpeningHouse = true;
   let price = null;
   const setStep = (step) => {
     all("[data-process]").forEach((item) => {
@@ -697,15 +739,31 @@ function setProduction() {
       else item.removeAttribute("aria-current");
     });
   };
-  const reset = () => {
+  const reset = (openingHouse) => {
+    usingOpeningHouse = openingHouse;
+    listingLabel.textContent = openingHouse ? "Showing House " + anchor.id + " from our lesson." : "Showing a custom example listing.";
     price = null;
     score.hidden = true;
     observeForm.hidden = true;
-    byId("listing-actual").value = "";
+    actualInput.value = "";
     observeResult.hidden = true;
     setStep(1);
   };
-  byId("score-form").addEventListener("input", reset);
+  const loadOpeningHouse = () => {
+    inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
+    reset(true);
+  };
+  byId("use-opening-house").addEventListener("click", loadOpeningHouse);
+  byId("score-form").addEventListener("input", () => reset(false));
+  const reviewSale = () => {
+    observeResult.hidden = true;
+    setStep(3);
+  };
+  actualInput.addEventListener("input", reviewSale);
+  recordedSale.addEventListener("click", () => {
+    actualInput.value = anchor.price;
+    reviewSale();
+  });
   byId("score-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const house = Object.fromEntries(inputKeys.map((key) => [key, Number(inputs[key].value)]));
@@ -732,20 +790,23 @@ function setProduction() {
       + whole(house.area) + " ft², quality " + house.quality + ", and year built " + house.year
       + ". Send the estimate to the analyst with the model version. Here it’s a starting point for reviewing comparable sales.</p>";
     observeForm.hidden = false;
+    recordedSale.hidden = !usingOpeningHouse;
     setStep(3);
   });
   observeForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (price === null) return;
-    const actual = Number(byId("listing-actual").value);
+    const actual = Number(actualInput.value);
     const residual = actual - price;
     observeResult.hidden = false;
-    observeResult.textContent = "Example monitoring record from Ames v1. Actual " + dollars(actual) + " − predicted "
+    const listing = usingOpeningHouse && actual === anchor.price ? "House " + anchor.id : "illustrative sale";
+    observeResult.textContent = "Ames v1 · " + listing
+      + ". Actual " + dollars(actual) + " − predicted "
       + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
       + dollars(Math.abs(residual)) + ".";
     setStep(4);
   });
-  setStep(1);
+  loadOpeningHouse();
 }
 
 function setSales() {

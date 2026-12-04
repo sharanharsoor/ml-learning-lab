@@ -130,6 +130,7 @@ dt, dd { margin: 0; }
 .panel > h2 { margin-bottom: .65rem; }
 .table-wrap { overflow-x: auto; }
 .wide-table { min-width: 32rem; }
+.house-model-table thead th, .house-model-table :is(th, td):first-child { white-space: normal; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; font-size: .92rem; }
 caption { text-align: left; color: var(--muted); font-size: .87rem; margin-bottom: .3rem; }
 th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -155,6 +156,10 @@ details p { margin: .46rem 0 0 1rem; }
 .house-line-trace { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .8rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
 .house-line-trace h3 { margin-bottom: .22rem; }
 .house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
+.house-line-trace p { overflow-wrap: anywhere; }
+.lab-steps { margin: .55rem 0 0; padding-left: 1.4rem; }
+.lab-steps li + li { margin-top: .32rem; }
+.chapter-bridge { padding: .72rem .96rem; margin-top: 1rem; border-left: 3px solid var(--green); background: var(--pale); border-radius: .4rem; }
 .house-line-trace label { display: grid; gap: .22rem; }
 .house-line-trace input { width: 100%; min-width: 0; }
 .line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
@@ -237,6 +242,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .process li strong { color: var(--ink); line-height: 1.25; }
 .process li span { margin-top: .24rem; font-size: .86rem; line-height: 1.45; }
 .production-inputs { margin-bottom: .85rem; }
+.listing-example { justify-content: space-between; margin-bottom: .72rem; }
+.listing-example p { margin: 0; }
 .production-inputs input, #observe-form input { width: 100%; }
 #observe-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; margin-top: .85rem; }
 #observe-form label { flex: 1 1 15rem; }
@@ -375,9 +382,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <li>
             <h2>Fit a model</h2>
             <div class="flow-visual mini-plot">
-              <canvas id="intro-chart" role="img" aria-label="Past home sales plotted by living area and actual sale price, with a fitted line sloping up through the sales."></canvas>
+              <canvas id="intro-chart" role="img" aria-label="Preview of a fitted line through past home sales plotted by living area and actual sale price."></canvas>
             </div>
-            <p>To <strong>fit</strong> the model, we use the past sales to find a line whose predictions are close to the known prices.</p>
+            <p>This is a preview of the fitted line. We’ll use the past sales to choose its position and tilt, then try it on a house we set aside.</p>
           </li>
           <li>
             <h2>Predict a price</h2>
@@ -480,6 +487,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <div>
               <strong id="line-house-estimate-label">Estimate from this line</strong>
               <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
+              <p class="quiet" id="line-house-calculation"></p>
               <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
             </div>
             <label for="line-guess">
@@ -490,18 +498,19 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </section>
           <div class="regression-workbench">
             <figure>
-              <figcaption class="quiet">Sale price in dollars · Selected training sales</figcaption>
+              <figcaption class="quiet">Sale price in dollars · <span data-plotted-count></span> homes shown from <span data-train-count></span> training sales</figcaption>
               <div class="chart-shell line-chart-shell">
                 <canvas id="line-chart" role="img" aria-label="Training sale prices against living area. A blue guide marks House 1319 at 1,787 square feet. The circle on the line shows its estimate and the diamond shows your guess when entered. Sliders and the training house selector provide keyboard access."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
               <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
+              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. The orange gap belongs to the selected training sale.</p>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>
               <p class="formula" id="live-equation"></p>
-              <p class="quiet">Drag the left handle to shift the line or the right handle to tilt it. You can also use the sliders.</p>
+              <p class="quiet">Here <var>x</var> is living area and <var>ŷ</var> is the estimated price. Drag the left handle to shift a trial line or the right handle to tilt it.</p>
               <div class="slider-row">
                 <label for="intercept"><span>Intercept <output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
                 <label for="slope"><span>Slope <output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
@@ -509,10 +518,12 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
               <p id="line-fit-message" class="status" role="status">Move either slider to try your own line.</p>
               <p class="plot-mse"><strong>Training MSE</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
+              <p class="quiet">MSE is the mean squared error. Subtract each estimate from the known price, square the gap, then average.</p>
             </div>
           </div>
           <div class="line-trace">
             <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
+            <p class="quiet">This house already sold. Its <strong>residual</strong> is actual price minus estimated price.</p>
             <dl id="line-calculation" class="worked" aria-live="off"></dl>
           </div>
         </div>
@@ -598,25 +609,37 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <section id="train" class="chapter" aria-labelledby="train-title">
         <p class="eyebrow">Colab / First model</p>
         <h1 id="train-title">Train a model and read one prediction</h1>
-        <p class="lead">We split Kaggle’s labeled training file into three groups. A split gives the model some examples to learn from and gives us separate examples to check it.</p>
+        <p class="lead">Let’s reproduce the <strong>Fit least-squares line</strong> result in Python. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
         <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
+        <p id="line-handoff" class="callout" hidden></p>
         <div class="split">
           <div class="panel">
             <h2>Fit on the training houses</h2>
-            <p><code>X</code> is the feature table. <code>y</code> is the sale price. <code>fit</code> learns the intercept and slope from the training houses. <code>predict</code> applies that learned equation to the opening house.</p>
+            <p><code>GrLivArea</code> is above-ground living area in sq ft. <code>SalePrice</code> is the price in dollars. <code>fit</code> learns from the training houses. <code>opening_house</code> contains the row for House <span data-house-id></span>, whose area goes into <code>predict</code>.</p>
             <pre><code>area_model = LinearRegression()
 area_model.fit(train[["GrLivArea"]], train["SalePrice"])
 opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code></pre>
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
+            <details><summary>Get the data into Colab</summary>
+              <ol class="lab-steps">
+                <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
+                <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. Run <strong>0. Load the house sales data</strong> to see the rows.</li>
+                <li>Run the first code cell in <strong>1. Train the first model</strong>. Check its estimate against the card beside this code.</li>
+              </ol>
+            </details>
           </div>
           <div class="panel prediction-panel">
             <h2>Predict House <span data-house-id></span></h2>
             <p>Living area <strong><span data-house-area></span> ft²</strong></p>
+            <p class="quiet">Estimate from the fitted size-only line</p>
             <p id="trained-prediction" class="big-value"></p>
             <p id="trained-formula" class="formula"></p>
             <p id="guess-result" class="quiet" hidden></p>
             <button type="button" id="reveal-price" aria-controls="price-result" aria-expanded="false" class="primary">Reveal actual sale price</button>
-            <div id="price-result" class="price-result" hidden></div>
+            <div id="price-result" class="price-result" hidden>
+              <div id="sale-price-calculation"></div>
+              <p id="guess-error" class="quiet" hidden></p>
+            </div>
           </div>
         </div>
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
@@ -634,12 +657,13 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             </details>
           </details>
         </section>
+        <p class="chapter-bridge">Next, we’ll score the size-only line and the average-price baseline on all the validation homes, then see what happens when we add quality and year built.</p>
       </section>
 
       <section id="improve" class="chapter" aria-labelledby="improve-title">
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
-        <p class="lead">One house gives us a single error. To compare models, score them on the same validation houses.</p>
+        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. Let’s see what else a model can learn and compare its estimates across the same validation houses.</p>
         <div class="panel">
           <h2>Can two houses of the same size sell for different prices?</h2>
           <p>These training houses have identical living areas. Predict what the size-only line does when both get the same input.</p>
@@ -651,21 +675,32 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
                 <tbody id="same-size-rows"></tbody>
               </table>
             </div>
-            <p>They sold for different prices, but the size-only model assigns one estimate to that area. A model that knows more about the houses can give different estimates. Compare both models on the same validation sales to see whether the extra inputs help.</p>
+            <p>The size-only model gives both houses the same estimate. We already know facts such as the year built before sale, so we can try using them as inputs. The whole validation set tells us whether adding inputs helps overall.</p>
           </details>
         </div>
         <div class="panel" id="compare">
           <h2>Compare three models</h2>
-          <p>Use the same validation houses to choose among the mean-price baseline, the size-only line, and the model with three features.</p>
+          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Taking the square root of MSE brings it back to dollars. You can also view <strong>mean absolute error (MAE)</strong>, the average size of the dollar misses.</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">
               <p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p>
-              <label class="short-control" for="metric">Display metric<select id="metric"><option value="mae">MAE in dollars</option><option value="rmse">RMSE in dollars</option></select></label>
+              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option></select></label>
             </div>
             <div id="comparison" class="comparison"></div>
             <div id="metric-explanation" class="callout"></div>
-            <details><summary>How did three features change this house’s estimate?</summary><p id="expanded-formula"></p><p>Each feature adds its coefficient times its value. The size coefficient describes how the estimate changes when area changes and quality and year built stay fixed.</p></details>
+            <div class="table-wrap">
+              <table class="house-model-table">
+                <caption>House <span data-house-id></span> on validation · Actual sale price <strong data-house-sale-price></strong></caption>
+                <thead><tr><th scope="col">Model</th><th scope="col">Estimate</th><th scope="col">Actual − estimate</th></tr></thead>
+                <tbody id="house-model-comparison"></tbody>
+              </table>
+            </div>
+            <p class="quiet">This one house makes the change visible. The choice uses the RMSE over all <span data-validation-count></span> validation sales.</p>
+            <details><summary>How did three features change this house’s estimate?</summary>
+              <dl id="expanded-formula" class="worked"></dl>
+              <p>Each feature adds its coefficient times its value. Read the area coefficient with quality and year built held fixed.</p>
+            </details>
           </div>
         </div>
         <section class="lab-quiz" id="quiz-7" aria-labelledby="quiz-7-title">
@@ -683,7 +718,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </section>
         <div class="panel">
           <h2>Check the chosen model on fresh sales</h2>
-          <p>Compare the candidates on validation first. Then use the final test houses to see how the chosen model performs on sales held aside from all model choices.</p>
+          <p>Compare the candidates on validation first. Then check the chosen model on <span data-test-count></span> different sales held aside from every model choice.</p>
           <div class="inline-actions">
             <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false" disabled>Reveal final test result</button>
           </div>
@@ -691,7 +726,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </div>
         <div class="panel" id="diagnostic">
           <div class="plot-heading">
-            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Simulated house-price data for this demonstration. The real Ames comparison is above.</p></div>
+            <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Use simulated sales to see what happens as we change how flexible a model is. Start with the middle fit, then choose Too flexible and compare its two errors.</p></div>
             <div id="complexity" class="button-group" aria-label="Model complexity">
               <button type="button" data-complexity="0" aria-pressed="false">Too simple</button>
               <button type="button" data-complexity="1" aria-pressed="true">Captures the pattern</button>
@@ -706,7 +741,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
           </div>
           <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
-          <p class="quiet">High bias can make a model miss a real pattern. High variance makes the fit sensitive to which sales happen to be in training. Change the model and turn on the second sample to see both behaviors.</p>
+          <p class="quiet">A fit with high bias can miss a real pattern. To see what high variance means, show a fit to a second training sample. The two fits predict the same 1,980 sq ft home. Compare how much those estimates differ for the middle fit and the flexible one.</p>
         </div>
         <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
         <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
@@ -727,7 +762,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="production" class="chapter" aria-labelledby="production-title">
         <p class="eyebrow">ML engineering / Serving and feedback</p>
         <h1 id="production-title">Put a model to work</h1>
-        <p class="lead">A trained model becomes useful when someone can give it a new listing, get an estimate, and eventually check it against the sale. A scheduled pricing job or an application can run that same process for many listings.</p>
+        <p class="lead">In this demo, <strong>Ames v1</strong> is the model that uses area, quality, and year built. We chose it by validation RMSE and checked it on the final test set. Now we’ll use it on a listing.</p>
         <div class="panel">
           <ol class="process" id="process">
             <li data-process="1"><strong>Receive a listing</strong><span>Read the available features.</span></li>
@@ -737,7 +772,10 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           </ol>
           <form id="score-form">
             <h2>Try the scoring workflow</h2>
-            <p>Start from the opening house or try a new listing. This browser demo uses the selected Ames model.</p>
+            <div class="inline-actions listing-example">
+              <p id="listing-example-label" role="status"></p>
+              <button type="button" id="use-opening-house">Use House <span data-house-id></span></button>
+            </div>
             <div class="production-inputs">
               <label for="listing-area">Living area in ft²<input id="listing-area" type="number" min="1" step="1" required></label>
               <label for="listing-quality">Overall quality from 1 to 10<input id="listing-quality" type="number" min="1" max="10" step="1" required></label>
@@ -747,13 +785,14 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           </form>
           <div id="score-result" class="callout" aria-live="polite" hidden></div>
           <form id="observe-form" hidden>
-            <label for="listing-actual">Later sale price in dollars<input id="listing-actual" type="number" min="1" step="1" required placeholder="Enter the observed sale price"></label>
+            <label for="listing-actual">Later sale price in dollars<input id="listing-actual" type="number" min="1" step="1" required placeholder="Enter a sale price"></label>
+            <button id="use-recorded-sale" type="button" hidden>Load recorded sale price</button>
             <button type="submit">Calculate and log this error</button>
           </form>
           <div id="observe-result" class="callout" aria-live="polite" hidden></div>
         </div>
         <div class="split">
-          <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted coefficients and feature schema with a version. Check that the scoring service and the notebook predict the same values for a few known inputs. Decide how unusual listings reach an analyst.</p></div>
+          <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted model, its version, and the input columns and units it expects. Give the notebook and the scoring service the same examples and check that their predictions match. Decide how unusual listings reach an analyst.</p></div>
           <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
         </div>
         <section class="lab-quiz" id="quiz-9" aria-labelledby="quiz-9-title">
@@ -774,7 +813,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="lifecycle" class="chapter" aria-labelledby="lifecycle-title">
         <p class="eyebrow">ML engineering / Lifecycle overview</p>
         <h1 id="lifecycle-title">What happens after the model goes live?</h1>
-        <p class="lead">Imagine the pricing team uses our model for new listings. Follow House <span data-house-id></span> from the estimate to the sale. For this lesson, focus on what the team checks at each stage and why.</p>
+        <p class="lead">Return to our House <span data-house-id></span> example. Imagine the team saved its Ames v1 estimate on listing day. Follow that estimate through closing to see what the team can check, and when.</p>
 
         <ol class="lifecycle-flow" aria-label="Machine learning lifecycle">
           <li><strong>Define the goal</strong><span>Estimate a sale price for the analyst.</span></li>
@@ -811,7 +850,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="interviews" class="chapter" aria-labelledby="interviews-title">
         <p class="eyebrow">Transfer / Interview practice</p>
         <h1 id="interviews-title">Use the same reasoning in a new business</h1>
-        <p class="lead">The workflow also applies to sales forecasting. We would choose our inputs, learn from past weeks, and compare predicted revenue with actual revenue later.</p>
+        <p class="lead">For houses, we measured living area before the sale and checked the price afterward. A retailer can use the same workflow with planned ad spend before the week and actual revenue after the week ends.</p>
         <div class="panel sales">
           <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. In this <strong>illustrative</strong> equation, every additional $1 of ad spend raises the predicted revenue by $3.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p></div>
           <div>
@@ -849,11 +888,11 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="extension" class="chapter" aria-labelledby="extension-title">
         <p class="eyebrow">Hands-on practice</p>
         <h1 id="extension-title">Take the same model one step further</h1>
-        <p class="lead">Use the same data in Colab to dig into prediction errors, try other inputs, and prepare a submission for the Kaggle challenge.</p>
+        <p class="lead">Open <strong>4. Practice with features and errors</strong> in Colab to start from the same labeled validation houses. Then you can try the Kaggle submission exercise with a separate file.</p>
         <ol class="extension-agenda">
-          <li class="panel"><h2>Investigate large misses</h2><p>Sort validation houses by absolute error. Find one overestimate and one underestimate, then suggest a feature that might explain the difference.</p></li>
+          <li class="panel"><h2>Investigate large misses</h2><p>Run the size-only residual comparison. Use the ranked validation rows to find one overestimate and one underestimate, then suggest a feature worth checking.</p></li>
           <li class="panel"><h2>Compare feature sets</h2><p>Hold the split fixed. Compare living area only, living area plus year built, and living area plus overall quality. Explain which change helped on validation.</p></li>
-          <li class="panel"><h2>Make a submission file</h2><p>Predict the official Kaggle test rows and write an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices. The classroom metrics are computed directly in dollars.</p></li>
+          <li class="panel"><h2>Make a submission file</h2><p>Our classroom test was a labeled group from <code>train.csv</code>. For Kaggle, upload the separate <code>test.csv</code> with no sale prices and create an <code>Id,SalePrice</code> CSV. Kaggle scores RMSE on log prices.</p></li>
           <li class="panel"><h2>Explain the workflow back</h2><p>Pick one house and explain how you got the estimate, checked it, and would deliver it to an analyst.</p></li>
         </ol>
         <div class="inline-actions">
@@ -920,6 +959,10 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
+  all("[data-validation-count]").forEach((element) => { element.textContent = whole(split.validation); });
+  all("[data-test-count]").forEach((element) => { element.textContent = whole(split.test); });
+  all("[data-plotted-count]").forEach((element) => { element.textContent = whole(trainingPoints.length); });
+  all("[data-baseline-price]").forEach((element) => { element.textContent = dollars(models.baseline.intercept); });
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
@@ -938,6 +981,7 @@ const navigate = {
   chapter: byId("chapter"),
 };
 let activeSection = 0;
+let visitedLine = false;
 
 function showChapter(focus = false) {
   const target = byId(window.location.hash.slice(1));
@@ -952,8 +996,14 @@ function showChapter(focus = false) {
   navigate.chapter.value = current.id;
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
-  if (current.id === "line") lineGuess.value = openingGuess.value;
-  if (current.id === "train") renderGuess();
+  if (current.id === "line") {
+    visitedLine = true;
+    lineGuess.value = openingGuess.value;
+  }
+  if (current.id === "train") {
+    renderGuess();
+    renderLineHandoff();
+  }
   if (targetChapter && target !== current) {
     requestAnimationFrame(() => {
       target.scrollIntoView();
@@ -1134,6 +1184,7 @@ function plotLine() {
   const guess = readGuess();
   const guessOutside = guess !== null && guess > maxPrice;
   byId("line-house-estimate").textContent = dollars(anchorEstimate);
+  byId("line-house-calculation").textContent = priceEquation(line.intercept, line.slope, anchor.area);
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
   byId("line-guess-key").hidden = guess === null || guessOutside;
@@ -1231,7 +1282,7 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
-  byId("live-equation").textContent = "ŷ ≈ " + dollars(intercept) + " + " + dollars(slope) + " × x";
+  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(intercept) + " + " + exactDollars(slope) + " × x";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
@@ -1353,8 +1404,24 @@ function readGuess() {
 function renderGuess() {
   const guess = readGuess();
   const output = byId("guess-result");
+  const error = byId("guess-error");
   output.hidden = guess === null;
+  error.hidden = guess === null;
   if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
+  if (!error.hidden) error.textContent = "Your guess differed from the recorded price by "
+    + dollars(Math.abs(anchor.price - guess)) + ".";
+}
+
+function renderLineHandoff() {
+  const fitted = models.size;
+  const lastLineWasFitted = line.intercept === fitted.intercept && line.slope === fitted.coefficients.area;
+  const notice = byId("line-handoff");
+  notice.hidden = !visitedLine || lastLineWasFitted;
+  if (!notice.hidden) {
+    notice.textContent = "Your last line estimated " + dollars(line.intercept + line.slope * anchor.area)
+      + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
+      + whole(split.train) + " training houses.";
+  }
 }
 
 function reveal(button, target, openLabel, closeLabel) {
@@ -1368,7 +1435,7 @@ function reveal(button, target, openLabel, closeLabel) {
 function setTraining() {
   const groups = [
     ["Train", split.train, "Learn the intercept and slopes. The baseline also comes from these rows."],
-    ["Validation", split.validation, "Compare models and choose one. The opening house lives here."],
+    ["Validation", split.validation, "Compare models and choose one. House " + anchor.id + " is one of these sales."],
     ["Final test", split.test, "Check the chosen model once on a new group of houses."],
   ];
   byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
@@ -1379,7 +1446,7 @@ function setTraining() {
   byId("trained-prediction").textContent = dollars(estimate);
   byId("trained-formula").textContent = priceEquation(models.size.intercept, models.size.coefficients.area, anchor.area)
     + " ≈ " + dollars(estimate);
-  byId("price-result").innerHTML = '<dl class="worked">' + workedList([
+  byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
     ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
     ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
     ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
@@ -1399,7 +1466,6 @@ function renderComparison() {
   }).join("");
   const demoError = anchor.price - predict(models.size, anchor);
   const expanded = models.expanded;
-  const train = expanded.metrics.train;
   const validation = expanded.metrics.validation;
   const sizeValidation = models.size.metrics.validation;
   const explanation = metric === "mae"
@@ -1409,9 +1475,8 @@ function renderComparison() {
     : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
       + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
       + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
-  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> We used the lowest validation RMSE. "
-    + "The three-feature model scored " + dollars(validation.rmse) + " on validation and " + dollars(train.rmse)
-    + " on training. It estimates House " + anchor.id + " at " + dollars(predict(expanded, anchor)) + ".</p>";
+  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
+    + dollars(validation.rmse) + ", so we chose it for final testing.</p>";
 }
 
 // The diagnostic uses two small illustrative datasets. Each coefficient array
@@ -1516,11 +1581,23 @@ function setEvaluation() {
   }).join("");
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
+
+  byId("house-model-comparison").innerHTML = modelEntries.slice(1).map(({ key, name }) => {
+    const price = predict(models[key], anchor);
+    return '<tr><th scope="row">' + name + "</th><td>" + dollars(price)
+      + "</td><td>" + signedDollars(anchor.price - price) + "</td></tr>";
+  }).join("");
   const expanded = models.expanded;
-  const formula = Object.entries(expanded.coefficients).map(([key, coefficient]) =>
-    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
-  byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
-    + " ≈ " + dollars(predict(expanded, anchor));
+  const featureLabels = { area: "Living area", quality: "Overall quality", year: "Year built" };
+  const terms = Object.entries(expanded.coefficients).map(([key, coefficient]) => [
+    featureLabels[key],
+    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key]))
+      + " ≈ " + dollars(coefficient * anchor[key]),
+  ]);
+  byId("expanded-formula").innerHTML = workedList([
+    ["Intercept", dollars(expanded.intercept)], ...terms,
+    ["Add all four terms", "<strong>" + dollars(predict(expanded, anchor)) + "</strong>"],
+  ]);
   const validationButton = byId("reveal-validation");
   const validation = byId("validation-result");
   const testButton = byId("reveal-test");
@@ -1530,10 +1607,11 @@ function setEvaluation() {
     if (validation.hidden && !test.hidden) testButton.click();
     testButton.disabled = validation.hidden;
   });
-  const result = models[selectedModel].metrics.test;
-  test.innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
-    + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
-    + ". These houses played no part in training or choosing the model.</p>";
+  const scores = models[selectedModel].metrics;
+  test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
+    + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
+    + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
+    + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
@@ -1550,11 +1628,14 @@ function setEvaluation() {
 function setProduction() {
   const inputKeys = ["area", "quality", "year"];
   const inputs = Object.fromEntries(inputKeys.map((key) => [key, byId("listing-" + key)]));
-  inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
   inputs.year.max = String(new Date().getFullYear());
   const score = byId("score-result");
   const observeForm = byId("observe-form");
   const observeResult = byId("observe-result");
+  const actualInput = byId("listing-actual");
+  const recordedSale = byId("use-recorded-sale");
+  const listingLabel = byId("listing-example-label");
+  let usingOpeningHouse = true;
   let price = null;
   const setStep = (step) => {
     all("[data-process]").forEach((item) => {
@@ -1563,15 +1644,31 @@ function setProduction() {
       else item.removeAttribute("aria-current");
     });
   };
-  const reset = () => {
+  const reset = (openingHouse) => {
+    usingOpeningHouse = openingHouse;
+    listingLabel.textContent = openingHouse ? "Showing House " + anchor.id + " from our lesson." : "Showing a custom example listing.";
     price = null;
     score.hidden = true;
     observeForm.hidden = true;
-    byId("listing-actual").value = "";
+    actualInput.value = "";
     observeResult.hidden = true;
     setStep(1);
   };
-  byId("score-form").addEventListener("input", reset);
+  const loadOpeningHouse = () => {
+    inputKeys.forEach((key) => { inputs[key].value = anchor[key]; });
+    reset(true);
+  };
+  byId("use-opening-house").addEventListener("click", loadOpeningHouse);
+  byId("score-form").addEventListener("input", () => reset(false));
+  const reviewSale = () => {
+    observeResult.hidden = true;
+    setStep(3);
+  };
+  actualInput.addEventListener("input", reviewSale);
+  recordedSale.addEventListener("click", () => {
+    actualInput.value = anchor.price;
+    reviewSale();
+  });
   byId("score-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const house = Object.fromEntries(inputKeys.map((key) => [key, Number(inputs[key].value)]));
@@ -1598,20 +1695,23 @@ function setProduction() {
       + whole(house.area) + " ft², quality " + house.quality + ", and year built " + house.year
       + ". Send the estimate to the analyst with the model version. Here it’s a starting point for reviewing comparable sales.</p>";
     observeForm.hidden = false;
+    recordedSale.hidden = !usingOpeningHouse;
     setStep(3);
   });
   observeForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (price === null) return;
-    const actual = Number(byId("listing-actual").value);
+    const actual = Number(actualInput.value);
     const residual = actual - price;
     observeResult.hidden = false;
-    observeResult.textContent = "Example monitoring record from Ames v1. Actual " + dollars(actual) + " − predicted "
+    const listing = usingOpeningHouse && actual === anchor.price ? "House " + anchor.id : "illustrative sale";
+    observeResult.textContent = "Ames v1 · " + listing
+      + ". Actual " + dollars(actual) + " − predicted "
       + dollars(price) + " = " + signedDollars(residual) + ". The absolute error recorded for this sale is "
       + dollars(Math.abs(residual)) + ".";
     setStep(4);
   });
-  setStep(1);
+  loadOpeningHouse();
 }
 
 function setSales() {
