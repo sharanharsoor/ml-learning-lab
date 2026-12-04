@@ -61,12 +61,20 @@ function setFields() {
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
-  const rows = [...exampleSales, anchor];
-  byId("source-rows").innerHTML = rows.map((row) =>
-    '<tr' + (row === anchor ? ' class="opening-row"' : "") + '><th scope="row">' + row.id +
-    '</th><td>' + whole(row.area) + ' ft²</td><td>' + row.quality + '</td><td>' + row.year +
-    '</td><td>' + (row === anchor ? "Hidden" : dollars(row.price, false)) + '</td></tr>'
+  byId("source-rows").innerHTML = exampleSales.map((row) =>
+    '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>'
+      + dollars(row.price, false) + '</td></tr>'
   ).join("");
+  const byArea = [...exampleSales].sort((a, b) => a.area - b.area);
+  const smaller = byArea.findLast((house) => house.area < anchor.area);
+  const larger = byArea.find((house) => house.area > anchor.area);
+  byId("guess-example").hidden = !smaller || !larger;
+  if (smaller && larger) {
+    const average = (smaller.price + larger.price) / 2;
+    byId("guess-example-calculation").textContent = "House " + anchor.id + " sits between House " + smaller.id
+      + " and House " + larger.id + " in size. One rough guess is their average sale price, ("
+      + dollars(smaller.price, false) + " + " + dollars(larger.price, false) + ") ÷ 2 = " + dollars(average, false) + ".";
+  }
 }
 
 const sections = all(".chapter");
@@ -226,6 +234,10 @@ const sliders = { intercept: byId("intercept"), slope: byId("slope") };
 const selector = byId("training-house");
 const startLine = { intercept: 30000, slope: 75 };
 const line = { ...startLine };
+const slopeRun = 1000;
+const shiftExample = byId("shift-example");
+const tiltExample = byId("tilt-example");
+const slopeGuide = byId("show-slope-guide");
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
 const lineHandles = [
@@ -273,6 +285,24 @@ function plotHouseTrace(chart, estimate, guess) {
   ctx.fillText("House " + anchor.id, x(anchor.area) + 5, box.top + 5);
 }
 
+function plotSlopeGuide(chart) {
+  if (!slopeGuide.checked) return;
+  const { ctx, x, y } = chart;
+  const base = line.intercept;
+  const rise = line.slope * slopeRun;
+  const ink = "#795a98";
+  strokeCurve(chart, [[0, base], [slopeRun, base], [slopeRun, base + rise]], ink, [3, 4]);
+  drawPoint(chart, 0, base, color.regression, 5);
+  ctx.fillStyle = ink;
+  ctx.font = "600 11px system-ui";
+  ctx.textBaseline = "bottom";
+  ctx.textAlign = "left";
+  ctx.fillText("b", x(0) + 5, y(base) - 5);
+  ctx.fillText("rise", x(slopeRun) + 4, y(base + rise / 2) - 3);
+  ctx.textAlign = "center";
+  ctx.fillText("1,000 ft² run", x(slopeRun / 2), y(base) - 5);
+}
+
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
   const anchorEstimate = line.intercept + line.slope * anchor.area;
@@ -295,6 +325,7 @@ function plotLine() {
   strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, maxPrice]], "#88a9bf", [4, 5]);
   strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
   strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
+  plotSlopeGuide(lineChart);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
   const predicted = line.intercept + line.slope * selected.area;
   strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
@@ -377,7 +408,17 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
-  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(intercept) + " + " + exactDollars(slope) + " × x";
+  const interceptSign = intercept < 0 ? " − " : " + ";
+  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × x"
+    + interceptSign + exactDollars(Math.abs(intercept));
+  const rise = slope * slopeRun;
+  byId("line-geometry").innerHTML = workedList([
+    ["At x = 0", "ŷ = " + dollars(intercept)],
+    ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
+    ["At x = 1,000", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
+  ]);
+  shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
+  tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
@@ -418,6 +459,13 @@ function setLine(intercept, slope, message, animate = false) {
 }
 
 function setLineControls() {
+  slopeGuide.addEventListener("change", plotLine);
+  shiftExample.addEventListener("click", () => setLine(
+    line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
+  ));
+  tiltExample.addEventListener("click", () => setLine(
+    line.intercept, line.slope + 10, "The intercept stayed fixed. The rise over 1,000 ft² increased by $10,000.",
+  ));
   lineGuess.addEventListener("input", () => {
     openingGuess.value = lineGuess.value;
     plotLine();
@@ -465,7 +513,7 @@ function setLineControls() {
     true,
   ));
   byId("reset-line").addEventListener("click", () => setLine(
-    startLine.intercept, startLine.slope, "Move either slider to try your own line.",
+    startLine.intercept, startLine.slope, "The trial line is back at $30,000 plus $75 per ft².",
   ));
   byId("fit-line").addEventListener("click", () => setLine(
     models.size.intercept,

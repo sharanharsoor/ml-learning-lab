@@ -45,15 +45,15 @@ Point through the three stages before showing an individual house.
 
 [Opening house and past sales](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story)
 
-**Say.** “Here is House 1319. We know its above-ground living area and a few other details. Its actual sale price is hidden for now. With the past sales on screen, what would you guess?” Take two estimates and ask what evidence each learner used. Enter one under **Your price estimate** to carry it to the line chart. Keep the actual price hidden until the model makes its prediction in Colab.
+**Start with the evidence.** Read the displayed past sales as examples with known outcomes. House 56 had 1,425 ft² and sold for $180,500. House 47 had 2,149 ft² and sold for $239,686. Point to the size and sale price in each row. `GrLivArea` is above-ground living area in square feet. `SalePrice` is the actual sale price in US dollars, the target. The competition comes from historical 2006–2010 sales, so use the predictions to understand the workflow in that market and period. [Ames data paper](https://jse.amstat.org/v19n3/decock.pdf) · [Kaggle data dictionary](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
 
-Show the opening house and a few rows from the historical Ames, Iowa records. Point to one row and read it as a sentence. One row describes a property that sold. `GrLivArea` is above-ground living area in square feet. `SalePrice` is the actual sale price in US dollars, the target. The competition comes from historical 2006–2010 sales, so use the predictions to understand the workflow in that market and period. [Ames data paper](https://jse.amstat.org/v19n3/decock.pdf) · [Kaggle data dictionary](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
+**Say.** “House 1319 has 1,787 ft², between these two examples. What price would you expect from the past sales on screen?” Take two estimates and ask what evidence each learner used. If the room needs a starting point, the two sale prices average $210,093, so about $210,000 is a simple size-based guess. Enter one informal guess under **Your price estimate** to carry it to the line chart. Keep the actual price hidden until the model makes its prediction in Colab.
 
 Ask what the analyst knows at prediction time. Accept features such as living area and year built. The eventual sale price becomes available after closing and supplies the target for past supervised examples. Exclude identifier `Id` from model inputs. Use it to locate the same house throughout the class.
 
 **Quiz 2.** Ask learners to pair an input available before the sale with the right target.
 
-**Hand off.** “Our first benchmark would predict the same price for every house. What should that one number be? Let’s plot the data and see what we gain by giving size a slope.”
+**Hand off.** “We used two sale prices to make a rough guess. Can we write one rule that uses the full set of training sales and gives us a price for any living area?”
 
 ### 0:15–0:40 · Let learners fit a line
 
@@ -61,9 +61,10 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:15–0:23 · Read the equation**
 
-- **Start with the baseline.** Use the mean of the training prices. On the plot, show that it is a horizontal line. Under squared error, the training mean is the best constant prediction.
-- **Show the units.** Each training dot pairs living area on the horizontal axis with a recorded sale price on the vertical axis. The chart shows selected training sales so the dots are easier to read. Fitting and training MSE use all 876 training sales. Ask learners to estimate the direction of the association, then move the slope and intercept separately.
-- **Name the model.** In one feature, `predicted price = intercept + slope × living area`, so the model draws a straight line. The slope is a change in predicted price per square foot. Multiply by 100 to read it in dollars per 100 square feet. With more inputs, each coefficient multiplies its own feature and all terms add.
+- **Build `y = mx + b`.** Each training dot pairs a living area horizontally with a recorded sale price vertically. In the line equation, `x` is area and `y` is the estimated price. Write the estimate as `ŷ` once both observed and estimated prices appear. The intercept `b` is the line’s height at zero area. The slope `m` is its change in price per extra square foot. The chart shows selected training sales, while fitting and training MSE use all 876.
+- **Read rise over run.** On the starter line, `b = $30,000` and `m = $75 per ft²`. The line runs from $30,000 at 0 ft² to $105,000 at 1,000 ft². Point to the $75,000 rise over the 1,000 ft² run and divide to get $75 per ft². Zero area is a reference for reading where the line crosses the vertical axis.
+- **Move one term at a time.** Raise the intercept by $10,000 while keeping the slope fixed. Both estimates rise by $10,000. Reset, then raise the slope by $10 per ft² while keeping the intercept fixed. The height at zero stays at $30,000 and the estimate at 1,000 ft² rises by $10,000. Point to the height at zero to show how the motions differ.
+- **Give the flat line a job.** Select **Use average price**. Its slope is zero and every house receives the mean of the training prices. Under squared error, that mean is the best constant prediction.
 - **Return to House 1319.** Select **Reset trial line** and follow the vertical guide at 1,787 ft² to where it meets the line. The starter line estimates `$30,000 + $75 × 1,787 = $164,025`. If you entered a guess, compare its marker with the estimate. Move the line so learners see its estimate change while the house’s area and their guess stay fixed.
 - **Quiz 3.** Ask for the change in predicted price under an $80-per-square-foot slope. A change in a model estimate by itself says nothing about the effect of adding a room to a real house.
 
@@ -109,8 +110,9 @@ Stop the notebook at the one-house prediction for now. Compare models and report
 
 **1:05–1:17 · Compare candidates and test the choice**
 
-- **Show why another feature might help.** Houses 538 and 278 have the same 864 ft² area, so the size-only line estimates $108,339.72 for both. The recorded prices were $111,250 and $141,000.
-- **Bring back House 1319.** Read the same $275,000 sale price against both estimates. Size only gives $212,615.89 with residual +$62,384.11. Area, quality, and year built give $261,755.14 with residual +$13,244.86. The expanded model adds an intercept and one product per feature. Its area coefficient describes a size change with the other model inputs held fixed.
+- **Show why another feature might help.** Houses 538 and 278 have the same 864 ft² area, so the size-only line estimates $108,339.72 for both. The recorded prices were $111,250 and $141,000. Ask what other known details might help explain price differences.
+- **Open From one feature to three.** Start with `ŷ = b + m × area`. Give the model area, the recorded quality rating, and year built. Each gets its own coefficient, so the equation becomes `ŷ = intercept + area weight × area + quality weight × quality + year weight × year built`. Fit all four coefficients together on the same training houses. The area weight can change when the other inputs are added. In the expanded model its interpretation holds those inputs fixed.
+- **Bring back House 1319.** Substitute 1,787 ft², quality 8, and year built 2001 into the expanded equation. Read the same $275,000 sale price against both estimates. Size only gives $212,615.89 with residual +$62,384.11. Area, quality, and year built give $261,755.14 with residual +$13,244.86. One house shows how extra inputs can change a prediction. Use the full validation group to check whether this helps more generally.
 - **Compare the same 292 validation houses.** Open **Reveal validation comparison**. Read RMSE in dollars for the average-price baseline, size-only line, and three-feature model. Choose the three-feature model because it has the lowest validation RMSE, $32,944.09. Show MAE if learners want the average size of a miss in dollars. Keep the selection rule anchored to RMSE.
 - **Quiz 7.** Ask how to compare the effect of adding features on the same validation houses.
 - **Reveal the local test.** Open the results for the 292 different houses held aside for the final assessment. Report the chosen model’s test RMSE of $46,673.49 and MAE of $28,959.99. Call the checked three-feature model **Ames v1** before moving to the pricing workflow.
