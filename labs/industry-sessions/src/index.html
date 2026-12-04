@@ -358,10 +358,15 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       <section id="improve" class="chapter" aria-labelledby="improve-title">
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
-        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. First, see how much of the price variation the line accounts for. Then check whether extra inputs improve predictions on houses we held aside.</p>
+        <p class="lead">The size-only line gave us an estimate for House <span data-house-id></span>. Now score two rules on the same training sales. One gives everyone the same price and the other changes the price with living area. Then see whether adding year and quality improves predictions on houses held aside for validation.</p>
         <section id="r-squared" class="panel" aria-labelledby="r-squared-title">
           <h2 id="r-squared-title">See what R² compares</h2>
-          <p>The <strong>coefficient of determination (R²)</strong>, read “R-squared,” compares the fitted line’s squared error with the squared error of predicting the mean price. Start with the mean for every training house. Then restore the areas and use the fitted line. The actual prices stay at the same heights.</p>
+          <p>Suppose all you know are the past sale prices. What one price would you predict for every house? Under squared error, the average sale price is the best constant guess. That gives us a reference for asking how much living area helps.</p>
+          <p>The <strong>coefficient of determination (R²)</strong>, read “R-squared,” measures the fraction of that reference’s squared error that a model removes. Use the two buttons to change the prediction rule. The chart, House 723’s worked example, and the score for all <span data-train-count></span> training houses update together.</p>
+          <div class="equation-terms">
+            <div><h3>Start with Mean price</h3><p>Give every house the same estimate, <strong data-baseline-price></strong>. The dots slide to one horizontal position because area is unused. Their heights still show their actual prices. Square each vertical gap to the mean and add the squares to get the <strong>total sum of squares (SST)</strong>.</p></div>
+            <div><h3>Switch to Fitted line</h3><p>Restore the living areas and read each estimate from the line. Square the new gaps and add them to get the <strong>sum of squared errors (SSE)</strong> for that line. The actual prices and the mean stay fixed while the estimates change.</p></div>
+          </div>
           <div class="button-group" aria-label="Choose a prediction rule for the same sales">
             <button type="button" data-r2-view="mean" aria-pressed="true">Mean price</button>
             <button type="button" data-r2-view="fit" aria-pressed="false">Fitted line</button>
@@ -370,28 +375,40 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div class="chart-shell small-chart"><canvas id="r2-chart" role="img" aria-label="The same sale prices move horizontally as the view switches from a constant mean-price estimate to estimates from the fitted line."></canvas></div>
             <figcaption class="quiet" id="r2-rule" aria-live="polite"></figcaption>
           </figure>
+          <h3>Work one gap for House 723</h3>
+          <p class="quiet">Start at the blue sale-price dot and read the estimate from the orange ring. Subtract the estimate from the actual price, then square the residual so every miss contributes a nonnegative amount.</p>
           <dl class="worked" id="r2-house-example"></dl>
           <div class="r2-summary">
             <div>
               <h3>Score all training houses</h3>
-              <p class="formula">R² = 1 − SSE ÷ SST</p>
+              <p id="r2-scoring-rule"></p>
+              <p class="formula">R² = (SST − SSE) ÷ SST<br>R² = 1 − SSE ÷ SST</p>
               <dl class="worked" id="r2-calculation"></dl>
             </div>
             <div>
-              <h3>Where the variation went</h3>
+              <h3>How much squared error did the rule remove?</h3>
               <div class="r2-bar" aria-hidden="true"><span id="r2-explained-bar"></span></div>
-              <p id="r2-bar-label"></p>
-              <p class="quiet">R² has no units. It measures how the model’s squared error compares with the mean-price reference. The slope tells us how the estimate changes with area.</p>
+              <p id="r2-bar-label" aria-live="polite"></p>
+              <p id="r2-score-meaning"></p>
+              <p class="quiet">The full bar is the mean-price rule’s squared error. Green shows the share removed. Both sums use dollars², so the units cancel when we divide.</p>
             </div>
           </div>
+          <details><summary>Why compare with the mean, and why does SST stay fixed?</summary>
+            <p>Imagine shifting the horizontal reference line up or down. At the mean, the signed gaps balance to zero. Move the constant price by <var>d</var> dollars and the sum of squares grows by <var>n</var> × <var>d</var>². The mean gives the smallest squared error a single constant can achieve.</p>
+            <p>SST measures the spread of the actual prices around that mean. These are the same training sales under either button, so the reference total stays fixed. SSE uses whichever estimates you selected. If you select the mean-price rule, its SSE equals SST and its R² is zero.</p>
+          </details>
           <details><summary>What do 1, 0, and negative R² mean?</summary>
-            <p><strong>1</strong> means all estimates match. <strong>0</strong> means the model and the mean reference have equal squared error. A <strong>negative score</strong> means the model did worse than that mean reference. This can happen on held-out houses.</p>
-            <p>For a fitted one-feature line with an intercept, training R² equals the squared Pearson correlation between area and price. This describes a linear association in the observed data. Estimating the effect of a renovation requires a different study.</p>
+            <p><strong>1</strong> means all estimates match their actual prices, so SSE is zero. <strong>0</strong> means the model’s SSE equals the reference total. A <strong>negative score</strong> means the model’s SSE is bigger than the reference total. This can happen on held-out houses. If every sale in the group has the same price, SST is zero and the formula is undefined.</p>
+            <p>Read the slope to explain how the estimate changes with area. Read R² to explain squared error across the whole group. For this one-feature least-squares fit with an intercept, training R² also equals the squared Pearson correlation between area and price. Estimating the effect of a renovation requires a different study.</p>
+          </details>
+          <details><summary>How is the reference different on validation?</summary>
+            <p>The mean-price model learns its one price from training. On validation we score it along with the other models, using the mean <em>actual</em> price of the validation group to compute SST. We only use that second mean for scoring, after the validation outcomes are known. If those means differ, the training-mean model can have negative validation R².</p>
+            <p><a href="#compare">See the worked validation comparison</a></p>
           </details>
         </section>
         <div class="panel">
           <h2>Can two houses of the same size sell for different prices?</h2>
-          <p>These training houses have identical living areas. Predict what the size-only line does when both get the same input.</p>
+          <p>The area-only line reduces total training error, yet it can still miss individual prices. These two houses have identical living areas. If the model sees the same input twice, what estimate will it give each house?</p>
           <details><summary>Compare their estimates and actual prices</summary>
             <div class="table-wrap">
               <table class="wide-table">
@@ -400,7 +417,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
                 <tbody id="same-size-rows"></tbody>
               </table>
             </div>
-            <p>The size-only model gives both houses the same estimate. These houses also have the same quality rating. They have different build years, which we already know before sale. Add year first, then try quality as a third input. Compare each step on the whole validation set.</p>
+            <p>The size-only model gives both houses the same estimate. Area alone cannot account for their difference in price. These houses share a quality rating and differ in build year, which makes year a candidate input we can try. We'll add year first, then quality, and use all the validation sales to see which estimates improve.</p>
           </details>
         </div>
         <section class="panel" id="more-features" aria-labelledby="more-features-title">
@@ -441,7 +458,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <div class="panel" id="compare">
           <h2>Compare the models on the same validation houses</h2>
           <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
-          <p>Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see worked RMSE, mean absolute error (MAE), or R².</p>
+          <p>For model selection, use the lowest <strong>root mean squared error (RMSE)</strong> on validation. It reports error in dollars and gives bigger misses more weight. Switch to <strong>mean absolute error (MAE)</strong> to read the average size of a miss in dollars, or <strong>R²</strong> to compare each model against the same validation mean reference.</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">

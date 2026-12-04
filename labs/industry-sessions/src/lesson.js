@@ -1309,39 +1309,53 @@ function plotRSquared() {
 function setRSquared() {
   const { mean, sst } = targetReference.train;
   const n = split.train;
-  const sse = models.size.metrics.train.mse * n;
-  const score = 1 - sse / sst;
+  const fittedSse = models.size.metrics.train.mse * n;
   const focus = exampleSales[0];
-  const fitted = predict(models.size, focus);
-  const residualWork = (prediction) => {
-    const gap = focus.price - prediction;
-    return dollars(focus.price) + " − " + dollars(prediction) + " ≈ " + signedDollars(gap)
-      + ". Squared gap ≈ " + decimal(gap ** 2) + " dollars².";
-  };
-  byId("r2-house-example").innerHTML = workedList([
-    ["House " + focus.id, whole(focus.area) + " ft² · Sold for " + dollars(focus.price)],
-    ["Gap to mean", residualWork(mean), "e = yᵢ − ȳ"],
-    ["Gap to fitted line", residualWork(fitted), "e = yᵢ − ŷᵢ"],
-  ]);
-  byId("r2-calculation").innerHTML = workedList([
-    ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
-    ["Total sum of squares (SST)", decimal(sst) + " dollars² from the mean price", "SST = Σ(yᵢ − ȳ)²"],
-    ["Sum of squared errors (SSE)", decimal(sse) + " dollars² from the fitted line", "SSE = Σ(yᵢ − ŷᵢ)²"],
-    ["Share reduced", "1 − " + decimal(sse) + " ÷ " + decimal(sst)
-      + " ≈ <strong>" + rSquared(score) + "</strong>"],
-  ]);
-
   const controls = all("[data-r2-view]");
   function showRule(mode) {
     const fit = mode === "fit";
+    const prediction = fit ? predict(models.size, focus) : mean;
+    const residual = focus.price - prediction;
+    // The constant mean has identical gaps in the numerator and the reference.
+    const sse = fit ? fittedSse : sst;
+    const remaining = sse / sst;
+    const score = 1 - remaining;
+    const remainingPercent = decimal(100 * remaining);
+    const reducedPercent = decimal(100 * score);
     controls.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.r2View === mode)));
     byId("r2-rule").textContent = whole(trainingPoints.length) + " of " + whole(n) + " training sales shown. "
       + (fit ? "Their horizontal positions show living area. Each gap ends at the fitted estimate."
         : "The dots share one horizontal position because the estimate ignores area. Every gap ends at the mean.");
-    byId("r2-explained-bar").style.width = (fit ? 100 * score : 0) + "%";
-    byId("r2-bar-label").textContent = fit
-      ? decimal(100 * score) + "% of the mean model’s squared error was reduced. " + decimal(100 * (1 - score)) + "% remains."
-      : "The mean is the reference. Its squared error is 100% of the variation we start with.";
+    byId("r2-house-example").innerHTML = workedList([
+      ["House " + focus.id, whole(focus.area) + " ft² · Sold for " + dollars(focus.price)],
+      [fit ? "Fitted-line estimate" : "Mean-price estimate",
+        (fit ? priceEquation(models.size.intercept, models.size.coefficients.area, focus.area) + " ≈ " : "")
+          + "<strong>" + dollars(prediction) + "</strong>",
+        fit ? "ŷᵢ = intercept + slope × living area" : "ŷᵢ = ȳ for every house"],
+      ["Residual", dollars(focus.price) + " − " + dollars(prediction) + " ≈ <strong>" + signedDollars(residual) + "</strong>",
+        "eᵢ = yᵢ − ŷᵢ"],
+      ["Squared error", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "eᵢ²"],
+    ]);
+    byId("r2-scoring-rule").textContent = fit
+      ? "Each of the " + whole(n) + " houses gets a prediction based on its own living area."
+      : "All " + whole(n) + " houses get the same prediction, the training mean.";
+    byId("r2-calculation").innerHTML = workedList([
+      ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
+      ["Total sum of squares (SST)", decimal(sst) + " dollars² from the mean price", "SST = Σ(yᵢ − ȳ)²"],
+      ["Sum of squared errors (SSE)", decimal(sse) + " dollars² from the " + (fit ? "fitted line" : "mean-price prediction"),
+        "SSE = Σ(yᵢ − ŷᵢ)²"],
+      ["Share of squared error remaining", decimal(sse) + " ÷ " + decimal(sst) + " ≈ " + remainingPercent + "%",
+        "SSE ÷ SST"],
+      ["R² · share removed", "1 − " + rSquared(remaining) + " ≈ <strong>" + rSquared(score) + "</strong>", "R² = 1 − SSE ÷ SST"],
+    ]);
+    byId("r2-explained-bar").style.width = (100 * score) + "%";
+    byId("r2-bar-label").textContent = reducedPercent + "% removed · " + remainingPercent + "% remains";
+    byId("r2-score-meaning").textContent = fit
+      ? "For every 100 units of squared error from the mean-price rule, the fitted line leaves about " + remainingPercent + ". "
+        + "The line accounts for about " + reducedPercent + "% of the observed variation in these training prices. "
+        + "Next we’ll see how the models perform on held-out houses."
+      : "The mean-price rule is being compared with itself. Every gap used for SSE is also used for SST. "
+        + "The ratio is 1, so R² = 1 − 1 = 0. Switch to Fitted line to see how much squared error area helps remove.";
   }
   controls.forEach((button) => button.addEventListener("click", () => {
     const start = r2Progress;
