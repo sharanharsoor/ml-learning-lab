@@ -578,8 +578,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               </div>
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
               <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
-              <p class="plot-mse"><strong>Training MSE</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
-              <p class="quiet">MSE is the mean squared error. Subtract each estimate from the known price, square the gap, then average.</p>
+              <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
+              <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
             </div>
           </div>
           <div class="line-trace">
@@ -609,8 +609,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <h2>What makes one line fit better?</h2>
           <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
           <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
-          <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
           <p>One squared residual is the <strong>squared loss</strong> for one house. <strong>Sum of squared errors (SSE)</strong> adds those losses. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars².</p>
+          <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
@@ -648,7 +648,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
           <p>Return to our starting line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. The starting slope <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
           <p class="formula">ŷᵢ = b + m × xᵢ<br>J(b, m) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
-          <p><strong>J</strong> is our training cost. It gives one number for each line. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
+          <p><strong>J</strong> is our training cost, the <strong>mean squared error (MSE)</strong>. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
           <div class="lab-plot-pair">
             <figure><figcaption>Living area → estimated price</figcaption><div class="chart-shell"><canvas id="cost-line-chart" role="img" aria-label="The same training sales with a trial regression line and House 723’s residual."></canvas></div></figure>
             <figure><figcaption>Trial slope → training MSE</figcaption><div class="chart-shell"><canvas id="cost-chart" role="img" aria-label="Training MSE across slopes with the intercept fixed at thirty thousand dollars. A marker tracks the cost of the trial line."></canvas></div></figure>
@@ -691,7 +691,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         </section>
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
-          <p><strong>Ordinary least squares</strong> asks for the line with the smallest sum of squared residuals. Dividing by the same row count gives MSE and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
+          <p><strong>Ordinary least squares (OLS)</strong> asks for the line with the smallest sum of squared errors (SSE). Dividing by the same row count gives the mean squared error (MSE) and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
             <p class="formula" id="fitted-equation"></p>
@@ -781,7 +781,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. First, see how much of the price variation the line accounts for. Then check whether extra inputs improve predictions on houses we held aside.</p>
         <section id="r-squared" class="panel" aria-labelledby="r-squared-title">
           <h2 id="r-squared-title">See what R² compares</h2>
-          <p>Start with one estimate for every training house, the mean sale price. Then restore their living areas and use the fitted line. The actual prices stay at the same heights. Watch how the vertical gaps change.</p>
+          <p>The <strong>coefficient of determination (R²)</strong>, read “R-squared,” compares the fitted line’s squared error with the squared error of predicting the mean price. Start with the mean for every training house. Then restore the areas and use the fitted line. The actual prices stay at the same heights.</p>
           <div class="button-group" aria-label="Choose a prediction rule for the same sales">
             <button type="button" data-r2-view="mean" aria-pressed="true">Mean price</button>
             <button type="button" data-r2-view="fit" aria-pressed="false">Fitted line</button>
@@ -918,7 +918,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div><span>Validation RMSE (fit A)</span><strong id="diagnostic-validation"></strong></div>
             <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
           </div>
-          <p class="quiet">For each group, RMSE = √(Σ(actual − predicted)² ÷ n). Here each group has eight simulated sales.</p>
+          <p class="quiet">Root mean squared error (RMSE) = √(Σ(actual − predicted)² ÷ n). Here each group has eight simulated sales.</p>
           <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
           <p class="quiet">A fit with high bias can miss a real pattern. To see what high variance means, show a fit to a second training sample. The two fits predict the same 1,980 sq ft home. Compare how much those estimates differ for the middle fit and the flexible one.</p>
         </div>
@@ -1011,7 +1011,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average their absolute errors. House <span data-house-id></span> contributes <strong data-house-sale-absolute-error></strong> to the sum.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p class="quiet">Here n counts closed sales with a saved estimate.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, calculate the <strong>mean absolute error (MAE)</strong>. House <span data-house-id></span> contributes <strong data-house-sale-absolute-error></strong> to the sum.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p class="quiet">Here n counts closed sales with a saved estimate.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
@@ -1578,7 +1578,7 @@ function renderLine() {
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = b + m × xᵢ"],
     ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>", "eᵢ = yᵢ − ŷᵢ"],
     ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
-    ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
+    ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
     ["Slope in context", exactDollars(slope) + " × 100 ft² ≈ " + dollars(slope * 100), "Δŷ = m × Δx"],
   ]);
@@ -1914,7 +1914,7 @@ function renderGradient() {
     ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
     ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
     ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
-    ["Training MSE ($1k)²", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong>"],
+    ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();
   else renderGradientControls();
@@ -2020,10 +2020,11 @@ function validationWorkedExample(metric) {
   if (metric === "r2") {
     const { mean, sst } = targetReference.validation;
     return {
+      name: "Coefficient of determination (R²)",
       formula: "R² = 1 − SSE ÷ SST",
       rows: [
         ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
-        ["SSE · errors from the line", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
+        ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
         ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
         ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
       ],
@@ -2037,6 +2038,7 @@ function validationWorkedExample(metric) {
   }
   if (metric === "mae") {
     return {
+      name: "Mean absolute error (MAE)",
       formula: "MAE = Σ |eᵢ| ÷ n",
       rows: [
         ["House " + anchor.id + " absolute error", "|" + signedDollars(demoError) + "| = " + dollars(Math.abs(demoError)), "|eᵢ|"],
@@ -2047,11 +2049,12 @@ function validationWorkedExample(metric) {
     };
   }
   return {
+    name: "Root mean squared error (RMSE)",
     formula: "RMSE = √(SSE ÷ n) = √MSE",
     rows: [
       ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
-      ["Sum of squared errors", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
-      ["Mean squared error", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
+      ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
+      ["Mean squared error (MSE)", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
       ["Square root", "√" + decimal(mse) + " ≈ <strong>" + dollars(rmse) + "</strong>", "RMSE = √MSE"],
     ],
     meaning: "Squaring gives larger misses more weight. Taking the square root returns the score to dollars.",
@@ -2080,8 +2083,8 @@ function renderComparison() {
   }).join("");
 
   const example = validationWorkedExample(metric);
-  byId("metric-explanation").innerHTML = '<h3>Work it out for the size-only line</h3><p class="formula">'
-    + example.formula + '</p><p class="quiet">Each i is one validation house. Here n = ' + whole(split.validation)
+  byId("metric-explanation").innerHTML = "<h3>" + example.name + '</h3><p class="formula">'
+    + example.formula + '</p><p class="quiet">This example scores the size-only line. Each i is one validation house. Here n = ' + whole(split.validation)
     + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
     + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
     + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
@@ -2407,8 +2410,8 @@ function setRSquared() {
   ]);
   byId("r2-calculation").innerHTML = workedList([
     ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
-    ["Total squared gap to mean", decimal(sst) + " dollars²", "SST = Σ(yᵢ − ȳ)²"],
-    ["Total squared gap to line", decimal(sse) + " dollars²", "SSE = Σ(yᵢ − ŷᵢ)²"],
+    ["Total sum of squares (SST)", decimal(sst) + " dollars² from the mean price", "SST = Σ(yᵢ − ȳ)²"],
+    ["Sum of squared errors (SSE)", decimal(sse) + " dollars² from the fitted line", "SSE = Σ(yᵢ − ŷᵢ)²"],
     ["Share reduced", "1 − " + decimal(sse) + " ÷ " + decimal(sst)
       + " ≈ <strong>" + rSquared(score) + "</strong>"],
   ]);

@@ -493,7 +493,7 @@ function renderLine() {
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = b + m × xᵢ"],
     ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>", "eᵢ = yᵢ − ŷᵢ"],
     ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
-    ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
+    ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
     ["Slope in context", exactDollars(slope) + " × 100 ft² ≈ " + dollars(slope * 100), "Δŷ = m × Δx"],
   ]);
@@ -829,7 +829,7 @@ function renderGradient() {
     ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
     ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
     ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
-    ["Training MSE ($1k)²", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong>"],
+    ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();
   else renderGradientControls();
@@ -935,10 +935,11 @@ function validationWorkedExample(metric) {
   if (metric === "r2") {
     const { mean, sst } = targetReference.validation;
     return {
+      name: "Coefficient of determination (R²)",
       formula: "R² = 1 − SSE ÷ SST",
       rows: [
         ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
-        ["SSE · errors from the line", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
+        ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
         ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
         ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
       ],
@@ -952,6 +953,7 @@ function validationWorkedExample(metric) {
   }
   if (metric === "mae") {
     return {
+      name: "Mean absolute error (MAE)",
       formula: "MAE = Σ |eᵢ| ÷ n",
       rows: [
         ["House " + anchor.id + " absolute error", "|" + signedDollars(demoError) + "| = " + dollars(Math.abs(demoError)), "|eᵢ|"],
@@ -962,11 +964,12 @@ function validationWorkedExample(metric) {
     };
   }
   return {
+    name: "Root mean squared error (RMSE)",
     formula: "RMSE = √(SSE ÷ n) = √MSE",
     rows: [
       ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
-      ["Sum of squared errors", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
-      ["Mean squared error", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
+      ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
+      ["Mean squared error (MSE)", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
       ["Square root", "√" + decimal(mse) + " ≈ <strong>" + dollars(rmse) + "</strong>", "RMSE = √MSE"],
     ],
     meaning: "Squaring gives larger misses more weight. Taking the square root returns the score to dollars.",
@@ -995,8 +998,8 @@ function renderComparison() {
   }).join("");
 
   const example = validationWorkedExample(metric);
-  byId("metric-explanation").innerHTML = '<h3>Work it out for the size-only line</h3><p class="formula">'
-    + example.formula + '</p><p class="quiet">Each i is one validation house. Here n = ' + whole(split.validation)
+  byId("metric-explanation").innerHTML = "<h3>" + example.name + '</h3><p class="formula">'
+    + example.formula + '</p><p class="quiet">This example scores the size-only line. Each i is one validation house. Here n = ' + whole(split.validation)
     + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
     + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
     + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
@@ -1322,8 +1325,8 @@ function setRSquared() {
   ]);
   byId("r2-calculation").innerHTML = workedList([
     ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
-    ["Total squared gap to mean", decimal(sst) + " dollars²", "SST = Σ(yᵢ − ȳ)²"],
-    ["Total squared gap to line", decimal(sse) + " dollars²", "SSE = Σ(yᵢ − ŷᵢ)²"],
+    ["Total sum of squares (SST)", decimal(sst) + " dollars² from the mean price", "SST = Σ(yᵢ − ȳ)²"],
+    ["Sum of squared errors (SSE)", decimal(sse) + " dollars² from the fitted line", "SSE = Σ(yᵢ − ŷᵢ)²"],
     ["Share reduced", "1 − " + decimal(sse) + " ÷ " + decimal(sst)
       + " ≈ <strong>" + rSquared(score) + "</strong>"],
   ]);
