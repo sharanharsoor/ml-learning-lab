@@ -204,6 +204,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .worked > div { display: grid; grid-template-columns: minmax(6rem, .65fr) minmax(0, 1.35fr); gap: .5rem; border-bottom: 1px solid var(--line); padding: .42rem 0; align-items: baseline; }
 .worked dt { color: var(--muted); font-weight: 660; font-size: .92rem; }
 .worked dd { font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.worked-formula { display: block; margin-top: .22rem; color: var(--green); font-family: ui-monospace, monospace; font-size: .82rem; font-weight: 500; overflow-wrap: anywhere; }
 .status { color: var(--green); font-weight: 640; margin-top: .7rem; }
 .split-flow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .65rem; margin: 0 0 1rem; }
 .split-flow > div { padding: .9rem 1rem; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: .58rem; background: var(--paper); }
@@ -220,11 +221,14 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
 .comparison-row strong { color: var(--green); font-variant-numeric: tabular-nums; text-align: right; }
 .comparison-row small { display: block; color: var(--muted); }
-.meter { height: .79rem; border-radius: .5rem; background: #e4e8df; overflow: hidden; }
-.meter span { display: block; border-radius: inherit; height: 100%; background: #4d6e64; transition: width 240ms ease; }
+.meter { position: relative; height: .79rem; border-radius: .5rem; background: #e4e8df; overflow: hidden; }
+.meter span { position: absolute; top: 0; border-radius: inherit; height: 100%; background: #4d6e64; transition: width 240ms ease, left 240ms ease; }
 .comparison-row.is-selected .meter span { background: var(--green); }
+.comparison-row .meter.is-negative span { background: var(--rust); }
+.meter.has-zero::after { content: ""; position: absolute; inset-block: 0; left: var(--meter-zero); border-left: 1px solid var(--muted); }
 .comparison-row.is-selected .model-name { font-weight: 730; }
 #metric-explanation { margin-block: .95rem; }
+#metric-explanation .worked { margin-bottom: .72rem; }
 .button-group { display: flex; flex-wrap: wrap; gap: .36rem; }
 .button-group button { min-height: 42px; font-size: .93rem; }
 .diagnostic-output { display: flex; gap: .6rem 1.55rem; flex-wrap: wrap; align-items: center; }

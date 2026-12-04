@@ -3,7 +3,7 @@
 const byId = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
-const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const { anchor, models, points, split, fitMoments, selectedModel, domains, targetReference } = data;
 const openingGuess = byId("guess");
 const lineGuess = byId("line-guess");
 const trainingPoints = points.filter((point) => point.split === "train");
@@ -24,6 +24,7 @@ const decimal = (number) => decimalFormat.format(number);
 const dollars = (number, precise = true) =>
   (number < 0 ? "−" : "") + "$" + (precise ? decimal : whole)(Math.abs(number));
 const signedDollars = (number) => (number > 0 ? "+" : "") + dollars(number);
+const rSquared = (number) => (number < 0 ? "−" : "") + Math.abs(number).toFixed(4);
 const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
@@ -347,7 +348,10 @@ function mseForLine(intercept, slope) {
 }
 
 function workedList(rows) {
-  return rows.map(([label, value]) => "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>").join("");
+  return rows.map(([label, value, formula]) =>
+    "<div><dt>" + label + (formula ? '<span class="worked-formula">' + formula + "</span>" : "")
+    + "</dt><dd>" + value + "</dd></div>"
+  ).join("");
 }
 
 function priceEquation(intercept, coefficient, area) {
@@ -415,18 +419,24 @@ function renderLine() {
   byId("line-geometry").innerHTML = workedList([
     ["At x = 0", "ŷ = " + dollars(intercept)],
     ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
+    ["Slope", dollars(rise) + " ÷ " + whole(slopeRun) + " ft² ≈ " + dollars(slope) + " per ft²", "m = rise ÷ run"],
     ["At x = 1,000", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
   ]);
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
+  byId("residual-direction").textContent = residual > 0
+    ? "The actual dot is above the line. The residual is positive and the estimate was too low."
+    : residual < 0
+      ? "The actual dot is below the line. The residual is negative and the estimate was too high."
+      : "The dot is on the line. The residual is zero.";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
-    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
-    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>"],
-    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars squared"],
+    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = b + m × xᵢ"],
+    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>", "eᵢ = yᵢ − ŷᵢ"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
-      + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
-    ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
+      + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
+    ["Slope in context", exactDollars(slope) + " × 100 ft² ≈ " + dollars(slope * 100), "Δŷ = m × Δx"],
   ]);
   renderExampleErrors(intercept, slope, mse);
   plotLine();
@@ -591,35 +601,87 @@ function setTraining() {
     + " ≈ " + dollars(estimate);
   byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
     ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
-    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
-    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
+    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>", "e = y − ŷ"],
+    ["Absolute error", "|" + signedDollars(residual) + "| = " + dollars(Math.abs(residual)), "|e|"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "e² = (y − ŷ)²"],
   ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
   reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
+function validationWorkedExample(metric) {
+  const demoError = anchor.price - predict(models.size, anchor);
+  const { mae, mse, rmse, r2 } = models.size.metrics.validation;
+  const n = split.validation;
+  const sse = mse * n;
+  if (metric === "r2") {
+    const { mean, sst } = targetReference.validation;
+    return {
+      formula: "R² = 1 − SSE ÷ SST",
+      rows: [
+        ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
+        ["SSE · errors from the line", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
+        ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
+        ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
+      ],
+      meaning: "The fitted line has about " + decimal(100 * r2) + "% less squared error than predicting the validation mean for every house. "
+        + "R² = 1 means every estimate matches its actual price. R² = 0 means the model and the mean-price reference have the same total squared error. A negative value means larger squared error than that reference.",
+      detail: "<p>For R² the reference is the mean actual price of the group you score. The mean-price model in the chart uses the training mean, "
+        + dollars(models.baseline.intercept) + ", which we can compute before predicting validation houses.</p>"
+        + '<p>R² has no units. When every actual price is the same, SST is zero and this formula is undefined. '
+        + '<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html">scikit-learn R² reference</a></p>',
+    };
+  }
+  if (metric === "mae") {
+    return {
+      formula: "MAE = Σ |eᵢ| ÷ n",
+      rows: [
+        ["House " + anchor.id + " absolute error", "|" + signedDollars(demoError) + "| = " + dollars(Math.abs(demoError)), "|eᵢ|"],
+        ["Sum of absolute errors", dollars(mae * n) + " across all " + whole(n) + " validation houses", "Σ |eᵢ|"],
+        ["Average miss", dollars(mae * n) + " ÷ " + whole(n) + " ≈ <strong>" + dollars(mae) + "</strong>", "MAE = Σ |eᵢ| ÷ n"],
+      ],
+      meaning: "On validation, this line missed by " + dollars(mae) + " on average in either direction.",
+    };
+  }
+  return {
+    formula: "RMSE = √(SSE ÷ n) = √MSE",
+    rows: [
+      ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
+      ["Sum of squared errors", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
+      ["Mean squared error", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
+      ["Square root", "√" + decimal(mse) + " ≈ <strong>" + dollars(rmse) + "</strong>", "RMSE = √MSE"],
+    ],
+    meaning: "Squaring gives larger misses more weight. Taking the square root returns the score to dollars.",
+  };
+}
+
 function renderComparison() {
   const metric = byId("metric").value;
-  const largest = Math.max(...modelEntries.map(({ key }) => models[key].metrics.validation[metric]));
-  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }) => {
-    const isSelected = key === selectedModel;
-    const value = models[key].metrics.validation[metric];
-    return '<div class="comparison-row' + (isSelected ? ' is-selected' : '') + '"><div><span class="model-name">'
-      + name + '</span><small>' + features + '</small></div><div class="meter" aria-hidden="true"><span style="width:'
-      + (100 * value / largest) + '%"></span></div><strong>' + dollars(value) + '</strong></div>';
+  const isR2 = metric === "r2";
+  const scores = modelEntries.map(({ key }) => models[key].metrics.validation[metric]);
+  const minimum = isR2 ? Math.min(-0.05, ...scores) : 0;
+  const maximum = isR2 ? 1 : Math.max(...scores);
+  const position = (value) => 100 * (value - minimum) / (maximum - minimum);
+  const zero = position(0);
+  byId("metric-direction").textContent = isR2
+    ? "Higher is better. The vertical mark is zero, and the right edge is 1."
+    : "Lower error is better. Each bar represents the model’s error in dollars.";
+  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }, index) => {
+    const value = scores[index];
+    const end = position(value);
+    const meterClass = "meter" + (isR2 ? " has-zero" : "") + (value < 0 ? " is-negative" : "");
+    return '<div class="comparison-row' + (key === selectedModel ? ' is-selected' : '') + '"><div><span class="model-name">'
+      + name + '</span><small>' + features + '</small></div><div class="' + meterClass
+      + '" aria-hidden="true" style="--meter-zero:' + zero + '%"><span style="left:' + Math.min(zero, end)
+      + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? rSquared(value) : dollars(value)) + '</strong></div>';
   }).join("");
-  const demoError = anchor.price - predict(models.size, anchor);
-  const expanded = models.expanded;
-  const validation = expanded.metrics.validation;
-  const sizeValidation = models.size.metrics.validation;
-  const explanation = metric === "mae"
-    ? "MAE = Σ|actual − predicted| ÷ n. House " + anchor.id + " contributes " + dollars(Math.abs(demoError))
-      + " to the size-only total. Across validation, " + dollars(sizeValidation.mae * split.validation) + " ÷ "
-      + whole(split.validation) + " ≈ " + dollars(sizeValidation.mae) + "."
-    : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
-      + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
-      + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
-  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
-    + dollars(validation.rmse) + ", so we chose it for final testing.</p>";
+
+  const example = validationWorkedExample(metric);
+  byId("metric-explanation").innerHTML = '<h3>Work it out for the size-only line</h3><p class="formula">'
+    + example.formula + '</p><p class="quiet">Each i is one validation house. Here n = ' + whole(split.validation)
+    + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
+    + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
+    + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
+    + dollars(models[selectedModel].metrics.validation.rmse) + ", so we chose it for final testing.</p>";
 }
 
 // The diagnostic uses two small illustrative datasets. Each coefficient array
@@ -754,7 +816,7 @@ function setEvaluation() {
   test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
     + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
     + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
-    + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
+    + " and its test R² was " + rSquared(scores.test.r2) + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {

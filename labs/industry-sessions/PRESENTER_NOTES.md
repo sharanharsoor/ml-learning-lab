@@ -70,12 +70,12 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:23–0:32 · Read the errors**
 
-- **Trace one training dot.** Pick a training sale with a known price. Draw a vertical line from the observation to its prediction. The difference is the signed residual, `actual − predicted`. A positive residual means the model predicted too little. A negative residual means the model predicted too much. The gap between House 1319’s guess and the line compares two estimates. Its residual comes after the actual price reveal.
-- **Work the arithmetic.** Read the plot’s area, slope, and intercept aloud and multiply before adding the intercept. Read the observed price, subtract the prediction, and square the resulting error.
-- **Compare two averages.** Show the three worked rows and their MSE. Point to the separate MSE over all 876 training sales, which is the quantity the fitted line minimizes.
+- **Trace one training dot.** At one house’s area on the horizontal axis, compare the observed price with the height of the line. The residual `y − ŷ` is that signed vertical price gap. A dot above the line gives a positive residual, so the model predicted too little. A dot below it gives a negative residual. The gap between House 1319’s guess and the line compares two estimates. Its residual comes after the actual price reveal.
+- **Work the arithmetic.** Reset the trial line and select House 723. At 864 ft², it gets a $94,800 estimate. Its $124,500 sale gives a residual of +$29,700. Squaring gives 882,090,000 dollars squared. After fitting, return to this house to show a $108,339.72 prediction and a +$16,160.28 residual.
+- **Aggregate every row.** Square the residual for each house in the group, then add the squares to get SSE. Divide by the group’s row count to get MSE. Show the three-row calculation, then point to the separate training MSE over all 876 sales. Across the same rows, dividing by that fixed count leaves the minimizing line unchanged.
 - **Quiz 4.** Ask what doubling the size of one miss does to its squared error.
 
-**Common follow-up.** “Why square errors?” Signed misses can cancel when a model underestimates one house and overestimates another. Squaring makes each contribution nonnegative and gives large misses extra weight. The average is MSE, measured in dollars squared. Its square root is RMSE, measured in dollars. MAE averages the magnitude of the misses and also reads in dollars.
+**Common follow-up.** “Why square errors?” Signed misses can cancel when a model underestimates one house and overestimates another. Squaring makes each contribution nonnegative and gives large misses extra weight. SSE and MSE are in dollars squared. RMSE takes the square root of MSE to return to dollars. MAE first takes each residual’s absolute value, then averages those dollar misses.
 
 **0:32–0:40 · Compare fitted lines**
 
@@ -114,8 +114,9 @@ Stop the notebook at the one-house prediction for now. Compare models and report
 - **Open From one feature to three.** Start with `ŷ = b + m × area`. Give the model area, the recorded quality rating, and year built. Each gets its own coefficient, so the equation becomes `ŷ = intercept + area weight × area + quality weight × quality + year weight × year built`. Fit all four coefficients together on the same training houses. The area weight can change when the other inputs are added. In the expanded model its interpretation holds those inputs fixed.
 - **Bring back House 1319.** Substitute 1,787 ft², quality 8, and year built 2001 into the expanded equation. Read the same $275,000 sale price against both estimates. Size only gives $212,615.89 with residual +$62,384.11. Area, quality, and year built give $261,755.14 with residual +$13,244.86. One house shows how extra inputs can change a prediction. Use the full validation group to check whether this helps more generally.
 - **Compare the same 292 validation houses.** Open **Reveal validation comparison**. Read RMSE in dollars for the average-price baseline, size-only line, and three-feature model. Choose the three-feature model because it has the lowest validation RMSE, $32,944.09. Show MAE if learners want the average size of a miss in dollars. Keep the selection rule anchored to RMSE.
+- **If asked about R².** Compare the model’s SSE with the sum of squared distances from the actual-price mean on those same validation houses, $172,790.85. For the size-only model, `R² = 1 − 704,293,648,927.53 ÷ 1,435,281,608,450.67 ≈ 0.5093`. Both sums are in dollars squared, so the ratio has no units. The model’s squared error is about 50.93% lower than using the validation mean as the scoring reference. R² can be negative when the model’s SSE is larger than that reference. The benchmark model still predicts the training mean, and model selection here still uses validation RMSE.
 - **Quiz 7.** Ask how to compare the effect of adding features on the same validation houses.
-- **Reveal the local test.** Open the results for the 292 different houses held aside for the final assessment. Report the chosen model’s test RMSE of $46,673.49 and MAE of $28,959.99. Call the checked three-feature model **Ames v1** before moving to the pricing workflow.
+- **Reveal the local test.** Open the results for the 292 different houses held aside for the final assessment. Report the chosen model’s test RMSE of $46,673.49, MAE of $28,959.99, and R² of 0.6549. Call the checked three-feature model **Ames v1** before moving to the pricing workflow.
 
 **1:17–1:30 · Diagnose fit**
 

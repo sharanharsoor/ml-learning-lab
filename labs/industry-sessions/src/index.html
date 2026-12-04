@@ -176,7 +176,7 @@
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
               <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
-              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. The orange gap belongs to the selected training sale.</p>
+              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>
@@ -202,7 +202,9 @@
           </div>
           <div class="line-trace">
             <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
-            <p class="quiet">This house already sold. Its <strong>residual</strong> is actual price minus estimated price.</p>
+            <p>The <strong>residual</strong> is the signed vertical price gap at the same living area. Subtract the prediction on the line from the actual price at the dot. The length of the orange gap is the <strong>absolute error</strong>.</p>
+            <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
+            <p class="quiet" id="residual-direction"></p>
             <dl id="line-calculation" class="worked" aria-live="off"></dl>
           </div>
         </div>
@@ -213,8 +215,8 @@
           <h2>What makes one line fit better?</h2>
           <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
           <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
-          <p class="formula">MSE = Σ(yᵢ − ŷᵢ)² ÷ n</p>
-          <p><strong>Mean squared error (MSE)</strong> averages one squared residual per house. Scroll back and move the line to see these numbers change.</p>
+          <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
+          <p><strong>Sum of squared errors (SSE)</strong> adds up the squared residuals. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars². Scroll back and move the line to see these numbers change.</p>
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
@@ -232,7 +234,7 @@
 
         <div class="panel" id="line-fit">
           <h2>How least squares finds the line</h2>
-          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest sum of squared residuals on the training rows. Dividing by a fixed row count gives MSE and picks the same line.</p>
+          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest training SSE. Dividing by the same row count gives MSE and picks the same line.</p>
           <p class="formula" id="fitted-equation"></p>
           <details><summary>Work through the fitted coefficients</summary>
             <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
@@ -328,12 +330,12 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </section>
         <div class="panel" id="compare">
           <h2>Compare three models</h2>
-          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Taking the square root of MSE brings it back to dollars. You can also view <strong>mean absolute error (MAE)</strong>, the average size of the dollar misses.</p>
+          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see the formula and worked numbers for RMSE, mean absolute error (MAE), or the coefficient of determination (R²).</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">
-              <p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p>
-              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option></select></label>
+              <p class="quiet" id="metric-direction">Lower error is better. Each bar represents the model’s error in dollars.</p>
+              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option><option value="r2">R²</option></select></label>
             </div>
             <div id="comparison" class="comparison"></div>
             <div id="metric-explanation" class="callout"></div>
@@ -373,6 +375,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div><span>Validation RMSE (fit A)</span><strong id="diagnostic-validation"></strong></div>
             <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
           </div>
+          <p class="quiet">For each group, RMSE = √(Σ(actual − predicted)² ÷ n). Here each group has eight simulated sales.</p>
           <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
           <p class="quiet">A fit with high bias can miss a real pattern. To see what high variance means, show a fit to a second training sample. The two fits predict the same 1,980 sq ft home. Compare how much those estimates differ for the middle fit and the flexible one.</p>
         </div>
@@ -441,7 +444,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average the absolute errors to get MAE. For House <span data-house-id></span>, the absolute error used in that calculation is <strong data-house-sale-absolute-error></strong>.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average their absolute errors. House <span data-house-id></span> contributes <strong data-house-sale-absolute-error></strong> to the sum.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p class="quiet">Here n counts closed sales with a saved estimate.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
@@ -475,6 +478,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
           <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same.</p></details>
           <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
+          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. For the worked numbers, choose R² in the validation comparison.</p></details>
           <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>

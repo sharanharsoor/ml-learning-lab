@@ -212,6 +212,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .worked > div { display: grid; grid-template-columns: minmax(6rem, .65fr) minmax(0, 1.35fr); gap: .5rem; border-bottom: 1px solid var(--line); padding: .42rem 0; align-items: baseline; }
 .worked dt { color: var(--muted); font-weight: 660; font-size: .92rem; }
 .worked dd { font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.worked-formula { display: block; margin-top: .22rem; color: var(--green); font-family: ui-monospace, monospace; font-size: .82rem; font-weight: 500; overflow-wrap: anywhere; }
 .status { color: var(--green); font-weight: 640; margin-top: .7rem; }
 .split-flow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .65rem; margin: 0 0 1rem; }
 .split-flow > div { padding: .9rem 1rem; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: .58rem; background: var(--paper); }
@@ -228,11 +229,14 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
 .comparison-row strong { color: var(--green); font-variant-numeric: tabular-nums; text-align: right; }
 .comparison-row small { display: block; color: var(--muted); }
-.meter { height: .79rem; border-radius: .5rem; background: #e4e8df; overflow: hidden; }
-.meter span { display: block; border-radius: inherit; height: 100%; background: #4d6e64; transition: width 240ms ease; }
+.meter { position: relative; height: .79rem; border-radius: .5rem; background: #e4e8df; overflow: hidden; }
+.meter span { position: absolute; top: 0; border-radius: inherit; height: 100%; background: #4d6e64; transition: width 240ms ease, left 240ms ease; }
 .comparison-row.is-selected .meter span { background: var(--green); }
+.comparison-row .meter.is-negative span { background: var(--rust); }
+.meter.has-zero::after { content: ""; position: absolute; inset-block: 0; left: var(--meter-zero); border-left: 1px solid var(--muted); }
 .comparison-row.is-selected .model-name { font-weight: 730; }
 #metric-explanation { margin-block: .95rem; }
+#metric-explanation .worked { margin-bottom: .72rem; }
 .button-group { display: flex; flex-wrap: wrap; gap: .36rem; }
 .button-group button { min-height: 42px; font-size: .93rem; }
 .diagnostic-output { display: flex; gap: .6rem 1.55rem; flex-wrap: wrap; align-items: center; }
@@ -513,7 +517,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
               <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
-              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. The orange gap belongs to the selected training sale.</p>
+              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>
@@ -539,7 +543,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </div>
           <div class="line-trace">
             <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
-            <p class="quiet">This house already sold. Its <strong>residual</strong> is actual price minus estimated price.</p>
+            <p>The <strong>residual</strong> is the signed vertical price gap at the same living area. Subtract the prediction on the line from the actual price at the dot. The length of the orange gap is the <strong>absolute error</strong>.</p>
+            <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
+            <p class="quiet" id="residual-direction"></p>
             <dl id="line-calculation" class="worked" aria-live="off"></dl>
           </div>
         </div>
@@ -562,8 +568,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <h2>What makes one line fit better?</h2>
           <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
           <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
-          <p class="formula">MSE = Σ(yᵢ − ŷᵢ)² ÷ n</p>
-          <p><strong>Mean squared error (MSE)</strong> averages one squared residual per house. Scroll back and move the line to see these numbers change.</p>
+          <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
+          <p><strong>Sum of squared errors (SSE)</strong> adds up the squared residuals. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars². Scroll back and move the line to see these numbers change.</p>
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
@@ -593,7 +599,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 
         <div class="panel" id="line-fit">
           <h2>How least squares finds the line</h2>
-          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest sum of squared residuals on the training rows. Dividing by a fixed row count gives MSE and picks the same line.</p>
+          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest training SSE. Dividing by the same row count gives MSE and picks the same line.</p>
           <p class="formula" id="fitted-equation"></p>
           <details><summary>Work through the fitted coefficients</summary>
             <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
@@ -713,12 +719,12 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </section>
         <div class="panel" id="compare">
           <h2>Compare three models</h2>
-          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Taking the square root of MSE brings it back to dollars. You can also view <strong>mean absolute error (MAE)</strong>, the average size of the dollar misses.</p>
+          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see the formula and worked numbers for RMSE, mean absolute error (MAE), or the coefficient of determination (R²).</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">
-              <p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p>
-              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option></select></label>
+              <p class="quiet" id="metric-direction">Lower error is better. Each bar represents the model’s error in dollars.</p>
+              <label class="short-control" for="metric">Display metric<select id="metric"><option value="rmse">RMSE in dollars</option><option value="mae">MAE in dollars</option><option value="r2">R²</option></select></label>
             </div>
             <div id="comparison" class="comparison"></div>
             <div id="metric-explanation" class="callout"></div>
@@ -770,6 +776,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div><span>Validation RMSE (fit A)</span><strong id="diagnostic-validation"></strong></div>
             <label class="checkbox"><input id="second-sample" type="checkbox"> Show fit to a second training sample</label>
           </div>
+          <p class="quiet">For each group, RMSE = √(Σ(actual − predicted)² ÷ n). Here each group has eight simulated sales.</p>
           <div id="diagnostic-meaning" class="callout" aria-live="polite"></div>
           <p class="quiet">A fit with high bias can miss a real pattern. To see what high variance means, show a fit to a second training sample. The two fits predict the same 1,980 sq ft home. Compare how much those estimates differ for the middle fit and the flexible one.</p>
         </div>
@@ -862,7 +869,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <div class="monitoring-checks" aria-label="Three checks after deployment">
           <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
           <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
-          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average the absolute errors to get MAE. For House <span data-house-id></span>, the absolute error used in that calculation is <strong data-house-sale-absolute-error></strong>.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average their absolute errors. House <span data-house-id></span> contributes <strong data-house-sale-absolute-error></strong> to the sum.</p><p class="formula">MAE = Σ |actual − saved estimate| ÷ n</p><p class="quiet">Here n counts closed sales with a saved estimate.</p></article>
         </div>
 
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
@@ -896,6 +903,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
           <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same.</p></details>
           <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
+          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. For the worked numbers, choose R² in the validation comparison.</p></details>
           <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
@@ -932,13 +940,13 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
     </main>
   </div>
-  <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
+  <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","targetReference":{"train":{"mean":183797.52283105024,"sst":5902713777848.543},"validation":{"mean":172790.85273972602,"sst":1435281608450.668},"test":{"mean":180422.55821917808,"sst":1843294048640.0103}},"fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
   <script>"use strict";
 
 const byId = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
-const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const { anchor, models, points, split, fitMoments, selectedModel, domains, targetReference } = data;
 const openingGuess = byId("guess");
 const lineGuess = byId("line-guess");
 const trainingPoints = points.filter((point) => point.split === "train");
@@ -959,6 +967,7 @@ const decimal = (number) => decimalFormat.format(number);
 const dollars = (number, precise = true) =>
   (number < 0 ? "−" : "") + "$" + (precise ? decimal : whole)(Math.abs(number));
 const signedDollars = (number) => (number > 0 ? "+" : "") + dollars(number);
+const rSquared = (number) => (number < 0 ? "−" : "") + Math.abs(number).toFixed(4);
 const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
@@ -1282,7 +1291,10 @@ function mseForLine(intercept, slope) {
 }
 
 function workedList(rows) {
-  return rows.map(([label, value]) => "<div><dt>" + label + "</dt><dd>" + value + "</dd></div>").join("");
+  return rows.map(([label, value, formula]) =>
+    "<div><dt>" + label + (formula ? '<span class="worked-formula">' + formula + "</span>" : "")
+    + "</dt><dd>" + value + "</dd></div>"
+  ).join("");
 }
 
 function priceEquation(intercept, coefficient, area) {
@@ -1350,18 +1362,24 @@ function renderLine() {
   byId("line-geometry").innerHTML = workedList([
     ["At x = 0", "ŷ = " + dollars(intercept)],
     ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
+    ["Slope", dollars(rise) + " ÷ " + whole(slopeRun) + " ft² ≈ " + dollars(slope) + " per ft²", "m = rise ÷ run"],
     ["At x = 1,000", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
   ]);
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
+  byId("residual-direction").textContent = residual > 0
+    ? "The actual dot is above the line. The residual is positive and the estimate was too low."
+    : residual < 0
+      ? "The actual dot is below the line. The residual is negative and the estimate was too high."
+      : "The dot is on the line. The residual is zero.";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
-    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
-    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>"],
-    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars squared"],
+    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = b + m × xᵢ"],
+    ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>", "eᵢ = yᵢ − ŷᵢ"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training MSE", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
-      + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
-    ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
+      + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
+    ["Slope in context", exactDollars(slope) + " × 100 ft² ≈ " + dollars(slope * 100), "Δŷ = m × Δx"],
   ]);
   renderExampleErrors(intercept, slope, mse);
   plotLine();
@@ -1526,35 +1544,87 @@ function setTraining() {
     + " ≈ " + dollars(estimate);
   byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
     ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
-    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>"],
-    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars squared"],
+    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>", "e = y − ŷ"],
+    ["Absolute error", "|" + signedDollars(residual) + "| = " + dollars(Math.abs(residual)), "|e|"],
+    ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "e² = (y − ŷ)²"],
   ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
   reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
+function validationWorkedExample(metric) {
+  const demoError = anchor.price - predict(models.size, anchor);
+  const { mae, mse, rmse, r2 } = models.size.metrics.validation;
+  const n = split.validation;
+  const sse = mse * n;
+  if (metric === "r2") {
+    const { mean, sst } = targetReference.validation;
+    return {
+      formula: "R² = 1 − SSE ÷ SST",
+      rows: [
+        ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
+        ["SSE · errors from the line", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
+        ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
+        ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
+      ],
+      meaning: "The fitted line has about " + decimal(100 * r2) + "% less squared error than predicting the validation mean for every house. "
+        + "R² = 1 means every estimate matches its actual price. R² = 0 means the model and the mean-price reference have the same total squared error. A negative value means larger squared error than that reference.",
+      detail: "<p>For R² the reference is the mean actual price of the group you score. The mean-price model in the chart uses the training mean, "
+        + dollars(models.baseline.intercept) + ", which we can compute before predicting validation houses.</p>"
+        + '<p>R² has no units. When every actual price is the same, SST is zero and this formula is undefined. '
+        + '<a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html">scikit-learn R² reference</a></p>',
+    };
+  }
+  if (metric === "mae") {
+    return {
+      formula: "MAE = Σ |eᵢ| ÷ n",
+      rows: [
+        ["House " + anchor.id + " absolute error", "|" + signedDollars(demoError) + "| = " + dollars(Math.abs(demoError)), "|eᵢ|"],
+        ["Sum of absolute errors", dollars(mae * n) + " across all " + whole(n) + " validation houses", "Σ |eᵢ|"],
+        ["Average miss", dollars(mae * n) + " ÷ " + whole(n) + " ≈ <strong>" + dollars(mae) + "</strong>", "MAE = Σ |eᵢ| ÷ n"],
+      ],
+      meaning: "On validation, this line missed by " + dollars(mae) + " on average in either direction.",
+    };
+  }
+  return {
+    formula: "RMSE = √(SSE ÷ n) = √MSE",
+    rows: [
+      ["House " + anchor.id + " squared residual", "(" + exactDollars(demoError) + ")² ≈ " + decimal(demoError ** 2) + " dollars²", "eᵢ²"],
+      ["Sum of squared errors", decimal(sse) + " dollars² across all " + whole(n) + " validation houses", "SSE = Σ eᵢ²"],
+      ["Mean squared error", decimal(sse) + " ÷ " + whole(n) + " ≈ " + decimal(mse) + " dollars²", "MSE = SSE ÷ n"],
+      ["Square root", "√" + decimal(mse) + " ≈ <strong>" + dollars(rmse) + "</strong>", "RMSE = √MSE"],
+    ],
+    meaning: "Squaring gives larger misses more weight. Taking the square root returns the score to dollars.",
+  };
+}
+
 function renderComparison() {
   const metric = byId("metric").value;
-  const largest = Math.max(...modelEntries.map(({ key }) => models[key].metrics.validation[metric]));
-  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }) => {
-    const isSelected = key === selectedModel;
-    const value = models[key].metrics.validation[metric];
-    return '<div class="comparison-row' + (isSelected ? ' is-selected' : '') + '"><div><span class="model-name">'
-      + name + '</span><small>' + features + '</small></div><div class="meter" aria-hidden="true"><span style="width:'
-      + (100 * value / largest) + '%"></span></div><strong>' + dollars(value) + '</strong></div>';
+  const isR2 = metric === "r2";
+  const scores = modelEntries.map(({ key }) => models[key].metrics.validation[metric]);
+  const minimum = isR2 ? Math.min(-0.05, ...scores) : 0;
+  const maximum = isR2 ? 1 : Math.max(...scores);
+  const position = (value) => 100 * (value - minimum) / (maximum - minimum);
+  const zero = position(0);
+  byId("metric-direction").textContent = isR2
+    ? "Higher is better. The vertical mark is zero, and the right edge is 1."
+    : "Lower error is better. Each bar represents the model’s error in dollars.";
+  byId("comparison").innerHTML = modelEntries.map(({ key, name, features }, index) => {
+    const value = scores[index];
+    const end = position(value);
+    const meterClass = "meter" + (isR2 ? " has-zero" : "") + (value < 0 ? " is-negative" : "");
+    return '<div class="comparison-row' + (key === selectedModel ? ' is-selected' : '') + '"><div><span class="model-name">'
+      + name + '</span><small>' + features + '</small></div><div class="' + meterClass
+      + '" aria-hidden="true" style="--meter-zero:' + zero + '%"><span style="left:' + Math.min(zero, end)
+      + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? rSquared(value) : dollars(value)) + '</strong></div>';
   }).join("");
-  const demoError = anchor.price - predict(models.size, anchor);
-  const expanded = models.expanded;
-  const validation = expanded.metrics.validation;
-  const sizeValidation = models.size.metrics.validation;
-  const explanation = metric === "mae"
-    ? "MAE = Σ|actual − predicted| ÷ n. House " + anchor.id + " contributes " + dollars(Math.abs(demoError))
-      + " to the size-only total. Across validation, " + dollars(sizeValidation.mae * split.validation) + " ÷ "
-      + whole(split.validation) + " ≈ " + dollars(sizeValidation.mae) + "."
-    : "RMSE = √(Σ(actual − predicted)² ÷ n). House " + anchor.id + " contributes " + decimal(demoError ** 2)
-      + " dollars squared to the size-only total. Across validation, √(" + decimal(sizeValidation.mse * split.validation)
-      + " ÷ " + whole(split.validation) + ") ≈ " + dollars(sizeValidation.rmse) + ".";
-  byId("metric-explanation").innerHTML = "<p>" + explanation + "</p><p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
-    + dollars(validation.rmse) + ", so we chose it for final testing.</p>";
+
+  const example = validationWorkedExample(metric);
+  byId("metric-explanation").innerHTML = '<h3>Work it out for the size-only line</h3><p class="formula">'
+    + example.formula + '</p><p class="quiet">Each i is one validation house. Here n = ' + whole(split.validation)
+    + ' and eᵢ = actual − predicted.</p><dl class="worked">' + workedList(example.rows)
+    + "</dl><p>" + example.meaning + "</p>" + (example.detail || "")
+    + "<p><strong>Selection rule.</strong> The three-feature model had the lowest validation RMSE, "
+    + dollars(models[selectedModel].metrics.validation.rmse) + ", so we chose it for final testing.</p>";
 }
 
 // The diagnostic uses two small illustrative datasets. Each coefficient array
@@ -1689,7 +1759,7 @@ function setEvaluation() {
   test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
     + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
     + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
-    + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
+    + " and its test R² was " + rSquared(scores.test.r2) + ". Different houses can lead to different misses. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {

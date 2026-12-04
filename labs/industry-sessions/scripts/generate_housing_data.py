@@ -155,6 +155,13 @@ def lesson_fixture(rows):
         ],
         "models": models,
         "selectedModel": min(models, key=lambda model: models[model]["metrics"]["validation"]["rmse"]),
+        "targetReference": {
+            split: {
+                "mean": float(actual.mean()),
+                "sst": float(np.sum((actual - actual.mean()) ** 2)),
+            }
+            for split, actual in prices.items()
+        },
         "fitMoments": {
             "n": len(train),
             "meanArea": float(area.mean()),
