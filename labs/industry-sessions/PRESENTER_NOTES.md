@@ -45,7 +45,7 @@ Point through the three stages before showing an individual house.
 
 [Opening house and past sales](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#story)
 
-**Say.** “Here is House 1319. We know its above-ground living area and a few other details. Its actual sale price is hidden for now. With the past sales on screen, what would you guess?” Take two estimates and ask what evidence each learner used. Keep the actual price hidden until the model makes its prediction in Colab.
+**Say.** “Here is House 1319. We know its above-ground living area and a few other details. Its actual sale price is hidden for now. With the past sales on screen, what would you guess?” Take two estimates and ask what evidence each learner used. Enter one under **Your price estimate** to carry it to the line chart. Keep the actual price hidden until the model makes its prediction in Colab.
 
 Show the opening house and a few rows from the historical Ames, Iowa records. Point to one row and read it as a sentence. One row describes a property that sold. `GrLivArea` is above-ground living area in square feet. `SalePrice` is the actual sale price in US dollars, the target. The competition comes from historical 2006–2010 sales, so use the predictions to understand the workflow in that market and period. [Ames data paper](https://jse.amstat.org/v19n3/decock.pdf) · [Kaggle data dictionary](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
 
@@ -57,18 +57,19 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 ### 0:15–0:40 · Let learners fit a line
 
-[Read the line equation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-equation) · [Read the errors](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-errors) · [Compare fitted lines](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-fit)
+[Move the line](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-workbench) · [Read the line equation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-equation) · [Read the errors](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-errors) · [Compare fitted lines](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#line-fit)
 
 **0:15–0:23 · Read the equation**
 
 - **Start with the baseline.** Use the mean of the training prices. On the plot, show that it is a horizontal line. Under squared error, the training mean is the best constant prediction.
-- **Show the units.** Each point is living area on the horizontal axis and sale price on the vertical axis. Ask learners to estimate the direction of the association. Move the slope at a fixed intercept. Then change the intercept at a fixed slope and observe that both ends move by the same number of dollars.
+- **Show the units.** Each training dot pairs living area on the horizontal axis with a recorded sale price on the vertical axis. Ask learners to estimate the direction of the association. Move the slope at a fixed intercept. Then change the intercept at a fixed slope and observe that both ends move by the same number of dollars.
 - **Name the model.** In one feature, `predicted price = intercept + slope × living area`, so the model draws a straight line. The slope is a change in predicted price per square foot. Multiply by 100 to read it in dollars per 100 square feet. With more inputs, each coefficient multiplies its own feature and all terms add.
+- **Return to House 1319.** Select **Reset trial line** and follow the vertical guide at 1,787 ft² to where it meets the line. The starter line estimates `$30,000 + $75 × 1,787 = $164,025`. If you entered a guess, compare its marker with the estimate. Move the line so learners see its estimate change while the house’s area and their guess stay fixed.
 - **Quiz 3.** Ask for the change in predicted price under an $80-per-square-foot slope. A change in a model estimate by itself says nothing about the effect of adding a room to a real house.
 
 **0:23–0:32 · Read the errors**
 
-- **Trace one dot.** Pick one training sale. Draw a vertical line from the observation to its prediction. The difference is the signed residual, `actual − predicted`. A positive residual means the model predicted too little. A negative residual means the model predicted too much.
+- **Trace one training dot.** Pick a training sale with a known price. Draw a vertical line from the observation to its prediction. The difference is the signed residual, `actual − predicted`. A positive residual means the model predicted too little. A negative residual means the model predicted too much. The gap between House 1319’s guess and the line compares two estimates. Its residual comes after the actual price reveal.
 - **Work the arithmetic.** Read the plot’s area, slope, and intercept aloud and multiply before adding the intercept. Read the observed price, subtract the prediction, and square the resulting error.
 - **Compare two averages.** Show the three worked rows and their MSE. Point to the separate MSE over all 876 training sales, which is the quantity the fitted line minimizes.
 - **Quiz 4.** Ask what doubling the size of one miss does to its squared error.
@@ -81,7 +82,7 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 - **For a math follow-up.** Open **Work through the fitted coefficients** to show the training means, two contributions from House 723, and the sums across all 876 sales. The notebook has a worked cell that reproduces the same slope, intercept, and training MSE.
 - **Quiz 5.** Ask which quantity ordinary least squares minimizes across the same training homes.
 
-**Hand off.** “You’ve been testing slopes and intercepts by moving controls. We can ask Python to find the pair that minimizes the training squared loss.”
+**Hand off.** “The fitted line estimates $212,615.89 for House 1319. Let’s fit the model in Python, check that it gives the same estimate, and then reveal what the house actually sold for.”
 
 ### 0:40–1:05 · Train the first model in Colab
 

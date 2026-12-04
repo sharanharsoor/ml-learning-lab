@@ -20,6 +20,7 @@
   --fit: #624789;
   --fit-light: #f3eff8;
   --sale: #0a6b5c;
+  --house-trace: #245f8a;
   --grid: #dce4db;
   --serif: Georgia, "Times New Roman", serif;
   font-family: system-ui, sans-serif;
@@ -151,6 +152,11 @@ details p { margin: .46rem 0 0 1rem; }
 .regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
 .regression-workbench figure { margin: 0; min-width: 0; }
 .regression-workbench figcaption { margin-bottom: .34rem; }
+.house-line-trace { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .8rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
+.house-line-trace h3 { margin-bottom: .22rem; }
+.house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
+.house-line-trace label { display: grid; gap: .22rem; }
+.house-line-trace input { width: 100%; min-width: 0; }
 .line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .line-controls h3 { margin-bottom: .35rem; }
 .line-controls .formula { color: var(--fit); background: var(--fit-light); }
@@ -173,7 +179,7 @@ details p { margin: .46rem 0 0 1rem; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
 .plot-mse { font-variant-numeric: tabular-nums; }
-.plot-legend span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
+.plot-legend > span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
 .plot-legend .legend-gap::before { background: var(--rust); }
@@ -182,6 +188,8 @@ details p { margin: .46rem 0 0 1rem; }
 .regression-workbench .legend-point::before { background: var(--sale); }
 .regression-workbench .legend-line::before { background: var(--fit); }
 .plot-legend .legend-baseline::before { width: .9rem; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); background: transparent; vertical-align: .24em; }
+.plot-legend .legend-house-estimate::before { background: var(--house-trace); }
+.plot-legend .legend-house-guess::before { border: 2px solid var(--house-trace); border-radius: 0; background: var(--paper); transform: rotate(45deg) scale(.77); }
 .slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
 .slider-row label, .production-inputs label, .sales label, .short-control, #observe-form label { display: grid; gap: .22rem; color: var(--ink); font-weight: 650; min-width: 0; }
 .slider-row label > span, .sales label > span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
@@ -277,6 +285,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .extension-agenda { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .lifecycle-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitoring-checks { grid-template-columns: minmax(0, 1fr); }
+  .house-line-trace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .house-line-trace > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 555px) {
   .top-section { display: none; }
@@ -289,6 +299,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .slider-row, .production-inputs, .sales { grid-template-columns: minmax(0, 1fr); }
   .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
+  .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
@@ -413,7 +424,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </dl>
             <label for="guess">Your price estimate</label>
             <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
-            <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
+            <p class="quiet">On Move the line, we’ll plot your guess beside the line’s estimate. The sale price is revealed on Train and predict.</p>
           </div>
         </div>
         <ol class="house-timing" aria-label="Information available before and after a sale">
@@ -458,18 +469,34 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">With one input, linear regression uses a straight line to predict price from living area. Drag the line or use the sliders, then select a dot to see how far the estimate was from the actual sale price.</p>
+        <p class="lead">With one input, linear regression uses a straight line to predict price from living area. Move the line to see House <span data-house-id></span>’s estimate change. Select a green training dot to compare the line with a price we already know.</p>
         <div class="panel plot-panel" id="line-workbench">
           <h2>Living area and sale price</h2>
+          <section class="house-line-trace" aria-labelledby="house-line-title">
+            <div>
+              <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
+              <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. This house is set aside from training.</p>
+            </div>
+            <div>
+              <strong id="line-house-estimate-label">Estimate from this line</strong>
+              <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
+              <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
+            </div>
+            <label for="line-guess">
+              <strong>Your price guess in dollars</strong>
+              <input id="line-guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Optional">
+              <span class="quiet" id="line-guess-range" hidden>The guess is outside the chart’s price range.</span>
+            </label>
+          </section>
           <div class="regression-workbench">
             <figure>
               <figcaption class="quiet">Sale price in dollars · Selected training sales</figcaption>
               <div class="chart-shell line-chart-shell">
-                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area, with a price baseline, adjustable line, and highlighted residual. Sliders and the training house selector provide keyboard access."></canvas>
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area. A blue guide marks House 1319 at 1,787 square feet. The circle on the line shows its estimate and the diamond shows your guess when entered. Sliders and the training house selector provide keyboard access."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
+              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>
@@ -843,6 +870,8 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
 const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const openingGuess = byId("guess");
+const lineGuess = byId("line-guess");
 const trainingPoints = points.filter((point) => point.split === "train");
 const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
@@ -865,7 +894,7 @@ const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
   grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
-  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c",
+  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c", houseTrace: "#245f8a",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -923,6 +952,7 @@ function showChapter(focus = false) {
   navigate.chapter.value = current.id;
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
+  if (current.id === "line") lineGuess.value = openingGuess.value;
   if (current.id === "train") renderGuess();
   if (targetChapter && target !== current) {
     requestAnimationFrame(() => {
@@ -1074,8 +1104,39 @@ function plotIntro() {
   chart.ctx.restore();
 }
 
+function plotHouseTrace(chart, estimate, guess) {
+  const { ctx, x, y, box } = chart;
+  drawPoint(chart, anchor.area, estimate, color.houseTrace, 6);
+  if (guess !== null && guess <= maxPrice) {
+    const markerX = x(anchor.area);
+    const markerY = y(guess);
+    const radius = 8;
+    ctx.beginPath();
+    ctx.moveTo(markerX, markerY - radius);
+    ctx.lineTo(markerX + radius, markerY);
+    ctx.lineTo(markerX, markerY + radius);
+    ctx.lineTo(markerX - radius, markerY);
+    ctx.closePath();
+    ctx.strokeStyle = color.houseTrace;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.font = "600 11px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("House " + anchor.id, x(anchor.area) + 5, box.top + 5);
+}
+
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
+  const anchorEstimate = line.intercept + line.slope * anchor.area;
+  const guess = readGuess();
+  const guessOutside = guess !== null && guess > maxPrice;
+  byId("line-house-estimate").textContent = dollars(anchorEstimate);
+  byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
+  byId("line-guess-range").hidden = !guessOutside;
+  byId("line-guess-key").hidden = guess === null || guessOutside;
   lineChart = drawAxes(lineCanvas, {
     xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
     xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
@@ -1085,6 +1146,7 @@ function plotLine() {
   });
   if (!lineChart) return;
   const baseline = models.baseline.intercept;
+  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, maxPrice]], "#88a9bf", [4, 5]);
   strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
   strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
@@ -1092,6 +1154,7 @@ function plotLine() {
   strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  plotHouseTrace(lineChart, anchorEstimate, guess);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -1209,6 +1272,10 @@ function setLine(intercept, slope, message, animate = false) {
 }
 
 function setLineControls() {
+  lineGuess.addEventListener("input", () => {
+    openingGuess.value = lineGuess.value;
+    plotLine();
+  });
   selector.innerHTML = trainingPoints.map((house) =>
     '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
   ).join("");
@@ -1279,11 +1346,15 @@ function setLineControls() {
   setFitArithmetic();
 }
 
+function readGuess() {
+  return openingGuess.value === "" || !openingGuess.validity.valid ? null : Number(openingGuess.value);
+}
+
 function renderGuess() {
-  const guess = byId("guess");
+  const guess = readGuess();
   const output = byId("guess-result");
-  output.hidden = guess.value === "" || !guess.validity.valid;
-  if (!output.hidden) output.textContent = "Your opening estimate was " + dollars(Number(guess.value)) + ".";
+  output.hidden = guess === null;
+  if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
 }
 
 function reveal(button, target, openLabel, closeLabel) {

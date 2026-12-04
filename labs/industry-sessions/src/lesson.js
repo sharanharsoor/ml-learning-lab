@@ -4,6 +4,8 @@ const byId = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
 const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
+const openingGuess = byId("guess");
+const lineGuess = byId("line-guess");
 const trainingPoints = points.filter((point) => point.split === "train");
 const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
@@ -26,7 +28,7 @@ const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
   grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
-  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c",
+  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c", houseTrace: "#245f8a",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -84,6 +86,7 @@ function showChapter(focus = false) {
   navigate.chapter.value = current.id;
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
+  if (current.id === "line") lineGuess.value = openingGuess.value;
   if (current.id === "train") renderGuess();
   if (targetChapter && target !== current) {
     requestAnimationFrame(() => {
@@ -235,8 +238,39 @@ function plotIntro() {
   chart.ctx.restore();
 }
 
+function plotHouseTrace(chart, estimate, guess) {
+  const { ctx, x, y, box } = chart;
+  drawPoint(chart, anchor.area, estimate, color.houseTrace, 6);
+  if (guess !== null && guess <= maxPrice) {
+    const markerX = x(anchor.area);
+    const markerY = y(guess);
+    const radius = 8;
+    ctx.beginPath();
+    ctx.moveTo(markerX, markerY - radius);
+    ctx.lineTo(markerX + radius, markerY);
+    ctx.lineTo(markerX, markerY + radius);
+    ctx.lineTo(markerX - radius, markerY);
+    ctx.closePath();
+    ctx.strokeStyle = color.houseTrace;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.font = "600 11px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("House " + anchor.id, x(anchor.area) + 5, box.top + 5);
+}
+
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
+  const anchorEstimate = line.intercept + line.slope * anchor.area;
+  const guess = readGuess();
+  const guessOutside = guess !== null && guess > maxPrice;
+  byId("line-house-estimate").textContent = dollars(anchorEstimate);
+  byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
+  byId("line-guess-range").hidden = !guessOutside;
+  byId("line-guess-key").hidden = guess === null || guessOutside;
   lineChart = drawAxes(lineCanvas, {
     xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
     xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
@@ -246,6 +280,7 @@ function plotLine() {
   });
   if (!lineChart) return;
   const baseline = models.baseline.intercept;
+  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, maxPrice]], "#88a9bf", [4, 5]);
   strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
   strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
@@ -253,6 +288,7 @@ function plotLine() {
   strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  plotHouseTrace(lineChart, anchorEstimate, guess);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -370,6 +406,10 @@ function setLine(intercept, slope, message, animate = false) {
 }
 
 function setLineControls() {
+  lineGuess.addEventListener("input", () => {
+    openingGuess.value = lineGuess.value;
+    plotLine();
+  });
   selector.innerHTML = trainingPoints.map((house) =>
     '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
   ).join("");
@@ -440,11 +480,15 @@ function setLineControls() {
   setFitArithmetic();
 }
 
+function readGuess() {
+  return openingGuess.value === "" || !openingGuess.validity.valid ? null : Number(openingGuess.value);
+}
+
 function renderGuess() {
-  const guess = byId("guess");
+  const guess = readGuess();
   const output = byId("guess-result");
-  output.hidden = guess.value === "" || !guess.validity.valid;
-  if (!output.hidden) output.textContent = "Your opening estimate was " + dollars(Number(guess.value)) + ".";
+  output.hidden = guess === null;
+  if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
 }
 
 function reveal(button, target, openLabel, closeLabel) {

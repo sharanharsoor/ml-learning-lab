@@ -110,7 +110,7 @@
             </dl>
             <label for="guess">Your price estimate</label>
             <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
-            <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
+            <p class="quiet">On Move the line, we’ll plot your guess beside the line’s estimate. The sale price is revealed on Train and predict.</p>
           </div>
         </div>
         <ol class="house-timing" aria-label="Information available before and after a sale">
@@ -143,18 +143,34 @@
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">With one input, linear regression uses a straight line to predict price from living area. Drag the line or use the sliders, then select a dot to see how far the estimate was from the actual sale price.</p>
+        <p class="lead">With one input, linear regression uses a straight line to predict price from living area. Move the line to see House <span data-house-id></span>’s estimate change. Select a green training dot to compare the line with a price we already know.</p>
         <div class="panel plot-panel" id="line-workbench">
           <h2>Living area and sale price</h2>
+          <section class="house-line-trace" aria-labelledby="house-line-title">
+            <div>
+              <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
+              <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. This house is set aside from training.</p>
+            </div>
+            <div>
+              <strong id="line-house-estimate-label">Estimate from this line</strong>
+              <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
+              <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
+            </div>
+            <label for="line-guess">
+              <strong>Your price guess in dollars</strong>
+              <input id="line-guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Optional">
+              <span class="quiet" id="line-guess-range" hidden>The guess is outside the chart’s price range.</span>
+            </label>
+          </section>
           <div class="regression-workbench">
             <figure>
               <figcaption class="quiet">Sale price in dollars · Selected training sales</figcaption>
               <div class="chart-shell line-chart-shell">
-                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area, with a price baseline, adjustable line, and highlighted residual. Sliders and the training house selector provide keyboard access."></canvas>
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area. A blue guide marks House 1319 at 1,787 square feet. The circle on the line shows its estimate and the diamond shows your guess when entered. Sliders and the training house selector provide keyboard access."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
+              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>

@@ -12,6 +12,7 @@
   --fit: #624789;
   --fit-light: #f3eff8;
   --sale: #0a6b5c;
+  --house-trace: #245f8a;
   --grid: #dce4db;
   --serif: Georgia, "Times New Roman", serif;
   font-family: system-ui, sans-serif;
@@ -143,6 +144,11 @@ details p { margin: .46rem 0 0 1rem; }
 .regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
 .regression-workbench figure { margin: 0; min-width: 0; }
 .regression-workbench figcaption { margin-bottom: .34rem; }
+.house-line-trace { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .8rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
+.house-line-trace h3 { margin-bottom: .22rem; }
+.house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
+.house-line-trace label { display: grid; gap: .22rem; }
+.house-line-trace input { width: 100%; min-width: 0; }
 .line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .line-controls h3 { margin-bottom: .35rem; }
 .line-controls .formula { color: var(--fit); background: var(--fit-light); }
@@ -165,7 +171,7 @@ details p { margin: .46rem 0 0 1rem; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
 .plot-mse { font-variant-numeric: tabular-nums; }
-.plot-legend span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
+.plot-legend > span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
 .plot-legend .legend-gap::before { background: var(--rust); }
@@ -174,6 +180,8 @@ details p { margin: .46rem 0 0 1rem; }
 .regression-workbench .legend-point::before { background: var(--sale); }
 .regression-workbench .legend-line::before { background: var(--fit); }
 .plot-legend .legend-baseline::before { width: .9rem; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); background: transparent; vertical-align: .24em; }
+.plot-legend .legend-house-estimate::before { background: var(--house-trace); }
+.plot-legend .legend-house-guess::before { border: 2px solid var(--house-trace); border-radius: 0; background: var(--paper); transform: rotate(45deg) scale(.77); }
 .slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
 .slider-row label, .production-inputs label, .sales label, .short-control, #observe-form label { display: grid; gap: .22rem; color: var(--ink); font-weight: 650; min-width: 0; }
 .slider-row label > span, .sales label > span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
@@ -269,6 +277,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .extension-agenda { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .lifecycle-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitoring-checks { grid-template-columns: minmax(0, 1fr); }
+  .house-line-trace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .house-line-trace > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 555px) {
   .top-section { display: none; }
@@ -281,6 +291,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .slider-row, .production-inputs, .sales { grid-template-columns: minmax(0, 1fr); }
   .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
+  .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
