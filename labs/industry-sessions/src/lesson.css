@@ -9,6 +9,9 @@
   --pale: #e6f0e7;
   --rust: #9e4228;
   --indigo: #534984;
+  --fit: #624789;
+  --fit-light: #f3eff8;
+  --sale: #0a6b5c;
   --grid: #dce4db;
   --serif: Georgia, "Times New Roman", serif;
   font-family: system-ui, sans-serif;
@@ -98,6 +101,17 @@ dt, dd { margin: 0; }
 .house-facts small { font-size: .85rem; color: #d5e7df; }
 .house-sheet label { display: block; margin-bottom: .25rem; font-weight: 680; }
 .house-sheet .quiet { color: #d0e5da; }
+.house-timing, .equation-terms { display: grid; gap: .65rem; margin: 1rem 0; }
+.house-timing { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; }
+.house-timing li, .equation-terms > div { min-width: 0; padding: .72rem .9rem; border-radius: .5rem; }
+.house-timing li { display: grid; gap: .2rem; align-content: start; border-top: .23rem solid var(--sale); background: var(--pale); }
+.house-timing li:nth-child(2) { border-color: var(--fit); background: var(--fit-light); }
+.house-timing li:nth-child(3) { border-color: var(--rust); background: #faebe3; }
+.house-timing strong { font-size: 1.14em; line-height: 1.25; }
+.house-timing li > span { font-size: .92rem; color: var(--muted); }
+.equation-terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.equation-terms > div { background: var(--fit-light); }
+.equation-terms p { margin: .24rem 0 0; overflow-wrap: anywhere; }
 .guess { display: flex; gap: .45rem; align-items: center; margin: 0 0 .45rem; }
 .guess input { flex: 1; min-width: 0; }
 .quiet { color: var(--muted); font-size: .93rem; }
@@ -106,6 +120,7 @@ dt, dd { margin: 0; }
 .tinted { background: #eef4eb; }
 .panel > h2 { margin-bottom: .65rem; }
 .table-wrap { overflow-x: auto; }
+.wide-table { min-width: 32rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; font-size: .92rem; }
 caption { text-align: left; color: var(--muted); font-size: .87rem; margin-bottom: .3rem; }
 th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -114,21 +129,51 @@ th { color: var(--muted); font-weight: 640; }
 details { border-bottom: 1px solid var(--line); padding: .66rem 0; }
 summary { cursor: pointer; font-weight: 670; color: var(--green); }
 details p { margin: .46rem 0 0 1rem; }
+.lab-quiz { padding: .9rem 1.1rem; margin: 1rem 0; border: 1px solid #d7cee3; border-left: .25rem solid var(--fit); border-radius: .65rem; background: var(--fit-light); }
+.lab-quiz .eyebrow { color: var(--fit); margin-bottom: .28rem; }
+.lab-quiz h2 { font-size: clamp(1.15rem, 2.2vw, 1.64rem); line-height: 1.3; letter-spacing: -.015em; }
+.lab-quiz details { padding: .5rem 0 0; border: none; }
+.lab-quiz details details { margin-left: .85rem; }
+.lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
+.lab-quiz li + li { margin-top: .22rem; }
+.quiz-answer { color: var(--green); }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #line-fit, #compare, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
+.regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
+.regression-workbench figure { margin: 0; min-width: 0; }
+.regression-workbench figcaption { margin-bottom: .34rem; }
+.line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
+.line-controls h3 { margin-bottom: .35rem; }
+.line-controls .formula { color: var(--fit); background: var(--fit-light); }
+.line-controls .slider-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-bottom: .7rem; }
+.line-controls .slider-row label { background: var(--fit-light); border-radius: .42rem; padding: .4rem .48rem; font-size: .84rem; }
+.line-controls label > span { flex-wrap: wrap; gap: .1rem .4rem; }
+.line-controls output { color: var(--fit); }
+.line-controls input[type="range"] { accent-color: var(--fit); }
+.line-controls button { font-size: .88rem; }
+.line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
+.line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
+.line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
+.line-chart-shell { position: relative; }
+.line-handle { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--fit); border-radius: .28rem; background: var(--fit); cursor: ns-resize; touch-action: none; }
+.line-handle:hover { box-shadow: 0 0 0 2px var(--fit), 0 0 0 5px var(--fit-light); }
 .small-chart canvas { height: clamp(250px, 30vw, 366px); }
 #line-chart { cursor: crosshair; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
-.plot-mse { margin-left: auto; color: var(--green); font-variant-numeric: tabular-nums; }
+.plot-mse { font-variant-numeric: tabular-nums; }
 .plot-legend span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
 .plot-legend .legend-gap::before { background: var(--rust); }
 .plot-legend .legend-other::before, .plot-legend .legend-sample-b::before { background: var(--rust); }
 .plot-legend .legend-sample-b::before { border-radius: 0; transform: rotate(45deg) scale(.75); }
+.regression-workbench .legend-point::before { background: var(--sale); }
+.regression-workbench .legend-line::before { background: var(--fit); }
+.plot-legend .legend-baseline::before { width: .9rem; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); background: transparent; vertical-align: .24em; }
 .slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
 .slider-row label, .production-inputs label, .sales label, .short-control, #observe-form label { display: grid; gap: .22rem; color: var(--ink); font-weight: 650; min-width: 0; }
 .slider-row label > span, .sales label > span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
@@ -153,6 +198,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .price-result, .test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
 .price-result .worked > div { grid-template-columns: minmax(6rem, .67fr) minmax(0, 1.33fr); }
 .comparison { display: grid; gap: .55rem; }
+.validation-result { border-top: 1px solid var(--line); margin-top: .78rem; padding-top: .78rem; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
 .comparison-row strong { color: var(--green); font-variant-numeric: tabular-nums; text-align: right; }
 .comparison-row small { display: block; color: var(--muted); }
@@ -184,15 +230,15 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .interview-list details:last-child { border-bottom: 0; }
 .extension-agenda { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .extension-agenda .panel { margin: 0; }
-.lesson-footer { display: flex; gap: .55rem 1.25rem; flex-wrap: wrap; padding: .95rem 0 2.2rem; font-size: .93rem; border-top: 1px solid var(--line); }
 .teaching .layout { grid-template-columns: minmax(0, 1fr); width: min(100% - 3rem, 1200px); }
-.teaching .rail, .teaching .instructor-link { display: none; }
+.teaching .rail { display: none; }
 .teaching .chapter { font-size: 1.13rem; }
 .teaching .controls { padding-inline: .15rem; }
 @media (max-width: 1020px) {
   .layout { grid-template-columns: 174px minmax(0, 1fr); }
   .hero, .split { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .hero h1 { max-width: 16ch; }
+  .regression-workbench { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
   .prediction-flow { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -213,9 +259,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .table-wrap table { font-size: .83rem; }
   .table-wrap th, .table-wrap td { padding-inline: .23rem; }
   .table-wrap thead th { white-space: normal; }
-  .plot-mse { margin-left: 0; }
   .slider-row, .production-inputs, .sales { grid-template-columns: minmax(0, 1fr); }
-  .split-flow { grid-template-columns: minmax(0, 1fr); }
+  .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }

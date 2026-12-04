@@ -2,10 +2,49 @@
 
 import argparse
 import json
+from html import escape
 from pathlib import Path
 
 
 LAB = Path(__file__).resolve().parents[1]
+
+
+def render_quizzes(template):
+    quizzes = json.loads((LAB / "data/quizzes.json").read_text(encoding="utf-8"))
+    if [quiz["id"] for quiz in quizzes] != list(range(1, 11)):
+        raise ValueError("Expected quizzes 1 through 10 in teaching order.")
+
+    for quiz in quizzes:
+        number = quiz["id"]
+        question = quiz["question"]
+        options = quiz["options"]
+        answer = quiz["answer"]
+        if not 0 < len(question) <= 256 or len(options) != 4 or type(answer) is not int or not 0 <= answer < len(options):
+            raise ValueError(f"Invalid question or answers for quiz {number}.")
+        marker = "{{QUIZ:" + quiz["after"] + "}}"
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected one placement for quiz {number}.")
+
+        choices = "".join(f"<li>{escape(option)}</li>" for option in options)
+        correct = f"{'ABCD'[answer]}. {escape(options[answer])}"
+        markup = f"""<section class="lab-quiz" id="quiz-{number}" aria-labelledby="quiz-{number}-title">
+          <p class="eyebrow">Quiz {number} · {escape(quiz["title"])}</p>
+          <h2 id="quiz-{number}-title">{escape(question)}</h2>
+          <details><summary>Show options</summary>
+            <ol type="A">{choices}</ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>{correct}</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>{escape(quiz["explanation"])}</p>
+              </details>
+            </details>
+          </details>
+        </section>"""
+        template = template.replace(marker, markup)
+
+    if "{{QUIZ:" in template:
+        raise ValueError("Unfilled quiz placement in the lesson.")
+    return template
 
 
 def main():
@@ -14,7 +53,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    template = (LAB / "src/index.html").read_text(encoding="utf-8")
+    template = render_quizzes((LAB / "src/index.html").read_text(encoding="utf-8"))
     data = json.loads((LAB / "data/housing-data.json").read_text(encoding="utf-8"))
     rendered = template.replace(
         "{{HOUSING_DATA}}",

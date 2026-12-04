@@ -17,6 +17,9 @@
   --pale: #e6f0e7;
   --rust: #9e4228;
   --indigo: #534984;
+  --fit: #624789;
+  --fit-light: #f3eff8;
+  --sale: #0a6b5c;
   --grid: #dce4db;
   --serif: Georgia, "Times New Roman", serif;
   font-family: system-ui, sans-serif;
@@ -106,6 +109,17 @@ dt, dd { margin: 0; }
 .house-facts small { font-size: .85rem; color: #d5e7df; }
 .house-sheet label { display: block; margin-bottom: .25rem; font-weight: 680; }
 .house-sheet .quiet { color: #d0e5da; }
+.house-timing, .equation-terms { display: grid; gap: .65rem; margin: 1rem 0; }
+.house-timing { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; list-style: none; }
+.house-timing li, .equation-terms > div { min-width: 0; padding: .72rem .9rem; border-radius: .5rem; }
+.house-timing li { display: grid; gap: .2rem; align-content: start; border-top: .23rem solid var(--sale); background: var(--pale); }
+.house-timing li:nth-child(2) { border-color: var(--fit); background: var(--fit-light); }
+.house-timing li:nth-child(3) { border-color: var(--rust); background: #faebe3; }
+.house-timing strong { font-size: 1.14em; line-height: 1.25; }
+.house-timing li > span { font-size: .92rem; color: var(--muted); }
+.equation-terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.equation-terms > div { background: var(--fit-light); }
+.equation-terms p { margin: .24rem 0 0; overflow-wrap: anywhere; }
 .guess { display: flex; gap: .45rem; align-items: center; margin: 0 0 .45rem; }
 .guess input { flex: 1; min-width: 0; }
 .quiet { color: var(--muted); font-size: .93rem; }
@@ -114,6 +128,7 @@ dt, dd { margin: 0; }
 .tinted { background: #eef4eb; }
 .panel > h2 { margin-bottom: .65rem; }
 .table-wrap { overflow-x: auto; }
+.wide-table { min-width: 32rem; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; font-size: .92rem; }
 caption { text-align: left; color: var(--muted); font-size: .87rem; margin-bottom: .3rem; }
 th, td { padding: .43rem .36rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -122,21 +137,51 @@ th { color: var(--muted); font-weight: 640; }
 details { border-bottom: 1px solid var(--line); padding: .66rem 0; }
 summary { cursor: pointer; font-weight: 670; color: var(--green); }
 details p { margin: .46rem 0 0 1rem; }
+.lab-quiz { padding: .9rem 1.1rem; margin: 1rem 0; border: 1px solid #d7cee3; border-left: .25rem solid var(--fit); border-radius: .65rem; background: var(--fit-light); }
+.lab-quiz .eyebrow { color: var(--fit); margin-bottom: .28rem; }
+.lab-quiz h2 { font-size: clamp(1.15rem, 2.2vw, 1.64rem); line-height: 1.3; letter-spacing: -.015em; }
+.lab-quiz details { padding: .5rem 0 0; border: none; }
+.lab-quiz details details { margin-left: .85rem; }
+.lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
+.lab-quiz li + li { margin-top: .22rem; }
+.quiz-answer { color: var(--green); }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #line-fit, #compare, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
+.regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
+.regression-workbench figure { margin: 0; min-width: 0; }
+.regression-workbench figcaption { margin-bottom: .34rem; }
+.line-controls { min-width: 0; padding: .85rem; background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
+.line-controls h3 { margin-bottom: .35rem; }
+.line-controls .formula { color: var(--fit); background: var(--fit-light); }
+.line-controls .slider-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-bottom: .7rem; }
+.line-controls .slider-row label { background: var(--fit-light); border-radius: .42rem; padding: .4rem .48rem; font-size: .84rem; }
+.line-controls label > span { flex-wrap: wrap; gap: .1rem .4rem; }
+.line-controls output { color: var(--fit); }
+.line-controls input[type="range"] { accent-color: var(--fit); }
+.line-controls button { font-size: .88rem; }
+.line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
+.line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
+.line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
+.line-chart-shell { position: relative; }
+.line-handle { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--fit); border-radius: .28rem; background: var(--fit); cursor: ns-resize; touch-action: none; }
+.line-handle:hover { box-shadow: 0 0 0 2px var(--fit), 0 0 0 5px var(--fit-light); }
 .small-chart canvas { height: clamp(250px, 30vw, 366px); }
 #line-chart { cursor: crosshair; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
-.plot-mse { margin-left: auto; color: var(--green); font-variant-numeric: tabular-nums; }
+.plot-mse { font-variant-numeric: tabular-nums; }
 .plot-legend span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
 .plot-legend .legend-gap::before { background: var(--rust); }
 .plot-legend .legend-other::before, .plot-legend .legend-sample-b::before { background: var(--rust); }
 .plot-legend .legend-sample-b::before { border-radius: 0; transform: rotate(45deg) scale(.75); }
+.regression-workbench .legend-point::before { background: var(--sale); }
+.regression-workbench .legend-line::before { background: var(--fit); }
+.plot-legend .legend-baseline::before { width: .9rem; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); background: transparent; vertical-align: .24em; }
 .slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }
 .slider-row label, .production-inputs label, .sales label, .short-control, #observe-form label { display: grid; gap: .22rem; color: var(--ink); font-weight: 650; min-width: 0; }
 .slider-row label > span, .sales label > span { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
@@ -161,6 +206,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .price-result, .test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
 .price-result .worked > div { grid-template-columns: minmax(6rem, .67fr) minmax(0, 1.33fr); }
 .comparison { display: grid; gap: .55rem; }
+.validation-result { border-top: 1px solid var(--line); margin-top: .78rem; padding-top: .78rem; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
 .comparison-row strong { color: var(--green); font-variant-numeric: tabular-nums; text-align: right; }
 .comparison-row small { display: block; color: var(--muted); }
@@ -192,15 +238,15 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .interview-list details:last-child { border-bottom: 0; }
 .extension-agenda { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
 .extension-agenda .panel { margin: 0; }
-.lesson-footer { display: flex; gap: .55rem 1.25rem; flex-wrap: wrap; padding: .95rem 0 2.2rem; font-size: .93rem; border-top: 1px solid var(--line); }
 .teaching .layout { grid-template-columns: minmax(0, 1fr); width: min(100% - 3rem, 1200px); }
-.teaching .rail, .teaching .instructor-link { display: none; }
+.teaching .rail { display: none; }
 .teaching .chapter { font-size: 1.13rem; }
 .teaching .controls { padding-inline: .15rem; }
 @media (max-width: 1020px) {
   .layout { grid-template-columns: 174px minmax(0, 1fr); }
   .hero, .split { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .hero h1 { max-width: 16ch; }
+  .regression-workbench { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 920px) {
   .prediction-flow { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -221,9 +267,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .table-wrap table { font-size: .83rem; }
   .table-wrap th, .table-wrap td { padding-inline: .23rem; }
   .table-wrap thead th { white-space: normal; }
-  .plot-mse { margin-left: 0; }
   .slider-row, .production-inputs, .sales { grid-template-columns: minmax(0, 1fr); }
-  .split-flow { grid-template-columns: minmax(0, 1fr); }
+  .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
@@ -259,7 +304,6 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       </nav>
       <div class="rail-resources">
         <a href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
-        <a href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
       </div>
     </aside>
     <main id="lesson" tabindex="-1">
@@ -312,6 +356,19 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p>For a new listing, put its living area into the fitted line. The output is the model’s <strong>prediction</strong>.</p>
           </li>
         </ol>
+        <section class="lab-quiz" id="quiz-1" aria-labelledby="quiz-1-title">
+          <p class="eyebrow">Quiz 1 · Training or prediction?</p>
+          <h2 id="quiz-1-title">The analyst enters a new listing’s details into an already fitted model and gets an estimated price. Which step is this?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Collecting labeled examples</li><li>Training the model</li><li>Making a prediction</li><li>Measuring the prediction error</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>C. Making a prediction</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Training uses known sale prices to learn the formula. Prediction applies the fitted formula to a new listing’s details.</p>
+              </details>
+            </details>
+          </details>
+        </section>
         <div class="intro-next">
           <p><strong>ML engineering</strong> makes this a repeatable workflow. We prepare the inputs, check the model on other sales, deliver estimates to the analyst, and track errors when actual prices become known.</p>
           <a href="#story" class="button primary">Meet the house</a>
@@ -337,6 +394,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p class="quiet">We’ll reveal the actual sale price after the first prediction.</p>
           </div>
         </div>
+        <ol class="house-timing" aria-label="Information available before and after a sale">
+          <li><span>Before the sale</span><strong>Read the listing</strong><span><span data-house-area></span> ft², quality <span data-house-quality></span>, built in <span data-house-year></span>.</span></li>
+          <li><span>At prediction</span><strong>Estimate the price</strong><span>The first model uses living area and returns a price in dollars.</span></li>
+          <li><span>After the sale</span><strong>Check the estimate</strong><span>Compare the prediction with what the buyer actually paid.</span></li>
+        </ol>
         <div class="split">
           <div class="panel">
             <h2>Our training examples are past sales</h2>
@@ -356,40 +418,132 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </aside>
         </div>
         <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
+        <section class="lab-quiz" id="quiz-2" aria-labelledby="quiz-2-title">
+          <p class="eyebrow">Quiz 2 · Choose a feature and a target</p>
+          <h2 id="quiz-2-title">We want to estimate a house’s sale price before the sale. Which pairing supplies an input we can use then and the outcome we want to predict?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Feature is actual sale price. Target is living area.</li><li>Feature is living area. Target is actual sale price.</li><li>Feature is actual sale price. Target is year built.</li><li>Feature is living area. Target is year built.</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>B. Feature is living area. Target is actual sale price.</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Living area can be measured before the sale. The recorded sale price is the target we learn from in past examples.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">Each dot is a house that already sold. Move the line with the sliders, then click a dot to compare the line’s estimate with the actual sale price.</p>
-        <div class="panel plot-panel">
-          <div class="plot-heading">
-            <div><h2>Living area and sale price</h2><p class="quiet">Selected training rows for the plot. The MSE below uses all <span data-train-count></span> training rows.</p></div>
-            <div class="inline-actions"><button type="button" id="baseline-line">Show average-price baseline</button><button type="button" id="reset-line">Reset line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
+        <p class="lead">With one input, linear regression uses a straight line to predict price from living area. Drag the line or use the sliders, then select a dot to see how far the estimate was from the actual sale price.</p>
+        <div class="panel plot-panel" id="line-workbench">
+          <h2>Living area and sale price</h2>
+          <div class="regression-workbench">
+            <figure>
+              <figcaption class="quiet">Sale price in dollars · Selected training sales</figcaption>
+              <div class="chart-shell line-chart-shell">
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area, with a price baseline, adjustable line, and highlighted residual. Sliders and the training house selector provide keyboard access."></canvas>
+                <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
+                <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
+              </div>
+              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
+            </figure>
+            <div class="line-controls">
+              <h3>Change the line</h3>
+              <p class="formula" id="live-equation"></p>
+              <p class="quiet">Drag the left handle to shift the line or the right handle to tilt it. You can also use the sliders.</p>
+              <div class="slider-row">
+                <label for="intercept"><span>Intercept <output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
+                <label for="slope"><span>Slope <output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
+              </div>
+              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
+              <p id="line-fit-message" class="status" role="status">Move either slider to try your own line.</p>
+              <p class="plot-mse"><strong>Training MSE</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
+            </div>
           </div>
-          <div class="chart-shell"><canvas id="line-chart" role="img" aria-label="Training sale prices against living area with an adjustable prediction line and a highlighted residual. Use the training house selector for a keyboard-accessible view of points."></canvas></div>
-          <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Predicted price</span><span class="legend-gap">Selected residual</span><strong class="plot-mse">Training MSE <output id="live-mse"></output> dollars²</strong></div>
-          <div class="slider-row">
-            <label for="intercept"><span>Intercept <output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
-            <label for="slope"><span>Slope <output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
-            <label for="training-house"><span>Training house</span><select id="training-house"></select></label>
-          </div>
-        </div>
-        <div class="split">
-          <div class="panel computation">
-            <h2>Work one prediction by hand</h2>
+          <div class="line-trace">
+            <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
             <dl id="line-calculation" class="worked" aria-live="off"></dl>
           </div>
-          <div class="panel tinted">
-            <h2>Fit means minimize squared error</h2>
-            <p class="formula">ŷ = b₀ + b₁x <br> MSE = (1/n) Σ(yᵢ − ŷᵢ)²</p>
-            <p><strong>Linear</strong> describes the straight-line relationship in this one-feature model. <strong>Regression</strong> here means the output is numerical. The slope gives the change in estimated price for 1 extra ft², and the intercept sets the line’s height at 0 ft².</p>
-            <p>Squaring keeps positive and negative residuals from canceling and gives large misses more weight. Ordinary least squares finds the coefficients that minimize this training MSE.</p>
-            <p id="line-fit-message" class="status" role="status">Move either slider to try your own line.</p>
-          </div>
+        </div>
+        <div class="equation-terms" id="line-equation">
+          <div><h3>Start at the intercept</h3><p><var>b₀</var> puts the line at its predicted price when living area is zero. Increasing it by $10,000 lifts every estimate by $10,000.</p></div>
+          <div><h3>Move by the slope</h3><p><var>b₁</var> tells us how much the estimate changes per extra ft². A slope of $90 per ft² adds $1,800 for 20 extra ft².</p></div>
         </div>
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area can lie outside the feature range of the training houses. The intercept places the line vertically. It need not be a sensible estimate for a zero-area house.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
+        <section class="lab-quiz" id="quiz-3" aria-labelledby="quiz-3-title">
+          <p class="eyebrow">Quiz 3 · Read the slope</p>
+          <h2 id="quiz-3-title">A fitted line has a slope of $80 per square foot. How much does the predicted price change when living area increases by 100 square feet?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>It increases by $80.</li><li>It increases by $800.</li><li>It decreases by $8,000.</li><li>It increases by $8,000.</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>D. It increases by $8,000.</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>The slope gives a change of $80 per square foot. Multiply 100 × $80 to get an increase of $8,000.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+
+        <div class="panel" id="line-errors">
+          <h2>What makes one line fit better?</h2>
+          <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
+          <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
+          <p class="formula">MSE = Σ(yᵢ − ŷᵢ)² ÷ n</p>
+          <p><strong>Mean squared error (MSE)</strong> averages one squared residual per house. Scroll back and move the line to see these numbers change.</p>
+          <div class="table-wrap">
+            <table class="wide-table">
+              <caption>Three of the training houses with the current line</caption>
+              <thead><tr><th scope="col">House</th><th scope="col">Area x</th><th scope="col">Actual y</th><th scope="col">Estimate ŷ</th><th scope="col">Residual</th><th scope="col">Squared residual</th></tr></thead>
+              <tbody id="worked-training-rows"></tbody>
+            </table>
+          </div>
+          <div class="equation-terms">
+            <div><h3>MSE for these three rows</h3><p id="example-mse"></p></div>
+            <div><h3>MSE for all training rows</h3><p id="all-training-mse"></p></div>
+          </div>
+          <p class="quiet">The fit uses all <span data-train-count></span> training houses. Calculations use full precision, so squaring a rounded residual can give a slightly different result. <a href="#line-workbench">Return to the line</a></p>
+        </div>
+        <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
+          <p class="eyebrow">Quiz 4 · Square the miss</p>
+          <h2 id="quiz-4-title">A house’s prediction miss grows in magnitude from $5,000 to $10,000. How does its squared error change?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>It becomes four times as large.</li><li>It becomes twice as large.</li><li>It stays the same.</li><li>It becomes half as large.</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>A. It becomes four times as large.</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Doubling a miss multiplies its square by 2 × 2, or four. Squared loss gives large misses extra weight.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+
+        <div class="panel" id="line-fit">
+          <h2>How least squares finds the line</h2>
+          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest sum of squared residuals on the training rows. Dividing by a fixed row count gives MSE and picks the same line.</p>
+          <p class="formula" id="fitted-equation"></p>
+          <details><summary>Work through the fitted coefficients</summary>
+            <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
+            <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
+            <dl id="ols-arithmetic" class="worked"></dl>
+            <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). Python computes the same fitted coefficients in the next section.</p>
+          </details>
+        </div>
+        <section class="lab-quiz" id="quiz-5" aria-labelledby="quiz-5-title">
+          <p class="eyebrow">Quiz 5 · What counts as the best fit?</p>
+          <h2 id="quiz-5-title">We compare several lines on the same training houses. What does ordinary least squares look for?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>The line with the greatest slope</li><li>The line with the smallest sum of signed residuals</li><li>The line with the smallest sum of squared residuals</li><li>The line that exactly predicts the most sale prices</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>C. The line with the smallest sum of squared residuals</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Ordinary least squares minimizes the sum of squared training residuals. Dividing that sum by the fixed number of training houses gives the same best-fitting line.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="train" class="chapter" aria-labelledby="train-title">
@@ -418,6 +572,19 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         </div>
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
+        <section class="lab-quiz" id="quiz-6" aria-labelledby="quiz-6-title">
+          <p class="eyebrow">Quiz 6 · Protect the final evaluation</p>
+          <h2 id="quiz-6-title">You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>The untouched local test houses</li><li>The same training houses</li><li>The same validation houses used to choose the model</li><li>All houses combined, including the training houses</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>A. The untouched local test houses</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Training fits the models and validation helps select one. The untouched test rows provide an independent check once the choice is locked.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="improve" class="chapter" aria-labelledby="improve-title">
@@ -425,19 +592,55 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <h1 id="improve-title">Did the model improve?</h1>
         <p class="lead">One house gives us a single error. To compare models, score them on the same validation houses.</p>
         <div class="panel">
-          <div class="plot-heading">
-            <div><h2>Compare three models</h2><p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p></div>
-            <label class="short-control" for="metric">Display metric<select id="metric"><option value="mae">MAE in dollars</option><option value="rmse">RMSE in dollars</option></select></label>
+          <h2>Can two houses of the same size sell for different prices?</h2>
+          <p>These training houses have identical living areas. Predict what the size-only line does when both get the same input.</p>
+          <details><summary>Compare their estimates and actual prices</summary>
+            <div class="table-wrap">
+              <table class="wide-table">
+                <caption>Two past sales with the same living area</caption>
+                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
+                <tbody id="same-size-rows"></tbody>
+              </table>
+            </div>
+            <p>They sold for different prices, but the size-only model assigns one estimate to that area. A model that knows more about the houses can give different estimates. Compare both models on the same validation sales to see whether the extra inputs help.</p>
+          </details>
+        </div>
+        <div class="panel" id="compare">
+          <h2>Compare three models</h2>
+          <p>Use the same validation houses to choose among the mean-price baseline, the size-only line, and the model with three features.</p>
+          <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
+          <div id="validation-result" class="validation-result" hidden>
+            <div class="plot-heading">
+              <p class="quiet">Lower error is better. Each bar represents the model’s error in dollars.</p>
+              <label class="short-control" for="metric">Display metric<select id="metric"><option value="mae">MAE in dollars</option><option value="rmse">RMSE in dollars</option></select></label>
+            </div>
+            <div id="comparison" class="comparison"></div>
+            <div id="metric-explanation" class="callout"></div>
+            <details><summary>How did three features change this house’s estimate?</summary><p id="expanded-formula"></p><p>Each feature adds its coefficient times its value. The size coefficient describes how the estimate changes when area changes and quality and year built stay fixed.</p></details>
           </div>
-          <div id="comparison" class="comparison"></div>
-          <div id="metric-explanation" class="callout"></div>
-          <details><summary>How did three features change this house’s estimate?</summary><p id="expanded-formula"></p><p>Each feature adds its coefficient times its value. The size coefficient describes how the estimate changes when area changes and quality and year built stay fixed.</p></details>
+        </div>
+        <section class="lab-quiz" id="quiz-7" aria-labelledby="quiz-7-title">
+          <p class="eyebrow">Quiz 7 · Compare models fairly</p>
+          <h2 id="quiz-7-title">You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Use the candidate with the largest coefficients.</li><li>Compare training RMSE for one with validation RMSE for the other.</li><li>Evaluate each model on different validation houses.</li><li>Compare RMSE for both on the same validation houses.</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>D. Compare RMSE for both on the same validation houses.</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Use the same houses and the same metric for both models. This keeps the scoring conditions fixed when you compare their predictions.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <div class="panel">
+          <h2>Check the chosen model on fresh sales</h2>
+          <p>Compare the candidates on validation first. Then use the final test houses to see how the chosen model performs on sales held aside from all model choices.</p>
           <div class="inline-actions">
-            <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false">Reveal final test result</button>
+            <button type="button" id="reveal-test" aria-controls="test-result" aria-expanded="false" disabled>Reveal final test result</button>
           </div>
           <div id="test-result" class="test-result" hidden></div>
         </div>
-        <div class="panel">
+        <div class="panel" id="diagnostic">
           <div class="plot-heading">
             <div><h2>Recognize underfitting and overfitting</h2><p class="quiet">Simulated house-price data for this demonstration. The real Ames comparison is above.</p></div>
             <div id="complexity" class="button-group" aria-label="Model complexity">
@@ -457,6 +660,19 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <p class="quiet">High bias can make a model miss a real pattern. High variance makes the fit sensitive to which sales happen to be in training. Change the model and turn on the second sample to see both behaviors.</p>
         </div>
         <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
+        <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
+          <p class="eyebrow">Quiz 8 · Spot a warning sign</p>
+          <h2 id="quiz-8-title">A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Whether the flexible model needs even more complexity</li><li>Whether the flexible model is overfitting</li><li>Whether the validation labels should be used for fitting</li><li>Whether training error alone is enough to choose it</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>B. Whether the flexible model is overfitting</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>The model improved on examples it fitted and got worse on new examples. Compare simpler candidates on the same validation rows before choosing.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="production" class="chapter" aria-labelledby="production-title">
@@ -491,6 +707,19 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted coefficients and feature schema with a version. Check that the scoring service and the notebook predict the same values for a few known inputs. Decide how unusual listings reach an analyst.</p></div>
           <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
         </div>
+        <section class="lab-quiz" id="quiz-9" aria-labelledby="quiz-9-title">
+          <p class="eyebrow">Quiz 9 · Check a live prediction</p>
+          <h2 id="quiz-9-title">A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>The actual sale price and the original estimate for that house</li><li>The actual sale price and the estimate for the next listing</li><li>The original estimate and the model’s average training price</li><li>The actual sale price and a fresh estimate from a newer model</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>A. The actual sale price and the original estimate for that house</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="interviews" class="chapter" aria-labelledby="interviews-title">
@@ -516,6 +745,19 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
         </div>
+        <section class="lab-quiz" id="quiz-10" aria-labelledby="quiz-10-title">
+          <p class="eyebrow">Quiz 10 · Read a prediction outside the training range</p>
+          <h2 id="quiz-10-title">A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Use it with the same confidence as a typical training-range estimate.</li><li>Treat it as a guaranteed minimum sale price.</li><li>Trust it if the model had low overall training error.</li><li>Flag it for review and look for comparable large houses.</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>D. Flag it for review and look for comparable large houses.</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>The line can extend beyond the sizes it learned from. The estimate relies on that relationship continuing, so review it against relevant sales.</p>
+              </details>
+            </details>
+          </details>
+        </section>
       </section>
 
       <section id="extension" class="chapter" aria-labelledby="extension-title">
@@ -533,11 +775,6 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/overview/description" target="_blank" rel="noopener">Kaggle competition instructions</a>
         </div>
       </section>
-      <footer class="lesson-footer">
-        <a href="../ml-foundations/#unit-5">Explore linear regression in Foundations</a>
-        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/PRESENTER_NOTES.md" target="_blank" rel="noopener">Presenter notes and quizzes</a>
-        <a class="instructor-link" href="https://github.com/sharanharsoor/ml-learning-lab/tree/main/labs/industry-sessions">View source</a>
-      </footer>
     </main>
   </div>
   <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
@@ -548,6 +785,7 @@ const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
 const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
 const trainingPoints = points.filter((point) => point.split === "train");
+const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
   { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
   { key: "size", name: "Living area", features: "One feature" },
@@ -568,7 +806,7 @@ const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
   grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
-  green: "#075f55", rust: "#9e4228",
+  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -588,7 +826,6 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
-  const exampleSales = trainingPoints.slice(0, 3);
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
@@ -609,8 +846,9 @@ const navigate = {
 let activeSection = 0;
 
 function showChapter(focus = false) {
-  const chapterId = window.location.hash.slice(1);
-  activeSection = Math.max(0, sections.findIndex((section) => section.id === chapterId));
+  const target = byId(window.location.hash.slice(1));
+  const targetChapter = target?.closest(".chapter");
+  activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
   sections.forEach((section) => { section.hidden = section !== current; });
   all("#outline a").forEach((link) => {
@@ -621,7 +859,15 @@ function showChapter(focus = false) {
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
   if (current.id === "train") renderGuess();
-  if (focus) {
+  if (targetChapter && target !== current) {
+    requestAnimationFrame(() => {
+      target.scrollIntoView();
+      if (focus) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    });
+  } else if (focus) {
     window.scrollTo(0, 0);
     const heading = current.querySelector("h1");
     heading.tabIndex = -1;
@@ -705,7 +951,7 @@ function drawAxes(canvas, config) {
   ctx.beginPath();
   ctx.rect(box.left, box.top, box.right - box.left, box.bottom - box.top);
   ctx.clip();
-  return { ctx, x, y };
+  return { ctx, x, y, box };
 }
 
 function strokeCurve(chart, values, ink, dashes = []) {
@@ -742,6 +988,10 @@ const startLine = { intercept: 30000, slope: 75 };
 const line = { ...startLine };
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
+const lineHandles = [
+  { element: byId("shift-handle"), field: "intercept", area: maxArea * 0.11 },
+  { element: byId("tilt-handle"), field: "slope", area: maxArea * 0.72 },
+];
 let lineChart = null;
 let animation = null;
 
@@ -754,8 +1004,8 @@ function plotIntro() {
   });
   if (!chart) return;
   const fitted = models.size;
-  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.green);
-  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.point, 2.2));
+  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.regression);
+  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.observed, 2.2));
   chart.ctx.restore();
 }
 
@@ -769,13 +1019,20 @@ function plotLine() {
     xLabel: "Living area (ft²)",
   });
   if (!lineChart) return;
-  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.green);
-  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.point, 4.2));
+  const baseline = models.baseline.intercept;
+  strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
+  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
+  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
   const predicted = line.intercept + line.slope * selected.area;
   strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
   lineChart.ctx.restore();
+  for (const { element, area } of lineHandles) {
+    const { box, x, y } = lineChart;
+    element.style.left = x(area) + "px";
+    element.style.top = Math.max(box.top + 9, Math.min(box.bottom - 9, y(line.intercept + line.slope * area))) + "px";
+  }
 }
 
 function mseForLine(intercept, slope) {
@@ -792,6 +1049,48 @@ function priceEquation(intercept, coefficient, area) {
   return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
 }
 
+function renderExampleErrors(intercept, slope, mse) {
+  let total = 0;
+  byId("worked-training-rows").innerHTML = exampleSales.map((house) => {
+    const estimate = intercept + slope * house.area;
+    const residual = house.price - estimate;
+    const squared = residual ** 2;
+    total += squared;
+    const cells = [whole(house.area) + " ft²", dollars(house.price), dollars(estimate),
+      signedDollars(residual), decimal(squared) + " dollars²"];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
+  byId("example-mse").textContent = decimal(total) + " ÷ " + exampleSales.length + " ≈ "
+    + decimal(total / exampleSales.length) + " dollars²";
+  byId("all-training-mse").textContent = decimal(mse * split.train) + " ÷ " + split.train
+    + " ≈ " + decimal(mse) + " dollars²";
+}
+
+function setFitArithmetic() {
+  const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice } = fitMoments;
+  const house = exampleSales[0];
+  const areaDeviation = house.area - meanArea;
+  const priceDeviation = house.price - meanPrice;
+  const crossProducts = (meanAreaTimesPrice - meanArea * meanPrice) * split.train;
+  const areaSquares = (meanAreaSquared - meanArea ** 2) * split.train;
+  const fitted = models.size;
+  const slope = fitted.coefficients.area;
+  byId("fitted-equation").textContent = "ŷ = " + exactDollars(fitted.intercept)
+    + " + " + exactDollars(slope) + " × x";
+  byId("ols-arithmetic").innerHTML = workedList([
+    ["Training means", "x̄ ≈ " + decimal(meanArea) + " ft² · ȳ ≈ " + dollars(meanPrice)],
+    ["House " + house.id + " deviations", whole(house.area) + " − " + decimal(meanArea) + " ≈ "
+      + decimal(areaDeviation) + " ft² · " + dollars(house.price) + " − " + dollars(meanPrice)
+      + " ≈ " + dollars(priceDeviation)],
+    ["Its two contributions", "Δx × Δy ≈ " + decimal(areaDeviation * priceDeviation)
+      + " · (Δx)² ≈ " + decimal(areaDeviation ** 2)],
+    ["Slope over " + split.train + " sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares)
+      + " ≈ <strong>" + exactDollars(slope) + " per ft²</strong>"],
+    ["Intercept", dollars(meanPrice) + " − " + dollars(slope * meanArea)
+      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>"],
+  ]);
+}
+
 function renderLine() {
   const selected = trainingPoints[selector.selectedIndex];
   const { intercept, slope } = line;
@@ -804,6 +1103,7 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
+  byId("live-equation").textContent = "ŷ ≈ " + dollars(intercept) + " + " + dollars(slope) + " × x";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
@@ -813,6 +1113,7 @@ function renderLine() {
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
     ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
   ]);
+  renderExampleErrors(intercept, slope, mse);
   plotLine();
 }
 
@@ -855,6 +1156,29 @@ function setLineControls() {
       renderLine();
     });
   }
+  for (const { element, field, area } of lineHandles) {
+    let drag = null;
+    element.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || !lineChart) return;
+      cancelLineAnimation();
+      const { top, bottom } = lineChart.box;
+      drag = { pointer: event.pointerId, y: event.clientY, value: line[field], pricePerPixel: maxPrice / (bottom - top) };
+      element.setPointerCapture(event.pointerId);
+    });
+    element.addEventListener("pointermove", (event) => {
+      if (drag?.pointer !== event.pointerId) return;
+      const delta = (drag.y - event.clientY) * drag.pricePerPixel;
+      const value = drag.value + (field === "slope" ? delta / area : delta);
+      const slider = sliders[field];
+      const clipped = Math.max(Number(slider.min), Math.min(Number(slider.max), value));
+      setLine(
+        field === "intercept" ? clipped : line.intercept,
+        field === "slope" ? clipped : line.slope,
+        "Try to lower the training MSE.",
+      );
+    });
+    element.addEventListener("lostpointercapture", () => { drag = null; });
+  }
   byId("baseline-line").addEventListener("click", () => setLine(
     models.baseline.intercept,
     0,
@@ -887,6 +1211,7 @@ function setLineControls() {
     }
   });
   renderLine();
+  setFitArithmetic();
 }
 
 function renderGuess() {
@@ -1046,6 +1371,13 @@ function renderDiagnostic() {
 }
 
 function setEvaluation() {
+  const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
+  byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
+    const estimate = predict(models.size, house);
+    const cells = [whole(house.area) + " ft²", house.year, dollars(estimate),
+      dollars(house.price), signedDollars(house.price - estimate)];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
   const expanded = models.expanded;
@@ -1053,11 +1385,20 @@ function setEvaluation() {
     exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
   byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
     + " ≈ " + dollars(predict(expanded, anchor));
+  const validationButton = byId("reveal-validation");
+  const validation = byId("validation-result");
+  const testButton = byId("reveal-test");
+  const test = byId("test-result");
+  reveal(validationButton, validation, "Reveal validation comparison", "Hide validation comparison");
+  validationButton.addEventListener("click", () => {
+    if (validation.hidden && !test.hidden) testButton.click();
+    testButton.disabled = validation.hidden;
+  });
   const result = models[selectedModel].metrics.test;
-  byId("test-result").innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
+  test.innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
     + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
     + ". These houses played no part in training or choosing the model.</p>";
-  reveal(byId("reveal-test"), byId("test-result"), "Reveal final test result", "Hide final test result");
+  reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
     button.addEventListener("click", () => {

@@ -1,0 +1,142 @@
+[
+  {
+    "id": 1,
+    "after": "intro",
+    "title": "Training or prediction?",
+    "question": "The analyst enters a new listing’s details into an already fitted model and gets an estimated price. Which step is this?",
+    "options": [
+      "Collecting labeled examples",
+      "Training the model",
+      "Making a prediction",
+      "Measuring the prediction error"
+    ],
+    "answer": 2,
+    "explanation": "Training uses known sale prices to learn the formula. Prediction applies the fitted formula to a new listing’s details."
+  },
+  {
+    "id": 2,
+    "after": "story",
+    "title": "Choose a feature and a target",
+    "question": "We want to estimate a house’s sale price before the sale. Which pairing supplies an input we can use then and the outcome we want to predict?",
+    "options": [
+      "Feature is actual sale price. Target is living area.",
+      "Feature is living area. Target is actual sale price.",
+      "Feature is actual sale price. Target is year built.",
+      "Feature is living area. Target is year built."
+    ],
+    "answer": 1,
+    "explanation": "Living area can be measured before the sale. The recorded sale price is the target we learn from in past examples."
+  },
+  {
+    "id": 3,
+    "after": "line-equation",
+    "title": "Read the slope",
+    "question": "A fitted line has a slope of $80 per square foot. How much does the predicted price change when living area increases by 100 square feet?",
+    "options": [
+      "It increases by $80.",
+      "It increases by $800.",
+      "It decreases by $8,000.",
+      "It increases by $8,000."
+    ],
+    "answer": 3,
+    "explanation": "The slope gives a change of $80 per square foot. Multiply 100 × $80 to get an increase of $8,000."
+  },
+  {
+    "id": 4,
+    "after": "line-errors",
+    "title": "Square the miss",
+    "question": "A house’s prediction miss grows in magnitude from $5,000 to $10,000. How does its squared error change?",
+    "options": [
+      "It becomes four times as large.",
+      "It becomes twice as large.",
+      "It stays the same.",
+      "It becomes half as large."
+    ],
+    "answer": 0,
+    "explanation": "Doubling a miss multiplies its square by 2 × 2, or four. Squared loss gives large misses extra weight."
+  },
+  {
+    "id": 5,
+    "after": "line-fit",
+    "title": "What counts as the best fit?",
+    "question": "We compare several lines on the same training houses. What does ordinary least squares look for?",
+    "options": [
+      "The line with the greatest slope",
+      "The line with the smallest sum of signed residuals",
+      "The line with the smallest sum of squared residuals",
+      "The line that exactly predicts the most sale prices"
+    ],
+    "answer": 2,
+    "explanation": "Ordinary least squares minimizes the sum of squared training residuals. Dividing that sum by the fixed number of training houses gives the same best-fitting line."
+  },
+  {
+    "id": 6,
+    "after": "train",
+    "title": "Protect the final evaluation",
+    "question": "You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?",
+    "options": [
+      "The untouched local test houses",
+      "The same training houses",
+      "The same validation houses used to choose the model",
+      "All houses combined, including the training houses"
+    ],
+    "answer": 0,
+    "explanation": "Training fits the models and validation helps select one. The untouched test rows provide an independent check once the choice is locked."
+  },
+  {
+    "id": 7,
+    "after": "compare",
+    "title": "Compare models fairly",
+    "question": "You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?",
+    "options": [
+      "Use the candidate with the largest coefficients.",
+      "Compare training RMSE for one with validation RMSE for the other.",
+      "Evaluate each model on different validation houses.",
+      "Compare RMSE for both on the same validation houses."
+    ],
+    "answer": 3,
+    "explanation": "Use the same houses and the same metric for both models. This keeps the scoring conditions fixed when you compare their predictions."
+  },
+  {
+    "id": 8,
+    "after": "diagnostic",
+    "title": "Spot a warning sign",
+    "question": "A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?",
+    "options": [
+      "Whether the flexible model needs even more complexity",
+      "Whether the flexible model is overfitting",
+      "Whether the validation labels should be used for fitting",
+      "Whether training error alone is enough to choose it"
+    ],
+    "answer": 1,
+    "explanation": "The model improved on examples it fitted and got worse on new examples. Compare simpler candidates on the same validation rows before choosing."
+  },
+  {
+    "id": 9,
+    "after": "production",
+    "title": "Check a live prediction",
+    "question": "A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?",
+    "options": [
+      "The actual sale price and the original estimate for that house",
+      "The actual sale price and the estimate for the next listing",
+      "The original estimate and the model’s average training price",
+      "The actual sale price and a fresh estimate from a newer model"
+    ],
+    "answer": 0,
+    "explanation": "Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch."
+  },
+  {
+    "id": 10,
+    "after": "interviews",
+    "title": "Read a prediction outside the training range",
+    "question": "A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?",
+    "options": [
+      "Use it with the same confidence as a typical training-range estimate.",
+      "Treat it as a guaranteed minimum sale price.",
+      "Trust it if the model had low overall training error.",
+      "Flag it for review and look for comparable large houses."
+    ],
+    "answer": 3,
+    "explanation": "The line can extend beyond the sizes it learned from. The estimate relies on that relationship continuing, so review it against relevant sales."
+  }
+]

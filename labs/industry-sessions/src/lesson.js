@@ -5,6 +5,7 @@ const all = (selector) => Array.from(document.querySelectorAll(selector));
 const data = JSON.parse(byId("housing-data").textContent);
 const { anchor, models, points, split, fitMoments, selectedModel, domains } = data;
 const trainingPoints = points.filter((point) => point.split === "train");
+const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
   { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
   { key: "size", name: "Living area", features: "One feature" },
@@ -25,7 +26,7 @@ const exactDollars = (number) =>
   (number < 0 ? "−" : "") + "$" + calculationFormat.format(Math.abs(number));
 const color = {
   grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
-  green: "#075f55", rust: "#9e4228",
+  green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -45,7 +46,6 @@ function setFields() {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });
   }
   all("[data-train-count]").forEach((element) => { element.textContent = whole(split.train); });
-  const exampleSales = trainingPoints.slice(0, 3);
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
@@ -66,8 +66,9 @@ const navigate = {
 let activeSection = 0;
 
 function showChapter(focus = false) {
-  const chapterId = window.location.hash.slice(1);
-  activeSection = Math.max(0, sections.findIndex((section) => section.id === chapterId));
+  const target = byId(window.location.hash.slice(1));
+  const targetChapter = target?.closest(".chapter");
+  activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
   sections.forEach((section) => { section.hidden = section !== current; });
   all("#outline a").forEach((link) => {
@@ -78,7 +79,15 @@ function showChapter(focus = false) {
   navigate.previous.disabled = activeSection === 0;
   navigate.next.disabled = activeSection === sections.length - 1;
   if (current.id === "train") renderGuess();
-  if (focus) {
+  if (targetChapter && target !== current) {
+    requestAnimationFrame(() => {
+      target.scrollIntoView();
+      if (focus) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    });
+  } else if (focus) {
     window.scrollTo(0, 0);
     const heading = current.querySelector("h1");
     heading.tabIndex = -1;
@@ -162,7 +171,7 @@ function drawAxes(canvas, config) {
   ctx.beginPath();
   ctx.rect(box.left, box.top, box.right - box.left, box.bottom - box.top);
   ctx.clip();
-  return { ctx, x, y };
+  return { ctx, x, y, box };
 }
 
 function strokeCurve(chart, values, ink, dashes = []) {
@@ -199,6 +208,10 @@ const startLine = { intercept: 30000, slope: 75 };
 const line = { ...startLine };
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
+const lineHandles = [
+  { element: byId("shift-handle"), field: "intercept", area: maxArea * 0.11 },
+  { element: byId("tilt-handle"), field: "slope", area: maxArea * 0.72 },
+];
 let lineChart = null;
 let animation = null;
 
@@ -211,8 +224,8 @@ function plotIntro() {
   });
   if (!chart) return;
   const fitted = models.size;
-  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.green);
-  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.point, 2.2));
+  strokeCurve(chart, [[0, fitted.intercept], [maxArea, predict(fitted, { area: maxArea })]], color.regression);
+  trainingPoints.forEach((point) => drawPoint(chart, point.area, point.price, color.observed, 2.2));
   chart.ctx.restore();
 }
 
@@ -226,13 +239,20 @@ function plotLine() {
     xLabel: "Living area (ft²)",
   });
   if (!lineChart) return;
-  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.green);
-  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.point, 4.2));
+  const baseline = models.baseline.intercept;
+  strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
+  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
+  trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
   const predicted = line.intercept + line.slope * selected.area;
   strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
   lineChart.ctx.restore();
+  for (const { element, area } of lineHandles) {
+    const { box, x, y } = lineChart;
+    element.style.left = x(area) + "px";
+    element.style.top = Math.max(box.top + 9, Math.min(box.bottom - 9, y(line.intercept + line.slope * area))) + "px";
+  }
 }
 
 function mseForLine(intercept, slope) {
@@ -249,6 +269,48 @@ function priceEquation(intercept, coefficient, area) {
   return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
 }
 
+function renderExampleErrors(intercept, slope, mse) {
+  let total = 0;
+  byId("worked-training-rows").innerHTML = exampleSales.map((house) => {
+    const estimate = intercept + slope * house.area;
+    const residual = house.price - estimate;
+    const squared = residual ** 2;
+    total += squared;
+    const cells = [whole(house.area) + " ft²", dollars(house.price), dollars(estimate),
+      signedDollars(residual), decimal(squared) + " dollars²"];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
+  byId("example-mse").textContent = decimal(total) + " ÷ " + exampleSales.length + " ≈ "
+    + decimal(total / exampleSales.length) + " dollars²";
+  byId("all-training-mse").textContent = decimal(mse * split.train) + " ÷ " + split.train
+    + " ≈ " + decimal(mse) + " dollars²";
+}
+
+function setFitArithmetic() {
+  const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice } = fitMoments;
+  const house = exampleSales[0];
+  const areaDeviation = house.area - meanArea;
+  const priceDeviation = house.price - meanPrice;
+  const crossProducts = (meanAreaTimesPrice - meanArea * meanPrice) * split.train;
+  const areaSquares = (meanAreaSquared - meanArea ** 2) * split.train;
+  const fitted = models.size;
+  const slope = fitted.coefficients.area;
+  byId("fitted-equation").textContent = "ŷ = " + exactDollars(fitted.intercept)
+    + " + " + exactDollars(slope) + " × x";
+  byId("ols-arithmetic").innerHTML = workedList([
+    ["Training means", "x̄ ≈ " + decimal(meanArea) + " ft² · ȳ ≈ " + dollars(meanPrice)],
+    ["House " + house.id + " deviations", whole(house.area) + " − " + decimal(meanArea) + " ≈ "
+      + decimal(areaDeviation) + " ft² · " + dollars(house.price) + " − " + dollars(meanPrice)
+      + " ≈ " + dollars(priceDeviation)],
+    ["Its two contributions", "Δx × Δy ≈ " + decimal(areaDeviation * priceDeviation)
+      + " · (Δx)² ≈ " + decimal(areaDeviation ** 2)],
+    ["Slope over " + split.train + " sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares)
+      + " ≈ <strong>" + exactDollars(slope) + " per ft²</strong>"],
+    ["Intercept", dollars(meanPrice) + " − " + dollars(slope * meanArea)
+      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>"],
+  ]);
+}
+
 function renderLine() {
   const selected = trainingPoints[selector.selectedIndex];
   const { intercept, slope } = line;
@@ -261,6 +323,7 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
+  byId("live-equation").textContent = "ŷ ≈ " + dollars(intercept) + " + " + dollars(slope) + " × x";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
     ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>"],
@@ -270,6 +333,7 @@ function renderLine() {
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars squared"],
     ["Slope in context", "100 extra ft² changes the model estimate by " + dollars(slope * 100) + "."],
   ]);
+  renderExampleErrors(intercept, slope, mse);
   plotLine();
 }
 
@@ -312,6 +376,29 @@ function setLineControls() {
       renderLine();
     });
   }
+  for (const { element, field, area } of lineHandles) {
+    let drag = null;
+    element.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || !lineChart) return;
+      cancelLineAnimation();
+      const { top, bottom } = lineChart.box;
+      drag = { pointer: event.pointerId, y: event.clientY, value: line[field], pricePerPixel: maxPrice / (bottom - top) };
+      element.setPointerCapture(event.pointerId);
+    });
+    element.addEventListener("pointermove", (event) => {
+      if (drag?.pointer !== event.pointerId) return;
+      const delta = (drag.y - event.clientY) * drag.pricePerPixel;
+      const value = drag.value + (field === "slope" ? delta / area : delta);
+      const slider = sliders[field];
+      const clipped = Math.max(Number(slider.min), Math.min(Number(slider.max), value));
+      setLine(
+        field === "intercept" ? clipped : line.intercept,
+        field === "slope" ? clipped : line.slope,
+        "Try to lower the training MSE.",
+      );
+    });
+    element.addEventListener("lostpointercapture", () => { drag = null; });
+  }
   byId("baseline-line").addEventListener("click", () => setLine(
     models.baseline.intercept,
     0,
@@ -344,6 +431,7 @@ function setLineControls() {
     }
   });
   renderLine();
+  setFitArithmetic();
 }
 
 function renderGuess() {
@@ -503,6 +591,13 @@ function renderDiagnostic() {
 }
 
 function setEvaluation() {
+  const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
+  byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
+    const estimate = predict(models.size, house);
+    const cells = [whole(house.area) + " ft²", house.year, dollars(estimate),
+      dollars(house.price), signedDollars(house.price - estimate)];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
   byId("metric").addEventListener("change", renderComparison);
   renderComparison();
   const expanded = models.expanded;
@@ -510,11 +605,20 @@ function setEvaluation() {
     exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key])));
   byId("expanded-formula").textContent = exactDollars(expanded.intercept) + " + " + formula.join(" + ")
     + " ≈ " + dollars(predict(expanded, anchor));
+  const validationButton = byId("reveal-validation");
+  const validation = byId("validation-result");
+  const testButton = byId("reveal-test");
+  const test = byId("test-result");
+  reveal(validationButton, validation, "Reveal validation comparison", "Hide validation comparison");
+  validationButton.addEventListener("click", () => {
+    if (validation.hidden && !test.hidden) testButton.click();
+    testButton.disabled = validation.hidden;
+  });
   const result = models[selectedModel].metrics.test;
-  byId("test-result").innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
+  test.innerHTML = "<strong>" + whole(split.test) + " final test houses</strong><p>The selected model’s MAE was "
     + dollars(result.mae) + " and RMSE was " + dollars(result.rmse)
     + ". These houses played no part in training or choosing the model.</p>";
-  reveal(byId("reveal-test"), byId("test-result"), "Reveal final test result", "Hide final test result");
+  reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
   for (const button of complexityButtons) {
     button.addEventListener("click", () => {
