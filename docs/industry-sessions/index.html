@@ -558,7 +558,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
               <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
-              <p class="quiet">The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
+              <p class="quiet">The hollow purple circle marks the input you selected. The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected training house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
             </figure>
             <div class="line-controls">
               <h3>Change the line</h3>
@@ -614,7 +614,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
-              <thead><tr><th scope="col">House</th><th scope="col">Area x</th><th scope="col">Actual y</th><th scope="col">Estimate ŷ</th><th scope="col">Residual</th><th scope="col">Squared residual</th></tr></thead>
+              <thead><tr><th scope="col">House</th><th scope="col">Living area (ft²)</th><th scope="col">Actual y</th><th scope="col">Estimate ŷ</th><th scope="col">Residual</th><th scope="col">Squared residual</th></tr></thead>
               <tbody id="worked-training-rows"></tbody>
             </table>
           </div>
@@ -646,7 +646,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <p class="lead">The training goal is to find the slope and intercept with the smallest mean squared error on the same <span data-train-count></span> Ames sales. Start by changing one number and watch where its cost lands.</p>
         <section class="panel" id="cost-curve" aria-labelledby="cost-title">
           <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
-          <p>Start with the same trial line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. So <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
+          <p>Return to our starting line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. The starting slope <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
           <p class="formula">ŷᵢ = b + m × xᵢ<br>J(b, m) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
           <p><strong>J</strong> is our training cost. It gives one number for each line. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
           <div class="lab-plot-pair">
@@ -1394,7 +1394,7 @@ function plotHouseTrace(chart, estimate, guess) {
 
 function plotSlopeGuide(chart) {
   if (!slopeGuide.checked) return;
-  const { ctx, x, y } = chart;
+  const { ctx, x, y, box } = chart;
   const base = line.intercept;
   const rise = line.slope * slopeRun;
   const ink = "#795a98";
@@ -1404,10 +1404,15 @@ function plotSlopeGuide(chart) {
   ctx.font = "600 11px system-ui";
   ctx.textBaseline = "bottom";
   ctx.textAlign = "left";
-  ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (animatedUnitInput > 0.15) ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (box.right - box.left < 400) return;
   ctx.fillText("rise", x(slopeRun) + 4, y(base + rise / 2) - 3);
-  ctx.textAlign = "center";
-  ctx.fillText("1,000 ft² run", x(slopeRun / 2), y(base) - 5);
+  if (y(base) >= box.top && y(base) <= box.bottom) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const runLabelY = y(base) + 19 <= box.bottom ? y(base) + 5 : y(base) - 30;
+    ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
+  }
 }
 
 function drawUnitTrace(chart) {
@@ -1415,12 +1420,24 @@ function drawUnitTrace(chart) {
   const estimate = line.intercept + line.slope * area;
   strokeCurve(chart, [[area, 0], [area, estimate]], color.regression, [3, 4]);
   drawPoint(chart, area, estimate, color.regression, 6, true);
-  const { ctx, x, y } = chart;
+  if (Math.abs(animatedUnitInput - unitInput) > 0.04) return;
+  const { ctx, x, y, box } = chart;
+  if (y(estimate) < box.top || y(estimate) > box.bottom) return;
+  const label = "x = " + unitInput;
+  ctx.save();
   ctx.font = "650 11px system-ui";
   ctx.fillStyle = color.regression;
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  ctx.fillText("x = " + unitInput, x(area) + 8, y(estimate) - 7);
+  const labelX = x(area) + 8;
+  const labelOffset = unitInput === 0 && box.right - box.left < 400 ? 26 : 8;
+  const labelY = Math.max(box.top + 15, y(estimate) - labelOffset);
+  ctx.strokeStyle = "#f8faf6";
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.strokeText(label, labelX, labelY);
+  ctx.fillText(label, labelX, labelY);
+  ctx.restore();
 }
 
 function plotLine() {

@@ -309,7 +309,7 @@ function plotHouseTrace(chart, estimate, guess) {
 
 function plotSlopeGuide(chart) {
   if (!slopeGuide.checked) return;
-  const { ctx, x, y } = chart;
+  const { ctx, x, y, box } = chart;
   const base = line.intercept;
   const rise = line.slope * slopeRun;
   const ink = "#795a98";
@@ -319,10 +319,15 @@ function plotSlopeGuide(chart) {
   ctx.font = "600 11px system-ui";
   ctx.textBaseline = "bottom";
   ctx.textAlign = "left";
-  ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (animatedUnitInput > 0.15) ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (box.right - box.left < 400) return;
   ctx.fillText("rise", x(slopeRun) + 4, y(base + rise / 2) - 3);
-  ctx.textAlign = "center";
-  ctx.fillText("1,000 ft² run", x(slopeRun / 2), y(base) - 5);
+  if (y(base) >= box.top && y(base) <= box.bottom) {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const runLabelY = y(base) + 19 <= box.bottom ? y(base) + 5 : y(base) - 30;
+    ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
+  }
 }
 
 function drawUnitTrace(chart) {
@@ -330,12 +335,24 @@ function drawUnitTrace(chart) {
   const estimate = line.intercept + line.slope * area;
   strokeCurve(chart, [[area, 0], [area, estimate]], color.regression, [3, 4]);
   drawPoint(chart, area, estimate, color.regression, 6, true);
-  const { ctx, x, y } = chart;
+  if (Math.abs(animatedUnitInput - unitInput) > 0.04) return;
+  const { ctx, x, y, box } = chart;
+  if (y(estimate) < box.top || y(estimate) > box.bottom) return;
+  const label = "x = " + unitInput;
+  ctx.save();
   ctx.font = "650 11px system-ui";
   ctx.fillStyle = color.regression;
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  ctx.fillText("x = " + unitInput, x(area) + 8, y(estimate) - 7);
+  const labelX = x(area) + 8;
+  const labelOffset = unitInput === 0 && box.right - box.left < 400 ? 26 : 8;
+  const labelY = Math.max(box.top + 15, y(estimate) - labelOffset);
+  ctx.strokeStyle = "#f8faf6";
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.strokeText(label, labelX, labelY);
+  ctx.fillText(label, labelX, labelY);
+  ctx.restore();
 }
 
 function plotLine() {
