@@ -25,6 +25,7 @@
         <a href="#intro">How predictions work</a>
         <a href="#story">Meet the house</a>
         <a href="#line">Move the line</a>
+        <a href="#optimize">Find the best line</a>
         <a href="#train">Train and predict</a>
         <a href="#improve">Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
@@ -43,6 +44,7 @@
           <option value="intro">How predictions work</option>
           <option value="story">Meet the house</option>
           <option value="line">Move the line</option>
+          <option value="optimize">Find the best line</option>
           <option value="train">Train and predict</option>
           <option value="improve">Evaluate and improve</option>
           <option value="production">Put a model to work</option>
@@ -140,16 +142,24 @@
         <p class="lead">A straight line turns living area into a price estimate. Its intercept sets where it crosses the price axis, and its slope sets how much it rises as the area grows.</p>
         <section class="panel" id="line-equation" aria-labelledby="line-equation-title">
           <h2 id="line-equation-title">Build y = mx + b</h2>
-          <p>On our graph, <var>x</var> is living area in square feet and each green dot has an actual sale price <var>y</var>. The line’s estimate is <var>ŷ</var>, read “y hat.”</p>
+          <p>Each green dot is an actual sale price <var>y</var>. The height of the line is the estimated price <var>ŷ</var>, read “y hat.” To see a one-unit change clearly, start with <var>x</var> measured in thousands of square feet.</p>
           <p class="formula">ŷ = m × x + b</p>
           <div class="equation-terms">
             <div><h3>Intercept <var>b</var></h3><p>Put <var>x</var> = 0. The estimate is <var>b</var>, the height where the line crosses the price axis. Change <var>b</var> and every point on the line moves by the same amount.</p></div>
-            <div><h3>Slope <var>m</var></h3><p>Slope is rise ÷ run. When you move right by 1 ft², the estimate changes by <var>m</var> dollars. Change <var>m</var> and the line tilts around the intercept.</p></div>
+            <div><h3>Slope <var>m</var></h3><p>Move from <var>x</var> = 0 to <var>x</var> = 1. The estimate rises by <var>m</var> in one step of 1,000 ft². We can divide the rise by 1,000 to read the slope in dollars per square foot.</p></div>
           </div>
           <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. The intercept places the line vertically. We can read it on the graph and use it in the equation.</p></details>
         </section>
         <div class="panel plot-panel" id="line-workbench">
           <h2>Living area and sale price</h2>
+          <div class="lesson-example">
+            <div class="button-group" aria-label="Trace one input along the line">
+              <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
+              <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
+            </div>
+            <p id="unit-substitution" class="formula" aria-live="polite"></p>
+            <p class="quiet">The chart labels area in ft². Here <var>x</var> = 1 means 1,000 ft². The sliders below display slope per ft².</p>
+          </div>
           <section class="house-line-trace" aria-labelledby="house-line-title">
             <div>
               <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
@@ -194,8 +204,8 @@
                 <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run on the plot</label>
                 <dl class="worked" id="line-geometry" aria-live="off"></dl>
               </div>
-              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
-              <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Fit least-squares line learns them from the training sales.</p>
+              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
+              <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training MSE</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">MSE is the mean squared error. Subtract each estimate from the known price, square the gap, then average.</p>
             </div>
@@ -216,7 +226,7 @@
           <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
           <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
           <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
-          <p><strong>Sum of squared errors (SSE)</strong> adds up the squared residuals. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars². Scroll back and move the line to see these numbers change.</p>
+          <p>One squared residual is the <strong>squared loss</strong> for one house. <strong>Sum of squared errors (SSE)</strong> adds those losses. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars².</p>
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
@@ -231,11 +241,67 @@
           <p class="quiet">The fit uses all <span data-train-count></span> training houses. Calculations use full precision, so squaring a rounded residual can give a slightly different result. <a href="#line-workbench">Return to the line</a></p>
         </div>
         {{QUIZ:line-errors}}
+        <p class="chapter-bridge">Each trial line has one training MSE. Next, plot that cost and see how the computer uses it to choose the slope and intercept. <a href="#cost-curve">Find the best line</a></p>
+      </section>
 
+      <section id="optimize" class="chapter" aria-labelledby="optimize-title">
+        <p class="eyebrow">Linear regression / Training</p>
+        <h1 id="optimize-title">Find the best line</h1>
+        <p class="lead">The training goal is to find the slope and intercept with the smallest mean squared error on the same <span data-train-count></span> Ames sales. Start by changing one number and watch where its cost lands.</p>
+        <section class="panel" id="cost-curve" aria-labelledby="cost-title">
+          <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
+          <p>Start with the same trial line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. So <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
+          <p class="formula">ŷᵢ = b + m × xᵢ<br>J(b, m) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
+          <p><strong>J</strong> is our training cost. It gives one number for each line. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
+          <div class="lab-plot-pair">
+            <figure><figcaption>Living area → estimated price</figcaption><div class="chart-shell"><canvas id="cost-line-chart" role="img" aria-label="The same training sales with a trial regression line and House 723’s residual."></canvas></div></figure>
+            <figure><figcaption>Trial slope → training MSE</figcaption><div class="chart-shell"><canvas id="cost-chart" role="img" aria-label="Training MSE across slopes with the intercept fixed at thirty thousand dollars. A marker tracks the cost of the trial line."></canvas></div></figure>
+          </div>
+          <div class="lab-control-row">
+            <label class="lab-range" for="cost-slope"><span>Trial slope <output id="cost-slope-value" for="cost-slope"></output></span><input type="range" id="cost-slope" min="35" max="155" step="any" value="75"></label>
+            <div class="inline-actions"><button type="button" data-cost-slope="75">Try m = 75</button><button type="button" data-cost-slope="125">Try m = 125</button><button type="button" id="cost-minimum">Show best slope</button></div>
+          </div>
+          <dl class="worked" id="cost-work"></dl>
+          <p class="status" id="cost-direction" aria-live="polite"></p>
+          <p class="quiet">The plot shows <span data-plotted-count></span> sales. The cost uses all <span data-train-count></span>. The curve’s lowest point gives the best slope for this fixed intercept. Next, let both numbers move.</p>
+        </section>
+
+        <section class="panel" id="gradient-descent" aria-labelledby="gradient-title">
+          <h2 id="gradient-title">Take a downhill step</h2>
+          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
+          <p class="formula">next parameter = current parameter − learning rate × cost gradient</p>
+          <div class="lab-control-row gradient-controls">
+            <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
+            <div class="inline-actions">
+              <button type="button" class="primary" id="gradient-step">Take one step</button>
+              <button type="button" id="gradient-play">Run 30 steps</button>
+              <button type="button" id="gradient-finish">Run to 1,000</button>
+              <button type="button" id="gradient-reset">Reset</button>
+            </div>
+          </div>
+          <p class="quiet">Changing the learning rate restarts from <var>b</var> = 30 and <var>m</var> = 75. Each step uses every training house.</p>
+          <div class="lab-plot-pair">
+            <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
+            <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
+          </div>
+          <p class="quiet" id="gradient-legend">House 723’s residual is orange on the training plot. Purple shows the current model and its cost. The dashed line on the cost plot marks the least-squares minimum.</p>
+          <p class="callout" id="gradient-status" role="status"></p>
+          <dl class="worked" id="gradient-work"></dl>
+          <details><summary>Where do the two gradients come from?</summary>
+            <p>Use residual <var>eᵢ</var> = actual − estimate. Raising the intercept raises every estimate by the same amount. Raising the slope changes each estimate in proportion to that home’s area <var>xᵢ</var>. Differentiating squared loss gives:</p>
+            <p class="formula">∂J/∂b = −2 × mean(eᵢ)<br>∂J/∂m = −2 × mean(xᵢ × eᵢ)</p>
+            <p>Compute both gradients using the same current line, then apply both updates together. A negative gradient increases that parameter because we subtract a negative value.</p>
+          </details>
+        </section>
         <div class="panel" id="line-fit">
-          <h2>How least squares finds the line</h2>
-          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest training SSE. Dividing by the same row count gives MSE and picks the same line.</p>
-          <p class="formula" id="fitted-equation"></p>
+          <h2>Check against the direct least-squares fit</h2>
+          <p><strong>Ordinary least squares</strong> asks for the line with the smallest sum of squared residuals. Dividing by the same row count gives MSE and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
+          <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
+          <div id="fitted-result" hidden>
+            <p class="formula" id="fitted-equation"></p>
+            <dl class="worked" id="fit-cross-check"></dl>
+            <p class="quiet">Both rows use the same <span data-train-count></span> training sales. Open Colab next to reproduce the solver’s coefficients and use them on House <span data-house-id></span>.</p>
+          </div>
           <details><summary>Work through the fitted coefficients</summary>
             <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
             <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
@@ -244,12 +310,13 @@
           </details>
         </div>
         {{QUIZ:line-fit}}
+        <p class="chapter-bridge">We have the fitted coefficients. Next, let Python fit them and use the resulting equation to estimate the price of one house. <a href="#train">Train and predict</a></p>
       </section>
 
       <section id="train" class="chapter" aria-labelledby="train-title">
         <p class="eyebrow">Colab / First model</p>
         <h1 id="train-title">Train a model and read one prediction</h1>
-        <p class="lead">Let’s reproduce the <strong>Fit least-squares line</strong> result in Python. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
+        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook also runs the gradient updates you just stepped through. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
         <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
         <p id="line-handoff" class="callout" hidden></p>
         <div class="split">
@@ -264,7 +331,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
               <ol class="lab-steps">
                 <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
                 <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. Run <strong>0. Load the house sales data</strong> to see the rows.</li>
-                <li>Run the first code cell in <strong>1. Train the first model</strong>. Check its estimate against the card beside this code.</li>
+                <li>Follow the line, cost, and gradient calculations in the notebook, then run the cell that fits <code>LinearRegression</code>. Check its estimate against the card beside this code.</li>
               </ol>
             </details>
           </div>
@@ -285,13 +352,43 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         {{QUIZ:train}}
-        <p class="chapter-bridge">Next, we’ll score the size-only line and the average-price baseline on all the validation homes, then see what happens when we add quality and year built.</p>
+        <p class="chapter-bridge">Next, compare the fitted line with a mean-price line on the same sales. Then add year built and quality and see whether predictions improve on validation. <a href="#r-squared">Compare the two lines</a></p>
       </section>
 
       <section id="improve" class="chapter" aria-labelledby="improve-title">
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
-        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. Let’s see what else a model can learn and compare its estimates across the same validation houses.</p>
+        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. First, see how much of the price variation the line accounts for. Then check whether extra inputs improve predictions on houses we held aside.</p>
+        <section id="r-squared" class="panel" aria-labelledby="r-squared-title">
+          <h2 id="r-squared-title">See what R² compares</h2>
+          <p>Start with one estimate for every training house, the mean sale price. Then restore their living areas and use the fitted line. The actual prices stay at the same heights. Watch how the vertical gaps change.</p>
+          <div class="button-group" aria-label="Choose a prediction rule for the same sales">
+            <button type="button" data-r2-view="mean" aria-pressed="true">Mean price</button>
+            <button type="button" data-r2-view="fit" aria-pressed="false">Fitted line</button>
+          </div>
+          <figure class="lesson-figure">
+            <div class="chart-shell small-chart"><canvas id="r2-chart" role="img" aria-label="The same sale prices move horizontally as the view switches from a constant mean-price estimate to estimates from the fitted line."></canvas></div>
+            <figcaption class="quiet" id="r2-rule" aria-live="polite"></figcaption>
+          </figure>
+          <dl class="worked" id="r2-house-example"></dl>
+          <div class="r2-summary">
+            <div>
+              <h3>Score all training houses</h3>
+              <p class="formula">R² = 1 − SSE ÷ SST</p>
+              <dl class="worked" id="r2-calculation"></dl>
+            </div>
+            <div>
+              <h3>Where the variation went</h3>
+              <div class="r2-bar" aria-hidden="true"><span id="r2-explained-bar"></span></div>
+              <p id="r2-bar-label"></p>
+              <p class="quiet">R² has no units. It measures how the model’s squared error compares with the mean-price reference. The slope tells us how the estimate changes with area.</p>
+            </div>
+          </div>
+          <details><summary>What do 1, 0, and negative R² mean?</summary>
+            <p><strong>1</strong> means all estimates match. <strong>0</strong> means the model and the mean reference have equal squared error. A <strong>negative score</strong> means the model did worse than that mean reference. This can happen on held-out houses.</p>
+            <p>For a fitted one-feature line with an intercept, training R² equals the squared Pearson correlation between area and price. This describes a linear association in the observed data. Estimating the effect of a renovation requires a different study.</p>
+          </details>
+        </section>
         <div class="panel">
           <h2>Can two houses of the same size sell for different prices?</h2>
           <p>These training houses have identical living areas. Predict what the size-only line does when both get the same input.</p>
@@ -299,38 +396,52 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div class="table-wrap">
               <table class="wide-table">
                 <caption>Two past sales with the same living area</caption>
-                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
+                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
                 <tbody id="same-size-rows"></tbody>
               </table>
             </div>
-            <p>The size-only model gives both houses the same estimate. We already know facts such as the year built before sale, so we can try using them as inputs. The whole validation set tells us whether adding inputs helps overall.</p>
+            <p>The size-only model gives both houses the same estimate. These houses also have the same quality rating. They have different build years, which we already know before sale. Add year first, then try quality as a third input. Compare each step on the whole validation set.</p>
           </details>
         </div>
         <section class="panel" id="more-features" aria-labelledby="more-features-title">
           <h2 id="more-features-title">From one feature to three</h2>
-          <p>Both models estimate a sale price. The second model also gets the quality rating and the year built, which we already know when we make the estimate.</p>
-          <div class="equation-terms">
+          <p>Use the same target, the same squared loss, and the same <span data-train-count></span> training houses. Add one column at a time and refit every coefficient together. A linear model with more than one input is called <strong>multiple linear regression</strong>.</p>
+          <p class="quiet">House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>.</p>
+          <div class="button-group" aria-label="Select the model for House 1319">
+            <button type="button" data-feature-model="size" aria-pressed="true">Area</button>
+            <button type="button" data-feature-model="areaYear" aria-pressed="false">Area + year</button>
+            <button type="button" data-feature-model="expanded" aria-pressed="false">Area + year + quality</button>
+          </div>
+          <p class="formula feature-model-formula" id="feature-equation"></p>
+          <div class="lab-plot-pair feature-workbench">
+            <figure>
+              <figcaption id="feature-chart-label">Area versus estimated price</figcaption>
+              <div class="chart-shell"><canvas id="feature-chart" role="img" aria-label="Prediction line at the selected year and quality, or a two-feature regression plane."></canvas></div>
+              <label class="checkbox" id="plane-option" hidden><input id="feature-plane" type="checkbox"> Show the two-input plane</label>
+            </figure>
             <div>
-              <h3>One input</h3>
-              <p class="feature-equation">ŷ = b + m × living area</p>
-              <p>House <span data-house-id></span> supplies <strong><span data-house-area></span> ft²</strong>.</p>
-            </div>
-            <div>
-              <h3>Three inputs</h3>
-              <p class="feature-equation">ŷ = b₀ + b₁ × living area + b₂ × quality + b₃ × year built</p>
-              <p>The same house supplies <strong><span data-house-area></span> ft²</strong>, quality <strong><span data-house-quality></span>/10</strong>, and year <strong><span data-house-year></span></strong>.</p>
+              <dl id="feature-substitution" class="worked"></dl>
+              <p class="quiet">Test one change to House <span data-house-id></span>. Leave the other inputs fixed.</p>
+              <div class="button-group" aria-label="Change one house input">
+                <button type="button" data-house-change="none" aria-pressed="true">Original house</button>
+                <button type="button" data-house-change="area" aria-pressed="false">+100 ft²</button>
+                <button type="button" data-house-change="year" aria-pressed="false" disabled>+5 years</button>
+                <button type="button" data-house-change="quality" aria-pressed="false" disabled>+1 quality point</button>
+              </div>
+              <p class="status" id="feature-effect" aria-live="polite"></p>
             </div>
           </div>
-          <p>Fit a new intercept <var>b₀</var> and one coefficient per input using the same <span data-train-count></span> training houses. This is <strong>multiple linear regression</strong>. For its area coefficient, read the change in estimate per extra ft² while quality and year built stay fixed.</p>
-          <p class="quiet">In Colab, the feature table <code>X</code> grows from <code>GrLivArea</code> to <code>GrLivArea</code>, <code>OverallQual</code>, and <code>YearBuilt</code>. The target <code>y</code> is still <code>SalePrice</code>.</p>
+          <p id="feature-slice-note" class="quiet"></p>
+          <p class="quiet">In Colab, add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. The target <code>y</code> remains <code>SalePrice</code>.</p>
           <details><summary>Plug House <span data-house-id></span> into the three-feature model</summary>
             <dl id="expanded-formula" class="worked"></dl>
             <p class="quiet">The calculation adds the full-precision terms, then rounds the estimate to cents.</p>
           </details>
         </section>
         <div class="panel" id="compare">
-          <h2>Compare three models</h2>
-          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see the formula and worked numbers for RMSE, mean absolute error (MAE), or the coefficient of determination (R²).</p>
+          <h2>Compare the models on the same validation houses</h2>
+          <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
+          <p>Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see worked RMSE, mean absolute error (MAE), or R².</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">

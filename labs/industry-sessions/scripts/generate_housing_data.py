@@ -27,6 +27,7 @@ COLUMNS = {
 FEATURES = {
     "baseline": (),
     "size": ("area",),
+    "areaYear": ("area", "year"),
     "expanded": ("area", "quality", "year"),
 }
 

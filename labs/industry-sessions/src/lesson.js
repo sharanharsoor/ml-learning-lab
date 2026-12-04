@@ -11,7 +11,8 @@ const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
   { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
   { key: "size", name: "Living area", features: "One feature" },
-  { key: "expanded", name: "Area, quality, year built", features: "Three features" },
+  { key: "areaYear", name: "Area and year built", features: "Two features" },
+  { key: "expanded", name: "Area, year built, and quality", features: "Three features" },
 ];
 const wholeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const decimalFormat = new Intl.NumberFormat("en-US", {
@@ -32,6 +33,22 @@ const color = {
   green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c", houseTrace: "#245f8a",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function animatePlot(update, duration = 360) {
+  if (motionPreference.matches) {
+    update(1);
+    return () => {};
+  }
+  const started = performance.now();
+  let frame;
+  const draw = (now) => {
+    const progress = Math.min((now - started) / duration, 1);
+    update(1 - (1 - progress) ** 2);
+    if (progress < 1) frame = requestAnimationFrame(draw);
+  };
+  frame = requestAnimationFrame(draw);
+  return () => cancelAnimationFrame(frame);
+}
 
 function predict(model, house) {
   return Object.entries(model.coefficients)
@@ -93,6 +110,7 @@ function showChapter(focus = false) {
   activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
   sections.forEach((section) => { section.hidden = section !== current; });
+  if (current.id !== "optimize") stopGradientRun();
   all("#outline a").forEach((link) => {
     if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -247,6 +265,9 @@ const lineHandles = [
 ];
 let lineChart = null;
 let animation = null;
+let unitInput = 0;
+let animatedUnitInput = 0;
+let cancelUnitTransition = () => {};
 
 function plotIntro() {
   const chart = drawAxes(byId("intro-chart"), {
@@ -304,6 +325,19 @@ function plotSlopeGuide(chart) {
   ctx.fillText("1,000 ft² run", x(slopeRun / 2), y(base) - 5);
 }
 
+function drawUnitTrace(chart) {
+  const area = animatedUnitInput * slopeRun;
+  const estimate = line.intercept + line.slope * area;
+  strokeCurve(chart, [[area, 0], [area, estimate]], color.regression, [3, 4]);
+  drawPoint(chart, area, estimate, color.regression, 6, true);
+  const { ctx, x, y } = chart;
+  ctx.font = "650 11px system-ui";
+  ctx.fillStyle = color.regression;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("x = " + unitInput, x(area) + 8, y(estimate) - 7);
+}
+
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
   const anchorEstimate = line.intercept + line.slope * anchor.area;
@@ -333,6 +367,7 @@ function plotLine() {
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
   plotHouseTrace(lineChart, anchorEstimate, guess);
+  drawUnitTrace(lineChart);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -356,6 +391,12 @@ function workedList(rows) {
 
 function priceEquation(intercept, coefficient, area) {
   return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
+}
+
+function renderUnitSubstitution() {
+  const rise = line.slope * slopeRun;
+  byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ " + dollars(line.intercept) + " + "
+    + dollars(rise) + " × " + unitInput + " ≈ " + dollars(line.intercept + rise * unitInput);
 }
 
 function renderExampleErrors(intercept, slope, mse) {
@@ -413,14 +454,15 @@ function renderLine() {
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
   const interceptSign = intercept < 0 ? " − " : " + ";
-  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × x"
+  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × area in ft²"
     + interceptSign + exactDollars(Math.abs(intercept));
   const rise = slope * slopeRun;
+  renderUnitSubstitution();
   byId("line-geometry").innerHTML = workedList([
-    ["At x = 0", "ŷ = " + dollars(intercept)],
+    ["At x = 0 · 0 ft²", "ŷ = " + dollars(intercept)],
     ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
     ["Slope", dollars(rise) + " ÷ " + whole(slopeRun) + " ft² ≈ " + dollars(slope) + " per ft²", "m = rise ÷ run"],
-    ["At x = 1,000", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
+    ["At x = 1 · 1,000 ft²", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
   ]);
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
@@ -469,6 +511,20 @@ function setLine(intercept, slope, message, animate = false) {
 }
 
 function setLineControls() {
+  const unitButtons = all("[data-line-x]");
+  for (const button of unitButtons) {
+    button.addEventListener("click", () => {
+      unitInput = Number(button.dataset.lineX);
+      unitButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+      renderUnitSubstitution();
+      cancelUnitTransition();
+      const origin = animatedUnitInput;
+      cancelUnitTransition = animatePlot((part) => {
+        animatedUnitInput = origin + part * (unitInput - origin);
+        plotLine();
+      });
+    });
+  }
   slopeGuide.addEventListener("change", plotLine);
   shiftExample.addEventListener("click", () => setLine(
     line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
@@ -525,12 +581,6 @@ function setLineControls() {
   byId("reset-line").addEventListener("click", () => setLine(
     startLine.intercept, startLine.slope, "The trial line is back at $30,000 plus $75 per ft².",
   ));
-  byId("fit-line").addEventListener("click", () => setLine(
-    models.size.intercept,
-    models.size.coefficients.area,
-    "This line has the lowest training MSE among straight lines with an intercept.",
-    true,
-  ));
   lineCanvas.addEventListener("click", (event) => {
     if (!lineChart) return;
     const rect = lineCanvas.getBoundingClientRect();
@@ -575,6 +625,258 @@ function renderLineHandoff() {
       + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
       + whole(split.train) + " training houses.";
   }
+}
+
+const priceUnit = 1000;
+const trialIntercept = startLine.intercept / priceUnit;
+const trialSlope = startLine.slope;
+const initialCost = scaledCost(trialIntercept, trialSlope);
+const leastSquaresCost = models.size.metrics.train.mse / priceUnit ** 2;
+const minimumFixedSlope = (fitMoments.meanAreaTimesPrice - startLine.intercept * fitMoments.meanArea)
+  / fitMoments.meanAreaSquared;
+const coefficient = (value) => (Math.abs(value) < 0.00005 ? 0 : value).toFixed(4).replace("-", "−");
+const costSlope = byId("cost-slope");
+let displayedSlope = trialSlope;
+let cancelCostTransition = () => {};
+
+function scaledCost(intercept, slope) {
+  // Scaling the input and target by the same 1,000 keeps the slope's numeric value.
+  return mseForLine(intercept * priceUnit, slope) / priceUnit ** 2;
+}
+
+function costGradient(intercept, slope) {
+  const meanX = fitMoments.meanArea / priceUnit;
+  const meanY = fitMoments.meanPrice / priceUnit;
+  const meanXX = fitMoments.meanAreaSquared / priceUnit ** 2;
+  const meanXY = fitMoments.meanAreaTimesPrice / priceUnit ** 2;
+  return {
+    b: 2 * (intercept + slope * meanX - meanY),
+    m: 2 * (intercept * meanX + slope * meanXX - meanXY),
+  };
+}
+
+function drawTrainingLine(canvas, intercept, slope) {
+  const chart = drawAxes(canvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [0, 1000, 2000, 3000], yTicks: [0, 100000, 200000, 300000, 400000],
+    xFormat: (area) => whole(area / priceUnit), yFormat: (price) => "$" + whole(price / priceUnit) + "k",
+    xLabel: "Living area (1,000 ft²)",
+  });
+  if (!chart) return;
+  const house = exampleSales[0];
+  const interceptDollars = intercept * priceUnit;
+  const estimate = interceptDollars + slope * house.area;
+  strokeCurve(chart, [[0, interceptDollars], [maxArea, interceptDollars + slope * maxArea]], color.regression);
+  trainingPoints.forEach((sale) => drawPoint(chart, sale.area, sale.price, color.observed, 3.4));
+  strokeCurve(chart, [[house.area, house.price], [house.area, estimate]], color.rust, [4, 4]);
+  drawPoint(chart, house.area, house.price, color.rust, 5);
+  drawPoint(chart, house.area, estimate, color.rust, 4.5, true);
+  chart.ctx.restore();
+}
+
+function plotCostCurve() {
+  drawTrainingLine(byId("cost-line-chart"), trialIntercept, displayedSlope);
+  const min = Number(costSlope.min);
+  const max = Number(costSlope.max);
+  const chart = drawAxes(byId("cost-chart"), {
+    xMin: min, xMax: max, yMin: 0, yMax: 16000,
+    xTicks: [40, 75, 100, 125, 150], yTicks: [0, 4000, 8000, 12000, 16000],
+    xFormat: whole, yFormat: whole, xLabel: "Slope m ($1k per 1,000 ft²)",
+  });
+  if (!chart) return;
+  const candidates = Array.from({ length: 81 }, (_, i) => {
+    const slope = min + (max - min) * i / 80;
+    return [slope, scaledCost(trialIntercept, slope)];
+  });
+  strokeCurve(chart, candidates, color.regression);
+  drawPoint(chart, displayedSlope, scaledCost(trialIntercept, displayedSlope), color.rust, 6);
+  chart.ctx.restore();
+}
+
+function renderCostValues(slope) {
+  const house = exampleSales[0];
+  const x = house.area / priceUnit;
+  const prediction = trialIntercept + slope * x;
+  const residual = house.price / priceUnit - prediction;
+  const loss = scaledCost(trialIntercept, slope);
+  const derivative = costGradient(trialIntercept, slope).m;
+  byId("cost-slope-value").textContent = decimal(slope) + " ($1k per 1,000 ft²)";
+  byId("cost-work").innerHTML = workedList([
+    ["House " + house.id + " estimate ($1k)", decimal(trialIntercept) + " + " + decimal(slope)
+      + " × " + x + " ≈ <strong>" + decimal(prediction) + "</strong>", "ŷ = b + m × x"],
+    ["One squared loss", "(" + decimal(house.price / priceUnit) + " − " + decimal(prediction)
+      + ")² ≈ " + decimal(residual ** 2) + " ($1k)²", "(y − ŷ)²"],
+    ["Cost for all " + whole(split.train) + " training sales", decimal(loss * split.train) + " ÷ "
+      + whole(split.train) + " ≈ <strong>" + decimal(loss) + " ($1k)²</strong>", "J = SSE ÷ n"],
+  ]);
+  byId("cost-direction").textContent = Math.abs(derivative) < 1e-6
+    ? "The cost curve is flat here. This is the best slope while the intercept is fixed at $30,000."
+    : "At this point the cost gradient is " + coefficient(derivative)
+      + ". A small move " + (derivative < 0 ? "right, increasing m," : "left, decreasing m,") + " lowers cost.";
+}
+
+function selectCostSlope(slope, animate = false) {
+  cancelCostTransition();
+  costSlope.value = slope;
+  renderCostValues(slope);
+  const origin = displayedSlope;
+  if (animate) {
+    cancelCostTransition = animatePlot((part) => {
+      displayedSlope = origin + part * (slope - origin);
+      plotCostCurve();
+    });
+  } else {
+    displayedSlope = slope;
+    plotCostCurve();
+  }
+}
+
+const learningRate = byId("learning-rate");
+const gradientStep = byId("gradient-step");
+const gradientPlay = byId("gradient-play");
+const gradientFinish = byId("gradient-finish");
+const maximumSteps = 1000;
+const lossLimit = initialCost * 15;
+let gradientHistory = [{ b: trialIntercept, m: trialSlope, loss: initialCost }];
+let gradientTimer = null;
+let lastUpdate = null;
+
+function gradientIsDone() {
+  return gradientHistory.length > maximumSteps || gradientHistory.at(-1).loss >= lossLimit;
+}
+
+function renderGradientControls() {
+  const done = gradientIsDone();
+  const running = gradientTimer !== null;
+  gradientPlay.textContent = running ? "Pause" : "Run 30 steps";
+  gradientPlay.disabled = done;
+  gradientStep.disabled = done || running;
+  gradientFinish.disabled = done || running;
+}
+
+function stopGradientRun() {
+  if (gradientTimer !== null) clearTimeout(gradientTimer);
+  gradientTimer = null;
+  renderGradientControls();
+}
+
+function nextGradientUpdate() {
+  const current = gradientHistory.at(-1);
+  const rate = Number(learningRate.value);
+  const grad = costGradient(current.b, current.m);
+  const b = current.b - rate * grad.b;
+  const m = current.m - rate * grad.m;
+  return { current, grad, rate, next: { b, m, loss: scaledCost(b, m) } };
+}
+
+function advanceGradient(count) {
+  for (let i = 0; i < count && !gradientIsDone(); i++) {
+    lastUpdate = nextGradientUpdate();
+    gradientHistory.push(lastUpdate.next);
+  }
+  renderGradient();
+}
+
+function plotGradient() {
+  const current = gradientHistory.at(-1);
+  drawTrainingLine(byId("gradient-line-chart"), current.b, current.m);
+  const endStep = gradientHistory.length - 1;
+  const largestCost = Math.max(...gradientHistory.map(({ loss }) => loss));
+  const xMax = endStep <= 30 ? 30 : Math.ceil(endStep / 100) * 100;
+  const yStep = 1000 * Math.ceil((largestCost - 2000) / 4000);
+  const chart = drawAxes(byId("gradient-loss-chart"), {
+    xMin: 0, xMax, yMin: 2000, yMax: 2000 + 4 * yStep,
+    xTicks: [0, xMax / 2, xMax], yTicks: Array.from({ length: 5 }, (_, i) => 2000 + i * yStep),
+    xFormat: whole, yFormat: whole, xLabel: "Update step · MSE in ($1k)²",
+  });
+  if (!chart) return;
+  strokeCurve(chart, [[0, leastSquaresCost], [xMax, leastSquaresCost]], color.text, [5, 4]);
+  strokeCurve(chart, gradientHistory.map(({ loss }, i) => [i, loss]), color.regression);
+  drawPoint(chart, endStep, current.loss, color.regression, 5);
+  chart.ctx.restore();
+}
+
+function renderGradient() {
+  const step = gradientHistory.length - 1;
+  const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
+  const report = byId("gradient-status");
+  const latestCost = gradientHistory.at(-1).loss;
+  let observation = step === 0 ? "The worked rows preview the first update." : "The worked rows show the latest update.";
+  if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
+  else if (Math.abs(latestCost - leastSquaresCost) < 0.005) observation = "The training cost is within 0.005 of the direct least-squares minimum in ($1k)².";
+  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  const calculate = (parameter) => coefficient(current[parameter]) + " − " + decimal(rate) + " × ("
+    + coefficient(grad[parameter]) + ") ≈ <strong>" + coefficient(next[parameter]) + "</strong>";
+  byId("gradient-work").innerHTML = workedList([
+    ["Intercept gradient", "−2 × (" + coefficient(-grad.b / 2) + ") ≈ " + coefficient(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
+    ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
+    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
+    ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
+    ["Training MSE ($1k)²", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong>"],
+  ]);
+  if (gradientIsDone() && gradientTimer !== null) stopGradientRun();
+  else renderGradientControls();
+  renderFitCrossCheck();
+  plotGradient();
+}
+
+function renderFitCrossCheck() {
+  const current = gradientHistory.at(-1);
+  const step = gradientHistory.length - 1;
+  const fitted = models.size;
+  byId("fit-cross-check").innerHTML = workedList([
+    ["Gradient descent · step " + whole(step), "b ≈ " + coefficient(current.b) + ", m ≈ "
+      + coefficient(current.m) + " · MSE " + decimal(current.loss) + " ($1k)²"],
+    ["Direct least squares", "b ≈ " + coefficient(fitted.intercept / priceUnit) + ", m ≈ "
+      + coefficient(fitted.coefficients.area) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
+  ]);
+}
+
+function setOptimization() {
+  costSlope.addEventListener("input", () => selectCostSlope(Number(costSlope.value)));
+  for (const button of all("[data-cost-slope]")) {
+    button.addEventListener("click", () => selectCostSlope(Number(button.dataset.costSlope), true));
+  }
+  byId("cost-minimum").addEventListener("click", () => selectCostSlope(minimumFixedSlope, true));
+  selectCostSlope(trialSlope);
+
+  const reset = () => {
+    stopGradientRun();
+    gradientHistory = [{ b: trialIntercept, m: trialSlope, loss: initialCost }];
+    lastUpdate = null;
+    renderGradient();
+  };
+  byId("gradient-reset").addEventListener("click", reset);
+  learningRate.addEventListener("change", reset);
+  gradientStep.addEventListener("click", () => advanceGradient(1));
+  gradientFinish.addEventListener("click", () => advanceGradient(maximumSteps));
+  gradientPlay.addEventListener("click", () => {
+    if (gradientTimer !== null) {
+      stopGradientRun();
+      return;
+    }
+    if (motionPreference.matches) {
+      advanceGradient(30);
+      return;
+    }
+    const end = gradientHistory.length + 30;
+    const tick = () => {
+      advanceGradient(1);
+      if (gradientIsDone() || gradientHistory.length >= end) stopGradientRun();
+      else gradientTimer = setTimeout(tick, 55);
+    };
+    gradientTimer = setTimeout(tick, 0);
+    renderGradientControls();
+  });
+  const fitButton = byId("fit-line");
+  const fitResult = byId("fitted-result");
+  reveal(fitButton, fitResult, "Show least-squares fit", "Hide least-squares fit");
+  fitButton.addEventListener("click", () => {
+    if (fitResult.hidden) return;
+    setLine(models.size.intercept, models.size.coefficients.area,
+      "This line has the lowest training MSE among straight lines with an intercept.");
+  });
+  renderGradient();
 }
 
 function reveal(button, target, openLabel, closeLabel) {
@@ -780,7 +1082,7 @@ function setEvaluation() {
   const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
   byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
     const estimate = predict(models.size, house);
-    const cells = [whole(house.area) + " ft²", house.year, dollars(estimate),
+    const cells = [whole(house.area) + " ft²", house.quality, house.year, dollars(estimate),
       dollars(house.price), signedDollars(house.price - estimate)];
     return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
   }).join("");
@@ -792,17 +1094,6 @@ function setEvaluation() {
     return '<tr><th scope="row">' + name + "</th><td>" + dollars(price)
       + "</td><td>" + signedDollars(anchor.price - price) + "</td></tr>";
   }).join("");
-  const expanded = models.expanded;
-  const featureLabels = { area: "Living area", quality: "Overall quality", year: "Year built" };
-  const terms = Object.entries(expanded.coefficients).map(([key, coefficient]) => [
-    featureLabels[key],
-    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key]))
-      + " ≈ " + dollars(coefficient * anchor[key]),
-  ]);
-  byId("expanded-formula").innerHTML = workedList([
-    ["Intercept", dollars(expanded.intercept)], ...terms,
-    ["Add all four terms", "<strong>" + dollars(predict(expanded, anchor)) + "</strong>"],
-  ]);
   const validationButton = byId("reveal-validation");
   const validation = byId("validation-result");
   const testButton = byId("reveal-test");
@@ -935,18 +1226,315 @@ function setSales() {
 function redrawVisibleChart() {
   if (!byId("intro").hidden) plotIntro();
   if (!byId("line").hidden) plotLine();
-  if (!byId("improve").hidden) renderDiagnostic();
+  if (!byId("optimize").hidden) {
+    plotCostCurve();
+    plotGradient();
+  }
+  if (!byId("improve").hidden) {
+    plotRSquared();
+    plotFeatureModel();
+    renderDiagnostic();
+  }
+}
+
+let r2Progress = 0;
+let stopR2Animation;
+
+function plotRSquared() {
+  const chart = drawAxes(byId("r2-chart"), {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: r2Progress > 0.6 ? [0, 1000, 2000, 3000] : [],
+    yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: r2Progress > 0.6 ? "Living area (ft²)" : "Area unused in the mean-price estimate",
+  });
+  if (!chart) return;
+  const { ctx, x, y, box } = chart;
+  const reference = targetReference.train.mean;
+  const estimateAt = (area) => reference + r2Progress * (predict(models.size, { area }) - reference);
+  strokeCurve(chart, [[0, estimateAt(0)], [maxArea * r2Progress, estimateAt(maxArea)]], color.regression);
+  if (r2Progress < 1) {
+    ctx.save();
+    ctx.globalAlpha = 1 - r2Progress;
+    strokeCurve(chart, [[0, reference], [maxArea, reference]], color.regression, [6, 4]);
+    ctx.restore();
+  }
+  const focus = exampleSales[0];
+  ctx.strokeStyle = "rgba(158, 66, 40, .36)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const house of trainingPoints) {
+    const pixel = x(house.area * r2Progress);
+    ctx.moveTo(pixel, y(house.price));
+    ctx.lineTo(pixel, y(estimateAt(house.area)));
+  }
+  ctx.stroke();
+  strokeCurve(chart, [[focus.area * r2Progress, focus.price],
+    [focus.area * r2Progress, estimateAt(focus.area)]], color.rust);
+  ctx.restore();
+  trainingPoints.forEach((house) => drawPoint(chart, house.area * r2Progress, house.price, color.observed, 3));
+  drawPoint(chart, focus.area * r2Progress, focus.price, color.houseTrace, 5);
+  drawPoint(chart, focus.area * r2Progress, estimateAt(focus.area), color.rust, 4, true);
+  ctx.fillStyle = color.houseTrace;
+  ctx.font = "600 12px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("House " + focus.id, Math.min(box.right - 76, x(focus.area * r2Progress) + 8), y(focus.price) - 7);
+  if (r2Progress < 0.05) {
+    ctx.fillStyle = color.regression;
+    ctx.fillText("Mean price " + dollars(reference), box.left + 11, y(reference) - 7);
+  }
+}
+
+function setRSquared() {
+  const { mean, sst } = targetReference.train;
+  const n = split.train;
+  const sse = models.size.metrics.train.mse * n;
+  const score = 1 - sse / sst;
+  const focus = exampleSales[0];
+  const fitted = predict(models.size, focus);
+  const residualWork = (prediction) => {
+    const gap = focus.price - prediction;
+    return dollars(focus.price) + " − " + dollars(prediction) + " ≈ " + signedDollars(gap)
+      + ". Squared gap ≈ " + decimal(gap ** 2) + " dollars².";
+  };
+  byId("r2-house-example").innerHTML = workedList([
+    ["House " + focus.id, whole(focus.area) + " ft² · Sold for " + dollars(focus.price)],
+    ["Gap to mean", residualWork(mean), "e = yᵢ − ȳ"],
+    ["Gap to fitted line", residualWork(fitted), "e = yᵢ − ŷᵢ"],
+  ]);
+  byId("r2-calculation").innerHTML = workedList([
+    ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
+    ["Total squared gap to mean", decimal(sst) + " dollars²", "SST = Σ(yᵢ − ȳ)²"],
+    ["Total squared gap to line", decimal(sse) + " dollars²", "SSE = Σ(yᵢ − ŷᵢ)²"],
+    ["Share reduced", "1 − " + decimal(sse) + " ÷ " + decimal(sst)
+      + " ≈ <strong>" + rSquared(score) + "</strong>"],
+  ]);
+
+  const controls = all("[data-r2-view]");
+  function showRule(mode) {
+    const fit = mode === "fit";
+    controls.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.r2View === mode)));
+    byId("r2-rule").textContent = whole(trainingPoints.length) + " of " + whole(n) + " training sales shown. "
+      + (fit ? "Their horizontal positions show living area. Each gap ends at the fitted estimate."
+        : "The dots share one horizontal position because the estimate ignores area. Every gap ends at the mean.");
+    byId("r2-explained-bar").style.width = (fit ? 100 * score : 0) + "%";
+    byId("r2-bar-label").textContent = fit
+      ? decimal(100 * score) + "% of the mean model’s squared error was reduced. " + decimal(100 * (1 - score)) + "% remains."
+      : "The mean is the reference. Its squared error is 100% of the variation we start with.";
+  }
+  controls.forEach((button) => button.addEventListener("click", () => {
+    const start = r2Progress;
+    const end = Number(button.dataset.r2View === "fit");
+    stopR2Animation?.();
+    showRule(button.dataset.r2View);
+    stopR2Animation = animatePlot((step) => {
+      r2Progress = start + (end - start) * step;
+      plotRSquared();
+    });
+  }));
+  showRule("mean");
+}
+
+const featureTerms = [
+  { key: "area", label: "Living area", symbol: "x₁", weight: "b₁", step: 100, stepLabel: "100 ft²" },
+  { key: "year", label: "Year built", symbol: "x₂", weight: "b₂", step: 5, stepLabel: "5 years" },
+  { key: "quality", label: "Overall quality", symbol: "x₃", weight: "b₃", step: 1, stepLabel: "1 quality point" },
+];
+let featureKey = "size";
+let featureChange = "none";
+let featureDisplayed;
+let stopFeatureAnimation;
+
+function featureScenario() {
+  const house = { ...anchor };
+  const change = featureTerms.find(({ key }) => key === featureChange);
+  if (change) house[change.key] += change.step;
+  return house;
+}
+
+function featureWork(model, house) {
+  const terms = featureTerms.filter(({ key }) => key in model.coefficients);
+  return [
+    ["Intercept", exactDollars(model.intercept), "b₀"],
+    ...terms.map(({ key, label, weight, symbol }) => [label,
+      exactDollars(model.coefficients[key]) + " × " + (key === "year" ? house.year : whole(house[key]))
+        + " ≈ " + dollars(model.coefficients[key] * house[key]), weight + " × " + symbol]),
+    ["Estimated sale price", "<strong>" + dollars(predict(model, house)) + "</strong>", "Add the intercept and the displayed terms"],
+  ];
+}
+
+function featureSlice() {
+  const house = featureScenario();
+  const model = models[featureKey];
+  return {
+    base: predict(model, { ...house, area: 0 }),
+    rate: model.coefficients.area,
+    area: house.area,
+    year: house.year,
+  };
+}
+
+function drawFeaturePlane(canvas, slice) {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const areaMin = 700;
+  const areaMax = 3500;
+  const yearMin = 1900;
+  const yearMax = 2015;
+  const plotWidth = width - 95;
+  const plotHeight = height - 75;
+  const project = (area, year, price) => {
+    const u = (area - areaMin) / (areaMax - areaMin);
+    const v = (year - yearMin) / (yearMax - yearMin);
+    return [48 + plotWidth * (0.81 * u + 0.19 * v), height - 43 - plotHeight * (0.22 * v + 0.78 * price / 440000)];
+  };
+  const priceAt = (area, year) => predict(models.areaYear, { area, year });
+  const surface = (area, year) => project(area, year, priceAt(area, year));
+  const path = (vertices) => {
+    ctx.beginPath();
+    ctx.moveTo(...vertices[0]);
+    vertices.slice(1).forEach((point) => ctx.lineTo(...point));
+  };
+  const drawLine = (start, end, ink, weight = 1) => {
+    path([start, end]);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  };
+  const origin = project(areaMin, yearMin, 0);
+  drawLine(origin, project(areaMax, yearMin, 0), color.text);
+  drawLine(origin, project(areaMin, yearMax, 0), color.text);
+  drawLine(origin, project(areaMin, yearMin, 440000), color.text);
+  path([surface(areaMin, yearMin), surface(areaMax, yearMin), surface(areaMax, yearMax), surface(areaMin, yearMax)]);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(98, 71, 137, .17)";
+  ctx.fill();
+  ctx.strokeStyle = color.regression;
+  ctx.stroke();
+  for (const area of [1200, 1700, 2200, 2700, 3200]) drawLine(surface(area, yearMin), surface(area, yearMax), "rgba(98, 71, 137, .30)");
+  for (const year of [1920, 1940, 1960, 1980, 2000]) drawLine(surface(areaMin, year), surface(areaMax, year), "rgba(98, 71, 137, .30)");
+  drawLine(surface(areaMin, slice.year), surface(areaMax, slice.year), color.houseTrace, 3);
+  const mark = surface(slice.area, slice.year);
+  drawLine(project(slice.area, slice.year, 0), mark, color.rust, 1.5);
+  ctx.beginPath();
+  ctx.arc(...mark, 5, 0, 2 * Math.PI);
+  ctx.fillStyle = color.rust;
+  ctx.fill();
+  ctx.font = "600 12px system-ui";
+  ctx.fillStyle = color.ink;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillText("Predicted price", 11, 10);
+  ctx.fillText("Year built", origin[0] + 18, origin[1] + 10);
+  ctx.textAlign = "right";
+  ctx.fillText("Living area (ft²)", width - 13, height - 22);
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("Slice at " + whole(slice.year).replaceAll(",", ""), width - 13, 10);
+}
+
+function plotFeatureModel() {
+  const canvas = byId("feature-chart");
+  const slice = featureDisplayed ?? featureSlice();
+  if (featureKey === "areaYear" && byId("feature-plane").checked) {
+    drawFeaturePlane(canvas, slice);
+    return;
+  }
+  const chart = drawAxes(canvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [0, 1000, 2000, 3000], yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const estimate = slice.base + slice.rate * slice.area;
+  strokeCurve(chart, [[0, slice.base], [maxArea, slice.base + slice.rate * maxArea]], color.regression);
+  strokeCurve(chart, [[slice.area, 0], [slice.area, estimate], [0, estimate]], color.houseTrace, [4, 5]);
+  drawPoint(chart, slice.area, estimate, color.houseTrace, 5);
+  chart.ctx.restore();
+  chart.ctx.fillStyle = color.houseTrace;
+  chart.ctx.font = "600 12px system-ui";
+  chart.ctx.textBaseline = "bottom";
+  chart.ctx.fillText("House " + anchor.id, Math.min(chart.box.right - 76, chart.x(slice.area) + 7), chart.y(estimate) - 7);
+}
+
+function setFeatureModels() {
+  const modelButtons = all("[data-feature-model]");
+  const scenarioButtons = all("[data-house-change]");
+  const planeToggle = byId("feature-plane");
+  function updateFeatureView() {
+    const model = models[featureKey];
+    const house = featureScenario();
+    const change = featureTerms.find(({ key }) => key === featureChange);
+    const includesYear = "year" in model.coefficients;
+    const includesQuality = "quality" in model.coefficients;
+    const showPlane = featureKey === "areaYear" && planeToggle.checked;
+    modelButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.featureModel === featureKey)));
+    scenarioButtons.forEach((button) => {
+      const key = button.dataset.houseChange;
+      button.disabled = key !== "none" && !(key in model.coefficients);
+      button.setAttribute("aria-pressed", String(key === featureChange));
+    });
+    byId("plane-option").hidden = featureKey !== "areaYear";
+    byId("feature-chart-label").textContent = showPlane ? "Predicted price across area and year built" : "Area versus estimated price";
+    byId("feature-equation").textContent = "ŷ = b₀" + featureTerms.filter(({ key }) => key in model.coefficients)
+      .map(({ label, weight }) => " + " + weight + " × " + label.toLowerCase()).join("");
+    byId("feature-substitution").innerHTML = workedList(featureWork(model, house));
+    byId("feature-effect").textContent = change
+      ? "Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
+        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed."
+      : "The original house gets an estimate of " + dollars(predict(model, anchor)) + ". Its recorded sale price was " + dollars(anchor.price) + ".";
+    const assumption = includesYear ? "At year " + house.year + (includesQuality ? " and quality " + house.quality : "") + ". " : "";
+    const note = includesYear
+      ? "Holding these inputs fixed gives a straight line as area changes. "
+        + (showPlane ? "The blue slice is that same line on the plane." : "")
+      : "The slope tells you the change in estimate per additional square foot.";
+    byId("feature-slice-note").textContent = assumption + note;
+  }
+  function moveFeature() {
+    stopFeatureAnimation?.();
+    const target = featureSlice();
+    const start = featureDisplayed ?? target;
+    updateFeatureView();
+    stopFeatureAnimation = animatePlot((progress) => {
+      featureDisplayed = Object.fromEntries(Object.keys(target).map((key) => [
+        key, start[key] + (target[key] - start[key]) * progress,
+      ]));
+      plotFeatureModel();
+    });
+  }
+  modelButtons.forEach((button) => button.addEventListener("click", () => {
+    featureKey = button.dataset.featureModel;
+    if (!(featureChange in models[featureKey].coefficients)) featureChange = "none";
+    moveFeature();
+  }));
+  scenarioButtons.forEach((button) => button.addEventListener("click", () => {
+    featureChange = button.dataset.houseChange;
+    moveFeature();
+  }));
+  planeToggle.addEventListener("change", () => {
+    updateFeatureView();
+    plotFeatureModel();
+  });
+  byId("expanded-formula").innerHTML = workedList(featureWork(models.expanded, anchor));
+  updateFeatureView();
 }
 
 setFields();
 setNavigation();
 setLineControls();
+setOptimization();
 setTraining();
 setEvaluation();
+setRSquared();
+setFeatureModels();
 setProduction();
 setSales();
 showChapter();
 const resize = new ResizeObserver(redrawVisibleChart);
-resize.observe(byId("intro-chart").parentElement);
-resize.observe(lineCanvas.parentElement);
-resize.observe(byId("diagnostic-chart").parentElement);
+all(".chapter canvas").forEach((canvas) => resize.observe(canvas.parentElement));

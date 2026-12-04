@@ -147,9 +147,12 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #line-fit, #more-features, #compare, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
+.lesson-example { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem .8rem; align-items: center; padding: .75rem .85rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
+.lesson-example .formula { margin: 0; background: var(--paper); color: var(--fit); }
+.lesson-example .quiet { grid-column: 1 / -1; margin: 0; }
 .regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
 .regression-workbench figure { margin: 0; min-width: 0; }
 .regression-workbench figcaption { margin-bottom: .34rem; }
@@ -214,6 +217,31 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .worked dd { font-size: .95rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .worked-formula { display: block; margin-top: .22rem; color: var(--green); font-family: ui-monospace, monospace; font-size: .82rem; font-weight: 500; overflow-wrap: anywhere; }
 .status { color: var(--green); font-weight: 640; margin-top: .7rem; }
+.lab-plot-pair, .r2-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; align-items: start; margin: .8rem 0; }
+.lab-plot-pair figure, .lesson-figure { min-width: 0; margin: 0; }
+.lab-plot-pair figcaption { margin-bottom: .32rem; color: var(--ink); font-size: .96rem; font-weight: 670; }
+.lab-plot-pair .chart-shell canvas { height: clamp(252px, 25vw, 350px); }
+.lab-control-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin: .85rem 0; padding: .72rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.lab-range { display: grid; flex: 1 1 15rem; gap: .16rem; min-width: 0; font-weight: 650; }
+.lab-range > span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .6rem; }
+.lab-range input { margin: 0; }
+.gradient-controls { align-items: end; background: var(--fit-light); border-color: #d7cee3; }
+.gradient-controls .short-control { flex: 0 1 14rem; }
+.gradient-controls select { width: 100%; min-width: 0; }
+#gradient-work, #fitted-result { margin-top: .65rem; }
+.lesson-figure { margin-block: .75rem; }
+.lesson-figure figcaption { margin: .4rem 0 0; }
+.r2-summary { align-items: stretch; }
+.r2-summary > div { min-width: 0; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.r2-summary > div:last-child { background: var(--fit-light); border-color: #d7cee3; }
+.r2-summary h3 { margin-bottom: .46rem; }
+.r2-bar { height: 1rem; margin: .7rem 0 .45rem; overflow: hidden; border-radius: 1rem; background: #dcd4e8; }
+.r2-bar span { display: block; width: 0; max-width: 100%; height: 100%; border-radius: inherit; background: var(--sale); transition: width 400ms ease; }
+#r2-bar-label { font-weight: 660; font-variant-numeric: tabular-nums; }
+.feature-model-formula { margin-top: .7rem; }
+.feature-workbench > div { min-width: 0; padding: .65rem .85rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.feature-workbench .worked + p { margin-top: .7rem; }
+.feature-workbench figure .checkbox { margin-top: .45rem; font-size: .94rem; }
 .split-flow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .65rem; margin: 0 0 1rem; }
 .split-flow > div { padding: .9rem 1rem; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: .58rem; background: var(--paper); }
 .split-flow > div:nth-child(2) { border-top-color: var(--indigo); }
@@ -315,13 +343,16 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
+  .lesson-example { grid-template-columns: minmax(0, 1fr); }
+  .lab-control-row .short-control { flex-basis: 100%; }
+  .r2-summary .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
   .comparison-row strong { grid-column: 2; grid-row: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 </style>
 </head>
@@ -342,6 +373,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <a href="#intro">How predictions work</a>
         <a href="#story">Meet the house</a>
         <a href="#line">Move the line</a>
+        <a href="#optimize">Find the best line</a>
         <a href="#train">Train and predict</a>
         <a href="#improve">Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
@@ -360,6 +392,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <option value="intro">How predictions work</option>
           <option value="story">Meet the house</option>
           <option value="line">Move the line</option>
+          <option value="optimize">Find the best line</option>
           <option value="train">Train and predict</option>
           <option value="improve">Evaluate and improve</option>
           <option value="production">Put a model to work</option>
@@ -481,16 +514,24 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <p class="lead">A straight line turns living area into a price estimate. Its intercept sets where it crosses the price axis, and its slope sets how much it rises as the area grows.</p>
         <section class="panel" id="line-equation" aria-labelledby="line-equation-title">
           <h2 id="line-equation-title">Build y = mx + b</h2>
-          <p>On our graph, <var>x</var> is living area in square feet and each green dot has an actual sale price <var>y</var>. The line’s estimate is <var>ŷ</var>, read “y hat.”</p>
+          <p>Each green dot is an actual sale price <var>y</var>. The height of the line is the estimated price <var>ŷ</var>, read “y hat.” To see a one-unit change clearly, start with <var>x</var> measured in thousands of square feet.</p>
           <p class="formula">ŷ = m × x + b</p>
           <div class="equation-terms">
             <div><h3>Intercept <var>b</var></h3><p>Put <var>x</var> = 0. The estimate is <var>b</var>, the height where the line crosses the price axis. Change <var>b</var> and every point on the line moves by the same amount.</p></div>
-            <div><h3>Slope <var>m</var></h3><p>Slope is rise ÷ run. When you move right by 1 ft², the estimate changes by <var>m</var> dollars. Change <var>m</var> and the line tilts around the intercept.</p></div>
+            <div><h3>Slope <var>m</var></h3><p>Move from <var>x</var> = 0 to <var>x</var> = 1. The estimate rises by <var>m</var> in one step of 1,000 ft². We can divide the rise by 1,000 to read the slope in dollars per square foot.</p></div>
           </div>
           <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. The intercept places the line vertically. We can read it on the graph and use it in the equation.</p></details>
         </section>
         <div class="panel plot-panel" id="line-workbench">
           <h2>Living area and sale price</h2>
+          <div class="lesson-example">
+            <div class="button-group" aria-label="Trace one input along the line">
+              <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
+              <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
+            </div>
+            <p id="unit-substitution" class="formula" aria-live="polite"></p>
+            <p class="quiet">The chart labels area in ft². Here <var>x</var> = 1 means 1,000 ft². The sliders below display slope per ft².</p>
+          </div>
           <section class="house-line-trace" aria-labelledby="house-line-title">
             <div>
               <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
@@ -535,8 +576,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run on the plot</label>
                 <dl class="worked" id="line-geometry" aria-live="off"></dl>
               </div>
-              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button><button type="button" id="fit-line" class="primary">Fit least-squares line</button></div>
-              <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Fit least-squares line learns them from the training sales.</p>
+              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
+              <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training MSE</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">MSE is the mean squared error. Subtract each estimate from the known price, square the gap, then average.</p>
             </div>
@@ -569,7 +610,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
           <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
           <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
-          <p><strong>Sum of squared errors (SSE)</strong> adds up the squared residuals. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars². Scroll back and move the line to see these numbers change.</p>
+          <p>One squared residual is the <strong>squared loss</strong> for one house. <strong>Sum of squared errors (SSE)</strong> adds those losses. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars².</p>
           <div class="table-wrap">
             <table class="wide-table">
               <caption>Three of the training houses with the current line</caption>
@@ -596,11 +637,67 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </details>
           </details>
         </section>
+        <p class="chapter-bridge">Each trial line has one training MSE. Next, plot that cost and see how the computer uses it to choose the slope and intercept. <a href="#cost-curve">Find the best line</a></p>
+      </section>
 
+      <section id="optimize" class="chapter" aria-labelledby="optimize-title">
+        <p class="eyebrow">Linear regression / Training</p>
+        <h1 id="optimize-title">Find the best line</h1>
+        <p class="lead">The training goal is to find the slope and intercept with the smallest mean squared error on the same <span data-train-count></span> Ames sales. Start by changing one number and watch where its cost lands.</p>
+        <section class="panel" id="cost-curve" aria-labelledby="cost-title">
+          <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
+          <p>Start with the same trial line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. So <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
+          <p class="formula">ŷᵢ = b + m × xᵢ<br>J(b, m) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
+          <p><strong>J</strong> is our training cost. It gives one number for each line. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
+          <div class="lab-plot-pair">
+            <figure><figcaption>Living area → estimated price</figcaption><div class="chart-shell"><canvas id="cost-line-chart" role="img" aria-label="The same training sales with a trial regression line and House 723’s residual."></canvas></div></figure>
+            <figure><figcaption>Trial slope → training MSE</figcaption><div class="chart-shell"><canvas id="cost-chart" role="img" aria-label="Training MSE across slopes with the intercept fixed at thirty thousand dollars. A marker tracks the cost of the trial line."></canvas></div></figure>
+          </div>
+          <div class="lab-control-row">
+            <label class="lab-range" for="cost-slope"><span>Trial slope <output id="cost-slope-value" for="cost-slope"></output></span><input type="range" id="cost-slope" min="35" max="155" step="any" value="75"></label>
+            <div class="inline-actions"><button type="button" data-cost-slope="75">Try m = 75</button><button type="button" data-cost-slope="125">Try m = 125</button><button type="button" id="cost-minimum">Show best slope</button></div>
+          </div>
+          <dl class="worked" id="cost-work"></dl>
+          <p class="status" id="cost-direction" aria-live="polite"></p>
+          <p class="quiet">The plot shows <span data-plotted-count></span> sales. The cost uses all <span data-train-count></span>. The curve’s lowest point gives the best slope for this fixed intercept. Next, let both numbers move.</p>
+        </section>
+
+        <section class="panel" id="gradient-descent" aria-labelledby="gradient-title">
+          <h2 id="gradient-title">Take a downhill step</h2>
+          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
+          <p class="formula">next parameter = current parameter − learning rate × cost gradient</p>
+          <div class="lab-control-row gradient-controls">
+            <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
+            <div class="inline-actions">
+              <button type="button" class="primary" id="gradient-step">Take one step</button>
+              <button type="button" id="gradient-play">Run 30 steps</button>
+              <button type="button" id="gradient-finish">Run to 1,000</button>
+              <button type="button" id="gradient-reset">Reset</button>
+            </div>
+          </div>
+          <p class="quiet">Changing the learning rate restarts from <var>b</var> = 30 and <var>m</var> = 75. Each step uses every training house.</p>
+          <div class="lab-plot-pair">
+            <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
+            <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
+          </div>
+          <p class="quiet" id="gradient-legend">House 723’s residual is orange on the training plot. Purple shows the current model and its cost. The dashed line on the cost plot marks the least-squares minimum.</p>
+          <p class="callout" id="gradient-status" role="status"></p>
+          <dl class="worked" id="gradient-work"></dl>
+          <details><summary>Where do the two gradients come from?</summary>
+            <p>Use residual <var>eᵢ</var> = actual − estimate. Raising the intercept raises every estimate by the same amount. Raising the slope changes each estimate in proportion to that home’s area <var>xᵢ</var>. Differentiating squared loss gives:</p>
+            <p class="formula">∂J/∂b = −2 × mean(eᵢ)<br>∂J/∂m = −2 × mean(xᵢ × eᵢ)</p>
+            <p>Compute both gradients using the same current line, then apply both updates together. A negative gradient increases that parameter because we subtract a negative value.</p>
+          </details>
+        </section>
         <div class="panel" id="line-fit">
-          <h2>How least squares finds the line</h2>
-          <p><strong>Ordinary least squares</strong> chooses the intercept and slope that give the smallest training SSE. Dividing by the same row count gives MSE and picks the same line.</p>
-          <p class="formula" id="fitted-equation"></p>
+          <h2>Check against the direct least-squares fit</h2>
+          <p><strong>Ordinary least squares</strong> asks for the line with the smallest sum of squared residuals. Dividing by the same row count gives MSE and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
+          <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
+          <div id="fitted-result" hidden>
+            <p class="formula" id="fitted-equation"></p>
+            <dl class="worked" id="fit-cross-check"></dl>
+            <p class="quiet">Both rows use the same <span data-train-count></span> training sales. Open Colab next to reproduce the solver’s coefficients and use them on House <span data-house-id></span>.</p>
+          </div>
           <details><summary>Work through the fitted coefficients</summary>
             <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
             <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
@@ -621,12 +718,13 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </details>
           </details>
         </section>
+        <p class="chapter-bridge">We have the fitted coefficients. Next, let Python fit them and use the resulting equation to estimate the price of one house. <a href="#train">Train and predict</a></p>
       </section>
 
       <section id="train" class="chapter" aria-labelledby="train-title">
         <p class="eyebrow">Colab / First model</p>
         <h1 id="train-title">Train a model and read one prediction</h1>
-        <p class="lead">Let’s reproduce the <strong>Fit least-squares line</strong> result in Python. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
+        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook also runs the gradient updates you just stepped through. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
         <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
         <p id="line-handoff" class="callout" hidden></p>
         <div class="split">
@@ -641,7 +739,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
               <ol class="lab-steps">
                 <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
                 <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. Run <strong>0. Load the house sales data</strong> to see the rows.</li>
-                <li>Run the first code cell in <strong>1. Train the first model</strong>. Check its estimate against the card beside this code.</li>
+                <li>Follow the line, cost, and gradient calculations in the notebook, then run the cell that fits <code>LinearRegression</code>. Check its estimate against the card beside this code.</li>
               </ol>
             </details>
           </div>
@@ -674,13 +772,43 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             </details>
           </details>
         </section>
-        <p class="chapter-bridge">Next, we’ll score the size-only line and the average-price baseline on all the validation homes, then see what happens when we add quality and year built.</p>
+        <p class="chapter-bridge">Next, compare the fitted line with a mean-price line on the same sales. Then add year built and quality and see whether predictions improve on validation. <a href="#r-squared">Compare the two lines</a></p>
       </section>
 
       <section id="improve" class="chapter" aria-labelledby="improve-title">
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
-        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. Let’s see what else a model can learn and compare its estimates across the same validation houses.</p>
+        <p class="lead">The size-only line gave us a starting estimate for House <span data-house-id></span>. First, see how much of the price variation the line accounts for. Then check whether extra inputs improve predictions on houses we held aside.</p>
+        <section id="r-squared" class="panel" aria-labelledby="r-squared-title">
+          <h2 id="r-squared-title">See what R² compares</h2>
+          <p>Start with one estimate for every training house, the mean sale price. Then restore their living areas and use the fitted line. The actual prices stay at the same heights. Watch how the vertical gaps change.</p>
+          <div class="button-group" aria-label="Choose a prediction rule for the same sales">
+            <button type="button" data-r2-view="mean" aria-pressed="true">Mean price</button>
+            <button type="button" data-r2-view="fit" aria-pressed="false">Fitted line</button>
+          </div>
+          <figure class="lesson-figure">
+            <div class="chart-shell small-chart"><canvas id="r2-chart" role="img" aria-label="The same sale prices move horizontally as the view switches from a constant mean-price estimate to estimates from the fitted line."></canvas></div>
+            <figcaption class="quiet" id="r2-rule" aria-live="polite"></figcaption>
+          </figure>
+          <dl class="worked" id="r2-house-example"></dl>
+          <div class="r2-summary">
+            <div>
+              <h3>Score all training houses</h3>
+              <p class="formula">R² = 1 − SSE ÷ SST</p>
+              <dl class="worked" id="r2-calculation"></dl>
+            </div>
+            <div>
+              <h3>Where the variation went</h3>
+              <div class="r2-bar" aria-hidden="true"><span id="r2-explained-bar"></span></div>
+              <p id="r2-bar-label"></p>
+              <p class="quiet">R² has no units. It measures how the model’s squared error compares with the mean-price reference. The slope tells us how the estimate changes with area.</p>
+            </div>
+          </div>
+          <details><summary>What do 1, 0, and negative R² mean?</summary>
+            <p><strong>1</strong> means all estimates match. <strong>0</strong> means the model and the mean reference have equal squared error. A <strong>negative score</strong> means the model did worse than that mean reference. This can happen on held-out houses.</p>
+            <p>For a fitted one-feature line with an intercept, training R² equals the squared Pearson correlation between area and price. This describes a linear association in the observed data. Estimating the effect of a renovation requires a different study.</p>
+          </details>
+        </section>
         <div class="panel">
           <h2>Can two houses of the same size sell for different prices?</h2>
           <p>These training houses have identical living areas. Predict what the size-only line does when both get the same input.</p>
@@ -688,38 +816,52 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
             <div class="table-wrap">
               <table class="wide-table">
                 <caption>Two past sales with the same living area</caption>
-                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
+                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
                 <tbody id="same-size-rows"></tbody>
               </table>
             </div>
-            <p>The size-only model gives both houses the same estimate. We already know facts such as the year built before sale, so we can try using them as inputs. The whole validation set tells us whether adding inputs helps overall.</p>
+            <p>The size-only model gives both houses the same estimate. These houses also have the same quality rating. They have different build years, which we already know before sale. Add year first, then try quality as a third input. Compare each step on the whole validation set.</p>
           </details>
         </div>
         <section class="panel" id="more-features" aria-labelledby="more-features-title">
           <h2 id="more-features-title">From one feature to three</h2>
-          <p>Both models estimate a sale price. The second model also gets the quality rating and the year built, which we already know when we make the estimate.</p>
-          <div class="equation-terms">
+          <p>Use the same target, the same squared loss, and the same <span data-train-count></span> training houses. Add one column at a time and refit every coefficient together. A linear model with more than one input is called <strong>multiple linear regression</strong>.</p>
+          <p class="quiet">House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>.</p>
+          <div class="button-group" aria-label="Select the model for House 1319">
+            <button type="button" data-feature-model="size" aria-pressed="true">Area</button>
+            <button type="button" data-feature-model="areaYear" aria-pressed="false">Area + year</button>
+            <button type="button" data-feature-model="expanded" aria-pressed="false">Area + year + quality</button>
+          </div>
+          <p class="formula feature-model-formula" id="feature-equation"></p>
+          <div class="lab-plot-pair feature-workbench">
+            <figure>
+              <figcaption id="feature-chart-label">Area versus estimated price</figcaption>
+              <div class="chart-shell"><canvas id="feature-chart" role="img" aria-label="Prediction line at the selected year and quality, or a two-feature regression plane."></canvas></div>
+              <label class="checkbox" id="plane-option" hidden><input id="feature-plane" type="checkbox"> Show the two-input plane</label>
+            </figure>
             <div>
-              <h3>One input</h3>
-              <p class="feature-equation">ŷ = b + m × living area</p>
-              <p>House <span data-house-id></span> supplies <strong><span data-house-area></span> ft²</strong>.</p>
-            </div>
-            <div>
-              <h3>Three inputs</h3>
-              <p class="feature-equation">ŷ = b₀ + b₁ × living area + b₂ × quality + b₃ × year built</p>
-              <p>The same house supplies <strong><span data-house-area></span> ft²</strong>, quality <strong><span data-house-quality></span>/10</strong>, and year <strong><span data-house-year></span></strong>.</p>
+              <dl id="feature-substitution" class="worked"></dl>
+              <p class="quiet">Test one change to House <span data-house-id></span>. Leave the other inputs fixed.</p>
+              <div class="button-group" aria-label="Change one house input">
+                <button type="button" data-house-change="none" aria-pressed="true">Original house</button>
+                <button type="button" data-house-change="area" aria-pressed="false">+100 ft²</button>
+                <button type="button" data-house-change="year" aria-pressed="false" disabled>+5 years</button>
+                <button type="button" data-house-change="quality" aria-pressed="false" disabled>+1 quality point</button>
+              </div>
+              <p class="status" id="feature-effect" aria-live="polite"></p>
             </div>
           </div>
-          <p>Fit a new intercept <var>b₀</var> and one coefficient per input using the same <span data-train-count></span> training houses. This is <strong>multiple linear regression</strong>. For its area coefficient, read the change in estimate per extra ft² while quality and year built stay fixed.</p>
-          <p class="quiet">In Colab, the feature table <code>X</code> grows from <code>GrLivArea</code> to <code>GrLivArea</code>, <code>OverallQual</code>, and <code>YearBuilt</code>. The target <code>y</code> is still <code>SalePrice</code>.</p>
+          <p id="feature-slice-note" class="quiet"></p>
+          <p class="quiet">In Colab, add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. The target <code>y</code> remains <code>SalePrice</code>.</p>
           <details><summary>Plug House <span data-house-id></span> into the three-feature model</summary>
             <dl id="expanded-formula" class="worked"></dl>
             <p class="quiet">The calculation adds the full-precision terms, then rounds the estimate to cents.</p>
           </details>
         </section>
         <div class="panel" id="compare">
-          <h2>Compare three models</h2>
-          <p>Score all three models on the same <span data-validation-count></span> validation houses. Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see the formula and worked numbers for RMSE, mean absolute error (MAE), or the coefficient of determination (R²).</p>
+          <h2>Compare the models on the same validation houses</h2>
+          <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
+          <p>Choose the lowest <strong>root mean squared error (RMSE)</strong>. Use the metric menu to see worked RMSE, mean absolute error (MAE), or R².</p>
           <button class="primary" type="button" id="reveal-validation" aria-controls="validation-result" aria-expanded="false">Reveal validation comparison</button>
           <div id="validation-result" class="validation-result" hidden>
             <div class="plot-heading">
@@ -940,7 +1082,7 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
       </section>
     </main>
   </div>
-  <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","targetReference":{"train":{"mean":183797.52283105024,"sst":5902713777848.543},"validation":{"mean":172790.85273972602,"sst":1435281608450.668},"test":{"mean":180422.55821917808,"sst":1843294048640.0103}},"fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
+  <script type="application/json" id="housing-data">{"source":{"title":"Kaggle House Prices and the Ames Housing dataset","url":"https://jse.amstat.org/v19n3/decock.pdf","dataUrl":"https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data","mirrorUrl":"https://www.openml.org/d/42165","publicRecordsUrl":"https://www.openintro.org/data/index.php?data=ames","licenseNote":"Teaching examples and derived statistics only. Obtain the competition CSVs from Kaggle.","rows":1460,"recordsSha256":"b0ce4ba6eedd1ffc8bae98710e7b9724f20149882e4e60def09bc0520b2c4500"},"split":{"seed":42,"train":876,"validation":292,"test":292},"anchor":{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000},"points":[{"id":723,"area":864,"quality":4,"year":1970,"price":124500,"split":"train"},{"id":56,"area":1425,"quality":6,"year":1964,"price":180500,"split":"train"},{"id":47,"area":2149,"quality":7,"year":2003,"price":239686,"split":"train"},{"id":281,"area":1982,"quality":7,"year":1989,"price":228500,"split":"train"},{"id":735,"area":948,"quality":5,"year":1968,"price":108000,"split":"train"},{"id":1384,"area":1416,"quality":5,"year":1918,"price":112000,"split":"train"},{"id":1246,"area":1868,"quality":6,"year":1984,"price":178000,"split":"train"},{"id":310,"area":1944,"quality":9,"year":2003,"price":360000,"split":"train"},{"id":184,"area":2082,"quality":7,"year":2003,"price":200000,"split":"train"},{"id":370,"area":1287,"quality":5,"year":1959,"price":162000,"split":"train"},{"id":233,"area":987,"quality":6,"year":1972,"price":94500,"split":"train"},{"id":1080,"area":990,"quality":5,"year":1994,"price":126000,"split":"train"},{"id":1223,"area":1846,"quality":6,"year":1949,"price":143000,"split":"train"},{"id":1165,"area":1432,"quality":5,"year":1978,"price":194000,"split":"train"},{"id":290,"area":1396,"quality":6,"year":1915,"price":153575,"split":"train"},{"id":538,"area":864,"quality":4,"year":1972,"price":111250,"split":"train"},{"id":862,"area":1039,"quality":5,"year":1965,"price":131500,"split":"train"},{"id":1159,"area":1580,"quality":8,"year":2007,"price":235128,"split":"train"},{"id":1055,"area":1989,"quality":8,"year":2002,"price":255000,"split":"train"},{"id":1273,"area":935,"quality":5,"year":1965,"price":137000,"split":"train"},{"id":1097,"area":1355,"quality":6,"year":1914,"price":127000,"split":"train"},{"id":1362,"area":1530,"quality":7,"year":2005,"price":260000,"split":"train"},{"id":123,"area":1080,"quality":6,"year":1958,"price":136000,"split":"train"},{"id":1120,"area":1040,"quality":5,"year":1959,"price":133700,"split":"train"},{"id":198,"area":3112,"quality":8,"year":1918,"price":235000,"split":"train"},{"id":1346,"area":960,"quality":4,"year":1920,"price":108500,"split":"train"},{"id":831,"area":1392,"quality":6,"year":1957,"price":166000,"split":"train"},{"id":1275,"area":1250,"quality":5,"year":1910,"price":139000,"split":"train"},{"id":915,"area":1224,"quality":6,"year":2009,"price":173733,"split":"train"},{"id":278,"area":864,"quality":4,"year":1951,"price":141000,"split":"train"},{"id":465,"area":1040,"quality":5,"year":1978,"price":124000,"split":"train"},{"id":954,"area":1968,"quality":5,"year":1969,"price":172000,"split":"train"},{"id":1186,"area":1221,"quality":5,"year":1924,"price":104900,"split":"train"},{"id":1457,"area":2073,"quality":6,"year":1978,"price":210000,"split":"train"},{"id":1027,"area":1264,"quality":5,"year":1960,"price":167500,"split":"train"},{"id":353,"area":1111,"quality":5,"year":1941,"price":95000,"split":"train"},{"id":1319,"area":1787,"quality":8,"year":2001,"price":275000,"split":"validation"},{"id":406,"area":1620,"quality":4,"year":1976,"price":150000,"split":"validation"},{"id":154,"area":1252,"quality":6,"year":1960,"price":235000,"split":"validation"},{"id":771,"area":858,"quality":5,"year":1982,"price":134900,"split":"validation"},{"id":228,"area":987,"quality":6,"year":1970,"price":106000,"split":"validation"},{"id":870,"area":1949,"quality":7,"year":1993,"price":236000,"split":"validation"},{"id":1062,"area":894,"quality":3,"year":1935,"price":81000,"split":"validation"},{"id":1028,"area":1646,"quality":8,"year":2007,"price":293077,"split":"validation"},{"id":1293,"area":2372,"quality":5,"year":1892,"price":107500,"split":"validation"}],"models":{"baseline":{"intercept":183797.52283105024,"coefficients":{},"metrics":{"train":{"mae":59654.17971372574,"mse":6738257737.270026,"rmse":82086.891385105,"r2":0.0},"validation":{"mae":53002.1592856696,"mse":5036494760.645374,"rmse":70968.26587035487,"r2":-0.024646634813336288},"test":{"mae":58769.45721523738,"mse":6324041237.638274,"rmse":79523.84068716924,"r2":-0.0018043744853513122}}},"size":{"intercept":10729.083427662757,"coefficients":{"area":112.97526889264516},"metrics":{"train":{"mae":38683.4734593849,"mse":3176285851.6591797,"rmse":56358.547281305786,"r2":0.5286191215140374},"validation":{"mae":35386.74861237393,"mse":2411964551.121694,"rmse":49111.7557324282,"r2":0.5092993285911376},"test":{"mae":38245.49019622776,"mse":3810708329.983171,"rmse":61730.93495147446,"r2":0.3963378587501759}}},"areaYear":{"intercept":-2072851.9407844422,"coefficients":{"area":99.99594927471801,"year":1066.4629390128016},"metrics":{"train":{"mae":31997.511898103377,"mse":2200084164.627337,"rmse":46905.054787595516,"r2":0.6734936165385251},"validation":{"mae":28698.58073429681,"mse":1605823321.3367128,"rmse":40072.72540440334,"r2":0.6733042442197247},"test":{"mae":31426.217094497613,"mse":2742232932.3258023,"rmse":52366.33395919369,"r2":0.5655972432450929}}},"expanded":{"intercept":-1106919.861438125,"coefficients":{"area":67.01459533919555,"quality":24382.643276533952,"year":526.6660536000376},"metrics":{"train":{"mae":28232.56455868566,"mse":1681466838.315868,"rmse":41005.69275498059,"r2":0.7504597028078202},"validation":{"mae":24633.88529903202,"mse":1085313186.1295469,"rmse":32944.091824324845,"r2":0.7791991143174184},"test":{"mae":28959.987073639317,"mse":2178414560.780078,"rmse":46673.48884302606,"r2":0.654912870674596}}}},"selectedModel":"expanded","targetReference":{"train":{"mean":183797.52283105024,"sst":5902713777848.543},"validation":{"mean":172790.85273972602,"sst":1435281608450.668},"test":{"mean":180422.55821917808,"sst":1843294048640.0103}},"fitMoments":{"n":876,"meanArea":1531.914383561644,"meanPrice":183797.52283105024,"meanAreaSquared":2625838.4691780824,"meanAreaTimesPrice":313090844.34931505,"meanPriceSquared":40519787136.10046},"domains":{"area":[334,4676],"price":[34900,755000],"quality":[1,10],"year":[1872,2009]}}</script>
   <script>"use strict";
 
 const byId = (id) => document.getElementById(id);
@@ -954,7 +1096,8 @@ const exampleSales = trainingPoints.slice(0, 3);
 const modelEntries = [
   { key: "baseline", name: "Mean-price baseline", features: "Same estimate for every house" },
   { key: "size", name: "Living area", features: "One feature" },
-  { key: "expanded", name: "Area, quality, year built", features: "Three features" },
+  { key: "areaYear", name: "Area and year built", features: "Two features" },
+  { key: "expanded", name: "Area, year built, and quality", features: "Three features" },
 ];
 const wholeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const decimalFormat = new Intl.NumberFormat("en-US", {
@@ -975,6 +1118,22 @@ const color = {
   green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c", houseTrace: "#245f8a",
 };
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function animatePlot(update, duration = 360) {
+  if (motionPreference.matches) {
+    update(1);
+    return () => {};
+  }
+  const started = performance.now();
+  let frame;
+  const draw = (now) => {
+    const progress = Math.min((now - started) / duration, 1);
+    update(1 - (1 - progress) ** 2);
+    if (progress < 1) frame = requestAnimationFrame(draw);
+  };
+  frame = requestAnimationFrame(draw);
+  return () => cancelAnimationFrame(frame);
+}
 
 function predict(model, house) {
   return Object.entries(model.coefficients)
@@ -1036,6 +1195,7 @@ function showChapter(focus = false) {
   activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
   sections.forEach((section) => { section.hidden = section !== current; });
+  if (current.id !== "optimize") stopGradientRun();
   all("#outline a").forEach((link) => {
     if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
@@ -1190,6 +1350,9 @@ const lineHandles = [
 ];
 let lineChart = null;
 let animation = null;
+let unitInput = 0;
+let animatedUnitInput = 0;
+let cancelUnitTransition = () => {};
 
 function plotIntro() {
   const chart = drawAxes(byId("intro-chart"), {
@@ -1247,6 +1410,19 @@ function plotSlopeGuide(chart) {
   ctx.fillText("1,000 ft² run", x(slopeRun / 2), y(base) - 5);
 }
 
+function drawUnitTrace(chart) {
+  const area = animatedUnitInput * slopeRun;
+  const estimate = line.intercept + line.slope * area;
+  strokeCurve(chart, [[area, 0], [area, estimate]], color.regression, [3, 4]);
+  drawPoint(chart, area, estimate, color.regression, 6, true);
+  const { ctx, x, y } = chart;
+  ctx.font = "650 11px system-ui";
+  ctx.fillStyle = color.regression;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("x = " + unitInput, x(area) + 8, y(estimate) - 7);
+}
+
 function plotLine() {
   const selected = trainingPoints[selector.selectedIndex];
   const anchorEstimate = line.intercept + line.slope * anchor.area;
@@ -1276,6 +1452,7 @@ function plotLine() {
   drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
   drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
   plotHouseTrace(lineChart, anchorEstimate, guess);
+  drawUnitTrace(lineChart);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -1299,6 +1476,12 @@ function workedList(rows) {
 
 function priceEquation(intercept, coefficient, area) {
   return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
+}
+
+function renderUnitSubstitution() {
+  const rise = line.slope * slopeRun;
+  byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ " + dollars(line.intercept) + " + "
+    + dollars(rise) + " × " + unitInput + " ≈ " + dollars(line.intercept + rise * unitInput);
 }
 
 function renderExampleErrors(intercept, slope, mse) {
@@ -1356,14 +1539,15 @@ function renderLine() {
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
   const interceptSign = intercept < 0 ? " − " : " + ";
-  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × x"
+  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × area in ft²"
     + interceptSign + exactDollars(Math.abs(intercept));
   const rise = slope * slopeRun;
+  renderUnitSubstitution();
   byId("line-geometry").innerHTML = workedList([
-    ["At x = 0", "ŷ = " + dollars(intercept)],
+    ["At x = 0 · 0 ft²", "ŷ = " + dollars(intercept)],
     ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
     ["Slope", dollars(rise) + " ÷ " + whole(slopeRun) + " ft² ≈ " + dollars(slope) + " per ft²", "m = rise ÷ run"],
-    ["At x = 1,000", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
+    ["At x = 1 · 1,000 ft²", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
   ]);
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
@@ -1412,6 +1596,20 @@ function setLine(intercept, slope, message, animate = false) {
 }
 
 function setLineControls() {
+  const unitButtons = all("[data-line-x]");
+  for (const button of unitButtons) {
+    button.addEventListener("click", () => {
+      unitInput = Number(button.dataset.lineX);
+      unitButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+      renderUnitSubstitution();
+      cancelUnitTransition();
+      const origin = animatedUnitInput;
+      cancelUnitTransition = animatePlot((part) => {
+        animatedUnitInput = origin + part * (unitInput - origin);
+        plotLine();
+      });
+    });
+  }
   slopeGuide.addEventListener("change", plotLine);
   shiftExample.addEventListener("click", () => setLine(
     line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
@@ -1468,12 +1666,6 @@ function setLineControls() {
   byId("reset-line").addEventListener("click", () => setLine(
     startLine.intercept, startLine.slope, "The trial line is back at $30,000 plus $75 per ft².",
   ));
-  byId("fit-line").addEventListener("click", () => setLine(
-    models.size.intercept,
-    models.size.coefficients.area,
-    "This line has the lowest training MSE among straight lines with an intercept.",
-    true,
-  ));
   lineCanvas.addEventListener("click", (event) => {
     if (!lineChart) return;
     const rect = lineCanvas.getBoundingClientRect();
@@ -1518,6 +1710,258 @@ function renderLineHandoff() {
       + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
       + whole(split.train) + " training houses.";
   }
+}
+
+const priceUnit = 1000;
+const trialIntercept = startLine.intercept / priceUnit;
+const trialSlope = startLine.slope;
+const initialCost = scaledCost(trialIntercept, trialSlope);
+const leastSquaresCost = models.size.metrics.train.mse / priceUnit ** 2;
+const minimumFixedSlope = (fitMoments.meanAreaTimesPrice - startLine.intercept * fitMoments.meanArea)
+  / fitMoments.meanAreaSquared;
+const coefficient = (value) => (Math.abs(value) < 0.00005 ? 0 : value).toFixed(4).replace("-", "−");
+const costSlope = byId("cost-slope");
+let displayedSlope = trialSlope;
+let cancelCostTransition = () => {};
+
+function scaledCost(intercept, slope) {
+  // Scaling the input and target by the same 1,000 keeps the slope's numeric value.
+  return mseForLine(intercept * priceUnit, slope) / priceUnit ** 2;
+}
+
+function costGradient(intercept, slope) {
+  const meanX = fitMoments.meanArea / priceUnit;
+  const meanY = fitMoments.meanPrice / priceUnit;
+  const meanXX = fitMoments.meanAreaSquared / priceUnit ** 2;
+  const meanXY = fitMoments.meanAreaTimesPrice / priceUnit ** 2;
+  return {
+    b: 2 * (intercept + slope * meanX - meanY),
+    m: 2 * (intercept * meanX + slope * meanXX - meanXY),
+  };
+}
+
+function drawTrainingLine(canvas, intercept, slope) {
+  const chart = drawAxes(canvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [0, 1000, 2000, 3000], yTicks: [0, 100000, 200000, 300000, 400000],
+    xFormat: (area) => whole(area / priceUnit), yFormat: (price) => "$" + whole(price / priceUnit) + "k",
+    xLabel: "Living area (1,000 ft²)",
+  });
+  if (!chart) return;
+  const house = exampleSales[0];
+  const interceptDollars = intercept * priceUnit;
+  const estimate = interceptDollars + slope * house.area;
+  strokeCurve(chart, [[0, interceptDollars], [maxArea, interceptDollars + slope * maxArea]], color.regression);
+  trainingPoints.forEach((sale) => drawPoint(chart, sale.area, sale.price, color.observed, 3.4));
+  strokeCurve(chart, [[house.area, house.price], [house.area, estimate]], color.rust, [4, 4]);
+  drawPoint(chart, house.area, house.price, color.rust, 5);
+  drawPoint(chart, house.area, estimate, color.rust, 4.5, true);
+  chart.ctx.restore();
+}
+
+function plotCostCurve() {
+  drawTrainingLine(byId("cost-line-chart"), trialIntercept, displayedSlope);
+  const min = Number(costSlope.min);
+  const max = Number(costSlope.max);
+  const chart = drawAxes(byId("cost-chart"), {
+    xMin: min, xMax: max, yMin: 0, yMax: 16000,
+    xTicks: [40, 75, 100, 125, 150], yTicks: [0, 4000, 8000, 12000, 16000],
+    xFormat: whole, yFormat: whole, xLabel: "Slope m ($1k per 1,000 ft²)",
+  });
+  if (!chart) return;
+  const candidates = Array.from({ length: 81 }, (_, i) => {
+    const slope = min + (max - min) * i / 80;
+    return [slope, scaledCost(trialIntercept, slope)];
+  });
+  strokeCurve(chart, candidates, color.regression);
+  drawPoint(chart, displayedSlope, scaledCost(trialIntercept, displayedSlope), color.rust, 6);
+  chart.ctx.restore();
+}
+
+function renderCostValues(slope) {
+  const house = exampleSales[0];
+  const x = house.area / priceUnit;
+  const prediction = trialIntercept + slope * x;
+  const residual = house.price / priceUnit - prediction;
+  const loss = scaledCost(trialIntercept, slope);
+  const derivative = costGradient(trialIntercept, slope).m;
+  byId("cost-slope-value").textContent = decimal(slope) + " ($1k per 1,000 ft²)";
+  byId("cost-work").innerHTML = workedList([
+    ["House " + house.id + " estimate ($1k)", decimal(trialIntercept) + " + " + decimal(slope)
+      + " × " + x + " ≈ <strong>" + decimal(prediction) + "</strong>", "ŷ = b + m × x"],
+    ["One squared loss", "(" + decimal(house.price / priceUnit) + " − " + decimal(prediction)
+      + ")² ≈ " + decimal(residual ** 2) + " ($1k)²", "(y − ŷ)²"],
+    ["Cost for all " + whole(split.train) + " training sales", decimal(loss * split.train) + " ÷ "
+      + whole(split.train) + " ≈ <strong>" + decimal(loss) + " ($1k)²</strong>", "J = SSE ÷ n"],
+  ]);
+  byId("cost-direction").textContent = Math.abs(derivative) < 1e-6
+    ? "The cost curve is flat here. This is the best slope while the intercept is fixed at $30,000."
+    : "At this point the cost gradient is " + coefficient(derivative)
+      + ". A small move " + (derivative < 0 ? "right, increasing m," : "left, decreasing m,") + " lowers cost.";
+}
+
+function selectCostSlope(slope, animate = false) {
+  cancelCostTransition();
+  costSlope.value = slope;
+  renderCostValues(slope);
+  const origin = displayedSlope;
+  if (animate) {
+    cancelCostTransition = animatePlot((part) => {
+      displayedSlope = origin + part * (slope - origin);
+      plotCostCurve();
+    });
+  } else {
+    displayedSlope = slope;
+    plotCostCurve();
+  }
+}
+
+const learningRate = byId("learning-rate");
+const gradientStep = byId("gradient-step");
+const gradientPlay = byId("gradient-play");
+const gradientFinish = byId("gradient-finish");
+const maximumSteps = 1000;
+const lossLimit = initialCost * 15;
+let gradientHistory = [{ b: trialIntercept, m: trialSlope, loss: initialCost }];
+let gradientTimer = null;
+let lastUpdate = null;
+
+function gradientIsDone() {
+  return gradientHistory.length > maximumSteps || gradientHistory.at(-1).loss >= lossLimit;
+}
+
+function renderGradientControls() {
+  const done = gradientIsDone();
+  const running = gradientTimer !== null;
+  gradientPlay.textContent = running ? "Pause" : "Run 30 steps";
+  gradientPlay.disabled = done;
+  gradientStep.disabled = done || running;
+  gradientFinish.disabled = done || running;
+}
+
+function stopGradientRun() {
+  if (gradientTimer !== null) clearTimeout(gradientTimer);
+  gradientTimer = null;
+  renderGradientControls();
+}
+
+function nextGradientUpdate() {
+  const current = gradientHistory.at(-1);
+  const rate = Number(learningRate.value);
+  const grad = costGradient(current.b, current.m);
+  const b = current.b - rate * grad.b;
+  const m = current.m - rate * grad.m;
+  return { current, grad, rate, next: { b, m, loss: scaledCost(b, m) } };
+}
+
+function advanceGradient(count) {
+  for (let i = 0; i < count && !gradientIsDone(); i++) {
+    lastUpdate = nextGradientUpdate();
+    gradientHistory.push(lastUpdate.next);
+  }
+  renderGradient();
+}
+
+function plotGradient() {
+  const current = gradientHistory.at(-1);
+  drawTrainingLine(byId("gradient-line-chart"), current.b, current.m);
+  const endStep = gradientHistory.length - 1;
+  const largestCost = Math.max(...gradientHistory.map(({ loss }) => loss));
+  const xMax = endStep <= 30 ? 30 : Math.ceil(endStep / 100) * 100;
+  const yStep = 1000 * Math.ceil((largestCost - 2000) / 4000);
+  const chart = drawAxes(byId("gradient-loss-chart"), {
+    xMin: 0, xMax, yMin: 2000, yMax: 2000 + 4 * yStep,
+    xTicks: [0, xMax / 2, xMax], yTicks: Array.from({ length: 5 }, (_, i) => 2000 + i * yStep),
+    xFormat: whole, yFormat: whole, xLabel: "Update step · MSE in ($1k)²",
+  });
+  if (!chart) return;
+  strokeCurve(chart, [[0, leastSquaresCost], [xMax, leastSquaresCost]], color.text, [5, 4]);
+  strokeCurve(chart, gradientHistory.map(({ loss }, i) => [i, loss]), color.regression);
+  drawPoint(chart, endStep, current.loss, color.regression, 5);
+  chart.ctx.restore();
+}
+
+function renderGradient() {
+  const step = gradientHistory.length - 1;
+  const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
+  const report = byId("gradient-status");
+  const latestCost = gradientHistory.at(-1).loss;
+  let observation = step === 0 ? "The worked rows preview the first update." : "The worked rows show the latest update.";
+  if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
+  else if (Math.abs(latestCost - leastSquaresCost) < 0.005) observation = "The training cost is within 0.005 of the direct least-squares minimum in ($1k)².";
+  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  const calculate = (parameter) => coefficient(current[parameter]) + " − " + decimal(rate) + " × ("
+    + coefficient(grad[parameter]) + ") ≈ <strong>" + coefficient(next[parameter]) + "</strong>";
+  byId("gradient-work").innerHTML = workedList([
+    ["Intercept gradient", "−2 × (" + coefficient(-grad.b / 2) + ") ≈ " + coefficient(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
+    ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
+    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
+    ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
+    ["Training MSE ($1k)²", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong>"],
+  ]);
+  if (gradientIsDone() && gradientTimer !== null) stopGradientRun();
+  else renderGradientControls();
+  renderFitCrossCheck();
+  plotGradient();
+}
+
+function renderFitCrossCheck() {
+  const current = gradientHistory.at(-1);
+  const step = gradientHistory.length - 1;
+  const fitted = models.size;
+  byId("fit-cross-check").innerHTML = workedList([
+    ["Gradient descent · step " + whole(step), "b ≈ " + coefficient(current.b) + ", m ≈ "
+      + coefficient(current.m) + " · MSE " + decimal(current.loss) + " ($1k)²"],
+    ["Direct least squares", "b ≈ " + coefficient(fitted.intercept / priceUnit) + ", m ≈ "
+      + coefficient(fitted.coefficients.area) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
+  ]);
+}
+
+function setOptimization() {
+  costSlope.addEventListener("input", () => selectCostSlope(Number(costSlope.value)));
+  for (const button of all("[data-cost-slope]")) {
+    button.addEventListener("click", () => selectCostSlope(Number(button.dataset.costSlope), true));
+  }
+  byId("cost-minimum").addEventListener("click", () => selectCostSlope(minimumFixedSlope, true));
+  selectCostSlope(trialSlope);
+
+  const reset = () => {
+    stopGradientRun();
+    gradientHistory = [{ b: trialIntercept, m: trialSlope, loss: initialCost }];
+    lastUpdate = null;
+    renderGradient();
+  };
+  byId("gradient-reset").addEventListener("click", reset);
+  learningRate.addEventListener("change", reset);
+  gradientStep.addEventListener("click", () => advanceGradient(1));
+  gradientFinish.addEventListener("click", () => advanceGradient(maximumSteps));
+  gradientPlay.addEventListener("click", () => {
+    if (gradientTimer !== null) {
+      stopGradientRun();
+      return;
+    }
+    if (motionPreference.matches) {
+      advanceGradient(30);
+      return;
+    }
+    const end = gradientHistory.length + 30;
+    const tick = () => {
+      advanceGradient(1);
+      if (gradientIsDone() || gradientHistory.length >= end) stopGradientRun();
+      else gradientTimer = setTimeout(tick, 55);
+    };
+    gradientTimer = setTimeout(tick, 0);
+    renderGradientControls();
+  });
+  const fitButton = byId("fit-line");
+  const fitResult = byId("fitted-result");
+  reveal(fitButton, fitResult, "Show least-squares fit", "Hide least-squares fit");
+  fitButton.addEventListener("click", () => {
+    if (fitResult.hidden) return;
+    setLine(models.size.intercept, models.size.coefficients.area,
+      "This line has the lowest training MSE among straight lines with an intercept.");
+  });
+  renderGradient();
 }
 
 function reveal(button, target, openLabel, closeLabel) {
@@ -1723,7 +2167,7 @@ function setEvaluation() {
   const sameSizeSales = [538, 278].map((id) => trainingPoints.find((house) => house.id === id));
   byId("same-size-rows").innerHTML = sameSizeSales.map((house) => {
     const estimate = predict(models.size, house);
-    const cells = [whole(house.area) + " ft²", house.year, dollars(estimate),
+    const cells = [whole(house.area) + " ft²", house.quality, house.year, dollars(estimate),
       dollars(house.price), signedDollars(house.price - estimate)];
     return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
   }).join("");
@@ -1735,17 +2179,6 @@ function setEvaluation() {
     return '<tr><th scope="row">' + name + "</th><td>" + dollars(price)
       + "</td><td>" + signedDollars(anchor.price - price) + "</td></tr>";
   }).join("");
-  const expanded = models.expanded;
-  const featureLabels = { area: "Living area", quality: "Overall quality", year: "Year built" };
-  const terms = Object.entries(expanded.coefficients).map(([key, coefficient]) => [
-    featureLabels[key],
-    exactDollars(coefficient) + " × " + (key === "year" ? anchor[key] : whole(anchor[key]))
-      + " ≈ " + dollars(coefficient * anchor[key]),
-  ]);
-  byId("expanded-formula").innerHTML = workedList([
-    ["Intercept", dollars(expanded.intercept)], ...terms,
-    ["Add all four terms", "<strong>" + dollars(predict(expanded, anchor)) + "</strong>"],
-  ]);
   const validationButton = byId("reveal-validation");
   const validation = byId("validation-result");
   const testButton = byId("reveal-test");
@@ -1878,21 +2311,318 @@ function setSales() {
 function redrawVisibleChart() {
   if (!byId("intro").hidden) plotIntro();
   if (!byId("line").hidden) plotLine();
-  if (!byId("improve").hidden) renderDiagnostic();
+  if (!byId("optimize").hidden) {
+    plotCostCurve();
+    plotGradient();
+  }
+  if (!byId("improve").hidden) {
+    plotRSquared();
+    plotFeatureModel();
+    renderDiagnostic();
+  }
+}
+
+let r2Progress = 0;
+let stopR2Animation;
+
+function plotRSquared() {
+  const chart = drawAxes(byId("r2-chart"), {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: r2Progress > 0.6 ? [0, 1000, 2000, 3000] : [],
+    yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: r2Progress > 0.6 ? "Living area (ft²)" : "Area unused in the mean-price estimate",
+  });
+  if (!chart) return;
+  const { ctx, x, y, box } = chart;
+  const reference = targetReference.train.mean;
+  const estimateAt = (area) => reference + r2Progress * (predict(models.size, { area }) - reference);
+  strokeCurve(chart, [[0, estimateAt(0)], [maxArea * r2Progress, estimateAt(maxArea)]], color.regression);
+  if (r2Progress < 1) {
+    ctx.save();
+    ctx.globalAlpha = 1 - r2Progress;
+    strokeCurve(chart, [[0, reference], [maxArea, reference]], color.regression, [6, 4]);
+    ctx.restore();
+  }
+  const focus = exampleSales[0];
+  ctx.strokeStyle = "rgba(158, 66, 40, .36)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const house of trainingPoints) {
+    const pixel = x(house.area * r2Progress);
+    ctx.moveTo(pixel, y(house.price));
+    ctx.lineTo(pixel, y(estimateAt(house.area)));
+  }
+  ctx.stroke();
+  strokeCurve(chart, [[focus.area * r2Progress, focus.price],
+    [focus.area * r2Progress, estimateAt(focus.area)]], color.rust);
+  ctx.restore();
+  trainingPoints.forEach((house) => drawPoint(chart, house.area * r2Progress, house.price, color.observed, 3));
+  drawPoint(chart, focus.area * r2Progress, focus.price, color.houseTrace, 5);
+  drawPoint(chart, focus.area * r2Progress, estimateAt(focus.area), color.rust, 4, true);
+  ctx.fillStyle = color.houseTrace;
+  ctx.font = "600 12px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "bottom";
+  ctx.fillText("House " + focus.id, Math.min(box.right - 76, x(focus.area * r2Progress) + 8), y(focus.price) - 7);
+  if (r2Progress < 0.05) {
+    ctx.fillStyle = color.regression;
+    ctx.fillText("Mean price " + dollars(reference), box.left + 11, y(reference) - 7);
+  }
+}
+
+function setRSquared() {
+  const { mean, sst } = targetReference.train;
+  const n = split.train;
+  const sse = models.size.metrics.train.mse * n;
+  const score = 1 - sse / sst;
+  const focus = exampleSales[0];
+  const fitted = predict(models.size, focus);
+  const residualWork = (prediction) => {
+    const gap = focus.price - prediction;
+    return dollars(focus.price) + " − " + dollars(prediction) + " ≈ " + signedDollars(gap)
+      + ". Squared gap ≈ " + decimal(gap ** 2) + " dollars².";
+  };
+  byId("r2-house-example").innerHTML = workedList([
+    ["House " + focus.id, whole(focus.area) + " ft² · Sold for " + dollars(focus.price)],
+    ["Gap to mean", residualWork(mean), "e = yᵢ − ȳ"],
+    ["Gap to fitted line", residualWork(fitted), "e = yᵢ − ŷᵢ"],
+  ]);
+  byId("r2-calculation").innerHTML = workedList([
+    ["Training mean", dollars(mean * n) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
+    ["Total squared gap to mean", decimal(sst) + " dollars²", "SST = Σ(yᵢ − ȳ)²"],
+    ["Total squared gap to line", decimal(sse) + " dollars²", "SSE = Σ(yᵢ − ŷᵢ)²"],
+    ["Share reduced", "1 − " + decimal(sse) + " ÷ " + decimal(sst)
+      + " ≈ <strong>" + rSquared(score) + "</strong>"],
+  ]);
+
+  const controls = all("[data-r2-view]");
+  function showRule(mode) {
+    const fit = mode === "fit";
+    controls.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.r2View === mode)));
+    byId("r2-rule").textContent = whole(trainingPoints.length) + " of " + whole(n) + " training sales shown. "
+      + (fit ? "Their horizontal positions show living area. Each gap ends at the fitted estimate."
+        : "The dots share one horizontal position because the estimate ignores area. Every gap ends at the mean.");
+    byId("r2-explained-bar").style.width = (fit ? 100 * score : 0) + "%";
+    byId("r2-bar-label").textContent = fit
+      ? decimal(100 * score) + "% of the mean model’s squared error was reduced. " + decimal(100 * (1 - score)) + "% remains."
+      : "The mean is the reference. Its squared error is 100% of the variation we start with.";
+  }
+  controls.forEach((button) => button.addEventListener("click", () => {
+    const start = r2Progress;
+    const end = Number(button.dataset.r2View === "fit");
+    stopR2Animation?.();
+    showRule(button.dataset.r2View);
+    stopR2Animation = animatePlot((step) => {
+      r2Progress = start + (end - start) * step;
+      plotRSquared();
+    });
+  }));
+  showRule("mean");
+}
+
+const featureTerms = [
+  { key: "area", label: "Living area", symbol: "x₁", weight: "b₁", step: 100, stepLabel: "100 ft²" },
+  { key: "year", label: "Year built", symbol: "x₂", weight: "b₂", step: 5, stepLabel: "5 years" },
+  { key: "quality", label: "Overall quality", symbol: "x₃", weight: "b₃", step: 1, stepLabel: "1 quality point" },
+];
+let featureKey = "size";
+let featureChange = "none";
+let featureDisplayed;
+let stopFeatureAnimation;
+
+function featureScenario() {
+  const house = { ...anchor };
+  const change = featureTerms.find(({ key }) => key === featureChange);
+  if (change) house[change.key] += change.step;
+  return house;
+}
+
+function featureWork(model, house) {
+  const terms = featureTerms.filter(({ key }) => key in model.coefficients);
+  return [
+    ["Intercept", exactDollars(model.intercept), "b₀"],
+    ...terms.map(({ key, label, weight, symbol }) => [label,
+      exactDollars(model.coefficients[key]) + " × " + (key === "year" ? house.year : whole(house[key]))
+        + " ≈ " + dollars(model.coefficients[key] * house[key]), weight + " × " + symbol]),
+    ["Estimated sale price", "<strong>" + dollars(predict(model, house)) + "</strong>", "Add the intercept and the displayed terms"],
+  ];
+}
+
+function featureSlice() {
+  const house = featureScenario();
+  const model = models[featureKey];
+  return {
+    base: predict(model, { ...house, area: 0 }),
+    rate: model.coefficients.area,
+    area: house.area,
+    year: house.year,
+  };
+}
+
+function drawFeaturePlane(canvas, slice) {
+  const { width, height } = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+  const areaMin = 700;
+  const areaMax = 3500;
+  const yearMin = 1900;
+  const yearMax = 2015;
+  const plotWidth = width - 95;
+  const plotHeight = height - 75;
+  const project = (area, year, price) => {
+    const u = (area - areaMin) / (areaMax - areaMin);
+    const v = (year - yearMin) / (yearMax - yearMin);
+    return [48 + plotWidth * (0.81 * u + 0.19 * v), height - 43 - plotHeight * (0.22 * v + 0.78 * price / 440000)];
+  };
+  const priceAt = (area, year) => predict(models.areaYear, { area, year });
+  const surface = (area, year) => project(area, year, priceAt(area, year));
+  const path = (vertices) => {
+    ctx.beginPath();
+    ctx.moveTo(...vertices[0]);
+    vertices.slice(1).forEach((point) => ctx.lineTo(...point));
+  };
+  const drawLine = (start, end, ink, weight = 1) => {
+    path([start, end]);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  };
+  const origin = project(areaMin, yearMin, 0);
+  drawLine(origin, project(areaMax, yearMin, 0), color.text);
+  drawLine(origin, project(areaMin, yearMax, 0), color.text);
+  drawLine(origin, project(areaMin, yearMin, 440000), color.text);
+  path([surface(areaMin, yearMin), surface(areaMax, yearMin), surface(areaMax, yearMax), surface(areaMin, yearMax)]);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(98, 71, 137, .17)";
+  ctx.fill();
+  ctx.strokeStyle = color.regression;
+  ctx.stroke();
+  for (const area of [1200, 1700, 2200, 2700, 3200]) drawLine(surface(area, yearMin), surface(area, yearMax), "rgba(98, 71, 137, .30)");
+  for (const year of [1920, 1940, 1960, 1980, 2000]) drawLine(surface(areaMin, year), surface(areaMax, year), "rgba(98, 71, 137, .30)");
+  drawLine(surface(areaMin, slice.year), surface(areaMax, slice.year), color.houseTrace, 3);
+  const mark = surface(slice.area, slice.year);
+  drawLine(project(slice.area, slice.year, 0), mark, color.rust, 1.5);
+  ctx.beginPath();
+  ctx.arc(...mark, 5, 0, 2 * Math.PI);
+  ctx.fillStyle = color.rust;
+  ctx.fill();
+  ctx.font = "600 12px system-ui";
+  ctx.fillStyle = color.ink;
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillText("Predicted price", 11, 10);
+  ctx.fillText("Year built", origin[0] + 18, origin[1] + 10);
+  ctx.textAlign = "right";
+  ctx.fillText("Living area (ft²)", width - 13, height - 22);
+  ctx.fillStyle = color.houseTrace;
+  ctx.fillText("Slice at " + whole(slice.year).replaceAll(",", ""), width - 13, 10);
+}
+
+function plotFeatureModel() {
+  const canvas = byId("feature-chart");
+  const slice = featureDisplayed ?? featureSlice();
+  if (featureKey === "areaYear" && byId("feature-plane").checked) {
+    drawFeaturePlane(canvas, slice);
+    return;
+  }
+  const chart = drawAxes(canvas, {
+    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
+    xTicks: [0, 1000, 2000, 3000], yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
+    xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
+    xLabel: "Living area (ft²)",
+  });
+  if (!chart) return;
+  const estimate = slice.base + slice.rate * slice.area;
+  strokeCurve(chart, [[0, slice.base], [maxArea, slice.base + slice.rate * maxArea]], color.regression);
+  strokeCurve(chart, [[slice.area, 0], [slice.area, estimate], [0, estimate]], color.houseTrace, [4, 5]);
+  drawPoint(chart, slice.area, estimate, color.houseTrace, 5);
+  chart.ctx.restore();
+  chart.ctx.fillStyle = color.houseTrace;
+  chart.ctx.font = "600 12px system-ui";
+  chart.ctx.textBaseline = "bottom";
+  chart.ctx.fillText("House " + anchor.id, Math.min(chart.box.right - 76, chart.x(slice.area) + 7), chart.y(estimate) - 7);
+}
+
+function setFeatureModels() {
+  const modelButtons = all("[data-feature-model]");
+  const scenarioButtons = all("[data-house-change]");
+  const planeToggle = byId("feature-plane");
+  function updateFeatureView() {
+    const model = models[featureKey];
+    const house = featureScenario();
+    const change = featureTerms.find(({ key }) => key === featureChange);
+    const includesYear = "year" in model.coefficients;
+    const includesQuality = "quality" in model.coefficients;
+    const showPlane = featureKey === "areaYear" && planeToggle.checked;
+    modelButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.featureModel === featureKey)));
+    scenarioButtons.forEach((button) => {
+      const key = button.dataset.houseChange;
+      button.disabled = key !== "none" && !(key in model.coefficients);
+      button.setAttribute("aria-pressed", String(key === featureChange));
+    });
+    byId("plane-option").hidden = featureKey !== "areaYear";
+    byId("feature-chart-label").textContent = showPlane ? "Predicted price across area and year built" : "Area versus estimated price";
+    byId("feature-equation").textContent = "ŷ = b₀" + featureTerms.filter(({ key }) => key in model.coefficients)
+      .map(({ label, weight }) => " + " + weight + " × " + label.toLowerCase()).join("");
+    byId("feature-substitution").innerHTML = workedList(featureWork(model, house));
+    byId("feature-effect").textContent = change
+      ? "Change in estimate = " + exactDollars(model.coefficients[change.key]) + " × " + change.stepLabel
+        + " ≈ " + signedDollars(predict(model, house) - predict(model, anchor)) + ". The other inputs stay fixed."
+      : "The original house gets an estimate of " + dollars(predict(model, anchor)) + ". Its recorded sale price was " + dollars(anchor.price) + ".";
+    const assumption = includesYear ? "At year " + house.year + (includesQuality ? " and quality " + house.quality : "") + ". " : "";
+    const note = includesYear
+      ? "Holding these inputs fixed gives a straight line as area changes. "
+        + (showPlane ? "The blue slice is that same line on the plane." : "")
+      : "The slope tells you the change in estimate per additional square foot.";
+    byId("feature-slice-note").textContent = assumption + note;
+  }
+  function moveFeature() {
+    stopFeatureAnimation?.();
+    const target = featureSlice();
+    const start = featureDisplayed ?? target;
+    updateFeatureView();
+    stopFeatureAnimation = animatePlot((progress) => {
+      featureDisplayed = Object.fromEntries(Object.keys(target).map((key) => [
+        key, start[key] + (target[key] - start[key]) * progress,
+      ]));
+      plotFeatureModel();
+    });
+  }
+  modelButtons.forEach((button) => button.addEventListener("click", () => {
+    featureKey = button.dataset.featureModel;
+    if (!(featureChange in models[featureKey].coefficients)) featureChange = "none";
+    moveFeature();
+  }));
+  scenarioButtons.forEach((button) => button.addEventListener("click", () => {
+    featureChange = button.dataset.houseChange;
+    moveFeature();
+  }));
+  planeToggle.addEventListener("change", () => {
+    updateFeatureView();
+    plotFeatureModel();
+  });
+  byId("expanded-formula").innerHTML = workedList(featureWork(models.expanded, anchor));
+  updateFeatureView();
 }
 
 setFields();
 setNavigation();
 setLineControls();
+setOptimization();
 setTraining();
 setEvaluation();
+setRSquared();
+setFeatureModels();
 setProduction();
 setSales();
 showChapter();
 const resize = new ResizeObserver(redrawVisibleChart);
-resize.observe(byId("intro-chart").parentElement);
-resize.observe(lineCanvas.parentElement);
-resize.observe(byId("diagnostic-chart").parentElement);
+all(".chapter canvas").forEach((canvas) => resize.observe(canvas.parentElement));
 </script>
 </body>
 </html>

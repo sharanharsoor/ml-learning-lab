@@ -13,8 +13,10 @@ python labs/industry-sessions/scripts/generate_housing_data.py /path/to/train.cs
   --public-ames /path/to/ames.csv
 ```
 
-The generator sorts by numeric `Id`, shuffles with Python's `random.Random(42)`, and takes 292 rows for final test, 292 for validation, and 876 for training. Each model fits the same training rows. The validation comparison ranks models by dollar RMSE. The final test metrics use held-out labeled rows from `train.csv`. Kaggle's separate `test.csv` is used for submission.
+The generator sorts by numeric `Id`, shuffles with Python's `random.Random(42)`, and takes 292 rows for final test, 292 for validation, and 876 for training. Each model fits the same training rows. The models progress from the mean sale price to living area, then add year built and finally overall quality. The validation comparison ranks models by dollar RMSE. The final test metrics use held-out labeled rows from `train.csv`. Kaggle's separate `test.csv` is used for submission.
 
 The `targetReference` entries contain each split's actual-price mean and sum of squared deviations from that mean, or SST. For a model evaluated on that split, `mse × row count` gives SSE and `1 − SSE / SST` gives R². The mean-price model always predicts the training mean. A validation or test mean is used to score R² after the actual prices are known.
+
+The `fitMoments` entries summarize all 876 training rows for the cost and gradient calculations. They store mean living area, mean sale price, their mean product, and each variable's mean square. This lets the lesson score any trial area-only line without publishing the full dataset.
 
 The source fingerprint covers the five relevant columns in this order, with no header and one newline after each comma-separated row: `Id`, `GrLivArea`, `OverallQual`, `YearBuilt`, `SalePrice`. The fixture used NumPy 2.5.5 and scikit-learn 1.6.1. Floating-point results may differ slightly with library and platform versions.
