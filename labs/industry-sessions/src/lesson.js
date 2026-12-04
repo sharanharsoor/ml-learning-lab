@@ -36,11 +36,17 @@ function predict(model, house) {
 }
 
 function setFields() {
+  const estimate = predict(models[selectedModel], anchor);
+  const saleResidual = anchor.price - estimate;
   const display = {
     id: whole(anchor.id).replaceAll(",", ""),
     area: whole(anchor.area),
     quality: anchor.quality,
     year: anchor.year,
+    "production-estimate": dollars(estimate),
+    "sale-price": dollars(anchor.price),
+    "sale-residual": signedDollars(saleResidual),
+    "sale-absolute-error": dollars(Math.abs(saleResidual)),
   };
   for (const [key, value] of Object.entries(display)) {
     all("[data-house-" + key + "]").forEach((element) => { element.textContent = value; });

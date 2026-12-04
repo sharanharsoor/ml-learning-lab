@@ -28,6 +28,7 @@
         <a href="#train">Train and predict</a>
         <a href="#improve">Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
+        <a href="#lifecycle">After the model goes live</a>
         <a href="#interviews">Interview practice</a>
         <a href="#extension" class="extension-link">Practice lab</a>
       </nav>
@@ -45,6 +46,7 @@
           <option value="train">Train and predict</option>
           <option value="improve">Evaluate and improve</option>
           <option value="production">Put a model to work</option>
+          <option value="lifecycle">After the model goes live</option>
           <option value="interviews">Interview practice</option>
           <option value="extension">Practice lab</option>
         </select>
@@ -341,6 +343,43 @@ opening_prediction = area_model.predict(opening_house[["GrLivArea"]])[0]</code><
           <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
         </div>
         {{QUIZ:production}}
+      </section>
+
+      <section id="lifecycle" class="chapter" aria-labelledby="lifecycle-title">
+        <p class="eyebrow">ML engineering / Lifecycle overview</p>
+        <h1 id="lifecycle-title">What happens after the model goes live?</h1>
+        <p class="lead">Imagine the pricing team uses our model for new listings. Follow House <span data-house-id></span> from the estimate to the sale. For this lesson, focus on what the team checks at each stage and why.</p>
+
+        <ol class="lifecycle-flow" aria-label="Machine learning lifecycle">
+          <li><strong>Define the goal</strong><span>Estimate a sale price for the analyst.</span></li>
+          <li><strong>Prepare data</strong><span>Pair past house details with sale prices.</span></li>
+          <li><strong>Fit and evaluate</strong><span>Train the model and check it on unseen sales.</span></li>
+          <li><strong>Version and deploy</strong><span>Save the chosen model and make its estimates available.</span></li>
+          <li><strong>Monitor and review</strong><span>Check inputs, service health, and errors as sales close.</span></li>
+        </ol>
+
+        <div class="house-timing lifecycle-house">
+          <div><h2>On listing day</h2><p class="quiet">Save the estimate with House <span data-house-id></span> and model version Ames v1.</p><strong class="lifecycle-price" data-house-production-estimate></strong></div>
+          <div><h2>When the sale closes</h2><p class="quiet">Match the recorded sale price to the estimate used for that listing.</p><strong class="lifecycle-price" data-house-sale-price></strong></div>
+          <div><h2>Check the error</h2><p class="quiet">Actual price − original estimate</p><strong class="lifecycle-price" data-house-sale-residual></strong><span>The estimate was too low.</span></div>
+        </div>
+
+        <div class="monitoring-checks" aria-label="Three checks after deployment">
+          <article class="panel tinted"><h2>Service health</h2><p>Did a request return an estimate, and how long did it take? Track failed requests and response times as the model serves listings.</p></article>
+          <article class="panel"><h2>Data drift</h2><p>Have the inputs changed across listings? If recent homes tend to be larger than the homes we trained on, the mix of inputs has shifted. We can see this before any of those homes sell.</p></article>
+          <article class="panel"><h2>Model performance</h2><p>How close are estimates to sale prices? Once sales close, average the absolute errors to get MAE. For House <span data-house-id></span>, the absolute error used in that calculation is <strong data-house-sale-absolute-error></strong>.</p></article>
+        </div>
+
+        <details><summary>If every request succeeds, could the estimates still get worse?</summary>
+          <p>Yes. A service can return prices quickly while underestimating what homes sell for. If errors rise, check what changed before updating the model. The mix of homes may have shifted, or homes with similar features may be selling for different prices than before.</p>
+        </details>
+        <details><summary>Where do tools like MLflow and Datadog fit?</summary>
+          <ul class="lifecycle-tools">
+            <li><strong>Schedule data and scoring jobs.</strong> Azure Data Factory can prepare data and trigger a batch job that estimates prices for a list of homes. <a href="https://learn.microsoft.com/azure/machine-learning/how-to-use-batch-azure-data-factory">Azure batch workflows</a></li>
+            <li><strong>Track and serve the model.</strong> MLflow can record the training run and model version. Azure Machine Learning or Amazon SageMaker AI can serve a fitted regression model. Amazon Bedrock is an example for applications that use foundation models. <a href="https://www.mlflow.org/docs/latest/registry/">MLflow</a> · <a href="https://learn.microsoft.com/azure/machine-learning/how-to-use-batch-endpoints">Azure Machine Learning</a> · <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/deploy-model.html">SageMaker AI</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html">Bedrock</a></li>
+            <li><strong>Watch the live system.</strong> Datadog is an example for request failures and response time. A model monitor can track input shifts and compare original estimates with sale prices as those prices arrive. <a href="https://docs.datadoghq.com/tracing/metrics/">Datadog metrics</a> · <a href="https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-monitoring">Azure model monitoring</a></li>
+          </ul>
+        </details>
       </section>
 
       <section id="interviews" class="chapter" aria-labelledby="interviews-title">

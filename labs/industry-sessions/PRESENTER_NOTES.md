@@ -121,7 +121,7 @@ Show these operations in order. Keep the notebook’s data-loading cell pre-run.
 
 **Hand off.** “We’ve picked a model and checked it on homes it didn’t train on. How does a price estimate get to the person who needs it?”
 
-### 1:30–1:45 · Follow the model to a user and transfer the idea to sales
+### 1:30–1:40 · Follow the model to a user
 
 [From a listing to a price estimate](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#production)
 
@@ -129,15 +129,29 @@ Walk a listing through the on-screen flow.
 
 1. A listing arrives with its area, quality, and year built in the expected units and schema. Check each input and flag an unusual or incomplete listing for review.
 2. A batch pricing job or an application loads the saved model and its expected feature names. The model returns an estimated sale price. The pricing analyst sees the estimate with the model version and can review it alongside comparable sales.
-3. Log the prediction and inputs under a property identifier. When the house sells, join the sale price to its earlier estimate, then calculate the dollar error. Track performance over time or across price ranges. Recent changes in the market or inputs can trigger review, retraining, and fresh evaluation.
-
-**Sales transfer example.** “A retail planner needs a forecast of next week’s sales dollars. We know next week’s planned promotion budget and can use prior weekly sales as labels. The same baseline and linear model apply.” Use an illustrative line with base weekly sales of $4,000 and a slope of $3 in predicted weekly sales per additional advertising dollar. For a planned $2,000 budget, the line predicts `$4,000 + 3 × $2,000 = $10,000`. Pay attention to what is known before the week. Train on earlier weeks and evaluate on later weeks. Season, stock, and promotions can affect both advertising spend and sales, so describe the slope as a predictive association.
+3. Log the estimate, its model version, and the property identifier. When the house sells, pair the sale price with the original estimate to calculate its error.
 
 **Quiz 9.** Ask how to measure the error once the actual sale price arrives.
+
+### 1:40–1:45 · Monitor the model after launch
+
+[ML lifecycle](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#lifecycle)
+
+Trace the lifecycle aloud. Collect past examples, train and evaluate the model, put it to work, and monitor it as new listings and sales arrive. Treat this rollout as fictional and reuse House 1319’s historical values. Ames v1’s original estimate was $261,755.14. The house sold for $275,000, giving an actual-minus-estimate residual of +$13,244.86.
+
+- **Service health.** Are requests succeeding, and how long do they take? Track failed requests and response times.
+- **Data drift.** Have the incoming listings changed? Compare current listing sizes with the sizes seen during training. The team can check inputs as soon as listings arrive.
+- **Model performance.** Are completed sales coming in farther from their original estimates? After actual prices arrive, match them to the saved estimates and track a measure such as mean absolute error across recent sales. Use changes to guide investigation and evaluate any model update before replacing Ames v1.
+
+**Ask.** “If every request succeeds, could the price estimates still get worse?” Yes. A service can respond successfully while the relationship between a home’s details and its eventual sale price changes. Outcome monitoring helps the team see that decline.
+
+**If someone asks about tools.** Open the examples and point to the stage they support. The goal here is to know what teams check and why.
 
 ### 1:45–2:00 · Practice an interview answer and recap
 
 [Interview questions and answers](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#interviews)
+
+**Sales transfer.** “A retail planner uses prior weeks’ sales to estimate next week’s sales from a known promotion budget. An illustrative line of `$4,000 + 3 × budget` predicts $10,000 from a $2,000 budget.” Train on earlier weeks and evaluate on later weeks. Describe the slope as a predictive association.
 
 Ask for a 30-second answer before opening each explanation.
 
