@@ -233,7 +233,15 @@
         <section class="panel" id="cost-curve" aria-labelledby="cost-title">
           <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
           <p>Return to our starting line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. The starting slope <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
-          <p class="formula">ŷᵢ = m × xᵢ + b<br>J(m, b) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
+          <div class="formula-steps">
+            <div>ŷᵢ = m × xᵢ + b</div>
+            <div>
+              <math>
+                <mi>J</mi><mo>(</mo><mi>m</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo>
+                <mfrac><mtext>Σ(yᵢ − ŷᵢ)²</mtext><mi>n</mi></mfrac>
+              </math>
+            </div>
+          </div>
           <p><strong>J</strong> is our training cost, the <strong>mean squared error (MSE)</strong>. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
           <div class="lab-plot-pair">
             <figure><figcaption>Living area → estimated price</figcaption><div class="chart-shell"><canvas id="cost-line-chart" role="img" aria-label="The same training sales with a trial regression line and House 723’s residual."></canvas></div></figure>
@@ -243,7 +251,7 @@
             <label class="lab-range" for="cost-slope"><span>Trial slope <output id="cost-slope-value" for="cost-slope"></output></span><input type="range" id="cost-slope" min="35" max="155" step="any" value="75"></label>
             <div class="inline-actions"><button type="button" data-cost-slope="75">Try m = 75</button><button type="button" data-cost-slope="125">Try m = 125</button><button type="button" id="cost-minimum">Show best slope</button></div>
           </div>
-          <dl class="worked" id="cost-work"></dl>
+          <dl class="worked formula-work" id="cost-work"></dl>
           <p class="status" id="cost-direction" aria-live="polite"></p>
           <p class="quiet">The plot shows <span data-plotted-count></span> sales. The cost uses all <span data-train-count></span>. The curve’s lowest point gives the best slope for this fixed intercept. Next, let both numbers move.</p>
         </section>
@@ -252,7 +260,7 @@
           <h2 id="gradient-title">Take a downhill step</h2>
           <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
           <p>The house-price slope tells us how price changes with area. The cost gradient tells us how error changes as we adjust a coefficient. The demo below restarts from our original line and lets both coefficients move.</p>
-          <p class="formula">next parameter = current parameter − learning rate × cost gradient</p>
+          <div class="formula-steps"><div>next parameter = current parameter − learning rate × cost gradient</div></div>
           <div class="lab-control-row gradient-controls">
             <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
             <div class="inline-actions">
@@ -282,24 +290,38 @@
           <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
             <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
             <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
-            <p class="formula">J = MSE = (e₁² + ⋯ + eₙ²) ÷&nbsp;n<br>eᵢ = yᵢ − (m × xᵢ + b)<br>J(m, b) = (1 ÷ n) × Σᵢ [yᵢ − (m × xᵢ + b)]²</p>
+            <div class="formula-steps">
+              <div>
+                <math>
+                  <mi>J</mi><mo>=</mo><mi>MSE</mi><mo>=</mo>
+                  <mfrac><mtext>e₁² + ⋯ + eₙ²</mtext><mi>n</mi></mfrac>
+                </math>
+              </div>
+              <div>eᵢ = yᵢ − (m × xᵢ + b)</div>
+              <div>J(m, b) = <math><mfrac><mn>1</mn><mi>n</mi></mfrac></math> × Σᵢ [yᵢ − (m × xᵢ + b)]²</div>
+            </div>
             <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
-            <p class="formula">∂eᵢ/∂m = −xᵢ<br>
-              ∂(eᵢ²)/∂m = (2 × eᵢ) × ∂eᵢ/∂m<br>
-              = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)<br>
-              ∂eᵢ/∂b = −1<br>
-              ∂(eᵢ²)/∂b = (2 × eᵢ) × (−1) = −2 × eᵢ</p>
+            <div class="formula-steps">
+              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math> = −xᵢ</div>
+              <div>
+                <math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂m</mtext></mfrac></math>
+                = (2 × eᵢ) × <math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math><br>
+                = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)
+              </div>
+              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂b</mtext></mfrac></math> = −1</div>
+              <div><math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂b</mtext></mfrac></math> = (2 × eᵢ) × (−1) = −2 × eᵢ</div>
+            </div>
             <p>Average these per-house derivatives to get the two MSE gradients. The worked example starts with House 723’s terms, then combines all <span data-train-count></span> training sales.</p>
           </section>
           <div class="gradient-house-example">
             <h3>Plug in House 723</h3>
             <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>
-            <dl class="worked" id="gradient-house-work"></dl>
+            <dl class="worked formula-work" id="gradient-house-work"></dl>
             <p class="quiet">Repeat for all <span data-train-count></span> training sales. Add the area × residual products and divide by the number of sales for the slope gradient. Do the same with the residuals for the intercept gradient. Then multiply each average by −2.</p>
           </div>
           <h3>Use the gradients to update the line</h3>
           <p><var>α</var> (alpha) is the selected learning rate. ∂J/∂m is the slope gradient and ∂J/∂b is the intercept gradient. Multiply each gradient by the learning rate, then subtract that product from its coefficient.</p>
-          <dl class="worked" id="gradient-work"></dl>
+          <dl class="worked formula-work" id="gradient-work"></dl>
           <p class="quiet">The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
         </section>
         <div class="panel" id="line-fit">

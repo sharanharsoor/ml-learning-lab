@@ -742,10 +742,14 @@ function plotCostCurve() {
   chart.ctx.restore();
 }
 
+function equationFraction(numerator, denominator) {
+  return "<math><mfrac><mtext>" + numerator + "</mtext><mtext>" + denominator + "</mtext></mfrac></math>";
+}
+
 function renderCostValues(slope) {
   const house = exampleSales[0];
   const x = house.area / priceUnit;
-  const input = "(" + whole(house.area) + " ÷ " + whole(priceUnit) + ")";
+  const input = "(" + equationFraction(whole(house.area), whole(priceUnit)) + ")";
   const prediction = trialIntercept + slope * x;
   const residual = house.price / priceUnit - prediction;
   const loss = scaledCost(trialIntercept, slope);
@@ -756,8 +760,9 @@ function renderCostValues(slope) {
       + " ≈ <strong>" + decimal(prediction) + "</strong>", "ŷ = m × x + b"],
     ["One squared loss", "(" + decimal(house.price / priceUnit) + " − " + decimal(prediction)
       + ")² ≈ " + decimal(residual ** 2) + " ($1k)²", "(y − ŷ)²"],
-    ["Cost for all " + whole(split.train) + " training sales", decimal(loss * split.train) + " ÷ "
-      + whole(split.train) + " ≈ <strong>" + decimal(loss) + " ($1k)²</strong>", "J = SSE ÷ n"],
+    ["Cost for all " + whole(split.train) + " training sales",
+      equationFraction(decimal(loss * split.train), whole(split.train))
+      + " ≈ <strong>" + decimal(loss) + " ($1k)²</strong>", "J = " + equationFraction("SSE", "n")],
   ]);
   byId("cost-direction").textContent = Math.abs(derivative) < 1e-6
     ? "The cost curve is flat here. This is the best slope while the intercept is fixed at $30,000."
@@ -868,7 +873,7 @@ function renderGradient() {
   byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
   const house = exampleSales[0];
   const area = house.area / priceUnit;
-  const areaInput = "(" + whole(house.area) + " ÷ " + whole(priceUnit) + ")";
+  const areaInput = "(" + equationFraction(whole(house.area), whole(priceUnit)) + ")";
   const actualPrice = house.price / priceUnit;
   const estimate = current.m * area + current.b;
   const residual = actualPrice - estimate;
@@ -883,7 +888,7 @@ function renderGradient() {
   const showGradient = (gradient, contribution) => {
     const mean = -gradient / 2;
     const total = mean * split.train;
-    return "Mean of " + contribution + " ≈ " + decimal(total) + " ÷ " + whole(split.train)
+    return "Mean of " + contribution + " ≈ " + equationFraction(decimal(total), whole(split.train))
       + " ≈ <strong>" + decimal(mean) + "</strong><br>−2 × (" + decimal(mean) + ") ≈ " + decimal(gradient);
   };
   const calculate = (parameter, gradientSymbol) => {
@@ -891,11 +896,13 @@ function renderGradient() {
     return "α × " + gradientSymbol + " ≈ " + decimal(rate) + " × (" + decimal(grad[parameter]) + ") ≈ " + product
       + "<br>" + decimal(current[parameter]) + " − (" + product + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
   };
+  const slopeGradient = equationFraction("∂J", "∂m");
+  const interceptGradient = equationFraction("∂J", "∂b");
   byId("gradient-work").innerHTML = workedList([
-    ["Slope gradient", showGradient(grad.m, "area × residual products"), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
-    ["Intercept gradient", showGradient(grad.b, "residuals"), "∂J/∂b = −2 × mean(eᵢ)"],
-    ["Update slope m", calculate("m", "∂J/∂m"), "m next = m − α × ∂J/∂m"],
-    ["Update intercept b", calculate("b", "∂J/∂b"), "b next = b − α × ∂J/∂b"],
+    ["Slope gradient", showGradient(grad.m, "area × residual products"), slopeGradient + " = −2 × mean(xᵢ × eᵢ)"],
+    ["Intercept gradient", showGradient(grad.b, "residuals"), interceptGradient + " = −2 × mean(eᵢ)"],
+    ["Update slope m", calculate("m", slopeGradient), "m next = m − α × " + slopeGradient],
+    ["Update intercept b", calculate("b", interceptGradient), "b next = b − α × " + interceptGradient],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();

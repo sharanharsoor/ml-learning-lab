@@ -235,11 +235,13 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 #fitted-result h3 { margin-bottom: .35rem; }
 #ols-walkthrough h3 { margin: .85rem 0 .35rem; }
 #ols-walkthrough p { margin: .45rem 0; }
-.ols-derivation { margin: .6rem 0; padding: .12rem .75rem; border: 1px solid var(--line); border-radius: .48rem; background: #f8faf6; }
+:is(.ols-derivation, .formula-steps, .formula-work) { margin: .6rem 0; padding: .12rem .75rem; border: 1px solid var(--line); border-radius: .48rem; background: #f8faf6; }
 .ols-derivation > div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .7rem; align-items: center; padding: .4rem 0; }
-.ols-derivation > div + div { border-top: 1px solid var(--line); }
-.ols-equation { color: #194e43; font: 1.08rem/1.55 "Cambria Math", "Times New Roman", serif; overflow-wrap: anywhere; }
-.ols-equation math { math-style: normal; vertical-align: middle; }
+.formula-steps > div { padding: .4rem 0; }
+:is(.ols-derivation, .formula-steps) > div + div { border-top: 1px solid var(--line); }
+:is(.ols-equation, .formula-steps > div, .formula-work .worked-formula, .formula-work dd) { color: #194e43; font: 1.08rem/1.55 "Cambria Math", "Times New Roman", serif; overflow-wrap: anywhere; }
+:is(.ols-equation, .formula-steps, .formula-work) math { math-style: normal; vertical-align: middle; }
+.formula-work > div:last-child { border-bottom: 0; }
 .ols-toy-table th { white-space: normal; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
