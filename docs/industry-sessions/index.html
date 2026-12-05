@@ -238,6 +238,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 #line-fit .lab-steps { margin-bottom: .75rem; }
+#ols-minimum-intuition { margin-bottom: .8rem; }
+#ols-minimum-intuition h3 { margin-bottom: .3rem; }
+#ols-minimum-intuition .lab-plot-pair { align-items: center; margin-block: .65rem 0; }
+#ols-minimum-intuition .chart-shell canvas { height: clamp(155px, 15vw, 195px); }
+#ols-minimum-intuition .lab-steps { margin-block: 0; }
 .fit-comparison th { white-space: normal; }
 #fit-iteration { display: block; font-weight: 500; }
 #fitted-result h3 { margin-bottom: .35rem; }
@@ -748,7 +753,21 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <li><strong>Place the line, then tilt it.</strong> For any slope, choose the intercept that puts the line through the average living area and average sale price. Then tilt around that point to minimize squared error. The cost gradient is zero there, which lets us solve for the slope directly.</li>
             <li><strong>Check how close gradient descent got.</strong> Reveal the direct fit and compare its training MSE with the latest step of your run. The gap tells you how much training MSE is above the minimum.</li>
           </ol>
-          <p class="callout" id="ols-minimum-intuition"><strong>Why does a zero gradient give the minimum here?</strong> As the line tilts around the average point, its SSE traces a U-shaped curve. On the left, the cost gradient is negative, so increasing <var>m</var> lowers SSE. On the right, it is positive, so decreasing <var>m</var> lowers SSE. At the bottom, the gradient is zero and moving either way raises SSE.</p>
+          <section class="callout" id="ols-minimum-intuition" aria-labelledby="ols-minimum-title">
+            <h3 id="ols-minimum-title">Why is zero the minimum here?</h3>
+            <p>Keep the line passing through the average point. The plot scores each tilt.</p>
+            <div class="lab-plot-pair">
+              <figure>
+                <figcaption>Total squared error (SSE)</figcaption>
+                <div class="chart-shell"><canvas id="ols-cost-chart" role="img" aria-label="U-shaped cost curve. Point 1 is on the left. Point 2 is the flat bottom. Point 3 is on the right."></canvas></div>
+              </figure>
+              <ol class="lab-steps">
+                <li><strong>Too shallow.</strong> A steeper line lowers error.</li>
+                <li><strong>Best fit.</strong> The cost curve is flat, so its gradient is zero. Moving either way raises error.</li>
+                <li><strong>Too steep.</strong> A flatter line lowers error.</li>
+              </ol>
+            </div>
+          </section>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
             <div class="table-wrap">
@@ -2059,6 +2078,41 @@ function plotCostCurve() {
   chart.ctx.restore();
 }
 
+function plotOlsCostCurve() {
+  const bestSlope = models.size.coefficients.area;
+  const sseAt = (slope) => {
+    const intercept = fitMoments.meanPrice - slope * fitMoments.meanArea;
+    return mseForLine(intercept, slope) * split.train;
+  };
+  const xMin = bestSlope - 45;
+  const xMax = bestSlope + 45;
+  const bestSse = sseAt(bestSlope);
+  const edgeSse = sseAt(xMax);
+  const range = edgeSse - bestSse;
+  const chart = drawAxes(byId("ols-cost-chart"), {
+    xMin, xMax, yMin: bestSse - range * .2, yMax: edgeSse + range * .12,
+    xTicks: [], yTicks: [], xLabel: "Slope of the house-price line, m", compact: true,
+  });
+  if (!chart) return;
+  const curve = Array.from({ length: 81 }, (_, index) => {
+    const slope = xMin + (xMax - xMin) * index / 80;
+    return [slope, sseAt(slope)];
+  });
+  strokeCurve(chart, curve, color.regression);
+  strokeCurve(chart, [[bestSlope - 12, bestSse], [bestSlope + 12, bestSse]], color.green, [3, 4]);
+  const { ctx, x, y } = chart;
+  ctx.font = "650 11px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  [bestSlope - 29, bestSlope, bestSlope + 29].forEach((slope, index) => {
+    const sse = sseAt(slope);
+    drawPoint(chart, slope, sse, color.green, 10);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(String(index + 1), x(slope), y(sse));
+  });
+  ctx.restore();
+}
+
 function equationFraction(numerator, denominator) {
   return "<math><mfrac><mtext>" + numerator + "</mtext><mtext>" + denominator + "</mtext></mfrac></math>";
 }
@@ -2674,6 +2728,7 @@ function redrawVisibleChart() {
   if (!byId("optimize").hidden) {
     plotCostCurve();
     plotGradient();
+    plotOlsCostCurve();
   }
   if (!byId("improve").hidden) {
     plotRSquared();

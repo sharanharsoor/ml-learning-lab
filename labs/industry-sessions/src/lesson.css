@@ -230,6 +230,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 #line-fit .lab-steps { margin-bottom: .75rem; }
+#ols-minimum-intuition { margin-bottom: .8rem; }
+#ols-minimum-intuition h3 { margin-bottom: .3rem; }
+#ols-minimum-intuition .lab-plot-pair { align-items: center; margin-block: .65rem 0; }
+#ols-minimum-intuition .chart-shell canvas { height: clamp(155px, 15vw, 195px); }
+#ols-minimum-intuition .lab-steps { margin-block: 0; }
 .fit-comparison th { white-space: normal; }
 #fit-iteration { display: block; font-weight: 500; }
 #fitted-result h3 { margin-bottom: .35rem; }

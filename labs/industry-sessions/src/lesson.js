@@ -742,6 +742,41 @@ function plotCostCurve() {
   chart.ctx.restore();
 }
 
+function plotOlsCostCurve() {
+  const bestSlope = models.size.coefficients.area;
+  const sseAt = (slope) => {
+    const intercept = fitMoments.meanPrice - slope * fitMoments.meanArea;
+    return mseForLine(intercept, slope) * split.train;
+  };
+  const xMin = bestSlope - 45;
+  const xMax = bestSlope + 45;
+  const bestSse = sseAt(bestSlope);
+  const edgeSse = sseAt(xMax);
+  const range = edgeSse - bestSse;
+  const chart = drawAxes(byId("ols-cost-chart"), {
+    xMin, xMax, yMin: bestSse - range * .2, yMax: edgeSse + range * .12,
+    xTicks: [], yTicks: [], xLabel: "Slope of the house-price line, m", compact: true,
+  });
+  if (!chart) return;
+  const curve = Array.from({ length: 81 }, (_, index) => {
+    const slope = xMin + (xMax - xMin) * index / 80;
+    return [slope, sseAt(slope)];
+  });
+  strokeCurve(chart, curve, color.regression);
+  strokeCurve(chart, [[bestSlope - 12, bestSse], [bestSlope + 12, bestSse]], color.green, [3, 4]);
+  const { ctx, x, y } = chart;
+  ctx.font = "650 11px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  [bestSlope - 29, bestSlope, bestSlope + 29].forEach((slope, index) => {
+    const sse = sseAt(slope);
+    drawPoint(chart, slope, sse, color.green, 10);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(String(index + 1), x(slope), y(sse));
+  });
+  ctx.restore();
+}
+
 function equationFraction(numerator, denominator) {
   return "<math><mfrac><mtext>" + numerator + "</mtext><mtext>" + denominator + "</mtext></mfrac></math>";
 }
@@ -1357,6 +1392,7 @@ function redrawVisibleChart() {
   if (!byId("optimize").hidden) {
     plotCostCurve();
     plotGradient();
+    plotOlsCostCurve();
   }
   if (!byId("improve").hidden) {
     plotRSquared();
