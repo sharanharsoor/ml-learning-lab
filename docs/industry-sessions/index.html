@@ -709,12 +709,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         </section>
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
-          <p>How close did gradient descent get to the best line? Both fits use the same <span data-train-count></span> training sales.</p>
+          <p><strong>Ordinary least squares (OLS)</strong> finds the line with the smallest sum of squared errors (SSE). Both fits use the same <span data-train-count></span> training sales, so dividing SSE by that count gives MSE and picks the same best line.</p>
           <ol class="lab-steps">
-            <li><strong>Read your gradient descent run.</strong> It starts with a trial line and updates the slope and intercept one step at a time. The comparison shows the latest step you reached above.</li>
-            <li><strong>Reveal the direct fit.</strong> A solver computes the slope and intercept that minimize the sum of squared errors (SSE). This fitting objective is called <strong>Ordinary least squares (OLS)</strong>.</li>
+            <li><strong>Find the best line directly.</strong> At the minimum, both cost gradients are zero. Solving those two equations together gives the slope and intercept. This direct fit gives us the reference.</li>
+            <li><strong>Check how close gradient descent got.</strong> Reveal the direct fit and compare its training MSE with the latest step of your run. The gap tells you how much training MSE is above the minimum.</li>
           </ol>
-          <p>Compare the fits using training MSE. It is SSE divided by the number of training sales, so the same line minimizes both.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
             <div class="table-wrap">
@@ -729,6 +728,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
           <details><summary>Work through the fitted coefficients</summary>
+            <p>Set both gradients from the previous section to zero.</p>
+            <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ) = 0<br>∂J/∂b = −2 × mean(eᵢ) = 0</p>
+            <p>The intercept equation gives b = ȳ − m × x̄. Substituting that into the slope equation gives the slope calculation below.</p>
             <ol class="lab-steps">
               <li><strong>Find the slope.</strong> For each sale, subtract the mean area x̄ from its area and the mean price ȳ from its price. Add the products of those two differences, then divide by the sum of squared area differences.</li>
               <li><strong>Find the intercept.</strong> The fitted line predicts the mean sale price at the mean area. Plug those two means and the slope into the line equation to solve for the intercept.</li>
@@ -2044,6 +2046,7 @@ function renderFitCrossCheck() {
   const fitted = models.size;
   const gradientMse = decimal(current.loss);
   const directMse = decimal(leastSquaresCost);
+  const mseGap = Math.max(0, current.loss - leastSquaresCost);
   byId("fit-iteration").textContent = "Step " + whole(step);
   byId("fit-cross-check").innerHTML = [
     ["Slope per ft²", dollars(current.m), dollars(fitted.coefficients.area)],
@@ -2051,9 +2054,12 @@ function renderFitCrossCheck() {
     ["Training MSE<br>($1k)²", gradientMse, directMse],
   ].map(([measure, gradient, direct]) => '<tr><th scope="row">' + measure + "</th><td>"
     + gradient + "</td><td>" + direct + "</td></tr>").join("");
+  const gapText = mseGap < 0.01
+    ? "The training MSE gap is less than 0.01 ($1k)²."
+    : "Training MSE gap ≈ " + gradientMse + " − " + directMse + " ≈ " + decimal(mseGap) + " ($1k)².";
   byId("fit-comparison-note").textContent = gradientMse === directMse
-    ? "The training MSEs match to two decimal places. Gradient descent came close to the direct fit."
-    : "The direct fit has the lower training MSE. Use it as the reference for your current gradient descent run.";
+    ? gapText + " Both scores round to the same value."
+    : gapText + " The gap uses unrounded scores.";
 }
 
 function setOptimization() {

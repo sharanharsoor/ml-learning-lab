@@ -841,6 +841,7 @@ function renderFitCrossCheck() {
   const fitted = models.size;
   const gradientMse = decimal(current.loss);
   const directMse = decimal(leastSquaresCost);
+  const mseGap = Math.max(0, current.loss - leastSquaresCost);
   byId("fit-iteration").textContent = "Step " + whole(step);
   byId("fit-cross-check").innerHTML = [
     ["Slope per ft²", dollars(current.m), dollars(fitted.coefficients.area)],
@@ -848,9 +849,12 @@ function renderFitCrossCheck() {
     ["Training MSE<br>($1k)²", gradientMse, directMse],
   ].map(([measure, gradient, direct]) => '<tr><th scope="row">' + measure + "</th><td>"
     + gradient + "</td><td>" + direct + "</td></tr>").join("");
+  const gapText = mseGap < 0.01
+    ? "The training MSE gap is less than 0.01 ($1k)²."
+    : "Training MSE gap ≈ " + gradientMse + " − " + directMse + " ≈ " + decimal(mseGap) + " ($1k)².";
   byId("fit-comparison-note").textContent = gradientMse === directMse
-    ? "The training MSEs match to two decimal places. Gradient descent came close to the direct fit."
-    : "The direct fit has the lower training MSE. Use it as the reference for your current gradient descent run.";
+    ? gapText + " Both scores round to the same value."
+    : gapText + " The gap uses unrounded scores.";
 }
 
 function setOptimization() {

@@ -94,8 +94,8 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:50–0:53 · Check the least-squares answer**
 
-- **Compare the two fits.** Select **Run to 1,000** with learning rate 0.10, then choose **Show least-squares fit**. Point to the gradient descent step in the first column. In the second column, show the direct fit that minimizes training SSE. Both use the same 876 training sales, so SSE and MSE pick the same line. Their MSEs round to 3,176.29 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
-- **For a math follow-up.** Open **Work through the fitted coefficients** to show the means and sums behind the size-only least-squares fit. The fitted slope is about $112.98 per ft², the intercept is about $10,729.08, and the training MSE is about 3,176.29 in squared thousands of dollars.
+- **Compare the two fits.** Select **Show least-squares fit** and point to the direct fit as the minimum for these 876 training sales. The other column shows the current gradient descent step. Select **Run to 1,000** with learning rate 0.10, then read the gap. Both MSEs round to 3,176.29 and differ by less than 0.01 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
+- **For a math follow-up.** Open **Work through the fitted coefficients** to show how setting both gradients to zero gives the slope and intercept equations. The worked rows use the Ames means and sums to get about $112.98 per ft² for the slope and $10,729.08 for the intercept.
 - **Quiz 4.** Ask which quantity ordinary least squares minimizes across the same training homes.
 
 **Hand off.** “The fitted line estimates $212,615.89 for House 1319. Let’s fit the model in Python, check that it gives the same estimate, and then reveal what the house actually sold for.”
