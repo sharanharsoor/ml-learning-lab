@@ -125,7 +125,7 @@
             </dl>
             <label for="guess">Your price estimate</label>
             <div class="guess"><span aria-hidden="true">$</span><input id="guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Enter an estimate"></div>
-            <p class="quiet">On Move the line, we’ll plot your guess beside the line’s estimate. The sale price is revealed on Train and predict.</p>
+            <p class="quiet">On Move the line, we’ll plot your guess beside the line’s estimate. You’ll reveal the sale price after running the prediction in Colab.</p>
           </div>
         </div>
         <ol class="house-timing" aria-label="Information available before and after a sale">
@@ -465,10 +465,12 @@
             <h2>Fit on the training houses</h2>
             <pre><code>area_columns = ["GrLivArea"]
 target = "SalePrice"
-area_model = LinearRegression().fit(train[area_columns], train[target])
+X = train[area_columns]
+y = train[target]
+area_model = LinearRegression().fit(X, y)
 opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></pre>
             <ol class="lab-steps">
-              <li><strong>Give the model X and y.</strong> <code>train[area_columns]</code> is a table with <span data-train-count></span> rows and one column, above-ground living area in ft². <code>train[target]</code> supplies the actual sale price in dollars for each of those rows.</li>
+              <li><strong>Give the model X and y.</strong> <code>X</code> has <span data-train-count></span> rows and one column, above-ground living area in ft². <code>y</code> has the actual sale price in dollars for each row.</li>
               <li><strong>Fit the line.</strong> <code>fit(X, y)</code> learns the slope and intercept that minimize the total squared error on the training prices. Those are the two numbers in the prediction formula.</li>
               <li><strong>Predict from one input row.</strong> Pass only House <span data-house-id></span>’s living area to <code>predict</code>. <code>[0]</code> takes the first estimate returned. Use the recorded sale price after making the estimate to measure its error.</li>
             </ol>
@@ -476,16 +478,17 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <section class="panel" aria-labelledby="train-colab-title">
             <h2 id="train-colab-title">What to run in Colab</h2>
             <ol class="lab-steps">
-              <li><strong>Prepare the data.</strong> In <strong>Train and predict</strong>, run setup, <strong>Load the labeled sales</strong>, and <strong>Give the sales three jobs</strong> in order. Show the three groups in class. You can run the line, cost, and gradient recap ahead of time.</li>
+              <li><strong>Prepare the data.</strong> In <strong>Train and predict</strong>, run setup and <strong>Load the labeled sales</strong>. Use <strong>Explore the full Ames dataset</strong> to see the other available features. Then run <strong>Give the sales three jobs</strong> to split the data.</li>
+              <li><strong>Read the data for the first model.</strong> In <strong>Read past sales, then meet House 1319</strong>, check the living areas and actual sale prices for past sales. The row for House 1319 contains only the living area we’ll use to predict its price.</li>
               <li><strong>Fit the area-only model.</strong> Run <strong>Solve the same objective directly</strong>. Read the fitted slope and intercept and match them to the browser’s least-squares result.</li>
               <li><strong>Make and check the prediction.</strong> Run the estimate under <strong>Predict House 1319</strong>. Then run <strong>Reveal the actual sale price</strong> and read the residual.</li>
             </ol>
             <p id="guess-result" class="quiet" hidden></p>
-            <p><strong>Pause Colab here.</strong> Return to this lesson for <strong>From one feature to three</strong>. Keep your Colab tab open for the next fit.</p>
+            <p><strong>Pause Colab after the reveal.</strong> Return to this lesson for <strong>From one feature to three</strong>. Keep your Colab tab open for the next fit.</p>
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-setup" target="_blank" rel="noopener">Open Train and predict in Colab</a>
           </section>
         </div>
-        <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
+        <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p><p>To see how slope and intercept change the training error, go back to <a href="#cost-curve">Find the best line</a>.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         {{QUIZ:train}}
         <p class="chapter-bridge">The fitted model gave House <span data-house-id></span> an estimate using living area. Next, see what happens when we give it year built and quality too. <a href="#more-features">From one feature to three</a></p>
@@ -563,7 +566,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </section>
         <div class="panel">
           <h2>Fit the extra inputs in Colab</h2>
-          <p>In the Colab tab where you fitted the area-only model, continue to <strong>From one feature to three</strong>. Add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. Use <code>SalePrice</code> as the target <code>y</code> for every fit.</p>
+          <p>In the Colab tab where you fitted the area-only model, continue to <strong>From one feature to three</strong>. Fit with <code>GrLivArea</code> and <code>YearBuilt</code> first. Then append <code>OverallQual</code> to those columns and fit again. The target <code>y</code> is <code>SalePrice</code> for both fits.</p>
           <p>Run through the <strong>House <span data-house-id></span> · same house, three models</strong> table. Match the three estimates to the demo above, then return here to continue the lesson.</p>
           <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple" target="_blank" rel="noopener">Open From one feature to three in Colab</a>
         </div>
