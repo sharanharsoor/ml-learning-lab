@@ -147,27 +147,30 @@
             <figure>
               <figcaption class="quiet">Sale price in dollars · <span data-plotted-count></span> homes shown from <span data-train-count></span> training sales</figcaption>
               <div class="chart-shell line-chart-shell">
-                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area. The line crosses the price axis at its intercept. A guide shows the rise over 1,000 square feet. The blue guide marks House 1319, with a circle for the line’s estimate and a diamond for your guess."></canvas>
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area with a purple trial line. The purple ring marks the selected input from zero through four thousand square feet. A guide can show the change in price from the previous step. At House 1319’s area, the blue circle is the line’s estimate and the optional diamond is your guess."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
-              <p class="quiet">The hollow purple circle marks the input you selected. The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected training house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
+              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline" id="line-mean-key" hidden>Training mean</span><span class="legend-gap" id="line-residual-key" hidden>Selected house’s residual</span></div>
             </figure>
             <div class="line-controls">
               <h3 id="line-equation-title">Build ŷ = mx + b</h3>
-              <p>Pick a green dot. Read its living area <var>x</var> across the chart and actual sale price <var>y</var> up the chart. At that same area, the purple line gives the estimate <var>ŷ</var>, read “y hat.”</p>
+              <p>Each green dot shows a past sale. The purple line gives the estimate <var>ŷ</var>, read “y hat,” at each living area. The blue dot shows where House <span data-house-id></span> lands on that line.</p>
               <dl class="line-terms">
                 <div><dt>Intercept <var>b</var></dt><dd>The line’s height at zero living area.</dd></div>
                 <div><dt>Slope <var>m</var></dt><dd>The estimate’s change per 1,000 ft² here.</dd></div>
               </dl>
               <div class="lesson-example">
-                <div class="button-group" aria-label="Trace one input along the line">
-                  <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
-                  <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
+                <div class="button-group line-unit-buttons" role="group" aria-label="Plot a living area in steps of 1,000 square feet">
+                  <button type="button" data-line-x="0" aria-label="Plot x = 0" aria-pressed="true">x = 0</button>
+                  <button type="button" data-line-x="1" aria-label="Plot x = 1" aria-pressed="false">x = 1</button>
+                  <button type="button" data-line-x="2" aria-label="Plot x = 2" aria-pressed="false">x = 2</button>
+                  <button type="button" data-line-x="3" aria-label="Plot x = 3" aria-pressed="false">x = 3</button>
+                  <button type="button" data-line-x="4" aria-label="Plot x = 4" aria-pressed="false">x = 4</button>
                 </div>
                 <p id="unit-substitution" class="formula" aria-live="polite"></p>
-                <p class="quiet">Here <var>x</var> = 1 means 1,000 ft². The slope slider uses dollars per square foot.</p>
+                <p id="line-unit-meaning" class="quiet"></p>
+                <p class="quiet">Each step adds 1,000 ft². The slope slider uses dollars per square foot.</p>
               </div>
               <section class="house-line-trace" aria-labelledby="house-line-title">
                 <div>
@@ -198,22 +201,24 @@
                 <button type="button" id="tilt-example">Add $10/ft² to slope</button>
               </div>
               <div class="slope-demo">
-                <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run on the plot</label>
+                <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run from the previous step</label>
                 <dl class="worked" id="line-geometry" aria-live="off"></dl>
               </div>
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
+              <label class="checkbox"><input type="checkbox" id="show-training-mean"> Show the training mean on the plot</label>
               <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
+              <div class="line-trace">
+                <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
+                <label class="checkbox"><input type="checkbox" id="show-training-residual"> Show this residual on the plot</label>
+                <p>Use a past sale with a known price to see how far off the line was. The <strong>residual</strong> is the signed vertical gap at the same living area. On the plot, the solid orange dot is the actual sale and the orange ring is the estimate. The gap’s length is the <strong>absolute error</strong>.</p>
+                <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
+                <p class="quiet" id="residual-direction"></p>
+                <dl id="line-calculation" class="worked" aria-live="off"></dl>
+              </div>
             </div>
           </section>
-          <div class="line-trace">
-            <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
-            <p>The <strong>residual</strong> is the signed vertical price gap at the same living area. Subtract the prediction on the line from the actual price at the dot. The length of the orange gap is the <strong>absolute error</strong>.</p>
-            <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
-            <p class="quiet" id="residual-direction"></p>
-            <dl id="line-calculation" class="worked" aria-live="off"></dl>
-          </div>
         </div>
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>

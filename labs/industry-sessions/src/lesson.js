@@ -257,7 +257,10 @@ const slopeRun = 1000;
 const shiftExample = byId("shift-example");
 const tiltExample = byId("tilt-example");
 const slopeGuide = byId("show-slope-guide");
+const meanGuide = byId("show-training-mean");
+const residualGuide = byId("show-training-residual");
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
+const trialMaxArea = Math.max(maxArea, 4 * slopeRun);
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
 const lineHandles = [
   { element: byId("shift-handle"), field: "intercept", area: maxArea * 0.11 },
@@ -288,7 +291,7 @@ function plotIntro() {
 function plotHouseTrace(chart, estimate, guess) {
   const { ctx, x, y, box } = chart;
   drawPoint(chart, anchor.area, estimate, color.houseTrace, 6);
-  if (guess !== null && guess <= maxPrice) {
+  if (guess !== null) {
     const markerX = x(anchor.area);
     const markerY = y(guess);
     const radius = 8;
@@ -302,33 +305,45 @@ function plotHouseTrace(chart, estimate, guess) {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
+  if (estimate < 0 || estimate > maxPrice) return;
+  const label = "House " + anchor.id + " estimate";
   ctx.font = "600 11px system-ui";
   ctx.textAlign = "left";
-  ctx.textBaseline = "top";
+  ctx.textBaseline = "bottom";
+  const labelX = Math.min(x(anchor.area) + 9, box.right - ctx.measureText(label).width - 4);
+  const labelY = Math.max(box.top + 15, y(estimate) - 8);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#f8faf6";
+  ctx.lineWidth = 3;
+  ctx.strokeText(label, labelX, labelY);
   ctx.fillStyle = color.houseTrace;
-  ctx.fillText("House " + anchor.id, x(anchor.area) + 5, box.top + 5);
+  ctx.fillText(label, labelX, labelY);
 }
 
 function plotSlopeGuide(chart) {
-  if (!slopeGuide.checked) return;
+  if (!slopeGuide.checked || unitInput === 0 || Math.abs(animatedUnitInput - unitInput) > 0.01) return;
   const { ctx, x, y, box } = chart;
-  const base = line.intercept;
+  const toArea = unitInput * slopeRun;
+  const fromArea = toArea - slopeRun;
+  const base = line.intercept + line.slope * fromArea;
   const rise = line.slope * slopeRun;
   const ink = "#795a98";
-  strokeCurve(chart, [[0, base], [slopeRun, base], [slopeRun, base + rise]], ink, [3, 4]);
-  drawPoint(chart, 0, base, color.regression, 5);
+  strokeCurve(chart, [[fromArea, base], [toArea, base], [toArea, base + rise]], ink, [3, 4]);
+  drawPoint(chart, fromArea, base, color.regression, 4);
   ctx.fillStyle = ink;
   ctx.font = "600 11px system-ui";
   ctx.textBaseline = "bottom";
   ctx.textAlign = "left";
-  if (animatedUnitInput > 0.15) ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (unitInput === 1) ctx.fillText("b", x(0) + 5, y(base) - 5);
   if (box.right - box.left < 400) return;
-  ctx.fillText("rise", x(slopeRun) + 4, y(base + rise / 2) - 3);
+  const riseFitsRight = box.right - x(toArea) > 56;
+  ctx.textAlign = riseFitsRight ? "left" : "right";
+  ctx.fillText(rise ? "rise" : "zero rise", x(toArea) + (riseFitsRight ? 4 : -5), y(base + rise / 2) - 3);
   if (y(base) >= box.top && y(base) <= box.bottom) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     const runLabelY = y(base) + 15 <= box.bottom ? y(base) + 3 : y(base) - 30;
-    ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
+    ctx.fillText("1,000 ft² run", x(fromArea + slopeRun / 2), runLabelY);
   }
 }
 
@@ -346,7 +361,7 @@ function drawUnitTrace(chart) {
   ctx.fillStyle = color.regression;
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  const labelX = x(area) + 8;
+  const labelX = Math.min(x(area) + 8, box.right - ctx.measureText(label).width - 4);
   const labelOffset = unitInput === 0 && box.right - box.left < 400 ? 26 : 8;
   const labelY = Math.max(box.top + 15, y(estimate) - labelOffset);
   ctx.strokeStyle = "#f8faf6";
@@ -358,35 +373,44 @@ function drawUnitTrace(chart) {
 }
 
 function plotLine() {
-  const selected = trainingPoints[selector.selectedIndex];
   const anchorEstimate = line.intercept + line.slope * anchor.area;
   const guess = readGuess();
   const guessOutside = guess !== null && guess > maxPrice;
+  const plottedGuess = guessOutside ? null : guess;
   byId("line-house-estimate").textContent = dollars(anchorEstimate);
   byId("line-house-calculation").textContent = priceEquation(line.intercept, line.slope, anchor.area);
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
-  byId("line-guess-key").hidden = guess === null || guessOutside;
+  byId("line-guess-key").hidden = plottedGuess === null;
+  byId("line-mean-key").hidden = !meanGuide.checked;
+  byId("line-residual-key").hidden = !residualGuide.checked;
+  const xMax = trialMaxArea + 160;
   lineChart = drawAxes(lineCanvas, {
-    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
-    xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
+    xMin: 0, xMax, yMin: 0, yMax: maxPrice,
+    xTicks: Array.from({ length: trialMaxArea / 1000 + 1 }, (_, index) => index * 1000),
     yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
     xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
     xLabel: "Living area (ft²)",
   });
   if (!lineChart) return;
-  const baseline = models.baseline.intercept;
-  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, maxPrice]], "#88a9bf", [4, 5]);
-  strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
-  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
+  const traceTop = Math.max(0, anchorEstimate, plottedGuess ?? 0);
+  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, traceTop]], "#88a9bf", [4, 5]);
+  if (meanGuide.checked) {
+    const baseline = models.baseline.intercept;
+    strokeCurve(lineChart, [[0, baseline], [xMax, baseline]], color.text, [6, 5]);
+  }
+  strokeCurve(lineChart, [[0, line.intercept], [xMax, line.intercept + line.slope * xMax]], color.regression);
   plotSlopeGuide(lineChart);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
-  const predicted = line.intercept + line.slope * selected.area;
-  strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
-  drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
-  drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
-  plotHouseTrace(lineChart, anchorEstimate, guess);
+  if (residualGuide.checked) {
+    const selected = trainingPoints[selector.selectedIndex];
+    const predicted = line.intercept + line.slope * selected.area;
+    strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
+    drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
+    drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  }
   drawUnitTrace(lineChart);
+  plotHouseTrace(lineChart, anchorEstimate, plottedGuess);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -416,6 +440,10 @@ function renderUnitSubstitution() {
   const rise = line.slope * slopeRun;
   byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ " + dollars(line.intercept) + " + "
     + dollars(rise) + " × " + unitInput + " ≈ " + dollars(line.intercept + rise * unitInput);
+  byId("line-unit-meaning").textContent = unitInput === 0
+    ? "The slope term is zero at this input. The ring marks the intercept on the same purple line."
+    : "From " + whole((unitInput - 1) * slopeRun) + " to " + whole(unitInput * slopeRun) + " ft², the estimate changes by "
+      + dollars(rise) + ".";
 }
 
 function renderExampleErrors(intercept, slope, mse) {
@@ -545,6 +573,8 @@ function setLineControls() {
     });
   }
   slopeGuide.addEventListener("change", plotLine);
+  meanGuide.addEventListener("change", plotLine);
+  residualGuide.addEventListener("change", plotLine);
   shiftExample.addEventListener("click", () => setLine(
     line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
   ));
@@ -558,7 +588,11 @@ function setLineControls() {
   selector.innerHTML = trainingPoints.map((house) =>
     '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
   ).join("");
-  selector.addEventListener("change", renderLine);
+  function selectTrainingHouse() {
+    residualGuide.checked = true;
+    renderLine();
+  }
+  selector.addEventListener("change", selectTrainingHouse);
   for (const name of Object.keys(sliders)) {
     sliders[name].addEventListener("input", () => {
       cancelLineAnimation();
@@ -612,7 +646,7 @@ function setLineControls() {
       .reduce((nearest, candidate) => candidate.distance < nearest.distance ? candidate : nearest);
     if (hit.distance < 13) {
       selector.value = hit.point.id;
-      renderLine();
+      selectTrainingHouse();
     }
   });
   renderLine();

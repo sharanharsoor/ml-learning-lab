@@ -153,6 +153,8 @@ details p { margin: .46rem 0 0 1rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
 #line > .lead { max-width: none; }
 .lesson-example { display: grid; gap: .42rem; padding: .65rem .75rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
+.lesson-example .line-unit-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
+.line-unit-buttons button { padding-inline: .28rem; }
 .line-controls .lesson-example .formula { margin: 0; background: var(--paper); }
 .lesson-example .quiet { margin: 0; }
 .regression-workbench { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
@@ -188,6 +190,7 @@ details p { margin: .46rem 0 0 1rem; }
 .line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
+.line-trace .checkbox { margin-bottom: .45rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
 .line-chart-shell { position: relative; overflow: hidden; }
@@ -534,27 +537,30 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <figure>
               <figcaption class="quiet">Sale price in dollars · <span data-plotted-count></span> homes shown from <span data-train-count></span> training sales</figcaption>
               <div class="chart-shell line-chart-shell">
-                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area. The line crosses the price axis at its intercept. A guide shows the rise over 1,000 square feet. The blue guide marks House 1319, with a circle for the line’s estimate and a diamond for your guess."></canvas>
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area with a purple trial line. The purple ring marks the selected input from zero through four thousand square feet. A guide can show the change in price from the previous step. At House 1319’s area, the blue circle is the line’s estimate and the optional diamond is your guess."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
-              <p class="quiet">The hollow purple circle marks the input you selected. The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected training house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
+              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline" id="line-mean-key" hidden>Training mean</span><span class="legend-gap" id="line-residual-key" hidden>Selected house’s residual</span></div>
             </figure>
             <div class="line-controls">
               <h3 id="line-equation-title">Build ŷ = mx + b</h3>
-              <p>Pick a green dot. Read its living area <var>x</var> across the chart and actual sale price <var>y</var> up the chart. At that same area, the purple line gives the estimate <var>ŷ</var>, read “y hat.”</p>
+              <p>Each green dot shows a past sale. The purple line gives the estimate <var>ŷ</var>, read “y hat,” at each living area. The blue dot shows where House <span data-house-id></span> lands on that line.</p>
               <dl class="line-terms">
                 <div><dt>Intercept <var>b</var></dt><dd>The line’s height at zero living area.</dd></div>
                 <div><dt>Slope <var>m</var></dt><dd>The estimate’s change per 1,000 ft² here.</dd></div>
               </dl>
               <div class="lesson-example">
-                <div class="button-group" aria-label="Trace one input along the line">
-                  <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
-                  <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
+                <div class="button-group line-unit-buttons" role="group" aria-label="Plot a living area in steps of 1,000 square feet">
+                  <button type="button" data-line-x="0" aria-label="Plot x = 0" aria-pressed="true">x = 0</button>
+                  <button type="button" data-line-x="1" aria-label="Plot x = 1" aria-pressed="false">x = 1</button>
+                  <button type="button" data-line-x="2" aria-label="Plot x = 2" aria-pressed="false">x = 2</button>
+                  <button type="button" data-line-x="3" aria-label="Plot x = 3" aria-pressed="false">x = 3</button>
+                  <button type="button" data-line-x="4" aria-label="Plot x = 4" aria-pressed="false">x = 4</button>
                 </div>
                 <p id="unit-substitution" class="formula" aria-live="polite"></p>
-                <p class="quiet">Here <var>x</var> = 1 means 1,000 ft². The slope slider uses dollars per square foot.</p>
+                <p id="line-unit-meaning" class="quiet"></p>
+                <p class="quiet">Each step adds 1,000 ft². The slope slider uses dollars per square foot.</p>
               </div>
               <section class="house-line-trace" aria-labelledby="house-line-title">
                 <div>
@@ -585,22 +591,24 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <button type="button" id="tilt-example">Add $10/ft² to slope</button>
               </div>
               <div class="slope-demo">
-                <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run on the plot</label>
+                <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run from the previous step</label>
                 <dl class="worked" id="line-geometry" aria-live="off"></dl>
               </div>
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
+              <label class="checkbox"><input type="checkbox" id="show-training-mean"> Show the training mean on the plot</label>
               <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
+              <div class="line-trace">
+                <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
+                <label class="checkbox"><input type="checkbox" id="show-training-residual"> Show this residual on the plot</label>
+                <p>Use a past sale with a known price to see how far off the line was. The <strong>residual</strong> is the signed vertical gap at the same living area. On the plot, the solid orange dot is the actual sale and the orange ring is the estimate. The gap’s length is the <strong>absolute error</strong>.</p>
+                <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
+                <p class="quiet" id="residual-direction"></p>
+                <dl id="line-calculation" class="worked" aria-live="off"></dl>
+              </div>
             </div>
           </section>
-          <div class="line-trace">
-            <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
-            <p>The <strong>residual</strong> is the signed vertical price gap at the same living area. Subtract the prediction on the line from the actual price at the dot. The length of the orange gap is the <strong>absolute error</strong>.</p>
-            <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
-            <p class="quiet" id="residual-direction"></p>
-            <dl id="line-calculation" class="worked" aria-live="off"></dl>
-          </div>
         </div>
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
@@ -1444,7 +1452,10 @@ const slopeRun = 1000;
 const shiftExample = byId("shift-example");
 const tiltExample = byId("tilt-example");
 const slopeGuide = byId("show-slope-guide");
+const meanGuide = byId("show-training-mean");
+const residualGuide = byId("show-training-residual");
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
+const trialMaxArea = Math.max(maxArea, 4 * slopeRun);
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
 const lineHandles = [
   { element: byId("shift-handle"), field: "intercept", area: maxArea * 0.11 },
@@ -1475,7 +1486,7 @@ function plotIntro() {
 function plotHouseTrace(chart, estimate, guess) {
   const { ctx, x, y, box } = chart;
   drawPoint(chart, anchor.area, estimate, color.houseTrace, 6);
-  if (guess !== null && guess <= maxPrice) {
+  if (guess !== null) {
     const markerX = x(anchor.area);
     const markerY = y(guess);
     const radius = 8;
@@ -1489,33 +1500,45 @@ function plotHouseTrace(chart, estimate, guess) {
     ctx.lineWidth = 2;
     ctx.stroke();
   }
+  if (estimate < 0 || estimate > maxPrice) return;
+  const label = "House " + anchor.id + " estimate";
   ctx.font = "600 11px system-ui";
   ctx.textAlign = "left";
-  ctx.textBaseline = "top";
+  ctx.textBaseline = "bottom";
+  const labelX = Math.min(x(anchor.area) + 9, box.right - ctx.measureText(label).width - 4);
+  const labelY = Math.max(box.top + 15, y(estimate) - 8);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#f8faf6";
+  ctx.lineWidth = 3;
+  ctx.strokeText(label, labelX, labelY);
   ctx.fillStyle = color.houseTrace;
-  ctx.fillText("House " + anchor.id, x(anchor.area) + 5, box.top + 5);
+  ctx.fillText(label, labelX, labelY);
 }
 
 function plotSlopeGuide(chart) {
-  if (!slopeGuide.checked) return;
+  if (!slopeGuide.checked || unitInput === 0 || Math.abs(animatedUnitInput - unitInput) > 0.01) return;
   const { ctx, x, y, box } = chart;
-  const base = line.intercept;
+  const toArea = unitInput * slopeRun;
+  const fromArea = toArea - slopeRun;
+  const base = line.intercept + line.slope * fromArea;
   const rise = line.slope * slopeRun;
   const ink = "#795a98";
-  strokeCurve(chart, [[0, base], [slopeRun, base], [slopeRun, base + rise]], ink, [3, 4]);
-  drawPoint(chart, 0, base, color.regression, 5);
+  strokeCurve(chart, [[fromArea, base], [toArea, base], [toArea, base + rise]], ink, [3, 4]);
+  drawPoint(chart, fromArea, base, color.regression, 4);
   ctx.fillStyle = ink;
   ctx.font = "600 11px system-ui";
   ctx.textBaseline = "bottom";
   ctx.textAlign = "left";
-  if (animatedUnitInput > 0.15) ctx.fillText("b", x(0) + 5, y(base) - 5);
+  if (unitInput === 1) ctx.fillText("b", x(0) + 5, y(base) - 5);
   if (box.right - box.left < 400) return;
-  ctx.fillText("rise", x(slopeRun) + 4, y(base + rise / 2) - 3);
+  const riseFitsRight = box.right - x(toArea) > 56;
+  ctx.textAlign = riseFitsRight ? "left" : "right";
+  ctx.fillText(rise ? "rise" : "zero rise", x(toArea) + (riseFitsRight ? 4 : -5), y(base + rise / 2) - 3);
   if (y(base) >= box.top && y(base) <= box.bottom) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     const runLabelY = y(base) + 15 <= box.bottom ? y(base) + 3 : y(base) - 30;
-    ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
+    ctx.fillText("1,000 ft² run", x(fromArea + slopeRun / 2), runLabelY);
   }
 }
 
@@ -1533,7 +1556,7 @@ function drawUnitTrace(chart) {
   ctx.fillStyle = color.regression;
   ctx.textAlign = "left";
   ctx.textBaseline = "bottom";
-  const labelX = x(area) + 8;
+  const labelX = Math.min(x(area) + 8, box.right - ctx.measureText(label).width - 4);
   const labelOffset = unitInput === 0 && box.right - box.left < 400 ? 26 : 8;
   const labelY = Math.max(box.top + 15, y(estimate) - labelOffset);
   ctx.strokeStyle = "#f8faf6";
@@ -1545,35 +1568,44 @@ function drawUnitTrace(chart) {
 }
 
 function plotLine() {
-  const selected = trainingPoints[selector.selectedIndex];
   const anchorEstimate = line.intercept + line.slope * anchor.area;
   const guess = readGuess();
   const guessOutside = guess !== null && guess > maxPrice;
+  const plottedGuess = guessOutside ? null : guess;
   byId("line-house-estimate").textContent = dollars(anchorEstimate);
   byId("line-house-calculation").textContent = priceEquation(line.intercept, line.slope, anchor.area);
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
-  byId("line-guess-key").hidden = guess === null || guessOutside;
+  byId("line-guess-key").hidden = plottedGuess === null;
+  byId("line-mean-key").hidden = !meanGuide.checked;
+  byId("line-residual-key").hidden = !residualGuide.checked;
+  const xMax = trialMaxArea + 160;
   lineChart = drawAxes(lineCanvas, {
-    xMin: 0, xMax: maxArea, yMin: 0, yMax: maxPrice,
-    xTicks: Array.from({ length: maxArea / 1000 + 1 }, (_, index) => index * 1000),
+    xMin: 0, xMax, yMin: 0, yMax: maxPrice,
+    xTicks: Array.from({ length: trialMaxArea / 1000 + 1 }, (_, index) => index * 1000),
     yTicks: Array.from({ length: maxPrice / 100000 + 1 }, (_, index) => index * 100000),
     xFormat: whole, yFormat: (price) => "$" + whole(price / 1000) + "k",
     xLabel: "Living area (ft²)",
   });
   if (!lineChart) return;
-  const baseline = models.baseline.intercept;
-  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, maxPrice]], "#88a9bf", [4, 5]);
-  strokeCurve(lineChart, [[0, baseline], [maxArea, baseline]], color.text, [6, 5]);
-  strokeCurve(lineChart, [[0, line.intercept], [maxArea, line.intercept + line.slope * maxArea]], color.regression);
+  const traceTop = Math.max(0, anchorEstimate, plottedGuess ?? 0);
+  strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, traceTop]], "#88a9bf", [4, 5]);
+  if (meanGuide.checked) {
+    const baseline = models.baseline.intercept;
+    strokeCurve(lineChart, [[0, baseline], [xMax, baseline]], color.text, [6, 5]);
+  }
+  strokeCurve(lineChart, [[0, line.intercept], [xMax, line.intercept + line.slope * xMax]], color.regression);
   plotSlopeGuide(lineChart);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
-  const predicted = line.intercept + line.slope * selected.area;
-  strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
-  drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
-  drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
-  plotHouseTrace(lineChart, anchorEstimate, guess);
+  if (residualGuide.checked) {
+    const selected = trainingPoints[selector.selectedIndex];
+    const predicted = line.intercept + line.slope * selected.area;
+    strokeCurve(lineChart, [[selected.area, selected.price], [selected.area, predicted]], color.rust, [5, 4]);
+    drawPoint(lineChart, selected.area, selected.price, color.rust, 6.5);
+    drawPoint(lineChart, selected.area, predicted, color.rust, 5.5, true);
+  }
   drawUnitTrace(lineChart);
+  plotHouseTrace(lineChart, anchorEstimate, plottedGuess);
   lineChart.ctx.restore();
   for (const { element, area } of lineHandles) {
     const { box, x, y } = lineChart;
@@ -1603,6 +1635,10 @@ function renderUnitSubstitution() {
   const rise = line.slope * slopeRun;
   byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ " + dollars(line.intercept) + " + "
     + dollars(rise) + " × " + unitInput + " ≈ " + dollars(line.intercept + rise * unitInput);
+  byId("line-unit-meaning").textContent = unitInput === 0
+    ? "The slope term is zero at this input. The ring marks the intercept on the same purple line."
+    : "From " + whole((unitInput - 1) * slopeRun) + " to " + whole(unitInput * slopeRun) + " ft², the estimate changes by "
+      + dollars(rise) + ".";
 }
 
 function renderExampleErrors(intercept, slope, mse) {
@@ -1732,6 +1768,8 @@ function setLineControls() {
     });
   }
   slopeGuide.addEventListener("change", plotLine);
+  meanGuide.addEventListener("change", plotLine);
+  residualGuide.addEventListener("change", plotLine);
   shiftExample.addEventListener("click", () => setLine(
     line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
   ));
@@ -1745,7 +1783,11 @@ function setLineControls() {
   selector.innerHTML = trainingPoints.map((house) =>
     '<option value="' + house.id + '">House ' + house.id + ' · ' + whole(house.area) + ' ft²</option>'
   ).join("");
-  selector.addEventListener("change", renderLine);
+  function selectTrainingHouse() {
+    residualGuide.checked = true;
+    renderLine();
+  }
+  selector.addEventListener("change", selectTrainingHouse);
   for (const name of Object.keys(sliders)) {
     sliders[name].addEventListener("input", () => {
       cancelLineAnimation();
@@ -1799,7 +1841,7 @@ function setLineControls() {
       .reduce((nearest, candidate) => candidate.distance < nearest.distance ? candidate : nearest);
     if (hit.distance < 13) {
       selector.value = hit.point.id;
-      renderLine();
+      selectTrainingHouse();
     }
   });
   renderLine();
