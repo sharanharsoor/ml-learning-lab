@@ -901,10 +901,10 @@ function renderGradient() {
   const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
   const report = byId("gradient-status");
   const latestCost = gradientHistory.at(-1).loss;
-  let observation = step === 0 ? "Preview of the first update below." : "Latest update below.";
-  if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
-  else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = "The training cost rounds to the same value as the direct least-squares minimum.";
-  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  let observation = step === 0 ? " First update preview." : "";
+  if (latestCost >= lossLimit) observation = " The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
+  else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = " The training cost rounds to the same value as the direct least-squares minimum.";
+  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)²." + observation;
   byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
   byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
   const house = exampleSales[0];

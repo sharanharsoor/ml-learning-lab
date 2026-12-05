@@ -258,61 +258,62 @@
 
         <section class="panel" id="gradient-descent" aria-labelledby="gradient-title">
           <h2 id="gradient-title">Take a downhill step</h2>
-          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
+          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Calculate both gradients from the same line, then move both numbers in the opposite direction from their cost gradients. Score the new line.</p>
           <p>The house-price slope tells us how price changes with area. The cost gradient tells us how error changes as we adjust a coefficient. The demo below restarts from our original line and lets both coefficients move.</p>
           <div class="formula-steps"><div>next parameter = current parameter − learning rate × cost gradient</div></div>
-          <div class="lab-control-row gradient-controls">
-            <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
-            <div class="inline-actions">
-              <button type="button" class="primary" id="gradient-step">Take one step</button>
-              <button type="button" id="gradient-play">Run 30 steps</button>
-              <button type="button" id="gradient-finish">Run to 1,000</button>
-              <button type="button" id="gradient-reset">Reset</button>
-            </div>
-          </div>
-          <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
-          <div class="lab-plot-pair gradient-workbench">
+          <div class="lab-plot-pair gradient-workbench" id="gradient-workbench">
             <div class="gradient-plots">
+              <div class="lab-control-row gradient-controls">
+                <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
+                <div class="inline-actions">
+                  <button type="button" class="primary" id="gradient-step">Take one step</button>
+                  <button type="button" id="gradient-play">Run 30 steps</button>
+                  <button type="button" id="gradient-finish">Run to 1,000</button>
+                  <button type="button" id="gradient-reset">Reset</button>
+                </div>
+              </div>
+              <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
               <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
               <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
               <p class="quiet" id="gradient-legend">Orange marks House 723’s residual. Purple shows the current line and its cost. The dashed line marks the least-squares minimum.</p>
             </div>
-            <section class="gradient-guide" aria-labelledby="gradient-guide-title">
-              <h3 id="gradient-guide-title">How the line moves</h3>
-              <p>Each gradient tells us how MSE would change if we nudged one coefficient up. Calculate both gradients from the same line, then apply both updates together.</p>
-              <p class="callout" id="gradient-status" role="status"></p>
-              <dl class="gradient-directions">
-                <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
-                <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
-              </dl>
-            </section>
+            <div class="gradient-explanation">
+              <section class="gradient-guide" aria-labelledby="gradient-guide-title">
+                <h3 id="gradient-guide-title">How the line moves</h3>
+                <p class="callout" id="gradient-status" role="status"></p>
+                <dl class="gradient-directions">
+                  <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
+                  <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
+                </dl>
+              </section>
+              <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
+                <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
+                <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
+                <div class="formula-steps">
+                  <div>
+                    <math>
+                      <mi>J</mi><mo>=</mo><mi>MSE</mi><mo>=</mo>
+                      <mfrac><mtext>e₁² + ⋯ + eₙ²</mtext><mi>n</mi></mfrac>
+                    </math>
+                  </div>
+                  <div>eᵢ = yᵢ − (m × xᵢ + b)</div>
+                  <div>J(m, b) = <math><mfrac><mn>1</mn><mi>n</mi></mfrac></math> × Σᵢ [yᵢ − (m × xᵢ + b)]²</div>
+                </div>
+                <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
+                <div class="formula-steps">
+                  <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math> = −xᵢ</div>
+                  <div>
+                    <math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂m</mtext></mfrac></math>
+                    = (2 × eᵢ) × <math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math><br>
+                    = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)
+                  </div>
+                  <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂b</mtext></mfrac></math> = −1</div>
+                  <div><math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂b</mtext></mfrac></math> = (2 × eᵢ) × (−1) = −2 × eᵢ</div>
+                </div>
+                <p>Average the per-house derivatives to get the two MSE gradients. Start with House 723, then combine all <span data-train-count></span> training sales.</p>
+              </section>
+            </div>
           </div>
-          <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
-            <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
-            <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
-            <div class="formula-steps">
-              <div>
-                <math>
-                  <mi>J</mi><mo>=</mo><mi>MSE</mi><mo>=</mo>
-                  <mfrac><mtext>e₁² + ⋯ + eₙ²</mtext><mi>n</mi></mfrac>
-                </math>
-              </div>
-              <div>eᵢ = yᵢ − (m × xᵢ + b)</div>
-              <div>J(m, b) = <math><mfrac><mn>1</mn><mi>n</mi></mfrac></math> × Σᵢ [yᵢ − (m × xᵢ + b)]²</div>
-            </div>
-            <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
-            <div class="formula-steps">
-              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math> = −xᵢ</div>
-              <div>
-                <math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂m</mtext></mfrac></math>
-                = (2 × eᵢ) × <math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math><br>
-                = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)
-              </div>
-              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂b</mtext></mfrac></math> = −1</div>
-              <div><math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂b</mtext></mfrac></math> = (2 × eᵢ) × (−1) = −2 × eᵢ</div>
-            </div>
-            <p>Average these per-house derivatives to get the two MSE gradients. The worked example starts with House 723’s terms, then combines all <span data-train-count></span> training sales.</p>
-          </section>
           <div class="gradient-house-example">
             <h3>Plug in House 723</h3>
             <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>

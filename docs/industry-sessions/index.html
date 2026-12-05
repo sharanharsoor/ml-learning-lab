@@ -147,7 +147,7 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
@@ -223,17 +223,25 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .lab-range { display: grid; flex: 1 1 15rem; gap: .16rem; min-width: 0; font-weight: 650; }
 .lab-range > span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .6rem; }
 .lab-range input { margin: 0; }
-.gradient-controls { align-items: end; background: var(--fit-light); border-color: #d7cee3; }
-.gradient-controls .short-control { flex: 0 1 14rem; }
+.gradient-controls { align-items: end; margin: 0; background: var(--fit-light); border-color: #d7cee3; }
+.gradient-controls .short-control { flex: 0 1 auto; grid-template-columns: auto minmax(0, 14rem); align-items: center; gap: .5rem; }
 .gradient-controls select { width: 100%; min-width: 0; }
-.gradient-plots { display: grid; gap: .65rem; min-width: 0; }
-.gradient-workbench .chart-shell canvas { height: clamp(180px, 19vw, 230px); }
-.gradient-guide { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
-.gradient-guide h3 { margin-bottom: .4rem; }
-.gradient-directions { display: grid; gap: .5rem; margin: .7rem 0; }
+.gradient-controls button { font-size: .95rem; padding-inline: .46rem; }
+.gradient-workbench { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.gradient-plots, .gradient-explanation { display: grid; gap: .65rem; min-width: 0; }
+.gradient-plots > .quiet { margin: 0; }
+.gradient-workbench .chart-shell canvas { height: clamp(175px, 23vh, 215px); }
+.gradient-guide { display: grid; gap: .42rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; font-size: 1rem; }
+.gradient-guide .callout { margin: 0; padding: .4rem .65rem; }
+.gradient-directions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .5rem; margin: 0; }
 .gradient-directions > div { padding: .48rem .65rem; border-radius: .38rem; background: var(--fit-light); }
 .gradient-directions dt { font-weight: 680; }
 .gradient-directions dd { font-variant-numeric: tabular-nums; }
+#gradient-derivation { min-width: 0; font-size: 1rem; line-height: 1.45; }
+#gradient-derivation p { margin-bottom: .5rem; }
+#gradient-derivation p:last-child { margin-bottom: 0; }
+#gradient-derivation .formula-steps { margin: .5rem 0; }
+#gradient-derivation .formula-steps > div { padding-block: .24rem; }
 .gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
@@ -383,6 +391,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
+  .gradient-controls .short-control { grid-template-columns: minmax(0, 1fr); }
   :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run, #gradient-descent, #ols-walkthrough) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
@@ -680,61 +689,62 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 
         <section class="panel" id="gradient-descent" aria-labelledby="gradient-title">
           <h2 id="gradient-title">Take a downhill step</h2>
-          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Move both numbers in the opposite direction from their cost gradients, then score the new line.</p>
+          <p><strong>Gradient descent</strong> repeats a short calculation. Find how the cost changes if you nudge the intercept and the slope. Calculate both gradients from the same line, then move both numbers in the opposite direction from their cost gradients. Score the new line.</p>
           <p>The house-price slope tells us how price changes with area. The cost gradient tells us how error changes as we adjust a coefficient. The demo below restarts from our original line and lets both coefficients move.</p>
           <div class="formula-steps"><div>next parameter = current parameter − learning rate × cost gradient</div></div>
-          <div class="lab-control-row gradient-controls">
-            <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
-            <div class="inline-actions">
-              <button type="button" class="primary" id="gradient-step">Take one step</button>
-              <button type="button" id="gradient-play">Run 30 steps</button>
-              <button type="button" id="gradient-finish">Run to 1,000</button>
-              <button type="button" id="gradient-reset">Reset</button>
-            </div>
-          </div>
-          <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
-          <div class="lab-plot-pair gradient-workbench">
+          <div class="lab-plot-pair gradient-workbench" id="gradient-workbench">
             <div class="gradient-plots">
+              <div class="lab-control-row gradient-controls">
+                <label class="short-control" for="learning-rate">Learning rate<select id="learning-rate"><option value="0.03">0.03 · Smaller steps</option><option value="0.1" selected>0.10 · Standard steps</option><option value="0.35">0.35 · Large steps</option></select></label>
+                <div class="inline-actions">
+                  <button type="button" class="primary" id="gradient-step">Take one step</button>
+                  <button type="button" id="gradient-play">Run 30 steps</button>
+                  <button type="button" id="gradient-finish">Run to 1,000</button>
+                  <button type="button" id="gradient-reset">Reset</button>
+                </div>
+              </div>
+              <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
               <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
               <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
               <p class="quiet" id="gradient-legend">Orange marks House 723’s residual. Purple shows the current line and its cost. The dashed line marks the least-squares minimum.</p>
             </div>
-            <section class="gradient-guide" aria-labelledby="gradient-guide-title">
-              <h3 id="gradient-guide-title">How the line moves</h3>
-              <p>Each gradient tells us how MSE would change if we nudged one coefficient up. Calculate both gradients from the same line, then apply both updates together.</p>
-              <p class="callout" id="gradient-status" role="status"></p>
-              <dl class="gradient-directions">
-                <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
-                <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
-              </dl>
-            </section>
+            <div class="gradient-explanation">
+              <section class="gradient-guide" aria-labelledby="gradient-guide-title">
+                <h3 id="gradient-guide-title">How the line moves</h3>
+                <p class="callout" id="gradient-status" role="status"></p>
+                <dl class="gradient-directions">
+                  <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
+                  <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
+                </dl>
+              </section>
+              <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
+                <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
+                <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
+                <div class="formula-steps">
+                  <div>
+                    <math>
+                      <mi>J</mi><mo>=</mo><mi>MSE</mi><mo>=</mo>
+                      <mfrac><mtext>e₁² + ⋯ + eₙ²</mtext><mi>n</mi></mfrac>
+                    </math>
+                  </div>
+                  <div>eᵢ = yᵢ − (m × xᵢ + b)</div>
+                  <div>J(m, b) = <math><mfrac><mn>1</mn><mi>n</mi></mfrac></math> × Σᵢ [yᵢ − (m × xᵢ + b)]²</div>
+                </div>
+                <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
+                <div class="formula-steps">
+                  <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math> = −xᵢ</div>
+                  <div>
+                    <math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂m</mtext></mfrac></math>
+                    = (2 × eᵢ) × <math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math><br>
+                    = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)
+                  </div>
+                  <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂b</mtext></mfrac></math> = −1</div>
+                  <div><math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂b</mtext></mfrac></math> = (2 × eᵢ) × (−1) = −2 × eᵢ</div>
+                </div>
+                <p>Average the per-house derivatives to get the two MSE gradients. Start with House 723, then combine all <span data-train-count></span> training sales.</p>
+              </section>
+            </div>
           </div>
-          <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
-            <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
-            <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
-            <div class="formula-steps">
-              <div>
-                <math>
-                  <mi>J</mi><mo>=</mo><mi>MSE</mi><mo>=</mo>
-                  <mfrac><mtext>e₁² + ⋯ + eₙ²</mtext><mi>n</mi></mfrac>
-                </math>
-              </div>
-              <div>eᵢ = yᵢ − (m × xᵢ + b)</div>
-              <div>J(m, b) = <math><mfrac><mn>1</mn><mi>n</mi></mfrac></math> × Σᵢ [yᵢ − (m × xᵢ + b)]²</div>
-            </div>
-            <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
-            <div class="formula-steps">
-              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math> = −xᵢ</div>
-              <div>
-                <math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂m</mtext></mfrac></math>
-                = (2 × eᵢ) × <math><mfrac><mtext>∂eᵢ</mtext><mtext>∂m</mtext></mfrac></math><br>
-                = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)
-              </div>
-              <div><math><mfrac><mtext>∂eᵢ</mtext><mtext>∂b</mtext></mfrac></math> = −1</div>
-              <div><math><mfrac><mtext>∂(eᵢ²)</mtext><mtext>∂b</mtext></mfrac></math> = (2 × eᵢ) × (−1) = −2 × eᵢ</div>
-            </div>
-            <p>Average these per-house derivatives to get the two MSE gradients. The worked example starts with House 723’s terms, then combines all <span data-train-count></span> training sales.</p>
-          </section>
           <div class="gradient-house-example">
             <h3>Plug in House 723</h3>
             <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>
@@ -2234,10 +2244,10 @@ function renderGradient() {
   const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
   const report = byId("gradient-status");
   const latestCost = gradientHistory.at(-1).loss;
-  let observation = step === 0 ? "Preview of the first update below." : "Latest update below.";
-  if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
-  else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = "The training cost rounds to the same value as the direct least-squares minimum.";
-  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  let observation = step === 0 ? " First update preview." : "";
+  if (latestCost >= lossLimit) observation = " The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
+  else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = " The training cost rounds to the same value as the direct least-squares minimum.";
+  report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)²." + observation;
   byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
   byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
   const house = exampleSales[0];

@@ -139,7 +139,7 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
@@ -215,17 +215,25 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .lab-range { display: grid; flex: 1 1 15rem; gap: .16rem; min-width: 0; font-weight: 650; }
 .lab-range > span { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .6rem; }
 .lab-range input { margin: 0; }
-.gradient-controls { align-items: end; background: var(--fit-light); border-color: #d7cee3; }
-.gradient-controls .short-control { flex: 0 1 14rem; }
+.gradient-controls { align-items: end; margin: 0; background: var(--fit-light); border-color: #d7cee3; }
+.gradient-controls .short-control { flex: 0 1 auto; grid-template-columns: auto minmax(0, 14rem); align-items: center; gap: .5rem; }
 .gradient-controls select { width: 100%; min-width: 0; }
-.gradient-plots { display: grid; gap: .65rem; min-width: 0; }
-.gradient-workbench .chart-shell canvas { height: clamp(180px, 19vw, 230px); }
-.gradient-guide { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
-.gradient-guide h3 { margin-bottom: .4rem; }
-.gradient-directions { display: grid; gap: .5rem; margin: .7rem 0; }
+.gradient-controls button { font-size: .95rem; padding-inline: .46rem; }
+.gradient-workbench { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.gradient-plots, .gradient-explanation { display: grid; gap: .65rem; min-width: 0; }
+.gradient-plots > .quiet { margin: 0; }
+.gradient-workbench .chart-shell canvas { height: clamp(175px, 23vh, 215px); }
+.gradient-guide { display: grid; gap: .42rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; font-size: 1rem; }
+.gradient-guide .callout { margin: 0; padding: .4rem .65rem; }
+.gradient-directions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .5rem; margin: 0; }
 .gradient-directions > div { padding: .48rem .65rem; border-radius: .38rem; background: var(--fit-light); }
 .gradient-directions dt { font-weight: 680; }
 .gradient-directions dd { font-variant-numeric: tabular-nums; }
+#gradient-derivation { min-width: 0; font-size: 1rem; line-height: 1.45; }
+#gradient-derivation p { margin-bottom: .5rem; }
+#gradient-derivation p:last-child { margin-bottom: 0; }
+#gradient-derivation .formula-steps { margin: .5rem 0; }
+#gradient-derivation .formula-steps > div { padding-block: .24rem; }
 .gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
@@ -375,6 +383,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
+  .gradient-controls .short-control { grid-template-columns: minmax(0, 1fr); }
   :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run, #gradient-descent, #ols-walkthrough) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
