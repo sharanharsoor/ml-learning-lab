@@ -227,7 +227,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-directions dt { font-weight: 680; }
 .gradient-directions dd { font-variant-numeric: tabular-nums; }
 .gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
-.gradient-house-example h3, #gradient-descent > h3 { margin-bottom: .4rem; }
+.gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
+#gradient-derivation h4 { margin: 0; font-size: 1rem; }
+#gradient-derivation .equation-terms > div { display: grid; grid-template-rows: auto 1fr auto; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
