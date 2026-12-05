@@ -797,14 +797,20 @@ function renderGradient() {
     ["Area × residual", areaInput + " × (" + decimal(residual) + ") ≈ <strong>"
       + decimal(area * residual) + "</strong>", "xᵢ × eᵢ"],
   ]);
+  const showGradient = (gradient, contribution) => {
+    const mean = -gradient / 2;
+    const total = mean * split.train;
+    return "Mean of " + contribution + " ≈ " + decimal(total) + " ÷ " + whole(split.train)
+      + " ≈ <strong>" + decimal(mean) + "</strong><br>−2 × (" + decimal(mean) + ") ≈ " + decimal(gradient);
+  };
   const calculate = (parameter, gradientSymbol) => {
     const product = decimal(rate * grad[parameter]);
     return "α × " + gradientSymbol + " ≈ " + decimal(rate) + " × (" + decimal(grad[parameter]) + ") ≈ " + product
       + "<br>" + decimal(current[parameter]) + " − (" + product + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
   };
   byId("gradient-work").innerHTML = workedList([
-    ["Slope gradient", "−2 × (" + decimal(-grad.m / 2) + ") ≈ " + decimal(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
-    ["Intercept gradient", "−2 × (" + decimal(-grad.b / 2) + ") ≈ " + decimal(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
+    ["Slope gradient", showGradient(grad.m, "area × residual products"), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
+    ["Intercept gradient", showGradient(grad.b, "residuals"), "∂J/∂b = −2 × mean(eᵢ)"],
     ["Update slope m", calculate("m", "∂J/∂m"), "m next = m − α × ∂J/∂m"],
     ["Update intercept b", calculate("b", "∂J/∂b"), "b next = b − α × ∂J/∂b"],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],

@@ -277,21 +277,22 @@
                 <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
                 <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
               </dl>
-              <p class="quiet"><strong>Where does −2 come from?</strong> Squaring the residual gives a rate of change of 2 × residual. The minus comes from actual − estimate. Raising the estimate lowers the residual by the same amount.</p>
+              <p class="quiet"><strong>Where does −2 come from?</strong> The gradient is the derivative of MSE. Differentiating a squared residual gives 2 × residual. The minus comes from actual − estimate. Raising the estimate lowers the residual by the same amount.</p>
             </section>
           </div>
           <div class="gradient-house-example">
             <h3>Plug in House 723</h3>
             <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>
             <dl class="worked" id="gradient-house-work"></dl>
-            <p class="quiet">Repeat for all <span data-train-count></span> sales. Average the area × residual products for the slope gradient and average the residuals for the intercept gradient. Then multiply each average by −2.</p>
+            <p class="quiet">Repeat for all <span data-train-count></span> training sales. Add the area × residual products and divide by the number of sales for the slope gradient. Do the same with the residuals for the intercept gradient. Then multiply each average by −2.</p>
           </div>
           <h3>Use the gradients to update the line</h3>
           <p><var>α</var> (alpha) is the selected learning rate. ∂J/∂m is the slope gradient and ∂J/∂b is the intercept gradient. Multiply each gradient by the learning rate, then subtract that product from its coefficient.</p>
           <dl class="worked" id="gradient-work"></dl>
           <p class="quiet">The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
           <details><summary>Where do the two gradients come from?</summary>
-            <p>For each training house, use its residual <var>eᵢ</var> = actual − estimate. A small increase in the slope moves each estimate by that change times the house’s area <var>xᵢ</var>. That is why <var>xᵢ</var> multiplies the residual in the slope formula. An increase in the intercept shifts every estimate by the same amount, so its formula averages the residuals directly.</p>
+            <p>A $1 per ft² increase in slope raises the estimate by $1,000 for a 1,000 ft² house and $2,000 for a 2,000 ft² house. The same tilt moves the larger house’s estimate more. Multiplying each signed residual <var>eᵢ</var> by its area <var>xᵢ</var> captures that difference when we calculate the slope gradient.</p>
+            <p>A change in the intercept shifts every estimate by the same amount, so the intercept gradient uses the residuals directly.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ)<br>∂J/∂b = −2 × mean(eᵢ)</p>
             <p>Each gradient averages the contributions across all <span data-train-count></span> training sales.</p>
           </details>
