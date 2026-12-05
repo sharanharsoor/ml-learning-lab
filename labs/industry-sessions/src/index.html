@@ -327,25 +327,22 @@
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
           <p><strong>Ordinary least squares (OLS)</strong> finds the line with the lowest total squared error (SSE) on our <span data-train-count></span> training sales. MSE is that total divided by the number of sales. Both scores pick the same line.</p>
-          <ol class="lab-steps">
-            <li><strong>Place the line, then tilt it.</strong> Put the line through the point at the average living area and average sale price. The plot below shows which tilt gives the lowest error.</li>
-            <li><strong>Compare with gradient descent.</strong> Select <strong>Show least-squares fit</strong>. The table shows how close your run got to the lowest training MSE.</li>
-          </ol>
           <section class="callout" id="ols-minimum-intuition" aria-labelledby="ols-minimum-title">
-            <h3 id="ols-minimum-title">Why is zero the minimum here?</h3>
-            <p>Keep the line passing through the average point. The plot scores each tilt.</p>
+            <h3 id="ols-minimum-title">Why is the cost curve U-shaped?</h3>
+            <p>Keep the line passing through the point at the average living area and average sale price. As you tilt it, each price residual changes at a steady rate. Squaring those residuals and adding them gives this U-shaped cost curve.</p>
             <div class="lab-plot-pair">
               <figure>
                 <figcaption>Total squared error (SSE)</figcaption>
-                <div class="chart-shell"><canvas id="ols-cost-chart" role="img" aria-label="U-shaped cost curve. Point 1 is on the left. Point 2 is the flat bottom. Point 3 is on the right."></canvas></div>
+                <div class="chart-shell"><canvas id="ols-cost-chart" role="img" aria-label="House-price slope m on the horizontal axis and total squared error on the vertical axis. The error falls from point 1 to the flat bottom at point 2, then rises to point 3."></canvas></div>
               </figure>
               <ol class="lab-steps">
                 <li><strong>Too shallow.</strong> A steeper line lowers error.</li>
-                <li><strong>Best fit.</strong> The cost curve is flat, so its gradient is zero. Moving either way raises error.</li>
+                <li><strong>Best fit.</strong> The dashed tangent is flat, so the slope of the cost curve (dSSE/dm) is zero. Tilting either way raises the error. Read the house-price slope <var>m</var> below point 2. It’s <strong id="ols-best-slope"></strong> per square foot.</li>
                 <li><strong>Too steep.</strong> A flatter line lowers error.</li>
               </ol>
             </div>
           </section>
+          <p><strong>Same goal, two methods.</strong> Gradient descent adjusts the slope and intercept in steps to lower MSE. The direct calculation solves for the best line. Open the comparison to see how close your run came.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
             <div class="table-wrap">

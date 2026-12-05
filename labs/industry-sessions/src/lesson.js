@@ -75,6 +75,7 @@ function setFields() {
   all("[data-test-count]").forEach((element) => { element.textContent = whole(split.test); });
   all("[data-plotted-count]").forEach((element) => { element.textContent = whole(trainingPoints.length); });
   all("[data-baseline-price]").forEach((element) => { element.textContent = dollars(models.baseline.intercept); });
+  byId("ols-best-slope").textContent = dollars(models.size.coefficients.area);
   byId("intro-sale-rows").innerHTML = exampleSales.map((row) =>
     '<tr><th scope="row">' + row.id + '</th><td>' + whole(row.area) + ' ft²</td><td>' + dollars(row.price, false) + '</td></tr>'
   ).join("");
@@ -755,7 +756,7 @@ function plotOlsCostCurve() {
   const range = edgeSse - bestSse;
   const chart = drawAxes(byId("ols-cost-chart"), {
     xMin, xMax, yMin: bestSse - range * .2, yMax: edgeSse + range * .12,
-    xTicks: [], yTicks: [], xLabel: "Slope of the house-price line, m", compact: true,
+    xTicks: [bestSlope], yTicks: [], xFormat: dollars, xLabel: "House-price slope, m ($/ft²)", compact: true,
   });
   if (!chart) return;
   const curve = Array.from({ length: 81 }, (_, index) => {
