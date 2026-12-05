@@ -27,7 +27,7 @@
         <a href="#line">Move the line</a>
         <a href="#optimize">Find the best line</a>
         <a href="#train">Train and predict</a>
-        <a href="#improve">Evaluate and improve</a>
+        <a href="#improve" hidden>Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
         <a href="#lifecycle">After the model goes live</a>
         <a href="#interviews">Interview practice</a>
@@ -46,7 +46,7 @@
           <option value="line">Move the line</option>
           <option value="optimize">Find the best line</option>
           <option value="train">Train and predict</option>
-          <option value="improve">Evaluate and improve</option>
+          <option value="improve" hidden>Evaluate and improve</option>
           <option value="production">Put a model to work</option>
           <option value="lifecycle">After the model goes live</option>
           <option value="interviews">Interview practice</option>
@@ -366,10 +366,11 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         {{QUIZ:train}}
-        <p class="chapter-bridge">Next, compare the fitted line with a mean-price line on the same sales. Then add year built and quality and see whether predictions improve on validation. <a href="#r-squared">Compare the two lines</a></p>
+        <p class="chapter-bridge" data-requires-chapter="improve" hidden>Next, compare the fitted line with a mean-price line on the same sales. Then add year built and quality and see whether predictions improve on validation. <a href="#r-squared">Compare the two lines</a></p>
+        <p class="chapter-bridge" data-unless-chapter="improve">You’ve fitted a model and read a price estimate. Next, see how an analyst gets an estimate for the same house from a saved model. <a href="#production">Put a model to work</a></p>
       </section>
 
-      <section id="improve" class="chapter" aria-labelledby="improve-title">
+      <section id="improve" class="chapter" aria-labelledby="improve-title" data-optional-chapter="evaluation" hidden>
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
         <p class="lead">The size-only line gave us an estimate for House <span data-house-id></span>. Now score two rules on the same training sales. One gives everyone the same price and the other changes the price with living area. Then see whether adding year and quality improves predictions on houses held aside for validation.</p>
@@ -586,7 +587,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
       <section id="production" class="chapter" aria-labelledby="production-title">
         <p class="eyebrow">ML engineering / Serving and feedback</p>
         <h1 id="production-title">Put a model to work</h1>
-        <p class="lead">In this demo, <strong>Ames v1</strong> is the model that uses area, quality, and year built. We chose it by validation RMSE and checked it on the final test set. Now we’ll use it on a listing.</p>
+        <p class="lead">In this demo, <strong>Ames v1</strong> is a saved model that uses area, quality, and year built. <span data-requires-chapter="improve" hidden>We chose it by validation RMSE and checked it on the final test set. </span>Now we’ll use it to estimate a price for the same house.</p>
         <div class="panel">
           <ol class="process" id="process">
             <li data-process="1"><strong>Receive a listing</strong><span>Read the available features.</span></li>
@@ -682,7 +683,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
           <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same. The house-price graph shows the price change per unit of area. The cost curve shows how MSE changes as we try different slope values. <a href="#cost-curve">Review the two plots</a></p></details>
           <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
-          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. Open the validation comparison and choose R² to see a worked example. <a href="#compare">Review validation scores</a></p></details>
+          <details data-requires-chapter="improve" hidden><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. Open the validation comparison and choose R² to see a worked example. <a href="#compare">Review validation scores</a></p></details>
           <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>

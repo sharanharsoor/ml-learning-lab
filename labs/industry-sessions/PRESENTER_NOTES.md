@@ -6,10 +6,11 @@ Industry Sessions · Presenter notes · Two-hour core with an optional third hou
 
 ## Before learners arrive
 
-- Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, the slope and intercept example, the fixed-intercept cost curve, and one gradient update. Check the house price reveal and the transition from the mean to the fitted line in the R² visual. Return to the introduction with the sale price hidden.
+- Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, the slope and intercept example, the fixed-intercept cost curve, and one gradient update. Check the house price reveal. Return to the introduction with the sale price hidden.
+- The default teaching route goes from **Train and predict** to **Put a model to work**. To teach **Did the model improve?** and its two quizzes, open the full route. [Open the lesson with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#intro)
 - Open the Colab notebook and run the data-loading and split cells. Keep the official labeled `train.csv` downloaded from Kaggle on the teaching laptop so you can upload it if needed. Use `test.csv` only for the optional submission exercise. Kaggle may ask you to sign in and accept the competition’s rules before you download the files. [Kaggle data and download](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data)
 - Verify that the notebook shows 876 training rows, 292 validation rows, and 292 local test rows, and that the opening house matches the UI. Pre-run a second copy of the notebook as a backup. Keep the live copy at the least-squares fitting and prediction cells.
-- Prepare the nine classroom polls from these notes or use the quizzes on the teaching page. Show the question, open **Show options**, and give learners 30 seconds to answer. Open **What is the right answer?**, then **Show explanation**, and allow about a minute to discuss. The timings below include these pauses.
+- Prepare the polls for your route. Quizzes 6 and 7 are part of the full route. Show the question, open **Show options**, and give learners 30 seconds to answer. Open **What is the right answer?**, then **Show explanation**, and allow about a minute to discuss. The timings below include these pauses.
 - Keep the lab or Colab as the shared window and these notes on the second screen. If Colab cannot connect, teach the fitting and held-out prediction from the browser, then share the notebook link for learners to run later.
 
 ## Numbers to keep beside the demo
@@ -112,15 +113,19 @@ Show these operations in order. Keep the notebook’s data-loading cell pre-run.
 3. Give `.predict()` House 1319’s one-row feature table. Match Python’s $212,615.89 result to the fitted line from the browser.
 4. Return to the browser and reveal the $275,000 sale price. Read the class’s earlier guess, if entered, beside the fitted estimate and actual price. Compute the residual as `actual − predicted`. The positive $62,384.11 tells us the size-only estimate was low.
 
-Stop the notebook at the one-house prediction for now. Return to the browser for the two R² views of the same sales, then fit and compare the larger models.
+Stop the notebook at the one-house prediction and return to the browser.
 
 **Quiz 5.** Ask what data should be used to evaluate a model after choosing it on validation.
 
-**Hand off.** “House 1319 gives us one miss. Across many houses, how much does the size-only line improve on making the same prediction for everyone?”
+**Hand off on the default route.** “We’ve seen how a fitted model produces an estimate. Now let’s follow the same house through a service that gives the analyst a price.”
+
+**Hand off with evaluation included.** “House 1319 gives us one miss. Across many houses, how much does the size-only line improve on making the same prediction for everyone?”
 
 ### 1:05–1:32 · Measure fit, add features, and check the result
 
-[Mean price, fitted line, and R²](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#r-squared) · [Add features](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#more-features) · [Compare the fitted models](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#compare) · [Diagnose fit](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#diagnostic)
+This section is available on the full route. On the default route, go to **Follow the model to a user** after the Colab prediction.
+
+[Mean price, fitted line, and R²](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#r-squared) · [Add features](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#more-features) · [Compare the fitted models](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#compare) · [Diagnose fit](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#diagnostic)
 
 **1:05–1:12 · Compare the same dots against two lines**
 
@@ -289,7 +294,7 @@ Ask for a 30-second answer before opening each explanation.
 
 ### Quiz 6 · Compare models fairly
 
-[Open Quiz 6](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-6)
+[Open Quiz 6](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-6)
 
 **When to use it.** After comparing the same metric for both models on the same validation houses.
 
@@ -306,7 +311,7 @@ Ask for a 30-second answer before opening each explanation.
 
 ### Quiz 7 · Spot a warning sign
 
-[Open Quiz 7](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-7)
+[Open Quiz 7](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-7)
 
 **When to use it.** After showing the complexity demo, before the production flow.
 

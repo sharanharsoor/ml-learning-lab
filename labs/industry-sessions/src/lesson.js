@@ -94,7 +94,11 @@ function setFields() {
   }
 }
 
-const sections = all(".chapter");
+const chapters = all(".chapter");
+const includedChapter = new URLSearchParams(window.location.search).get("include");
+const sections = chapters.filter((chapter) => !chapter.dataset.optionalChapter
+  || chapter.dataset.optionalChapter === includedChapter);
+const sectionIds = new Set(sections.map((section) => section.id));
 const navigate = {
   previous: byId("previous"),
   next: byId("next"),
@@ -106,9 +110,15 @@ let visitedLine = false;
 function showChapter(focus = false) {
   const target = byId(window.location.hash.slice(1));
   const targetChapter = target?.closest(".chapter");
-  activeSection = Math.max(0, sections.indexOf(targetChapter));
+  let index = sections.indexOf(targetChapter);
+  if (targetChapter && index === -1) {
+    index = sections.findIndex((section) => targetChapter.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (index === -1) index = sections.length - 1;
+    window.history.replaceState(null, "", "#" + sections[index].id);
+  }
+  activeSection = Math.max(0, index);
   const current = sections[activeSection];
-  sections.forEach((section) => { section.hidden = section !== current; });
+  chapters.forEach((chapter) => { chapter.hidden = chapter !== current; });
   if (current.id !== "optimize") stopGradientRun();
   all("#outline a").forEach((link) => {
     if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
@@ -125,7 +135,7 @@ function showChapter(focus = false) {
     renderGuess();
     renderLineHandoff();
   }
-  if (targetChapter && target !== current) {
+  if (targetChapter === current && target !== current) {
     requestAnimationFrame(() => {
       target.scrollIntoView();
       if (focus) {
@@ -147,6 +157,10 @@ function goTo(index) {
 }
 
 function setNavigation() {
+  all("#outline a").forEach((link) => { link.hidden = !sectionIds.has(link.hash.slice(1)); });
+  Array.from(navigate.chapter.options).forEach((option) => { option.hidden = !sectionIds.has(option.value); });
+  all("[data-requires-chapter]").forEach((element) => { element.hidden = !sectionIds.has(element.dataset.requiresChapter); });
+  all("[data-unless-chapter]").forEach((element) => { element.hidden = sectionIds.has(element.dataset.unlessChapter); });
   document.querySelector(".skip").addEventListener("click", (event) => {
     event.preventDefault();
     byId("lesson").focus();
