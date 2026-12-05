@@ -144,24 +144,15 @@ details p { margin: .46rem 0 0 1rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
 #line > .lead { max-width: none; }
-.lesson-example { display: grid; gap: .42rem; padding: .65rem .75rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
-.lesson-example .line-unit-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.1rem, 1fr)); }
-.line-unit-buttons button { padding-inline: .28rem; }
-.line-controls .lesson-example .formula { margin: 0; background: var(--paper); }
-.lesson-example .quiet { margin: 0; }
-.line-rise-run { margin-top: .15rem; border-top: 1px solid #d7cee3; border-bottom: 0; padding-bottom: 0; }
-.line-rise-run #line-slope-pair { margin: .35rem 0; }
-.line-rise-run .checkbox { margin-top: .48rem; }
+.line-rise-run { margin-bottom: .75rem; }
 .regression-workbench { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
 .regression-workbench figure { margin: 0; min-width: 0; }
 .regression-workbench figcaption { margin-bottom: .34rem; }
-.line-terms { display: grid; gap: .38rem; margin: 0 0 .7rem; }
-.line-terms > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .3rem; align-items: baseline; line-height: 1.4; }
-.line-terms dt { color: var(--fit); font-weight: 700; }
 .house-line-trace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
 .house-line-trace > div:first-child { grid-column: 1 / -1; }
 .house-line-trace h3 { margin-bottom: .22rem; }
-.house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
+.line-controls .house-line-trace .formula { background: var(--paper); }
+.line-controls .house-line-trace output { color: var(--house-trace); font-weight: 730; }
 .house-line-trace p { overflow-wrap: anywhere; }
 .house-line-trace .house-line-prediction { grid-column: 1 / -1; }
 .lab-steps { margin: .55rem 0 0; padding-left: 1.4rem; }

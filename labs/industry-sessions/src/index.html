@@ -147,47 +147,28 @@
             <figure>
               <figcaption class="quiet">Sale price in dollars · <span data-plotted-count></span> homes shown from <span data-train-count></span> training sales</figcaption>
               <div class="chart-shell line-chart-shell">
-                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area with a purple trial line. The purple ring marks the selected input from zero through four thousand square feet. A guide can show the change in price from the previous step. At House 1319’s area, the blue circle is the line’s estimate and the optional diamond is your guess."></canvas>
+                <canvas id="line-chart" role="img" aria-label="Training sale prices against living area with a purple trial line. The guide shows the rise and run between the line’s estimates at 1,000 and 2,000 square feet. The blue circle is the line’s estimate for House 1319 and the optional diamond is your guess."></canvas>
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
               <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline" id="line-mean-key" hidden>Training mean</span><span class="legend-gap" id="line-residual-key" hidden>Selected house’s residual</span></div>
+              <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show the rise and run on the plot</label>
             </figure>
             <div class="line-controls">
-              <h3 id="line-equation-title">Build ŷ = mx + b</h3>
-              <p>Each green dot shows a past sale. The purple line gives the estimate <var>ŷ</var>, read “y hat,” at each living area. The blue dot shows where House <span data-house-id></span> lands on that line.</p>
-              <dl class="line-terms">
-                <div><dt>Slope <var>m</var></dt><dd><output id="unit-slope"></output> change per 1,000 ft²</dd></div>
-                <div><dt>Intercept <var>b</var></dt><dd><output id="unit-intercept"></output> at zero living area</dd></div>
-              </dl>
-              <div class="lesson-example">
-                <div class="button-group line-unit-buttons" role="group" aria-label="Plot a living area in steps of 1,000 square feet">
-                  <button type="button" data-line-x="0" aria-label="Plot x = 0" aria-pressed="true">x = 0</button>
-                  <button type="button" data-line-x="1" aria-label="Plot x = 1" aria-pressed="false">x = 1</button>
-                  <button type="button" data-line-x="2" aria-label="Plot x = 2" aria-pressed="false">x = 2</button>
-                  <button type="button" data-line-x="3" aria-label="Plot x = 3" aria-pressed="false">x = 3</button>
-                  <button type="button" data-line-x="4" aria-label="Plot x = 4" aria-pressed="false">x = 4</button>
-                </div>
-                <p id="unit-substitution" class="formula" aria-live="polite"></p>
-                <p id="line-unit-meaning" class="quiet"></p>
-                <details class="line-rise-run" open>
-                  <summary>Calculate slope and intercept</summary>
-                  <p id="line-slope-pair" class="quiet"></p>
-                  <dl class="worked" id="line-slope-work"></dl>
-                  <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show the rise and run on the plot</label>
-                </details>
+              <h3 id="line-equation-title">Calculate slope and intercept</h3>
+              <div class="line-rise-run">
+                <p>Read the purple line at <strong>1,000</strong> and <strong>2,000 ft²</strong>.</p>
+                <dl class="worked" id="line-slope-work"></dl>
               </div>
               <section class="house-line-trace" aria-labelledby="house-line-title">
                 <div>
                   <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
-                  <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. Divide that area by 1,000 to use the same <var>x</var> scale as the buttons above. We held this house out of training.</p>
+                  <p class="quiet">Use <var>x</var> = <strong><span data-house-area></span> ft²</strong> in the same line. Read <var>ŷ</var> as “y hat.”</p>
                 </div>
                 <div class="house-line-prediction">
-                  <strong id="line-house-estimate-label">Estimate from this line</strong>
-                  <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
-                  <p class="quiet" id="line-house-calculation"></p>
+                  <p class="formula" id="line-house-equation">ŷ = m × x + b<br><span id="line-house-calculation"></span> ≈ <output id="line-house-estimate" aria-label="Estimated sale price" aria-live="off"></output></p>
                   <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
-                  <p class="quiet">Displayed values round to cents. The estimate uses the full-precision slope and intercept.</p>
+                  <p class="quiet">House <span data-house-id></span> was held out of training. Displayed amounts are rounded to cents.</p>
                 </div>
                 <label for="line-guess">
                   <strong>Your price guess in dollars</strong>
@@ -224,7 +205,7 @@
         </div>
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
-        <details><summary>How can I tell a shift from a tilt?</summary><p>Reset the trial line and select <strong>Add $10,000 to intercept</strong>. Both x = 0 and x = 1 rise by $10,000. Reset, then select <strong>Add $10/ft² to slope</strong>. The estimate at x = 0 stays at $30,000 and x = 1 rises by $10,000 because it is 1,000 ft² to the right.</p><p>When you select <strong>Use average price</strong>, the slope becomes zero. Every house gets the training mean as its estimate. We’ll use this same rule as the reference when we explain R².</p></details>
+        <details><summary>How can I tell a shift from a tilt?</summary><p>Reset the trial line and select <strong>Add $10,000 to intercept</strong>. Every estimate rises by $10,000. Reset, then select <strong>Add $10/ft² to slope</strong>. The intercept stays at $30,000 while the estimate at 1,000 ft² rises by $10,000.</p><p>When you select <strong>Use average price</strong>, the slope becomes zero. Every house gets the training mean as its estimate. We’ll use this same rule as the reference when we explain R².</p></details>
         {{QUIZ:line-equation}}
 
         <div class="panel" id="line-errors">
