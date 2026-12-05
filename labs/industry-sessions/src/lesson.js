@@ -470,7 +470,6 @@ function renderLine() {
   sliders.slope.value = slope;
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
-  byId("live-mse").textContent = whole(mse);
   byId("live-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", intercept);
   renderLineCoefficients();
   byId("residual-direction").textContent = residual > 0
@@ -485,6 +484,8 @@ function renderLine() {
     ["Squared residual", "(" + dollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
+    ["Training root mean squared error (RMSE)", "√(" + decimal(mse) + " dollars²) ≈ <strong>"
+      + dollars(Math.sqrt(mse)) + "</strong>", "RMSE = √MSE"],
   ]);
   renderExampleErrors(intercept, slope, mse);
   plotLine();

@@ -170,10 +170,10 @@ details p { margin: .46rem 0 0 1rem; }
 .line-controls input[type="range"] { accent-color: var(--fit); }
 .line-controls button { font-size: .88rem; }
 #line-fit-message:empty { margin: 0; }
-.line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
 .line-trace .checkbox { margin-bottom: .45rem; }
+.line-trace .worked + p { margin-top: .65rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
 .line-chart-shell { position: relative; overflow: hidden; }
@@ -183,7 +183,6 @@ details p { margin: .46rem 0 0 1rem; }
 #line-chart { height: clamp(250px, 38vh, 384px); cursor: crosshair; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
-.plot-mse { font-variant-numeric: tabular-nums; }
 .plot-legend > span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }

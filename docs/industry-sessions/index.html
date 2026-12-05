@@ -178,10 +178,10 @@ details p { margin: .46rem 0 0 1rem; }
 .line-controls input[type="range"] { accent-color: var(--fit); }
 .line-controls button { font-size: .88rem; }
 #line-fit-message:empty { margin: 0; }
-.line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
 .line-trace .checkbox { margin-bottom: .45rem; }
+.line-trace .worked + p { margin-top: .65rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
 .line-chart-shell { position: relative; overflow: hidden; }
@@ -191,7 +191,6 @@ details p { margin: .46rem 0 0 1rem; }
 #line-chart { height: clamp(250px, 38vh, 384px); cursor: crosshair; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
-.plot-mse { font-variant-numeric: tabular-nums; }
 .plot-legend > span::before { content: ""; display: inline-block; vertical-align: .14em; margin-right: .35rem; width: .72rem; height: .72rem; border-radius: 50%; background: var(--indigo); }
 .plot-legend .legend-validation::before { background: transparent; border: 2px solid var(--indigo); border-radius: 0; }
 .plot-legend .legend-line::before, .plot-legend .legend-gap::before, .plot-legend .legend-other::before { width: .9rem; height: .18rem; border-radius: 2px; vertical-align: .25em; background: var(--green); }
@@ -565,8 +564,6 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               </div>
               <button type="button" id="reset-line">Reset trial line</button>
               <p id="line-fit-message" class="status" role="status"></p>
-              <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
-              <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
               <div class="line-trace">
                 <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
                 <label class="checkbox"><input type="checkbox" id="show-training-residual"> Show this residual on the plot</label>
@@ -574,6 +571,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <p class="formula">Residual eᵢ = yᵢ − ŷᵢ <br> Absolute error = |eᵢ|</p>
                 <p class="quiet" id="residual-direction"></p>
                 <dl id="line-calculation" class="worked" aria-live="off"></dl>
+                <p class="quiet">Squaring the price gaps gives MSE in dollars². Taking the square root of that average gives RMSE in dollars, the same unit as the sale price.</p>
               </div>
             </div>
           </section>
@@ -924,7 +922,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <p>Adding features to ordinary least squares can only leave training squared error unchanged or lower it. A coefficient of zero can always reproduce the smaller model. To see whether new features help on unseen houses, score the three fitted models and the mean-price baseline on the same <span data-validation-count></span> validation sales.</p>
           <section id="rmse-bridge" class="tinted metric-bridge" aria-labelledby="rmse-bridge-title">
             <h3 id="rmse-bridge-title">From MSE to an error scale in dollars</h3>
-            <p>We used <strong>mean squared error (MSE)</strong> to fit the area-only line on the training houses. Squaring each price gap gives dollars². Take the square root of that average to get back to dollars. This is <strong>root mean squared error (RMSE)</strong>.</p>
+            <p>Apply the same square-root step to the fitted area-only line. Its training MSE is in dollars², and its training RMSE is in dollars.</p>
             <dl class="worked" id="training-rmse-work"></dl>
             <p class="quiet">The <a href="#line-fit">least-squares fit</a> showed <span id="fit-mse-thousands"></span> in (thousand dollars)². The calculation above uses the same fit and sales with prices in dollars. A thousand squared is a million, so the MSE in dollars² is a million times larger before rounding.</p>
             <p><strong>Same houses, same ranking.</strong> A smaller MSE always gives a smaller RMSE on the same group. The square root changes how we read the score. The fitted line stays the same.</p>
@@ -1632,7 +1630,6 @@ function renderLine() {
   sliders.slope.value = slope;
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
-  byId("live-mse").textContent = whole(mse);
   byId("live-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", intercept);
   renderLineCoefficients();
   byId("residual-direction").textContent = residual > 0
@@ -1647,6 +1644,8 @@ function renderLine() {
     ["Squared residual", "(" + dollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
+    ["Training root mean squared error (RMSE)", "√(" + decimal(mse) + " dollars²) ≈ <strong>"
+      + dollars(Math.sqrt(mse)) + "</strong>", "RMSE = √MSE"],
   ]);
   renderExampleErrors(intercept, slope, mse);
   plotLine();
