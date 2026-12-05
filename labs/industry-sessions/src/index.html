@@ -326,10 +326,10 @@
         </section>
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
-          <p><strong>Ordinary least squares (OLS)</strong> finds the line with the smallest sum of squared errors (SSE). Both fits use the same <span data-train-count></span> training sales, so dividing SSE by that count gives MSE and picks the same best line.</p>
+          <p><strong>Ordinary least squares (OLS)</strong> finds the line with the lowest total squared error (SSE) on our <span data-train-count></span> training sales. MSE is that total divided by the number of sales. Both scores pick the same line.</p>
           <ol class="lab-steps">
-            <li><strong>Place the line, then tilt it.</strong> For any slope, choose the intercept that puts the line through the average living area and average sale price. Then tilt around that point to minimize squared error. The cost gradient is zero there, which lets us solve for the slope directly.</li>
-            <li><strong>Check how close gradient descent got.</strong> Reveal the direct fit and compare its training MSE with the latest step of your run. The gap tells you how much training MSE is above the minimum.</li>
+            <li><strong>Place the line, then tilt it.</strong> Put the line through the point at the average living area and average sale price. The plot below shows which tilt gives the lowest error.</li>
+            <li><strong>Compare with gradient descent.</strong> Select <strong>Show least-squares fit</strong>. The table shows how close your run got to the lowest training MSE.</li>
           </ol>
           <section class="callout" id="ols-minimum-intuition" aria-labelledby="ols-minimum-title">
             <h3 id="ols-minimum-title">Why is zero the minimum here?</h3>
