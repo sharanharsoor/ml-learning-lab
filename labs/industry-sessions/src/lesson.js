@@ -763,15 +763,26 @@ function plotGradient() {
   chart.ctx.restore();
 }
 
+function gradientDirection(gradient, current, next) {
+  const before = decimal(current);
+  const after = decimal(next);
+  if (before === after) return "This step leaves the displayed value at " + before + ".";
+  const sign = gradient < 0 ? "Negative" : "Positive";
+  const direction = gradient < 0 ? "Increase" : "Decrease";
+  return sign + " gradient (" + decimal(gradient) + "). " + direction + " from " + before + " to " + after + ".";
+}
+
 function renderGradient() {
   const step = gradientHistory.length - 1;
   const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
   const report = byId("gradient-status");
   const latestCost = gradientHistory.at(-1).loss;
-  let observation = step === 0 ? "The worked rows preview the first update." : "The worked rows show the latest update.";
+  let observation = step === 0 ? "Preview of the first update below." : "Latest update below.";
   if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
   else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = "The training cost rounds to the same value as the direct least-squares minimum.";
   report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
+  byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
   const calculate = (parameter) => decimal(current[parameter]) + " − " + decimal(rate) + " × ("
     + decimal(grad[parameter]) + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
   byId("gradient-work").innerHTML = workedList([

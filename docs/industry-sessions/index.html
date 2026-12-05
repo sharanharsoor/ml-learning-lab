@@ -226,6 +226,14 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-controls { align-items: end; background: var(--fit-light); border-color: #d7cee3; }
 .gradient-controls .short-control { flex: 0 1 14rem; }
 .gradient-controls select { width: 100%; min-width: 0; }
+.gradient-plots { display: grid; gap: .65rem; min-width: 0; }
+.gradient-workbench .chart-shell canvas { height: clamp(180px, 19vw, 230px); }
+.gradient-guide { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.gradient-guide h3 { margin-bottom: .4rem; }
+.gradient-directions { display: grid; gap: .5rem; margin: .7rem 0; }
+.gradient-directions > div { padding: .48rem .65rem; border-radius: .38rem; background: var(--fit-light); }
+.gradient-directions dt { font-weight: 680; }
+.gradient-directions dd { font-variant-numeric: tabular-nums; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
@@ -654,17 +662,29 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             </div>
           </div>
           <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
-          <div class="lab-plot-pair">
-            <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
-            <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
+          <div class="lab-plot-pair gradient-workbench">
+            <div class="gradient-plots">
+              <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
+              <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
+              <p class="quiet" id="gradient-legend">Orange marks House 723’s residual. Purple shows the current line and its cost. The dashed line marks the least-squares minimum.</p>
+            </div>
+            <section class="gradient-guide" aria-labelledby="gradient-guide-title">
+              <h3 id="gradient-guide-title">How the line moves</h3>
+              <p>Each gradient tells us how MSE would change if we nudged one coefficient up. Calculate both gradients from the same line, then apply both updates together.</p>
+              <p class="callout" id="gradient-status" role="status"></p>
+              <dl class="gradient-directions">
+                <div><dt>Slope <var>m</var> · Tilt the line</dt><dd id="gradient-slope-direction"></dd></div>
+                <div><dt>Intercept <var>b</var> · Shift the line</dt><dd id="gradient-intercept-direction"></dd></div>
+              </dl>
+              <p class="quiet"><strong>Where does −2 come from?</strong> Squaring the residual gives a rate of change of 2 × residual. The minus comes from actual − estimate. Raising the estimate lowers the residual by the same amount.</p>
+            </section>
           </div>
-          <p class="quiet" id="gradient-legend">House 723’s residual is orange on the training plot. Purple shows the current model and its cost. The dashed line on the cost plot marks the least-squares minimum.</p>
-          <p class="callout" id="gradient-status" role="status"></p>
           <dl class="worked" id="gradient-work"></dl>
+          <p class="quiet">Learning rate is written as α in the formulas. The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
           <details><summary>Where do the two gradients come from?</summary>
-            <p>Use residual <var>eᵢ</var> = actual − estimate. Raising the slope changes each estimate in proportion to that home’s area <var>xᵢ</var>. Raising the intercept raises every estimate by the same amount. Differentiate the squared loss to get the two gradients.</p>
+            <p>For each training house, use its residual <var>eᵢ</var> = actual − estimate. A small increase in the slope moves each estimate by that change times the house’s area <var>xᵢ</var>. That is why <var>xᵢ</var> multiplies the residual in the slope formula. An increase in the intercept shifts every estimate by the same amount, so its formula averages the residuals directly.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ)<br>∂J/∂b = −2 × mean(eᵢ)</p>
-            <p>Compute both gradients using the same current line, then apply both updates together. A negative gradient increases that parameter because we subtract a negative value.</p>
+            <p>Each gradient averages the contributions across all <span data-train-count></span> training sales.</p>
           </details>
         </section>
         <div class="panel" id="line-fit">
@@ -1910,15 +1930,26 @@ function plotGradient() {
   chart.ctx.restore();
 }
 
+function gradientDirection(gradient, current, next) {
+  const before = decimal(current);
+  const after = decimal(next);
+  if (before === after) return "This step leaves the displayed value at " + before + ".";
+  const sign = gradient < 0 ? "Negative" : "Positive";
+  const direction = gradient < 0 ? "Increase" : "Decrease";
+  return sign + " gradient (" + decimal(gradient) + "). " + direction + " from " + before + " to " + after + ".";
+}
+
 function renderGradient() {
   const step = gradientHistory.length - 1;
   const { current, grad, rate, next } = lastUpdate ?? nextGradientUpdate();
   const report = byId("gradient-status");
   const latestCost = gradientHistory.at(-1).loss;
-  let observation = step === 0 ? "The worked rows preview the first update." : "The worked rows show the latest update.";
+  let observation = step === 0 ? "Preview of the first update below." : "Latest update below.";
   if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
   else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = "The training cost rounds to the same value as the direct least-squares minimum.";
   report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
+  byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
+  byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
   const calculate = (parameter) => decimal(current[parameter]) + " − " + decimal(rate) + " × ("
     + decimal(grad[parameter]) + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
   byId("gradient-work").innerHTML = workedList([

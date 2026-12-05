@@ -218,6 +218,14 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-controls { align-items: end; background: var(--fit-light); border-color: #d7cee3; }
 .gradient-controls .short-control { flex: 0 1 14rem; }
 .gradient-controls select { width: 100%; min-width: 0; }
+.gradient-plots { display: grid; gap: .65rem; min-width: 0; }
+.gradient-workbench .chart-shell canvas { height: clamp(180px, 19vw, 230px); }
+.gradient-guide { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.gradient-guide h3 { margin-bottom: .4rem; }
+.gradient-directions { display: grid; gap: .5rem; margin: .7rem 0; }
+.gradient-directions > div { padding: .48rem .65rem; border-radius: .38rem; background: var(--fit-light); }
+.gradient-directions dt { font-weight: 680; }
+.gradient-directions dd { font-variant-numeric: tabular-nums; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
