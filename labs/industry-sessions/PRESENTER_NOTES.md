@@ -7,7 +7,7 @@ Industry Sessions · Presenter notes · Two-hour core with an optional third hou
 ## Before learners arrive
 
 - Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, the slope and intercept example, the fixed-intercept cost curve, and one gradient update. Check the house price reveal. Return to the introduction with the sale price hidden.
-- The default teaching route goes from **Train and predict** to **Put a model to work**. To teach **Did the model improve?** and its two quizzes, open the full route. [Open the lesson with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#intro)
+- Both teaching routes go from **Train and predict** to **From one feature to three**. The default route continues to **Put a model to work**. The full route adds **Did the model improve?** and its two quizzes before production. [Open the lesson with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#intro)
 - Open the Colab notebook and run the setup, data-loading, and split cells. The notebook downloads the labeled Ames sales from OpenML and validates them against the web lesson. Use `test.csv` only for the optional submission exercise. [OpenML Ames data](https://www.openml.org/search?type=data&id=42165)
 - Verify that the notebook shows 876 training rows, 292 validation rows, and 292 local test rows, and that the opening house matches the UI. Pre-run a second copy of the notebook as a backup. Keep the live copy at the least-squares fitting and prediction cells.
 - Prepare the polls for your route. The default route has seven quizzes. The route with evaluation adds two quizzes after Quiz 5, so the production and interview quizzes appear as Quiz 8 and Quiz 9. Show the question, open **Show options**, and give learners 30 seconds to answer. Open **What is the right answer?**, then **Show explanation**, and allow about a minute to discuss. The timings below include these pauses.
@@ -118,30 +118,37 @@ Stop the notebook at the one-house prediction and return to the browser.
 
 **Quiz 5.** Ask what data should be used to evaluate a model after choosing it on validation.
 
-**Hand off on the default route.** “We’ve seen how a fitted model produces an estimate. Now let’s follow the same house through a service that gives the analyst a price.”
+**Hand off.** “House 1319 got one estimate from its living area. What would the line say about two homes of the same size? What else could the analyst measure before either one sells?”
 
-**Hand off with evaluation included.** “House 1319 gives us one miss. Across many houses, how much does the size-only line improve on making the same prediction for everyone?”
+### 1:05–1:15 · From one feature to three
 
-### 1:05–1:32 · Measure fit, add features, and check the result
+[From one feature to three](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#more-features)
 
-This section is available on the full route. On the default route, go to **Follow the model to a user** after the Colab prediction.
+- **Show what area leaves out.** Two training houses have 864 ft² and quality 4. Ask what the area-only model must predict for each, then open **Compare their estimates and actual prices**. Houses 538 and 278 both get an estimate of $108,339.72. Their actual sale prices were $111,250 and $141,000, and they were built in 1972 and 1951. Year built is available at prediction time and gives us a candidate feature to try.
+- **Select Area.** Trace the fitted line at House 1319’s 1,787 ft² and read its $212,615.89 estimate. Point to its one area term and the intercept.
+- **Select Area + year.** Read `ŷ = b₁ × area + b₂ × year built + b₀`. The two inputs for House 1319 are 1,787 ft² and 2001. Point to the prediction terms and show the new estimate of $239,833.16. The line on screen holds year fixed so it can show how the estimate changes with area.
+- **Turn on Show the two-input plane.** Point to the area and year axes and read the predicted price as height. The blue line is the slice for homes built in 2001. The House 1319 marker sits at its actual area on that slice. Follow the slice to connect the plane to the line learners just saw.
+- **Select Area + year + quality.** Point to the added quality term and substitute House 1319’s quality rating, 8. Read the third estimate, $261,755.14. Each model fits all its coefficients together on the same 876 training rows by minimizing the same squared-error cost.
+- **Compare the estimates with the same sale price.** House 1319 sold for $275,000. Its residual moves from +$62,384.11 with area only to +$35,166.84 with area and year, then to +$13,244.86 with all three features. The group comparison evaluates the candidates across many houses.
+- **If asked what changed.** Open **Break down the change from the previous model**. The first refit raises House 1319’s estimate by $27,217.27 and the second raises it by another $21,921.98. The table shows how the changes in the feature terms and the intercept add up to the difference. Use **+5 years** in the two-feature model to show what its year coefficient of $1,066.46 per year does with area held fixed. Use **+1 quality point** in the three-feature model to show the same idea for quality.
+- **Open Colab after the visual.** Jump to **6. Add one feature at a time** with the one-feature fit already run. Show `YearBuilt` joining `GrLivArea` in the feature table `X`, then add `OverallQual`. The target `y` remains `SalePrice`. Run the cells through the **House 1319 · same house, three models** table and match its three estimates to the browser. Section 5 is the optional R² walkthrough and the feature cells can run without it. [Open the feature exercise in Colab](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple)
 
-[Mean price, fitted line, and R²](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#r-squared) · [Add features](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#more-features) · [Compare the fitted models](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#compare) · [Diagnose fit](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#diagnostic)
+**Hand off on the default route.** “We’ve used area, year and quality to estimate the price of the same house. Next, let’s follow that saved model into the analyst’s workflow.”
 
-**1:05–1:12 · Compare the same dots against two lines**
+**Hand off with evaluation included.** “We’ve compared three estimates for one house. Across many houses, how much does the size-only line improve on making the same prediction for everyone? Then we’ll compare the three models on the same validation sales.”
+
+### 1:15–1:32 · Measure fit and check the result
+
+Use this section on the full route after **From one feature to three**. On the default route, continue to **Follow the model to a user**. The later times follow the full route. On the default route, the time can go to learner practice with the feature controls or to production and interview discussion.
+
+[Mean price, fitted line, and R²](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#r-squared) · [Compare the fitted models](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#compare) · [Diagnose fit](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#diagnostic)
+
+**1:15–1:22 · Compare the same dots against two lines**
 
 - **Start with Mean price.** Ask what we would predict with zero input columns. The best constant under squared error is the mean of the 876 training prices, $183,797.52. Draw the vertical gaps from the displayed prices to that constant. House 723 sold for $124,500, giving a gap of about −$59,297.52. Under **Score all training houses**, the selected rule's SSE equals SST. We are comparing the mean with itself, so `R² = 1 − 1 = 0`.
 - **Switch to Fitted line.** The chart, House 723 calculation, and all-house score update together. House 723's estimate becomes $108,339.72 and its gap becomes +$16,160.28. The area model can improve many gaps while making some larger. For the same 876 actual prices, `SST = Σ(yᵢ − ȳ)² ≈ 5,902,713,777,848.54 dollars²` stays fixed, and the fitted line gives `SSE = Σ(yᵢ − ŷᵢ)² ≈ 2,782,426,406,053.44 dollars²`. Read `SSE ÷ SST ≈ 47.14%` as the share of the mean rule’s squared error that remains.
 - **Read the reduction.** `R² = (SST − SSE) ÷ SST = 1 − SSE ÷ SST ≈ 0.53`. Size alone accounts for about 52.86% of the observed price variation on these training houses, using the mean price as the reference. The percentage uses the full-precision score. This measures fit relative to that reference. For change in estimated price per square foot, read the slope. For performance on unseen houses, use validation or test. R² has no units and can be negative on held-out houses when total squared error exceeds the mean reference.
 - **Move the constant estimate.** Open **Why compare with the mean, and why does SST stay fixed?** Point along the purple horizontal line from left to right. Area changes and the estimate stays the same. Follow the orange vertical gap up or down at House 723’s area. Click **$10,000 lower** to shrink that one gap even as total squared error increases. Click **$10,000 higher** to see the same additional 87,600,000,000 dollars². The dashed training mean and the actual sale dots stay fixed. Return to **At the mean** to show the smallest total for one constant.
-
-**1:12–1:22 · Add year, then add quality**
-
-- **Show what area leaves out.** Houses 538 and 278 both have 864 ft² and quality 4. The size-only line estimates $108,339.72 for each. Their build years are 1972 and 1951, and their actual prices were $111,250 and $141,000. These rows motivate trying information already available at prediction time. The validation scores tell us how well that choice works across many homes.
-- **Select Area, then Area + year.** Start with the old line. Give the new model its own area coefficient, year coefficient, and intercept. Read `ŷ = b₁ × area + b₂ × year built + b₀` and trace House 1319 with 1,787 ft² and year 2001. With year fixed, moving along area gives a straight-line slice of the two-input model. With area fixed, the year coefficient changes the model estimate by about $1,066.46 per year. Ask which inputs stay fixed in that comparison.
-- **Select Area + year + quality.** Add quality 8 for House 1319 and point to the third term in the prediction equation. Fit all the coefficients together on the same 876 training rows by minimizing the same squared-error cost. Each switch in feature set can change the intercept and the other coefficients as well. In Colab, `X` gains a column when a feature is added. The target `y` stays `SalePrice`. Read what each term contributes to the estimate before comparing models.
-- **Read the three estimates for House 1319.** The actual price stays $275,000. Area only gives $212,615.89 with residual +$62,384.11, area plus year gives $239,833.16 with residual +$35,166.84, and adding quality gives $261,755.14 with residual +$13,244.86. These are three predictions for one house. The group comparison evaluates the candidates for selection.
-- **Distinguish a refit from an input change.** Each model button restores House 1319’s original inputs. Open **Break down the change from the previous model** to read the changes in all terms. Year raises the estimate by $27,217.27 after the refit, and adding quality raises it by another $21,921.98 after refitting again. Then use **+5 years** or **+1 quality point** to change one input with the selected coefficients held fixed.
 
 **1:22–1:28 · Compare candidates and test the choice**
 
@@ -165,7 +172,7 @@ This section is available on the full route. On the default route, go to **Follo
 
 [From a listing to a price estimate](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#production)
 
-Walk House 1319 through the on-screen flow using the same three-feature model we selected and tested.
+Walk House 1319 through the on-screen flow using the three-feature model learners just traced. On the full route, remind them how we selected it on validation and checked it on separate test houses.
 
 1. Select **Use House 1319** to fill in living area 1,787 ft², quality 8, and year built 2001. Read the expected inputs and explain why an unusual or incomplete listing would go to an analyst for review.
 2. Select **Check listing and score**. Read the $261,755.14 estimate and the model version **Ames v1**. The analyst can review the estimate alongside comparable sales.

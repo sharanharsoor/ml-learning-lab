@@ -1395,10 +1395,10 @@ function redrawVisibleChart() {
     plotGradient();
     plotOlsCostCurve();
   }
+  if (!byId("more-features").hidden) plotFeatureModel();
   if (!byId("improve").hidden) {
     plotRSquared();
     plotMeanShift();
-    plotFeatureModel();
     renderDiagnostic();
   }
 }
@@ -1792,7 +1792,7 @@ function setFeatureModels() {
     const assumption = includesYear ? "At year " + house.year + (includesQuality ? " and quality " + house.quality : "") + ". " : "";
     const note = includesYear
       ? "Holding these inputs fixed gives a straight line as area changes. "
-        + (showPlane ? "The blue slice is that same line on the plane." : "")
+        + (showPlane ? "On the plane, use living area and year built to locate the house. Read its predicted price from the height. The blue slice is the line for that year." : "")
       : "The slope tells you the change in estimate per additional square foot.";
     byId("feature-slice-note").textContent = assumption + note;
   }

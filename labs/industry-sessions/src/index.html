@@ -27,6 +27,7 @@
         <a href="#line">Move the line</a>
         <a href="#optimize">Find the best line</a>
         <a href="#train">Train and predict</a>
+        <a href="#more-features">From one feature to three</a>
         <a href="#improve" hidden>Evaluate and improve</a>
         <a href="#production">Put a model to work</a>
         <a href="#lifecycle">After the model goes live</a>
@@ -46,6 +47,7 @@
           <option value="line">Move the line</option>
           <option value="optimize">Find the best line</option>
           <option value="train">Train and predict</option>
+          <option value="more-features">From one feature to three</option>
           <option value="improve" hidden>Evaluate and improve</option>
           <option value="production">Put a model to work</option>
           <option value="lifecycle">After the model goes live</option>
@@ -495,14 +497,93 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         {{QUIZ:train}}
-        <p class="chapter-bridge" data-requires-chapter="improve" hidden>Next, compare the fitted line with a mean-price line on the same sales. Then add year built and quality and see whether predictions improve on validation. <a href="#r-squared">Compare the two lines</a></p>
-        <p class="chapter-bridge" data-unless-chapter="improve">You’ve fitted a model and read a price estimate. Next, see how an analyst gets an estimate for the same house from a saved model. <a href="#production">Put a model to work</a></p>
+        <p class="chapter-bridge">The fitted model gave House <span data-house-id></span> an estimate using living area. Next, see what happens when we give it year built and quality too. <a href="#more-features">From one feature to three</a></p>
+      </section>
+
+      <section id="more-features" class="chapter" aria-labelledby="more-features-title">
+        <p class="eyebrow">Multiple linear regression</p>
+        <h1 id="more-features-title">From one feature to three</h1>
+        <p class="lead">You fitted a line with living area and used it to estimate the price of House <span data-house-id></span>. Now see how adding year built and quality changes the equation and the estimate for that same house.</p>
+        <div class="panel">
+          <h2>Can two houses of the same size sell for different prices?</h2>
+          <p>These two training houses have the same living area. What will the area-only line estimate for each house?</p>
+          <details><summary>Compare their estimates and actual prices</summary>
+            <div class="table-wrap">
+              <table class="wide-table">
+                <caption>Two past sales with the same living area</caption>
+                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
+                <tbody id="same-size-rows"></tbody>
+              </table>
+            </div>
+            <p>The size-only model gives both houses the same estimate. Area alone cannot account for their difference in price. These houses share a quality rating and differ in build year, which makes year a candidate input we can try. We'll add year first, then quality, and use all the validation sales to see which estimates improve.</p>
+          </details>
+        </div>
+        <section class="panel" aria-labelledby="feature-demo-title">
+          <h2 id="feature-demo-title">Trace House <span data-house-id></span> through three fits</h2>
+          <p>House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>. Start with the area-only line. Then give the model one more piece of information at a time.</p>
+          <div class="equation-terms">
+            <div><h3>Add an input and refit</h3><p>Click <strong>Area</strong>, then <strong>Area + year</strong> and turn on <strong>Show the two-input plane</strong>. Then select <strong>Area + year + quality</strong>. Each model button returns to the original house and loads a different model fitted on the same <span data-train-count></span> sales. Adding a feature can change the old coefficients and the intercept too. A linear model with multiple inputs is called <strong>multiple linear regression</strong>.</p></div>
+            <div><h3>Change one input with the fit fixed</h3><p>After comparing the models, try <strong>+5 years</strong> or <strong>+1 quality point</strong> in a model that uses that input. This shows what the selected coefficient does while the other house details and all coefficients stay fixed.</p></div>
+          </div>
+          <div class="button-group" aria-label="Select the model for House 1319">
+            <button type="button" data-feature-model="size" aria-pressed="true">Area</button>
+            <button type="button" data-feature-model="areaYear" aria-pressed="false">Area + year</button>
+            <button type="button" data-feature-model="expanded" aria-pressed="false">Area + year + quality</button>
+          </div>
+          <p id="feature-refit-note" class="callout" aria-live="polite"></p>
+          <p class="formula feature-model-formula" id="feature-equation"></p>
+          <div class="lab-plot-pair feature-workbench">
+            <figure>
+              <figcaption id="feature-chart-label">Area versus estimated price</figcaption>
+              <div class="chart-shell"><canvas id="feature-chart" role="img" aria-label="Prediction line at the selected year and quality, or a two-feature regression plane."></canvas></div>
+              <label class="checkbox" id="plane-option" hidden><input id="feature-plane" type="checkbox"> Show the two-input plane</label>
+            </figure>
+            <div>
+              <dl id="feature-substitution" class="worked"></dl>
+              <p class="quiet">Test one change to House <span data-house-id></span>. Leave the other inputs fixed.</p>
+              <div class="button-group" aria-label="Change one house input">
+                <button type="button" data-house-change="none" aria-pressed="true">Original house</button>
+                <button type="button" data-house-change="area" aria-pressed="false">+100 ft²</button>
+                <button type="button" data-house-change="year" aria-pressed="false" disabled>+5 years</button>
+                <button type="button" data-house-change="quality" aria-pressed="false" disabled>+1 quality point</button>
+              </div>
+              <p class="status" id="feature-effect" aria-live="polite"></p>
+            </div>
+          </div>
+          <p id="feature-slice-note" class="quiet"></p>
+          <details id="feature-refit-detail" hidden><summary>Break down the change from the previous model</summary>
+            <p>Both columns use the original facts for House <span data-house-id></span>. Each term is its fitted coefficient times the house’s input. The changes in the intercept and all feature terms add up to the difference in the final estimate.</p>
+            <div class="table-wrap">
+              <table class="wide-table">
+                <caption id="feature-refit-caption"></caption>
+                <thead><tr><th scope="col">Term in the estimate</th><th scope="col">Earlier model</th><th scope="col">Refitted model</th><th scope="col">Change</th></tr></thead>
+                <tbody id="feature-refit-rows"></tbody>
+              </table>
+            </div>
+            <p class="quiet">The table rounds each dollar amount for display.</p>
+          </details>
+          <details><summary>Why can the intercept become a large negative number?</summary>
+            <p>The raw intercept is what the equation returns when all its inputs are zero. Year zero and zero living area are outside these data. For an actual home, you add the year and area terms, plus the quality term if the model uses it, to read the estimate.</p>
+          </details>
+          <details><summary>Plug House <span data-house-id></span> into the three-feature model</summary>
+            <dl id="expanded-formula" class="worked"></dl>
+            <p class="quiet">The calculation adds the full-precision terms, then rounds the estimate to cents.</p>
+          </details>
+        </section>
+        <div class="panel">
+          <h2>Fit the extra inputs in Colab</h2>
+          <p>With the area-only fit complete, open <strong>6. Add one feature at a time</strong>. Add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. Use <code>SalePrice</code> as the target <code>y</code> for every fit.</p>
+          <p>Run each fit and check that Python gives the same estimates for House <span data-house-id></span> as the demo above.</p>
+          <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple" target="_blank" rel="noopener">Open Section 6 in Colab</a>
+        </div>
+        <p class="chapter-bridge" data-requires-chapter="improve" hidden>The extra inputs changed one house’s estimate. Next, score the models across many houses. <a href="#improve">Evaluate and improve</a></p>
+        <p class="chapter-bridge" data-unless-chapter="improve">You’ve seen all three inputs for House <span data-house-id></span>. Next, use the saved three-input model to score that listing in a pricing workflow. <a href="#production">Put a model to work</a></p>
       </section>
 
       <section id="improve" class="chapter" aria-labelledby="improve-title" data-optional-chapter="evaluation" hidden>
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
-        <p class="lead">The size-only line gave us an estimate for House <span data-house-id></span>. Now score two rules on the same training sales. One gives everyone the same price and the other changes the price with living area. Then see whether adding year and quality improves predictions on houses held aside for validation.</p>
+        <p class="lead">You’ve seen how adding inputs changes the estimate for House <span data-house-id></span>. Now compare the mean-price rule with the area-only line across the training sales. Then compare the models with extra inputs on houses held aside for validation.</p>
         <section id="r-squared" class="panel" aria-labelledby="r-squared-title">
           <h2 id="r-squared-title">See what R² compares</h2>
           <p>Suppose all you know are the past sale prices. What one price would you predict for every house? Under squared error, the average sale price is the best constant guess. That gives us a reference for asking how much living area helps.</p>
@@ -576,73 +657,6 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <details><summary>How is the reference different on validation?</summary>
             <p>The mean-price model learns its one price from training. On validation we score it along with the other models, using the mean <em>actual</em> price of the validation group to compute SST. We only use that second mean for scoring, after the validation outcomes are known. If those means differ, the training-mean model can have negative validation R².</p>
             <p><a href="#compare">See the worked validation comparison</a></p>
-          </details>
-        </section>
-        <div class="panel">
-          <h2>Can two houses of the same size sell for different prices?</h2>
-          <p>The area-only line reduces total training error, yet it can still miss individual prices. These two houses have identical living areas. If the model sees the same input twice, what estimate will it give each house?</p>
-          <details><summary>Compare their estimates and actual prices</summary>
-            <div class="table-wrap">
-              <table class="wide-table">
-                <caption>Two past sales with the same living area</caption>
-                <thead><tr><th scope="col">House</th><th scope="col">Living area</th><th scope="col">Quality</th><th scope="col">Year built</th><th scope="col">Size-only estimate</th><th scope="col">Actual price</th><th scope="col">Residual</th></tr></thead>
-                <tbody id="same-size-rows"></tbody>
-              </table>
-            </div>
-            <p>The size-only model gives both houses the same estimate. Area alone cannot account for their difference in price. These houses share a quality rating and differ in build year, which makes year a candidate input we can try. We'll add year first, then quality, and use all the validation sales to see which estimates improve.</p>
-          </details>
-        </div>
-        <section class="panel" id="more-features" aria-labelledby="more-features-title">
-          <h2 id="more-features-title">From one feature to three</h2>
-          <p>House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>. Start with the area-only line. Then give the model one more piece of information at a time.</p>
-          <div class="equation-terms">
-            <div><h3>Add an input and refit</h3><p>Click <strong>Area</strong>, then <strong>Area + year</strong>, then <strong>Area + year + quality</strong>. Each button returns to the original house and loads a different model fitted on the same <span data-train-count></span> sales. Adding a feature can change the old coefficients and the intercept too. A linear model with multiple inputs is called <strong>multiple linear regression</strong>.</p></div>
-            <div><h3>Change one input with the fit fixed</h3><p>After comparing the models, try <strong>+5 years</strong> or <strong>+1 quality point</strong> in a model that uses that input. This shows what the selected coefficient does while the other house details and all coefficients stay fixed.</p></div>
-          </div>
-          <div class="button-group" aria-label="Select the model for House 1319">
-            <button type="button" data-feature-model="size" aria-pressed="true">Area</button>
-            <button type="button" data-feature-model="areaYear" aria-pressed="false">Area + year</button>
-            <button type="button" data-feature-model="expanded" aria-pressed="false">Area + year + quality</button>
-          </div>
-          <p id="feature-refit-note" class="callout" aria-live="polite"></p>
-          <p class="formula feature-model-formula" id="feature-equation"></p>
-          <div class="lab-plot-pair feature-workbench">
-            <figure>
-              <figcaption id="feature-chart-label">Area versus estimated price</figcaption>
-              <div class="chart-shell"><canvas id="feature-chart" role="img" aria-label="Prediction line at the selected year and quality, or a two-feature regression plane."></canvas></div>
-              <label class="checkbox" id="plane-option" hidden><input id="feature-plane" type="checkbox"> Show the two-input plane</label>
-            </figure>
-            <div>
-              <dl id="feature-substitution" class="worked"></dl>
-              <p class="quiet">Test one change to House <span data-house-id></span>. Leave the other inputs fixed.</p>
-              <div class="button-group" aria-label="Change one house input">
-                <button type="button" data-house-change="none" aria-pressed="true">Original house</button>
-                <button type="button" data-house-change="area" aria-pressed="false">+100 ft²</button>
-                <button type="button" data-house-change="year" aria-pressed="false" disabled>+5 years</button>
-                <button type="button" data-house-change="quality" aria-pressed="false" disabled>+1 quality point</button>
-              </div>
-              <p class="status" id="feature-effect" aria-live="polite"></p>
-            </div>
-          </div>
-          <p id="feature-slice-note" class="quiet"></p>
-          <details id="feature-refit-detail" hidden><summary>Break down the change from the previous model</summary>
-            <p>Both columns use the original facts for House <span data-house-id></span>. Each term is its fitted coefficient times the house’s input. The changes in the intercept and all feature terms add up to the difference in the final estimate.</p>
-            <div class="table-wrap">
-              <table class="wide-table">
-                <caption id="feature-refit-caption"></caption>
-                <thead><tr><th scope="col">Term in the estimate</th><th scope="col">Earlier model</th><th scope="col">Refitted model</th><th scope="col">Change</th></tr></thead>
-                <tbody id="feature-refit-rows"></tbody>
-              </table>
-            </div>
-            <p class="quiet">The table rounds each dollar amount for display.</p>
-          </details>
-          <details><summary>Why can the intercept become a large negative number?</summary>
-            <p>The raw intercept is what the equation returns when all its inputs are zero. Year zero and zero living area are outside these data. For an actual home, you add the year and area terms, plus the quality term if the model uses it, to read the estimate.</p>
-          </details>
-          <p class="quiet">In Colab, add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. The target <code>y</code> remains <code>SalePrice</code>.</p>
-          <details><summary>Plug House <span data-house-id></span> into the three-feature model</summary>
-            <dl id="expanded-formula" class="worked"></dl>
-            <p class="quiet">The calculation adds the full-precision terms, then rounds the estimate to cents.</p>
           </details>
         </section>
         <div class="panel" id="compare">
