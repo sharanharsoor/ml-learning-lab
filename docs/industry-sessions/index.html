@@ -234,6 +234,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-directions > div { padding: .48rem .65rem; border-radius: .38rem; background: var(--fit-light); }
 .gradient-directions dt { font-weight: 680; }
 .gradient-directions dd { font-variant-numeric: tabular-nums; }
+.gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.gradient-house-example h3, #gradient-descent > h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
@@ -360,7 +362,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
-  :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
+  :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run, #gradient-descent) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
@@ -679,8 +681,16 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               <p class="quiet"><strong>Where does −2 come from?</strong> Squaring the residual gives a rate of change of 2 × residual. The minus comes from actual − estimate. Raising the estimate lowers the residual by the same amount.</p>
             </section>
           </div>
+          <div class="gradient-house-example">
+            <h3>Plug in House 723</h3>
+            <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>
+            <dl class="worked" id="gradient-house-work"></dl>
+            <p class="quiet">Repeat for all <span data-train-count></span> sales. Average the area × residual products for the slope gradient and average the residuals for the intercept gradient. Then multiply each average by −2.</p>
+          </div>
+          <h3>Use the gradients to update the line</h3>
+          <p><var>α</var> (alpha) is the selected learning rate. ∂J/∂m is the slope gradient and ∂J/∂b is the intercept gradient. Multiply each gradient by the learning rate, then subtract that product from its coefficient.</p>
           <dl class="worked" id="gradient-work"></dl>
-          <p class="quiet">Learning rate is written as α in the formulas. The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
+          <p class="quiet">The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
           <details><summary>Where do the two gradients come from?</summary>
             <p>For each training house, use its residual <var>eᵢ</var> = actual − estimate. A small increase in the slope moves each estimate by that change times the house’s area <var>xᵢ</var>. That is why <var>xᵢ</var> multiplies the residual in the slope formula. An increase in the intercept shifts every estimate by the same amount, so its formula averages the residuals directly.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ)<br>∂J/∂b = −2 × mean(eᵢ)</p>
@@ -1950,13 +1960,30 @@ function renderGradient() {
   report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
   byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
   byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
-  const calculate = (parameter) => decimal(current[parameter]) + " − " + decimal(rate) + " × ("
-    + decimal(grad[parameter]) + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
+  const house = exampleSales[0];
+  const area = house.area / priceUnit;
+  const areaInput = "(" + whole(house.area) + " ÷ " + whole(priceUnit) + ")";
+  const actualPrice = house.price / priceUnit;
+  const estimate = current.m * area + current.b;
+  const residual = actualPrice - estimate;
+  byId("gradient-house-work").innerHTML = workedList([
+    ["Estimate ŷᵢ ($1k)", priceEquation(current.m, areaInput, current.b, decimal)
+      + " ≈ <strong>" + decimal(estimate) + "</strong>", "ŷᵢ = m × xᵢ + b"],
+    ["Residual eᵢ ($1k)", decimal(actualPrice) + " − (" + decimal(estimate) + ") ≈ <strong>"
+      + decimal(residual) + "</strong>", "eᵢ = actual − estimate"],
+    ["Area × residual", areaInput + " × (" + decimal(residual) + ") ≈ <strong>"
+      + decimal(area * residual) + "</strong>", "xᵢ × eᵢ"],
+  ]);
+  const calculate = (parameter, gradientSymbol) => {
+    const product = decimal(rate * grad[parameter]);
+    return "α × " + gradientSymbol + " ≈ " + decimal(rate) + " × (" + decimal(grad[parameter]) + ") ≈ " + product
+      + "<br>" + decimal(current[parameter]) + " − (" + product + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
+  };
   byId("gradient-work").innerHTML = workedList([
     ["Slope gradient", "−2 × (" + decimal(-grad.m / 2) + ") ≈ " + decimal(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
     ["Intercept gradient", "−2 × (" + decimal(-grad.b / 2) + ") ≈ " + decimal(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
-    ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
-    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
+    ["Update slope m", calculate("m", "∂J/∂m"), "m next = m − α × ∂J/∂m"],
+    ["Update intercept b", calculate("b", "∂J/∂b"), "b next = b − α × ∂J/∂b"],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();

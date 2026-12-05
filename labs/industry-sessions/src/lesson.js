@@ -783,13 +783,30 @@ function renderGradient() {
   report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
   byId("gradient-slope-direction").textContent = gradientDirection(grad.m, current.m, next.m);
   byId("gradient-intercept-direction").textContent = gradientDirection(grad.b, current.b, next.b);
-  const calculate = (parameter) => decimal(current[parameter]) + " − " + decimal(rate) + " × ("
-    + decimal(grad[parameter]) + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
+  const house = exampleSales[0];
+  const area = house.area / priceUnit;
+  const areaInput = "(" + whole(house.area) + " ÷ " + whole(priceUnit) + ")";
+  const actualPrice = house.price / priceUnit;
+  const estimate = current.m * area + current.b;
+  const residual = actualPrice - estimate;
+  byId("gradient-house-work").innerHTML = workedList([
+    ["Estimate ŷᵢ ($1k)", priceEquation(current.m, areaInput, current.b, decimal)
+      + " ≈ <strong>" + decimal(estimate) + "</strong>", "ŷᵢ = m × xᵢ + b"],
+    ["Residual eᵢ ($1k)", decimal(actualPrice) + " − (" + decimal(estimate) + ") ≈ <strong>"
+      + decimal(residual) + "</strong>", "eᵢ = actual − estimate"],
+    ["Area × residual", areaInput + " × (" + decimal(residual) + ") ≈ <strong>"
+      + decimal(area * residual) + "</strong>", "xᵢ × eᵢ"],
+  ]);
+  const calculate = (parameter, gradientSymbol) => {
+    const product = decimal(rate * grad[parameter]);
+    return "α × " + gradientSymbol + " ≈ " + decimal(rate) + " × (" + decimal(grad[parameter]) + ") ≈ " + product
+      + "<br>" + decimal(current[parameter]) + " − (" + product + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
+  };
   byId("gradient-work").innerHTML = workedList([
     ["Slope gradient", "−2 × (" + decimal(-grad.m / 2) + ") ≈ " + decimal(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
     ["Intercept gradient", "−2 × (" + decimal(-grad.b / 2) + ") ≈ " + decimal(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
-    ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
-    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
+    ["Update slope m", calculate("m", "∂J/∂m"), "m next = m − α × ∂J/∂m"],
+    ["Update intercept b", calculate("b", "∂J/∂b"), "b next = b − α × ∂J/∂b"],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();

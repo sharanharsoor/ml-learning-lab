@@ -280,8 +280,16 @@
               <p class="quiet"><strong>Where does −2 come from?</strong> Squaring the residual gives a rate of change of 2 × residual. The minus comes from actual − estimate. Raising the estimate lowers the residual by the same amount.</p>
             </section>
           </div>
+          <div class="gradient-house-example">
+            <h3>Plug in House 723</h3>
+            <p>The subscript <var>i</var> means one house. Here <var>xᵢ</var> is its living area in thousands of square feet and <var>eᵢ</var> is its residual in thousands of dollars. Use the line before the update.</p>
+            <dl class="worked" id="gradient-house-work"></dl>
+            <p class="quiet">Repeat for all <span data-train-count></span> sales. Average the area × residual products for the slope gradient and average the residuals for the intercept gradient. Then multiply each average by −2.</p>
+          </div>
+          <h3>Use the gradients to update the line</h3>
+          <p><var>α</var> (alpha) is the selected learning rate. ∂J/∂m is the slope gradient and ∂J/∂b is the intercept gradient. Multiply each gradient by the learning rate, then subtract that product from its coefficient.</p>
           <dl class="worked" id="gradient-work"></dl>
-          <p class="quiet">Learning rate is written as α in the formulas. The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
+          <p class="quiet">The calculations use full precision, so a result can differ slightly from arithmetic with the rounded numbers shown.</p>
           <details><summary>Where do the two gradients come from?</summary>
             <p>For each training house, use its residual <var>eᵢ</var> = actual − estimate. A small increase in the slope moves each estimate by that change times the house’s area <var>xᵢ</var>. That is why <var>xᵢ</var> multiplies the residual in the slope formula. An increase in the intercept shifts every estimate by the same amount, so its formula averages the residuals directly.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ)<br>∂J/∂b = −2 × mean(eᵢ)</p>
