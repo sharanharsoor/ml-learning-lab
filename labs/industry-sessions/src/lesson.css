@@ -179,7 +179,6 @@ details p { margin: .46rem 0 0 1rem; }
 .line-controls input[type="range"] { accent-color: var(--fit); }
 .line-controls button { font-size: .88rem; }
 .equation-demo-actions { margin-bottom: .7rem; }
-.line-handle-calculation p { margin-left: 0; }
 .line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }

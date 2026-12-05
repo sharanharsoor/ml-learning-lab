@@ -20,11 +20,13 @@ const decimalFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 const whole = (number) => wholeFormat.format(number);
-const decimal = (number) => decimalFormat.format(number);
+const decimal = (number) => {
+  const formatted = decimalFormat.format(number);
+  return formatted === "-0.00" ? "0.00" : formatted.replace("-", "−");
+};
 const dollars = (number, precise = true) =>
   (number < 0 ? "−" : "") + "$" + (precise ? decimal : whole)(Math.abs(number));
 const signedDollars = (number) => (number > 0 ? "+" : "") + dollars(number);
-const rSquared = (number) => (number < 0 ? "−" : "") + Math.abs(number).toFixed(4);
 const color = {
   grid: "#dbe4da", text: "#435f56", point: "#534984", ink: "#17312d",
   green: "#075f55", rust: "#9e4228", regression: "#624789", observed: "#0a6b5c", houseTrace: "#245f8a",
@@ -446,23 +448,20 @@ function renderUnitSubstitution() {
     + priceEquation(rise, unitInput, line.intercept) + " ≈ " + dollars(rise * unitInput + line.intercept);
   byId("line-unit-meaning").textContent = unitInput === 0
     ? "At x = 0, m × 0 is zero, so the estimate equals the intercept b."
-    : "x = " + unitInput + " means " + whole(unitInput * slopeRun) + " ft². Multiply the rise per 1,000 ft² by "
-      + unitInput + ", then add b.";
+    : "x = " + unitInput + " means " + whole(unitInput * slopeRun) + " ft². Both coefficients stay fixed as we change x.";
 
-  const toArea = Math.max(1, unitInput) * slopeRun;
-  const fromArea = toArea - slopeRun;
-  const fromPrice = line.slope * fromArea + line.intercept;
-  const toPrice = line.slope * toArea + line.intercept;
-  const formattedStart = fromPrice < 0 ? "(" + dollars(fromPrice) + ")" : dollars(fromPrice);
-  const areaPair = whole(fromArea) + " and " + whole(toArea) + " ft².";
-  byId("line-slope-pair").textContent = slopeGuide.checked && unitInput > 0
-    ? "Read the dotted triangle between " + areaPair
-    : "Compare the estimates at " + areaPair;
+  const secondX = Math.max(1, unitInput);
+  const firstX = secondX - 1;
+  const firstPrice = rise * firstX + line.intercept;
+  const secondPrice = rise * secondX + line.intercept;
+  const start = firstPrice < 0 ? "(" + dollars(firstPrice) + ")" : dollars(firstPrice);
+  byId("line-slope-pair").textContent = "Use two points on the purple line. x₁ = " + firstX + " ("
+    + whole(firstX * slopeRun) + " ft²) and x₂ = " + secondX + " (" + whole(secondX * slopeRun) + " ft²).";
   byId("line-slope-work").innerHTML = workedList([
-    ["Run ↔", whole(toArea) + " − " + whole(fromArea) + " = <strong>" + whole(slopeRun) + " ft²</strong>", "Change in area"],
-    ["Rise ↕", dollars(toPrice) + " − " + formattedStart + " ≈ <strong>" + dollars(rise) + "</strong>", "Change in estimated price"],
-    ["Slope per ft²", dollars(rise) + " ÷ " + whole(slopeRun) + " ≈ <strong>" + dollars(line.slope)
-      + " per ft²</strong>", "Slope = rise ÷ run"],
+    ["Slope m · rise ÷ run", "(" + dollars(secondPrice) + " − " + start + ") ÷ (" + secondX + " − " + firstX
+      + ") ≈ <strong>" + dollars(rise) + " per 1,000 ft²</strong>", "m = (ŷ₂ − ŷ₁) ÷ (x₂ − x₁)"],
+    ["Intercept b · price at x = 0", dollars(firstPrice) + " − " + dollars(rise) + " × " + firstX
+      + " ≈ <strong>" + dollars(line.intercept) + "</strong>", "b = ŷ₁ − m × x₁"],
   ]);
 }
 
@@ -521,9 +520,6 @@ function renderLine() {
   byId("live-mse").textContent = whole(mse);
   byId("live-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", intercept);
   renderUnitSubstitution();
-  const tiltArea = lineHandles[1].area;
-  byId("line-handle-work").textContent = "Slope per ft² ≈ (" + dollars(slope * tiltArea + intercept)
-    + " − (" + dollars(intercept) + ")) ÷ " + whole(tiltArea) + " ft² ≈ " + dollars(slope) + " per ft²";
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
   byId("residual-direction").textContent = residual > 0
@@ -585,10 +581,7 @@ function setLineControls() {
       });
     });
   }
-  slopeGuide.addEventListener("change", () => {
-    renderUnitSubstitution();
-    plotLine();
-  });
+  slopeGuide.addEventListener("change", plotLine);
   meanGuide.addEventListener("change", plotLine);
   residualGuide.addEventListener("change", plotLine);
   shiftExample.addEventListener("click", () => setLine(
@@ -707,7 +700,6 @@ const initialCost = scaledCost(trialIntercept, trialSlope);
 const leastSquaresCost = models.size.metrics.train.mse / priceUnit ** 2;
 const minimumFixedSlope = (fitMoments.meanAreaTimesPrice - startLine.intercept * fitMoments.meanArea)
   / fitMoments.meanAreaSquared;
-const coefficient = (value) => (Math.abs(value) < 0.00005 ? 0 : value).toFixed(4).replace("-", "−");
 const costSlope = byId("cost-slope");
 let displayedSlope = trialSlope;
 let cancelCostTransition = () => {};
@@ -785,7 +777,7 @@ function renderCostValues(slope) {
   ]);
   byId("cost-direction").textContent = Math.abs(derivative) < 1e-6
     ? "The cost curve is flat here. This is the best slope while the intercept is fixed at $30,000."
-    : "At this point the cost gradient is " + coefficient(derivative)
+    : "At this point the cost gradient is " + decimal(derivative)
       + ". A small move " + (derivative < 0 ? "right, increasing m," : "left, decreasing m,") + " lowers cost.";
 }
 
@@ -877,13 +869,13 @@ function renderGradient() {
   const latestCost = gradientHistory.at(-1).loss;
   let observation = step === 0 ? "The worked rows preview the first update." : "The worked rows show the latest update.";
   if (latestCost >= lossLimit) observation = "The large step size made the cost grow. The run paused. Choose a smaller rate to retry.";
-  else if (Math.abs(latestCost - leastSquaresCost) < 0.005) observation = "The training cost is within 0.005 of the direct least-squares minimum in ($1k)².";
+  else if (decimal(latestCost) === decimal(leastSquaresCost)) observation = "The training cost rounds to the same value as the direct least-squares minimum.";
   report.textContent = "Step " + whole(step) + " · Training MSE " + decimal(latestCost) + " ($1k)². " + observation;
-  const calculate = (parameter) => coefficient(current[parameter]) + " − " + decimal(rate) + " × ("
-    + coefficient(grad[parameter]) + ") ≈ <strong>" + coefficient(next[parameter]) + "</strong>";
+  const calculate = (parameter) => decimal(current[parameter]) + " − " + decimal(rate) + " × ("
+    + decimal(grad[parameter]) + ") ≈ <strong>" + decimal(next[parameter]) + "</strong>";
   byId("gradient-work").innerHTML = workedList([
-    ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
-    ["Intercept gradient", "−2 × (" + coefficient(-grad.b / 2) + ") ≈ " + coefficient(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
+    ["Slope gradient", "−2 × (" + decimal(-grad.m / 2) + ") ≈ " + decimal(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
+    ["Intercept gradient", "−2 × (" + decimal(-grad.b / 2) + ") ≈ " + decimal(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
     ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
     ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
@@ -899,10 +891,10 @@ function renderFitCrossCheck() {
   const step = gradientHistory.length - 1;
   const fitted = models.size;
   byId("fit-cross-check").innerHTML = workedList([
-    ["Gradient descent · step " + whole(step), "m ≈ " + coefficient(current.m) + ", b ≈ "
-      + coefficient(current.b) + " · MSE " + decimal(current.loss) + " ($1k)²"],
-    ["Direct least squares", "m ≈ " + coefficient(fitted.coefficients.area) + ", b ≈ "
-      + coefficient(fitted.intercept / priceUnit) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
+    ["Gradient descent · step " + whole(step), "m ≈ " + decimal(current.m) + ", b ≈ "
+      + decimal(current.b) + " · MSE " + decimal(current.loss) + " ($1k)²"],
+    ["Direct least squares", "m ≈ " + decimal(fitted.coefficients.area) + ", b ≈ "
+      + decimal(fitted.intercept / priceUnit) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
   ]);
 }
 
@@ -999,7 +991,7 @@ function validationWorkedExample(metric, model) {
         ["Validation mean price", dollars(mean * n, false) + " ÷ " + whole(n) + " ≈ " + dollars(mean), "ȳ = Σ yᵢ ÷ n"],
         ["Sum of squared errors (SSE)", decimal(sse) + " dollars² across " + whole(n) + " houses", "SSE = Σ(yᵢ − ŷᵢ)²"],
         ["Total sum of squares (SST)", decimal(sst) + " dollars² across the same houses", "SST = Σ(yᵢ − ȳ)²"],
-        ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + rSquared(r2) + "</strong>"],
+        ["R² · relative score", "1 − " + decimal(sse) + " ÷ " + decimal(sst) + " ≈ <strong>" + decimal(r2) + "</strong>"],
       ],
       meaning: "This model has about " + decimal(100 * Math.abs(r2)) + (r2 < 0 ? "% more" : "% less")
         + " squared error than predicting the validation mean for every house. "
@@ -1053,7 +1045,7 @@ function renderComparison() {
     return '<div class="comparison-row' + (key === selectedModel ? ' is-selected' : '') + '"><div><span class="model-name">'
       + name + '</span><small>' + features + '</small></div><div class="' + meterClass
       + '" aria-hidden="true" style="--meter-zero:' + zero + '%"><span style="left:' + Math.min(zero, end)
-      + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? rSquared(value) : dollars(value)) + '</strong></div>';
+      + '%;width:' + Math.abs(end - zero) + '%"></span></div><strong>' + (isR2 ? decimal(value) : dollars(value)) + '</strong></div>';
   }).join("");
 
   const exampleModel = modelEntries.find(({ key }) => key === byId("validation-model").value);
@@ -1203,7 +1195,7 @@ function setEvaluation() {
   test.innerHTML = "<strong>Ames v1 · " + whole(split.test) + " final test houses</strong><p>The same three-feature model scored "
     + dollars(scores.validation.rmse) + " RMSE when we chose it on validation and "
     + dollars(scores.test.rmse) + " RMSE on the separate test houses. Its test MAE was " + dollars(scores.test.mae)
-    + " and its test R² was " + rSquared(scores.test.r2) + ". The coefficients stayed fixed, and the homes being scored changed. "
+    + " and its test R² was " + decimal(scores.test.r2) + ". The coefficients stayed fixed, and the homes being scored changed. "
     + "The test score checks the choice we already made. Use this model in the scoring demo next.</p>";
   reveal(testButton, test, "Reveal final test result", "Hide final test result");
   const complexityButtons = all("[data-complexity]");
@@ -1428,7 +1420,7 @@ function setRSquared() {
         "SSE = Σ(yᵢ − ŷᵢ)²"],
       ["Share of squared error remaining", decimal(sse) + " ÷ " + decimal(sst) + " ≈ " + remainingPercent + "%",
         "SSE ÷ SST"],
-      ["R² · share removed", "1 − " + rSquared(remaining) + " ≈ <strong>" + rSquared(score) + "</strong>", "R² = 1 − SSE ÷ SST"],
+      ["R² · share removed", "1 − " + decimal(remaining) + " ≈ <strong>" + decimal(score) + "</strong>", "R² = 1 − SSE ÷ SST"],
     ]);
     byId("r2-explained-bar").style.width = (100 * score) + "%";
     byId("r2-bar-label").textContent = reducedPercent + "% removed · " + remainingPercent + "% remains";

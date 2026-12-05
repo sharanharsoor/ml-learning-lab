@@ -170,9 +170,8 @@
                 </div>
                 <p id="unit-substitution" class="formula" aria-live="polite"></p>
                 <p id="line-unit-meaning" class="quiet"></p>
-                <p class="quiet">Each click reads a new living area on the same line. The slope and intercept keep their current values.</p>
                 <details class="line-rise-run" open>
-                  <summary>Calculate the slope from the line</summary>
+                  <summary>Calculate slope and intercept</summary>
                   <p id="line-slope-pair" class="quiet"></p>
                   <dl class="worked" id="line-slope-work"></dl>
                   <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show the rise and run on the plot</label>
@@ -209,11 +208,6 @@
               </div>
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
               <label class="checkbox"><input type="checkbox" id="show-training-mean"> Show the training mean on the plot</label>
-              <details class="line-handle-calculation">
-                <summary>How does dragging the right handle set the slope?</summary>
-                <p>The right handle sets a second point on the line. Subtract the intercept from that point’s height and divide by its distance from zero living area.</p>
-                <p class="formula" id="line-handle-work"></p>
-              </details>
               <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
