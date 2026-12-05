@@ -285,10 +285,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .split-flow > div:nth-child(3) { border-top-color: var(--rust); }
 .split-flow h2 { font-size: 1.3rem; }
 .split-flow p { font-size: .93rem; }
-.prediction-panel { background: #f2f6ee; }
 .big-value { color: var(--green); font-size: clamp(1.55rem, 3.6vw, 2.9rem); font-family: var(--serif); line-height: 1.14; margin: .25rem 0 .52rem; font-variant-numeric: tabular-nums; }
-.price-result, .test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
-.price-result .worked > div { grid-template-columns: minmax(6rem, .67fr) minmax(0, 1.33fr); }
+.test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
 .comparison { display: grid; gap: .55rem; }
 .validation-result { border-top: 1px solid var(--line); margin-top: .78rem; padding-top: .78rem; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }

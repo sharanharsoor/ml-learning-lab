@@ -293,10 +293,8 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .split-flow > div:nth-child(3) { border-top-color: var(--rust); }
 .split-flow h2 { font-size: 1.3rem; }
 .split-flow p { font-size: .93rem; }
-.prediction-panel { background: #f2f6ee; }
 .big-value { color: var(--green); font-size: clamp(1.55rem, 3.6vw, 2.9rem); font-family: var(--serif); line-height: 1.14; margin: .25rem 0 .52rem; font-variant-numeric: tabular-nums; }
-.price-result, .test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
-.price-result .worked > div { grid-template-columns: minmax(6rem, .67fr) minmax(0, 1.33fr); }
+.test-result, .callout { margin-top: .74rem; padding: .78rem .95rem; background: var(--pale); border-left: 3px solid var(--green); border-radius: .38rem; }
 .comparison { display: grid; gap: .55rem; }
 .validation-result { border-top: 1px solid var(--line); margin-top: .78rem; padding-top: .78rem; }
 .comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(5.5rem, auto); gap: .6rem; align-items: center; }
@@ -915,27 +913,18 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <li><strong>Fit the line.</strong> <code>fit(X, y)</code> learns the slope and intercept that minimize the total squared error on the training prices. Those are the two numbers in the prediction formula.</li>
               <li><strong>Predict from one input row.</strong> Pass only House <span data-house-id></span>’s living area to <code>predict</code>. <code>[0]</code> takes the first estimate returned. Use the recorded sale price after making the estimate to measure its error.</li>
             </ol>
-            <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
-            <details><summary>Run the notebook in Colab</summary>
-              <ol class="lab-steps">
-                <li>In <strong>0. Load the Ames sales</strong>, run the setup cell, then <strong>Load the labeled sales</strong>. Colab fetches the data automatically. <a href="https://www.openml.org/search?type=data&amp;id=42165">Ames sales on OpenML</a></li>
-                <li>Run the split cell and the examples in order. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
-              </ol>
-            </details>
           </div>
-          <div class="panel prediction-panel">
-            <h2>Predict House <span data-house-id></span></h2>
-            <p>Living area <strong><span data-house-area></span> ft²</strong></p>
-            <p class="quiet">Estimate from the fitted size-only line</p>
-            <p id="trained-prediction" class="big-value"></p>
-            <p id="trained-formula" class="formula"></p>
+          <section class="panel" aria-labelledby="train-colab-title">
+            <h2 id="train-colab-title">What to run in Colab</h2>
+            <ol class="lab-steps">
+              <li><strong>Prepare the data.</strong> In <strong>Train and predict</strong>, run setup, <strong>Load the labeled sales</strong>, and <strong>Give the sales three jobs</strong> in order. Show the three groups in class. You can run the line, cost, and gradient recap ahead of time.</li>
+              <li><strong>Fit the area-only model.</strong> Run <strong>Solve the same objective directly</strong>. Read the fitted slope and intercept and match them to the browser’s least-squares result.</li>
+              <li><strong>Make and check the prediction.</strong> Run the estimate under <strong>Predict House 1319</strong>. Then run <strong>Reveal the actual sale price</strong> and read the residual.</li>
+            </ol>
             <p id="guess-result" class="quiet" hidden></p>
-            <button type="button" id="reveal-price" aria-controls="price-result" aria-expanded="false" class="primary">Reveal actual sale price</button>
-            <div id="price-result" class="price-result" hidden>
-              <div id="sale-price-calculation"></div>
-              <p id="guess-error" class="quiet" hidden></p>
-            </div>
-          </div>
+            <p><strong>Pause Colab here.</strong> Return to this lesson for <strong>From one feature to three</strong>. Keep your Colab tab open for the next fit.</p>
+            <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-setup" target="_blank" rel="noopener">Open Train and predict in Colab</a>
+          </section>
         </div>
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
@@ -977,7 +966,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <h2 id="feature-demo-title">Trace House <span data-house-id></span> through three fits</h2>
           <p>House <span data-house-id></span> has <strong><span data-house-area></span> ft²</strong>, was built in <strong><span data-house-year></span></strong>, and has quality <strong><span data-house-quality></span>/10</strong>. Start with the area-only line. Then give the model one more piece of information at a time.</p>
           <div class="equation-terms">
-            <div><h3>Add an input and refit</h3><p>Click <strong>Area</strong>, then <strong>Area + year</strong> and turn on <strong>Show the two-input plane</strong>. Then select <strong>Area + year + quality</strong>. Each model button returns to the original house and loads a different model fitted on the same <span data-train-count></span> sales. Adding a feature can change the old coefficients and the intercept too. A linear model with multiple inputs is called <strong>multiple linear regression</strong>.</p></div>
+            <div><h3>Add an input and refit</h3><p>Click <strong>Area</strong> to see a line, then <strong>Area + year</strong> to see the prediction plane. Clear <strong>Show the two-input plane</strong> to see the line at one build year. Then select <strong>Area + year + quality</strong>. Each button returns to the original house and loads a different model fitted on the same <span data-train-count></span> sales. Adding a feature can change the old coefficients and the intercept too. A linear model with multiple inputs is called <strong>multiple linear regression</strong>.</p></div>
             <div><h3>Change one input with the fit fixed</h3><p>After comparing the models, try <strong>+5 years</strong> or <strong>+1 quality point</strong> in a model that uses that input. This shows what the selected coefficient does while the other house details and all coefficients stay fixed.</p></div>
           </div>
           <div class="button-group" aria-label="Select the model for House 1319">
@@ -1027,9 +1016,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </section>
         <div class="panel">
           <h2>Fit the extra inputs in Colab</h2>
-          <p>With the area-only fit complete, open <strong>6. Add one feature at a time</strong>. Add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. Use <code>SalePrice</code> as the target <code>y</code> for every fit.</p>
-          <p>Run each fit and check that Python gives the same estimates for House <span data-house-id></span> as the demo above.</p>
-          <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple" target="_blank" rel="noopener">Open Section 6 in Colab</a>
+          <p>In the Colab tab where you fitted the area-only model, continue to <strong>From one feature to three</strong>. Add <code>YearBuilt</code> and then <code>OverallQual</code> to <code>GrLivArea</code> in the feature table <code>X</code>. Use <code>SalePrice</code> as the target <code>y</code> for every fit.</p>
+          <p>Run through the <strong>House <span data-house-id></span> · same house, three models</strong> table. Match the three estimates to the demo above, then return here to continue the lesson.</p>
+          <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple" target="_blank" rel="noopener">Open From one feature to three in Colab</a>
         </div>
         <p class="chapter-bridge" data-requires-chapter="improve" hidden>The extra inputs changed one house’s estimate. Next, score the models across many houses. <a href="#improve">Evaluate and improve</a></p>
         <p class="chapter-bridge" data-unless-chapter="improve">You’ve seen all three inputs for House <span data-house-id></span>. Next, use the saved three-input model to score that listing in a pricing workflow. <a href="#production">Put a model to work</a></p>
@@ -1340,7 +1329,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
       <section id="extension" class="chapter" aria-labelledby="extension-title">
         <p class="eyebrow">Hands-on practice</p>
         <h1 id="extension-title">Take the same model one step further</h1>
-        <p class="lead">Run the earlier Colab cells to load the sales, create the split, and fit the models. Then open <strong>8. Practice with features and errors</strong> to work with the same labeled validation houses.</p>
+        <p class="lead">Run the earlier Colab cells to load the sales, create the split, and fit the models. Then open <strong>Practice with features and errors</strong> to work with the same labeled validation houses.</p>
         <ol class="extension-agenda">
           <li class="panel"><h2>Investigate large misses</h2><p>Run <strong>Inspect the area-only model's largest misses</strong>. Find the largest overestimate and underestimate by the sign of each residual, then compare the two homes’ year and quality to propose a feature worth checking.</p></li>
           <li class="panel"><h2>Compare feature sets</h2><p>Run <strong>Try another feature set</strong> with living area and year built, then rerun both cells with living area and overall quality. Keep the same validation houses. Compare the RMSE with the area-only model and explain which feature set reduced the error.</p></li>
@@ -2015,12 +2004,9 @@ function readGuess() {
 function renderGuess() {
   const guess = readGuess();
   const output = byId("guess-result");
-  const error = byId("guess-error");
   output.hidden = guess === null;
-  error.hidden = guess === null;
-  if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
-  if (!error.hidden) error.textContent = "Your guess differed from the recorded price by "
-    + dollars(Math.abs(anchor.price - guess)) + ".";
+  if (!output.hidden) output.textContent = "Your earlier price guess was " + dollars(guess)
+    + ". Compare it with the estimate and sale price in Colab.";
 }
 
 function renderLineHandoff() {
@@ -2030,8 +2016,7 @@ function renderLineHandoff() {
   notice.hidden = !visitedLine || lastLineWasFitted;
   if (!notice.hidden) {
     notice.textContent = "Your last line estimated " + dollars(line.intercept + line.slope * anchor.area)
-      + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
-      + whole(split.train) + " training houses.";
+      + " for House " + anchor.id + ". Colab will fit a line using all " + whole(split.train) + " training houses.";
   }
 }
 
@@ -2390,18 +2375,6 @@ function setTraining() {
   byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
     "<div><h2>" + label + " · " + whole(count) + "</h2><p>" + detail + "</p></div>"
   ).join("");
-  const estimate = predict(models.size, anchor);
-  const residual = anchor.price - estimate;
-  byId("trained-prediction").textContent = dollars(estimate);
-  byId("trained-formula").textContent = priceEquation(models.size.coefficients.area, whole(anchor.area), models.size.intercept)
-    + " ≈ " + dollars(estimate);
-  byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
-    ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
-    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>", "e = y − ŷ"],
-    ["Absolute error", "|" + signedDollars(residual) + "| = " + dollars(Math.abs(residual)), "|e|"],
-    ["Squared residual", "(" + dollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "e² = (y − ŷ)²"],
-  ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
-  reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
 function validationWorkedExample(metric, model) {
@@ -3167,6 +3140,7 @@ function setFeatureModels() {
   }
   modelButtons.forEach((button) => button.addEventListener("click", () => {
     featureKey = button.dataset.featureModel;
+    planeToggle.checked = featureKey === "areaYear";
     featureChange = "none";
     renderFeatureRefit();
     moveFeature();

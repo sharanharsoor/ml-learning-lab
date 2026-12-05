@@ -658,12 +658,9 @@ function readGuess() {
 function renderGuess() {
   const guess = readGuess();
   const output = byId("guess-result");
-  const error = byId("guess-error");
   output.hidden = guess === null;
-  error.hidden = guess === null;
-  if (!output.hidden) output.textContent = "Your guess was " + dollars(guess) + ".";
-  if (!error.hidden) error.textContent = "Your guess differed from the recorded price by "
-    + dollars(Math.abs(anchor.price - guess)) + ".";
+  if (!output.hidden) output.textContent = "Your earlier price guess was " + dollars(guess)
+    + ". Compare it with the estimate and sale price in Colab.";
 }
 
 function renderLineHandoff() {
@@ -673,8 +670,7 @@ function renderLineHandoff() {
   notice.hidden = !visitedLine || lastLineWasFitted;
   if (!notice.hidden) {
     notice.textContent = "Your last line estimated " + dollars(line.intercept + line.slope * anchor.area)
-      + " for House " + anchor.id + ". The prediction card uses the fitted coefficients from all "
-      + whole(split.train) + " training houses.";
+      + " for House " + anchor.id + ". Colab will fit a line using all " + whole(split.train) + " training houses.";
   }
 }
 
@@ -1033,18 +1029,6 @@ function setTraining() {
   byId("split-flow").innerHTML = groups.map(([label, count, detail]) =>
     "<div><h2>" + label + " · " + whole(count) + "</h2><p>" + detail + "</p></div>"
   ).join("");
-  const estimate = predict(models.size, anchor);
-  const residual = anchor.price - estimate;
-  byId("trained-prediction").textContent = dollars(estimate);
-  byId("trained-formula").textContent = priceEquation(models.size.coefficients.area, whole(anchor.area), models.size.intercept)
-    + " ≈ " + dollars(estimate);
-  byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
-    ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
-    ["Residual", dollars(anchor.price) + " − " + dollars(estimate) + " = <strong>" + signedDollars(residual) + "</strong>", "e = y − ŷ"],
-    ["Absolute error", "|" + signedDollars(residual) + "| = " + dollars(Math.abs(residual)), "|e|"],
-    ["Squared residual", "(" + dollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "e² = (y − ŷ)²"],
-  ]) + "</dl><p>The model underestimated this sale. Results use full-precision coefficients and dollars are rounded for display.</p>";
-  reveal(byId("reveal-price"), byId("price-result"), "Reveal actual sale price", "Hide actual sale price");
 }
 
 function validationWorkedExample(metric, model) {
@@ -1810,6 +1794,7 @@ function setFeatureModels() {
   }
   modelButtons.forEach((button) => button.addEventListener("click", () => {
     featureKey = button.dataset.featureModel;
+    planeToggle.checked = featureKey === "areaYear";
     featureChange = "none";
     renderFeatureRefit();
     moveFeature();
