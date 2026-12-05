@@ -94,6 +94,7 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:50–0:53 · Check the least-squares answer**
 
+- **Explain the intuition.** For a given slope, shift the line through the point at mean living area and mean sale price. The signed residuals balance there. Then tilt around that point to minimize SSE. The cost gradient is zero at the bottom of that curve.
 - **Compare the two fits.** Select **Show least-squares fit** and point to the direct fit as the minimum for these 876 training sales. The other column shows the current gradient descent step. Select **Run to 1,000** with learning rate 0.10, then read the gap. Both MSEs round to 3,176.29 and differ by less than 0.01 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
 - **For a math follow-up.** Open **Work through the fitted coefficients**. Set the intercept gradient to zero, substitute b = ȳ − m × x̄ into SSE, and set the remaining slope derivative to zero. Work through the three sales first. Their totals give a slope of $89.26 per ft² and an intercept of $49,509.35. Repeating the calculation with all 876 training sales gives $112.98 per ft² and $10,729.08 for the lesson model.
 - **Quiz 4.** Ask which quantity ordinary least squares minimizes across the same training homes.

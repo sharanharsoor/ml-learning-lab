@@ -306,7 +306,7 @@
           <h2>Check against the direct least-squares fit</h2>
           <p><strong>Ordinary least squares (OLS)</strong> finds the line with the smallest sum of squared errors (SSE). Both fits use the same <span data-train-count></span> training sales, so dividing SSE by that count gives MSE and picks the same best line.</p>
           <ol class="lab-steps">
-            <li><strong>Find the best line directly.</strong> At the minimum, both cost gradients are zero. Solving those two equations together gives the slope and intercept. This direct fit gives us the reference.</li>
+            <li><strong>Place the line, then tilt it.</strong> For any slope, choose the intercept that puts the line through the average living area and average sale price. Then tilt around that point to minimize squared error. The cost gradient is zero there, which lets us solve for the slope directly.</li>
             <li><strong>Check how close gradient descent got.</strong> Reveal the direct fit and compare its training MSE with the latest step of your run. The gap tells you how much training MSE is above the minimum.</li>
           </ol>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
@@ -323,37 +323,62 @@
             <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
           <details id="ols-walkthrough"><summary>Work through the fitted coefficients</summary>
-            <p>Start with the two MSE gradients from the previous section. At the minimum, both are zero.</p>
-            <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ) = 0<br>∂J/∂b = −2 × mean(eᵢ) = 0</p>
             <h3>Find the best intercept for any slope</h3>
-            <div class="formula ols-derivation">
-              <div>Σ eᵢ = 0 <span class="quiet">(from the zero intercept gradient)</span></div>
-              <div>Σ[yᵢ − (m × xᵢ + b)] = 0 <span class="quiet">(substitute eᵢ = yᵢ − (m × xᵢ + b))</span></div>
-              <div>Σ yᵢ − m × Σ xᵢ − n × b = 0 <span class="quiet">(expand the sum over n houses)</span></div>
-              <div>ȳ − m × x̄ − b = 0 <span class="quiet">(divide by the number of houses to get the means)</span></div>
-              <div>b = ȳ − m × x̄ <span class="quiet">(add b to both sides)</span></div>
+            <p>Pick any slope and shift the line up or down. At the best intercept for that slope, the positive and negative residuals balance. The intercept gradient is zero there, so we can solve for b.</p>
+            <div class="ols-derivation">
+              <div><span class="ols-equation">∂J/∂b = −2 × mean(eᵢ) = 0</span><span class="quiet">(set the intercept gradient to zero)</span></div>
+              <div><span class="ols-equation">Σ eᵢ = 0</span><span class="quiet">(the signed residuals balance)</span></div>
+              <div><span class="ols-equation">Σ[yᵢ − (m × xᵢ + b)] = 0</span><span class="quiet">(substitute eᵢ = yᵢ − (m × xᵢ + b))</span></div>
+              <div><span class="ols-equation">Σ yᵢ − m × Σ xᵢ − n × b = 0</span><span class="quiet">(expand the sum over n houses)</span></div>
+              <div><span class="ols-equation">ȳ − m × x̄ − b = 0</span><span class="quiet">(divide by n to get the means)</span></div>
+              <div><span class="ols-equation">b = ȳ − m × x̄</span><span class="quiet">(add b to both sides)</span></div>
             </div>
-            <p>Here x̄ is the mean living area and ȳ is the mean sale price. With this intercept, the line passes through (x̄, ȳ) for any slope.</p>
-            <h3>Find the slope with the smallest SSE</h3>
-            <div class="formula ols-derivation">
-              <div>Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ <span class="quiet">(area and price differences from the means)</span></div>
-              <div>eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)] <span class="quiet">(substitute b = ȳ − m × x̄)</span></div>
-              <div>eᵢ = (yᵢ − ȳ) − m × (xᵢ − x̄) <span class="quiet">(expand the brackets and group terms)</span></div>
-              <div>eᵢ = Δyᵢ − m × Δxᵢ <span class="quiet">(use Δxᵢ for xᵢ − x̄ and Δyᵢ for yᵢ − ȳ)</span></div>
-              <div>SSE(m) = Σ(Δyᵢ − m × Δxᵢ)² <span class="quiet">(substitute eᵢ = Δyᵢ − m × Δxᵢ in Σ eᵢ²)</span></div>
+            <p>That intercept puts the line through (x̄, ȳ), the mean living area and mean sale price.</p>
+            <h3>Find the best tilt</h3>
+            <p>Keep the line through the average point and vary its tilt. This gives one SSE for each slope. The minimum is where a small tilt in either direction stops lowering SSE.</p>
+            <div class="ols-derivation">
+              <div><span class="ols-equation">Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ</span><span class="quiet">(measure area and price from their means)</span></div>
+              <div><span class="ols-equation">eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)]</span><span class="quiet">(substitute b = ȳ − m × x̄)</span></div>
+              <div><span class="ols-equation">eᵢ = (yᵢ − ȳ) − m × (xᵢ − x̄)</span><span class="quiet">(expand the brackets and group terms)</span></div>
+              <div><span class="ols-equation">eᵢ = Δyᵢ − m × Δxᵢ</span><span class="quiet">(use Δxᵢ for xᵢ − x̄ and Δyᵢ for yᵢ − ȳ)</span></div>
+              <div><span class="ols-equation">SSE(m) = Σ(Δyᵢ − m × Δxᵢ)²</span><span class="quiet">(substitute the residual in Σ eᵢ²)</span></div>
             </div>
             <p>Differentiate one house’s squared residual first.</p>
-            <div class="formula ols-derivation">
-              <div>deᵢ/dm = −Δxᵢ <span class="quiet">(the derivative of −m × Δxᵢ)</span></div>
-              <div>d(eᵢ²)/dm = 2 × (Δyᵢ − m × Δxᵢ) × (−Δxᵢ) <span class="quiet">(chain rule gives 2 × eᵢ × deᵢ/dm)</span></div>
-              <div>= 2m × (Δxᵢ)² − 2 × Δxᵢ × Δyᵢ <span class="quiet">(multiply out. Minus × minus gives plus in the slope term.)</span></div>
+            <div class="ols-derivation">
+              <div><span class="ols-equation">deᵢ/dm = −Δxᵢ</span><span class="quiet">(the derivative of −m × Δxᵢ)</span></div>
+              <div><span class="ols-equation">d(eᵢ²)/dm = 2 × (Δyᵢ − m × Δxᵢ) × (−Δxᵢ)</span><span class="quiet">(chain rule gives 2 × eᵢ × deᵢ/dm)</span></div>
+              <div><span class="ols-equation">= 2m × (Δxᵢ)² − 2 × Δxᵢ × Δyᵢ</span><span class="quiet">(multiply out. The two minus signs make the slope term positive.)</span></div>
             </div>
-            <p>Now add the derivatives across all houses. SSE curves upward because Σ(Δxᵢ)² is positive for these houses. Setting the derivative to zero finds the minimum.</p>
-            <div class="formula ols-derivation">
-              <div>dSSE/dm = 2m × Σ(Δxᵢ)² − 2 × Σ(Δxᵢ × Δyᵢ) = 0 <span class="quiet">(sum the derivatives and set to zero)</span></div>
-              <div>2m × Σ(Δxᵢ)² = 2 × Σ(Δxᵢ × Δyᵢ) <span class="quiet">(add 2 × Σ(Δxᵢ × Δyᵢ) to both sides)</span></div>
-              <div>m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ) <span class="quiet">(divide both sides by 2)</span></div>
-              <div>m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)² <span class="quiet">(divide by the sum of squared area differences)</span></div>
+            <p>Sum those derivatives to find the slope of the SSE curve. The homes have different living areas, so the sum of squared area differences is positive. That makes SSE curve upward, with its minimum where the derivative is zero.</p>
+            <div class="ols-derivation">
+              <div>
+                <span class="ols-equation">
+                  <math>
+                    <mfrac><mrow><mo>d</mo><mi>SSE</mi></mrow><mrow><mo>d</mo><mi>m</mi></mrow></mfrac>
+                    <mo>=</mo>
+                    <mn>2</mn><mi>m</mi><mo>∑</mo><msup><mrow><mo>(</mo><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
+                  </math>
+                  <math>
+                    <mo>−</mo><mn>2</mn><mo>∑</mo><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mi>Δ</mi><msub><mi>y</mi><mi>i</mi></msub>
+                    <mo>=</mo><mn>0</mn>
+                  </math>
+                </span>
+                <span class="quiet">(sum the derivatives and set to zero)</span>
+              </div>
+              <div><span class="ols-equation">2m × Σ(Δxᵢ)² = 2 × Σ(Δxᵢ × Δyᵢ)</span><span class="quiet">(add 2 × Σ(Δxᵢ × Δyᵢ) to both sides)</span></div>
+              <div><span class="ols-equation">m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ)</span><span class="quiet">(divide both sides by 2)</span></div>
+              <div>
+                <span class="ols-equation">
+                  <math aria-label="Slope equals the sum of area times price differences divided by the sum of squared area differences">
+                    <mi>m</mi><mo>=</mo>
+                    <mfrac>
+                      <mrow><mo>∑</mo><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mi>Δ</mi><msub><mi>y</mi><mi>i</mi></msub></mrow>
+                      <mrow><mo>∑</mo><msup><mrow><mo>(</mo><mi>Δ</mi><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mrow>
+                    </mfrac>
+                  </math>
+                </span>
+                <span class="quiet">(divide by the sum of squared area differences)</span>
+              </div>
             </div>
             <h3>Work it out with three sales</h3>
             <p>Use the same three houses from the price-guessing exercise. Find their mean area and price, then subtract those means in each row.</p>

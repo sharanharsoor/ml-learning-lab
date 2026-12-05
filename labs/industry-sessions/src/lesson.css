@@ -235,9 +235,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 #fitted-result h3 { margin-bottom: .35rem; }
 #ols-walkthrough h3 { margin: .85rem 0 .35rem; }
 #ols-walkthrough p { margin: .45rem 0; }
-.ols-derivation { margin: .45rem 0; }
-.ols-derivation > div + div { margin-top: .28rem; }
-.ols-derivation .quiet { font-family: system-ui, sans-serif; }
+.ols-derivation { margin: .6rem 0; padding: .12rem .75rem; border: 1px solid var(--line); border-radius: .48rem; background: #f8faf6; }
+.ols-derivation > div { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .7rem; align-items: center; padding: .4rem 0; }
+.ols-derivation > div + div { border-top: 1px solid var(--line); }
+.ols-equation { color: #194e43; font: 1.08rem/1.55 "Cambria Math", "Times New Roman", serif; overflow-wrap: anywhere; }
+.ols-equation math { math-style: normal; vertical-align: middle; }
 .ols-toy-table th { white-space: normal; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
@@ -342,6 +344,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 @media (max-width: 920px) {
   .prediction-flow { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .prediction-flow > li + li::before { top: -.75rem; left: calc(50% - .29rem); transform: rotate(135deg); }
+  .ols-derivation > div { grid-template-columns: minmax(0, 1fr); gap: .08rem; }
 }
 @media (max-width: 760px) {
   .frame, .teaching .layout { width: calc(100% - 1.35rem); }
