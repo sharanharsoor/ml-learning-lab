@@ -11,8 +11,8 @@ LAB = Path(__file__).resolve().parents[1]
 
 def render_quizzes(template):
     quizzes = json.loads((LAB / "data/quizzes.json").read_text(encoding="utf-8"))
-    if [quiz["id"] for quiz in quizzes] != list(range(1, 11)):
-        raise ValueError("Expected quizzes 1 through 10 in teaching order.")
+    if [quiz["id"] for quiz in quizzes] != list(range(1, len(quizzes) + 1)):
+        raise ValueError("Expected consecutive quiz numbers starting at 1.")
 
     for quiz in quizzes:
         number = quiz["id"]

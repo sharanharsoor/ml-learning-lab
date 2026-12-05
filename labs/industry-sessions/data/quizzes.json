@@ -43,20 +43,6 @@
   },
   {
     "id": 4,
-    "after": "line-errors",
-    "title": "Square the miss",
-    "question": "A house’s prediction miss grows in magnitude from $5,000 to $10,000. How does its squared error change?",
-    "options": [
-      "It becomes four times as large.",
-      "It becomes twice as large.",
-      "It stays the same.",
-      "It becomes half as large."
-    ],
-    "answer": 0,
-    "explanation": "Doubling a miss multiplies its square by 2 × 2, or four. Squared loss gives large misses extra weight."
-  },
-  {
-    "id": 5,
     "after": "line-fit",
     "title": "What counts as the best fit?",
     "question": "We compare several lines on the same training houses. What does ordinary least squares look for?",
@@ -70,7 +56,7 @@
     "explanation": "Ordinary least squares minimizes the sum of squared training residuals. Dividing that sum by the fixed number of training houses gives the same best-fitting line."
   },
   {
-    "id": 6,
+    "id": 5,
     "after": "train",
     "title": "Protect the final evaluation",
     "question": "You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?",
@@ -84,7 +70,7 @@
     "explanation": "Training fits the models and validation helps select one. The untouched test rows provide an independent check once the choice is locked."
   },
   {
-    "id": 7,
+    "id": 6,
     "after": "compare",
     "title": "Compare models fairly",
     "question": "You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?",
@@ -98,7 +84,7 @@
     "explanation": "Use the same houses and the same metric for both models. This keeps the scoring conditions fixed when you compare their predictions."
   },
   {
-    "id": 8,
+    "id": 7,
     "after": "diagnostic",
     "title": "Spot a warning sign",
     "question": "A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?",
@@ -112,7 +98,7 @@
     "explanation": "The model improved on examples it fitted and got worse on new examples. Compare simpler candidates on the same validation rows before choosing."
   },
   {
-    "id": 9,
+    "id": 8,
     "after": "production",
     "title": "Check a live prediction",
     "question": "A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?",
@@ -126,7 +112,7 @@
     "explanation": "Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch."
   },
   {
-    "id": 10,
+    "id": 9,
     "after": "interviews",
     "title": "Read a prediction outside the training range",
     "question": "A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?",

@@ -594,9 +594,12 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 
         <div class="panel" id="line-errors">
           <h2>What makes one line fit better?</h2>
-          <p>The <strong>residual</strong> is actual minus predicted. A dot above the line has a positive residual, so the line estimated too low. A dot below the line has a negative residual.</p>
-          <p>Suppose the line misses two sales by +$10,000 and −$10,000. Their average signed residual is zero. Squaring gives 100,000,000 dollars² for each miss, so both count toward the error.</p>
-          <p>One squared residual is the <strong>squared loss</strong> for one house. <strong>Sum of squared errors (SSE)</strong> adds those losses. <strong>Mean squared error (MSE)</strong> divides that sum by <var>n</var>, the number of houses scored. Both use dollars².</p>
+          <ol class="lab-steps">
+            <li><strong>Read the residual.</strong> Subtract the predicted price from the actual price. A dot above the line has a positive residual, so the estimate was too low. A dot below has a negative residual, so the estimate was too high.</li>
+            <li><strong>Square each miss.</strong> Residuals of +$10,000 and −$10,000 average to zero. Squaring gives 100,000,000 dollars² for each miss, so both count. This is the <strong>squared loss</strong> for each house.</li>
+            <li><strong>Add the squared losses.</strong> The total is the <strong>sum of squared errors (SSE)</strong>.</li>
+            <li><strong>Average the squared losses.</strong> Divide SSE by <var>n</var>, the number of houses scored, to get the <strong>mean squared error (MSE)</strong>. Both SSE and MSE use dollars².</li>
+          </ol>
           <p class="formula">SSE = Σ eᵢ² = Σ(yᵢ − ŷᵢ)² <br> MSE = SSE ÷ n</p>
           <div class="table-wrap">
             <table class="wide-table">
@@ -611,20 +614,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </div>
           <p class="quiet">The fit uses all <span data-train-count></span> training houses. Calculations use full precision, so squaring a rounded residual can give a slightly different result. <a href="#line-workbench">Return to the line</a></p>
         </div>
-        <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
-          <p class="eyebrow">Quiz 4 · Square the miss</p>
-          <h2 id="quiz-4-title">A house’s prediction miss grows in magnitude from $5,000 to $10,000. How does its squared error change?</h2>
-          <details><summary>Show options</summary>
-            <ol type="A"><li>It becomes four times as large.</li><li>It becomes twice as large.</li><li>It stays the same.</li><li>It becomes half as large.</li></ol>
-            <details><summary>What is the right answer?</summary>
-              <p class="quiz-answer"><strong>A. It becomes four times as large.</strong></p>
-              <details><summary>Show explanation</summary>
-                <p>Doubling a miss multiplies its square by 2 × 2, or four. Squared loss gives large misses extra weight.</p>
-              </details>
-            </details>
-          </details>
-        </section>
-        <p class="chapter-bridge">Each trial line has one training MSE. Next, plot that cost and see how the computer uses it to choose the slope and intercept. <a href="#cost-curve">Find the best line</a></p>
+        <p class="chapter-bridge">Next, see how the model uses training MSE to choose a slope and intercept. <a href="#cost-curve">Find the best line</a></p>
       </section>
 
       <section id="optimize" class="chapter" aria-labelledby="optimize-title">
@@ -696,9 +686,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
           </details>
         </div>
-        <section class="lab-quiz" id="quiz-5" aria-labelledby="quiz-5-title">
-          <p class="eyebrow">Quiz 5 · What counts as the best fit?</p>
-          <h2 id="quiz-5-title">We compare several lines on the same training houses. What does ordinary least squares look for?</h2>
+        <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
+          <p class="eyebrow">Quiz 4 · What counts as the best fit?</p>
+          <h2 id="quiz-4-title">We compare several lines on the same training houses. What does ordinary least squares look for?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The line with the greatest slope</li><li>The line with the smallest sum of signed residuals</li><li>The line with the smallest sum of squared residuals</li><li>The line that exactly predicts the most sale prices</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -755,9 +745,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </div>
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
-        <section class="lab-quiz" id="quiz-6" aria-labelledby="quiz-6-title">
-          <p class="eyebrow">Quiz 6 · Protect the final evaluation</p>
-          <h2 id="quiz-6-title">You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?</h2>
+        <section class="lab-quiz" id="quiz-5" aria-labelledby="quiz-5-title">
+          <p class="eyebrow">Quiz 5 · Protect the final evaluation</p>
+          <h2 id="quiz-5-title">You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The untouched local test houses</li><li>The same training houses</li><li>The same validation houses used to choose the model</li><li>All houses combined, including the training houses</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -952,9 +942,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
             <p class="quiet"><a href="#more-features">Return to the three-feature calculation</a></p>
           </div>
         </div>
-        <section class="lab-quiz" id="quiz-7" aria-labelledby="quiz-7-title">
-          <p class="eyebrow">Quiz 7 · Compare models fairly</p>
-          <h2 id="quiz-7-title">You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?</h2>
+        <section class="lab-quiz" id="quiz-6" aria-labelledby="quiz-6-title">
+          <p class="eyebrow">Quiz 6 · Compare models fairly</p>
+          <h2 id="quiz-6-title">You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Use the candidate with the largest coefficients.</li><li>Compare training RMSE for one with validation RMSE for the other.</li><li>Evaluate each model on different validation houses.</li><li>Compare RMSE for both on the same validation houses.</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -994,9 +984,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <p class="quiet">A fit with high bias can miss a real pattern. To see how much an estimate can move when training data changes, turn on the second training sample. Both fits predict the same 1,980 sq ft home. Compare the dollar gap for <strong>Captures the pattern</strong> and <strong>Too flexible</strong>. The gap illustrates sensitivity to the sample for this one house.</p>
         </div>
         <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
-        <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
-          <p class="eyebrow">Quiz 8 · Spot a warning sign</p>
-          <h2 id="quiz-8-title">A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?</h2>
+        <section class="lab-quiz" id="quiz-7" aria-labelledby="quiz-7-title">
+          <p class="eyebrow">Quiz 7 · Spot a warning sign</p>
+          <h2 id="quiz-7-title">A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Whether the flexible model needs even more complexity</li><li>Whether the flexible model is overfitting</li><li>Whether the validation labels should be used for fitting</li><li>Whether training error alone is enough to choose it</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -1049,9 +1039,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <div class="panel tinted"><h2>Before releasing a model</h2><p>Save the fitted model, its version, and the input columns and units it expects. Give the notebook and the scoring service the same examples and check that their predictions match. Decide how unusual listings reach an analyst.</p></div>
           <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
         </div>
-        <section class="lab-quiz" id="quiz-9" aria-labelledby="quiz-9-title">
-          <p class="eyebrow">Quiz 9 · Check a live prediction</p>
-          <h2 id="quiz-9-title">A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?</h2>
+        <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
+          <p class="eyebrow">Quiz 8 · Check a live prediction</p>
+          <h2 id="quiz-8-title">A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The actual sale price and the original estimate for that house</li><li>The actual sale price and the estimate for the next listing</li><li>The original estimate and the model’s average training price</li><li>The actual sale price and a fresh estimate from a newer model</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -1125,9 +1115,9 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
         </div>
-        <section class="lab-quiz" id="quiz-10" aria-labelledby="quiz-10-title">
-          <p class="eyebrow">Quiz 10 · Read a prediction outside the training range</p>
-          <h2 id="quiz-10-title">A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?</h2>
+        <section class="lab-quiz" id="quiz-9" aria-labelledby="quiz-9-title">
+          <p class="eyebrow">Quiz 9 · Read a prediction outside the training range</p>
+          <h2 id="quiz-9-title">A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Use it with the same confidence as a typical training-range estimate.</li><li>Treat it as a guaranteed minimum sale price.</li><li>Trust it if the model had low overall training error.</li><li>Flag it for review and look for comparable large houses.</li></ol>
             <details><summary>What is the right answer?</summary>
