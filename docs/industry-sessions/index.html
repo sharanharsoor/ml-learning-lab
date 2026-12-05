@@ -241,6 +241,10 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .fit-comparison th { white-space: normal; }
 #fit-iteration { display: block; font-weight: 500; }
 #fitted-result h3 { margin-bottom: .35rem; }
+#ols-walkthrough h3 { margin: .85rem 0 .35rem; }
+#ols-walkthrough p { margin: .45rem 0; }
+.ols-toy-table th { white-space: normal; }
+.ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
 .r2-summary { align-items: stretch; }
@@ -366,7 +370,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
-  :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run, #gradient-descent) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
+  :is(.r2-summary, .detail-demo, .metric-bridge, .line-rise-run, #gradient-descent, #ols-walkthrough) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .comparison-row { grid-template-columns: minmax(0, 1fr) auto; gap: .26rem; }
   .comparison-row .meter { grid-row: 2; grid-column: 1 / -1; margin-bottom: .32rem; }
@@ -727,17 +731,35 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p class="formula" id="fitted-equation"></p>
             <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
-          <details><summary>Work through the fitted coefficients</summary>
-            <p>Set both gradients from the previous section to zero.</p>
+          <details id="ols-walkthrough"><summary>Work through the fitted coefficients</summary>
+            <p>Start with the two MSE gradients from the previous section. At the minimum, both are zero.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ) = 0<br>∂J/∂b = −2 × mean(eᵢ) = 0</p>
-            <p>The intercept equation gives b = ȳ − m × x̄. Substituting that into the slope equation gives the slope calculation below.</p>
-            <ol class="lab-steps">
-              <li><strong>Find the slope.</strong> For each sale, subtract the mean area x̄ from its area and the mean price ȳ from its price. Add the products of those two differences, then divide by the sum of squared area differences.</li>
-              <li><strong>Find the intercept.</strong> The fitted line predicts the mean sale price at the mean area. Plug those two means and the slope into the line equation to solve for the intercept.</li>
-            </ol>
-            <p class="formula">m = Σ[(xᵢ − x̄) × (yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b = ȳ − m × x̄</p>
+            <h3>Find the best intercept for any slope</h3>
+            <p>The intercept equation says the signed residuals sum to zero. Substitute the residual for each house and divide by the number of houses.</p>
+            <p class="formula">Σ eᵢ = Σ[yᵢ − (m × xᵢ + b)] = 0<br>ȳ − m × x̄ − b = 0<br>b = ȳ − m × x̄</p>
+            <p>Here x̄ is the mean living area and ȳ is the mean sale price. With this intercept, the line passes through (x̄, ȳ) for any slope.</p>
+            <h3>Find the slope with the smallest SSE</h3>
+            <p>Use that intercept in the residual. Measure each house’s area and price from their means. The line predicts a price difference of m × Δxᵢ, so the residual is Δyᵢ − m × Δxᵢ.</p>
+            <p class="formula">Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ<br>eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)] = Δyᵢ − m × Δxᵢ<br>SSE(m) = Σ(Δyᵢ − m × Δxᵢ)²</p>
+            <p>Differentiate this sum with respect to the slope and set the derivative to zero. The sum curves upward because Σ(Δxᵢ)² is positive for these houses, so the zero derivative gives the minimum.</p>
+            <p class="formula">dSSE/dm = 2m × Σ(Δxᵢ)² − 2 × Σ(Δxᵢ × Δyᵢ) = 0<br>m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ)<br>m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²</p>
+            <h3>Work it out with three sales</h3>
+            <p>Use the same three houses from the price-guessing exercise. Find their mean area and price, then subtract those means in each row.</p>
+            <dl id="ols-toy-means" class="worked"></dl>
+            <div class="table-wrap">
+              <table class="ols-toy-table">
+                <caption>Each sale contributes one product and one squared area difference.</caption>
+                <thead><tr><th scope="col">House</th><th scope="col">Area difference Δx (ft²)</th><th scope="col">Price difference Δy ($)</th><th scope="col">Δx × Δy</th><th scope="col">(Δx)²</th></tr></thead>
+                <tbody id="ols-toy-rows"></tbody>
+                <tfoot><tr><th scope="row" colspan="3">Totals for three sales</th><td id="ols-toy-product-total"></td><td id="ols-toy-square-total"></td></tr></tfoot>
+              </table>
+            </div>
+            <p class="quiet">The calculations and totals use full precision. The displayed numbers are rounded to two decimal places.</p>
+            <dl id="ols-toy-coefficients" class="worked"></dl>
+            <h3>Repeat for all training sales</h3>
+            <p>Recalculate both means using all <span data-train-count></span> training sales. Center each house using those means, add the products and squared area differences, then divide the totals. These are the coefficients for the direct fit used in the lesson.</p>
             <dl id="ols-arithmetic" class="worked"></dl>
-            <p>The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
+            <p class="quiet">Python uses the full-precision coefficients in the next section.</p>
           </details>
         </div>
         <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
@@ -1654,7 +1676,54 @@ function renderExampleErrors(intercept, slope, mse) {
     + " ≈ " + decimal(mse) + " dollars²";
 }
 
+function setThreeSaleFit() {
+  const count = exampleSales.length;
+  const meanArea = exampleSales.reduce((sum, house) => sum + house.area, 0) / count;
+  const meanPrice = exampleSales.reduce((sum, house) => sum + house.price, 0) / count;
+  const centeredSales = exampleSales.map((house) => {
+    const areaDifference = house.area - meanArea;
+    const priceDifference = house.price - meanPrice;
+    return {
+      house,
+      areaDifference,
+      priceDifference,
+      product: areaDifference * priceDifference,
+      areaSquared: areaDifference ** 2,
+    };
+  });
+  const crossProducts = centeredSales.reduce((sum, sale) => sum + sale.product, 0);
+  const areaSquares = centeredSales.reduce((sum, sale) => sum + sale.areaSquared, 0);
+  const slope = crossProducts / areaSquares;
+  const slopeTimesMeanArea = slope * meanArea;
+  const intercept = meanPrice - slopeTimesMeanArea;
+
+  byId("ols-toy-means").innerHTML = workedList([
+    ["Mean area x̄", "(" + exampleSales.map(({ area }) => whole(area)).join(" + ") + ") ÷ "
+      + count + " ≈ <strong>" + decimal(meanArea) + " ft²</strong>"],
+    ["Mean price ȳ", "(" + exampleSales.map(({ price }) => dollars(price, false)).join(" + ") + ") ÷ "
+      + count + " = <strong>" + dollars(meanPrice) + "</strong>"],
+  ]);
+  byId("ols-toy-rows").innerHTML = centeredSales.map(({ house, areaDifference, priceDifference, product, areaSquared }) => {
+    const cells = [
+      whole(house.area) + " − " + decimal(meanArea) + "<br>≈ <strong>" + decimal(areaDifference) + "</strong>",
+      dollars(house.price, false) + " − " + dollars(meanPrice) + "<br>= <strong>" + dollars(priceDifference) + "</strong>",
+      "(" + decimal(areaDifference) + ") × (" + decimal(priceDifference) + ")<br>≈ <strong>" + decimal(product) + "</strong>",
+      "(" + decimal(areaDifference) + ")²<br>≈ <strong>" + decimal(areaSquared) + "</strong>",
+    ];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
+  byId("ols-toy-product-total").textContent = decimal(crossProducts);
+  byId("ols-toy-square-total").textContent = decimal(areaSquares);
+  byId("ols-toy-coefficients").innerHTML = workedList([
+    ["Slope for three sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares) + " ≈ <strong>"
+      + dollars(slope) + " per ft²</strong>", "m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²"],
+    ["Intercept for three sales", "m × x̄ ≈ " + dollars(slopeTimesMeanArea) + "<br>" + dollars(meanPrice)
+      + " − " + dollars(slopeTimesMeanArea) + " ≈ <strong>" + dollars(intercept) + "</strong>", "b = ȳ − m × x̄"],
+  ]);
+}
+
 function setFitArithmetic() {
+  setThreeSaleFit();
   const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice } = fitMoments;
   const house = exampleSales[0];
   const areaDeviation = house.area - meanArea;
@@ -1672,9 +1741,9 @@ function setFitArithmetic() {
     ["Its two contributions", "Δx × Δy ≈ " + decimal(areaDeviation * priceDeviation)
       + " · (Δx)² ≈ " + decimal(areaDeviation ** 2)],
     ["Slope over " + split.train + " sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares)
-      + " ≈ <strong>" + dollars(slope) + " per ft²</strong>"],
-    ["Intercept", dollars(meanPrice) + " − " + dollars(slope * meanArea)
-      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>"],
+      + " ≈ <strong>" + dollars(slope) + " per ft²</strong>", "m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²"],
+    ["Intercept", "m × x̄ ≈ " + dollars(slope * meanArea) + "<br>" + dollars(meanPrice) + " − " + dollars(slope * meanArea)
+      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>", "b = ȳ − m × x̄"],
   ]);
 }
 

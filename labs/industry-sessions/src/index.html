@@ -322,17 +322,35 @@
             <p class="formula" id="fitted-equation"></p>
             <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
-          <details><summary>Work through the fitted coefficients</summary>
-            <p>Set both gradients from the previous section to zero.</p>
+          <details id="ols-walkthrough"><summary>Work through the fitted coefficients</summary>
+            <p>Start with the two MSE gradients from the previous section. At the minimum, both are zero.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ) = 0<br>∂J/∂b = −2 × mean(eᵢ) = 0</p>
-            <p>The intercept equation gives b = ȳ − m × x̄. Substituting that into the slope equation gives the slope calculation below.</p>
-            <ol class="lab-steps">
-              <li><strong>Find the slope.</strong> For each sale, subtract the mean area x̄ from its area and the mean price ȳ from its price. Add the products of those two differences, then divide by the sum of squared area differences.</li>
-              <li><strong>Find the intercept.</strong> The fitted line predicts the mean sale price at the mean area. Plug those two means and the slope into the line equation to solve for the intercept.</li>
-            </ol>
-            <p class="formula">m = Σ[(xᵢ − x̄) × (yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b = ȳ − m × x̄</p>
+            <h3>Find the best intercept for any slope</h3>
+            <p>The intercept equation says the signed residuals sum to zero. Substitute the residual for each house and divide by the number of houses.</p>
+            <p class="formula">Σ eᵢ = Σ[yᵢ − (m × xᵢ + b)] = 0<br>ȳ − m × x̄ − b = 0<br>b = ȳ − m × x̄</p>
+            <p>Here x̄ is the mean living area and ȳ is the mean sale price. With this intercept, the line passes through (x̄, ȳ) for any slope.</p>
+            <h3>Find the slope with the smallest SSE</h3>
+            <p>Use that intercept in the residual. Measure each house’s area and price from their means. The line predicts a price difference of m × Δxᵢ, so the residual is Δyᵢ − m × Δxᵢ.</p>
+            <p class="formula">Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ<br>eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)] = Δyᵢ − m × Δxᵢ<br>SSE(m) = Σ(Δyᵢ − m × Δxᵢ)²</p>
+            <p>Differentiate this sum with respect to the slope and set the derivative to zero. The sum curves upward because Σ(Δxᵢ)² is positive for these houses, so the zero derivative gives the minimum.</p>
+            <p class="formula">dSSE/dm = 2m × Σ(Δxᵢ)² − 2 × Σ(Δxᵢ × Δyᵢ) = 0<br>m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ)<br>m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²</p>
+            <h3>Work it out with three sales</h3>
+            <p>Use the same three houses from the price-guessing exercise. Find their mean area and price, then subtract those means in each row.</p>
+            <dl id="ols-toy-means" class="worked"></dl>
+            <div class="table-wrap">
+              <table class="ols-toy-table">
+                <caption>Each sale contributes one product and one squared area difference.</caption>
+                <thead><tr><th scope="col">House</th><th scope="col">Area difference Δx (ft²)</th><th scope="col">Price difference Δy ($)</th><th scope="col">Δx × Δy</th><th scope="col">(Δx)²</th></tr></thead>
+                <tbody id="ols-toy-rows"></tbody>
+                <tfoot><tr><th scope="row" colspan="3">Totals for three sales</th><td id="ols-toy-product-total"></td><td id="ols-toy-square-total"></td></tr></tfoot>
+              </table>
+            </div>
+            <p class="quiet">The calculations and totals use full precision. The displayed numbers are rounded to two decimal places.</p>
+            <dl id="ols-toy-coefficients" class="worked"></dl>
+            <h3>Repeat for all training sales</h3>
+            <p>Recalculate both means using all <span data-train-count></span> training sales. Center each house using those means, add the products and squared area differences, then divide the totals. These are the coefficients for the direct fit used in the lesson.</p>
             <dl id="ols-arithmetic" class="worked"></dl>
-            <p>The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
+            <p class="quiet">Python uses the full-precision coefficients in the next section.</p>
           </details>
         </div>
         {{QUIZ:line-fit}}

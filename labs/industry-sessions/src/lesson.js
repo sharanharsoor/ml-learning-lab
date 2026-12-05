@@ -449,7 +449,54 @@ function renderExampleErrors(intercept, slope, mse) {
     + " ≈ " + decimal(mse) + " dollars²";
 }
 
+function setThreeSaleFit() {
+  const count = exampleSales.length;
+  const meanArea = exampleSales.reduce((sum, house) => sum + house.area, 0) / count;
+  const meanPrice = exampleSales.reduce((sum, house) => sum + house.price, 0) / count;
+  const centeredSales = exampleSales.map((house) => {
+    const areaDifference = house.area - meanArea;
+    const priceDifference = house.price - meanPrice;
+    return {
+      house,
+      areaDifference,
+      priceDifference,
+      product: areaDifference * priceDifference,
+      areaSquared: areaDifference ** 2,
+    };
+  });
+  const crossProducts = centeredSales.reduce((sum, sale) => sum + sale.product, 0);
+  const areaSquares = centeredSales.reduce((sum, sale) => sum + sale.areaSquared, 0);
+  const slope = crossProducts / areaSquares;
+  const slopeTimesMeanArea = slope * meanArea;
+  const intercept = meanPrice - slopeTimesMeanArea;
+
+  byId("ols-toy-means").innerHTML = workedList([
+    ["Mean area x̄", "(" + exampleSales.map(({ area }) => whole(area)).join(" + ") + ") ÷ "
+      + count + " ≈ <strong>" + decimal(meanArea) + " ft²</strong>"],
+    ["Mean price ȳ", "(" + exampleSales.map(({ price }) => dollars(price, false)).join(" + ") + ") ÷ "
+      + count + " = <strong>" + dollars(meanPrice) + "</strong>"],
+  ]);
+  byId("ols-toy-rows").innerHTML = centeredSales.map(({ house, areaDifference, priceDifference, product, areaSquared }) => {
+    const cells = [
+      whole(house.area) + " − " + decimal(meanArea) + "<br>≈ <strong>" + decimal(areaDifference) + "</strong>",
+      dollars(house.price, false) + " − " + dollars(meanPrice) + "<br>= <strong>" + dollars(priceDifference) + "</strong>",
+      "(" + decimal(areaDifference) + ") × (" + decimal(priceDifference) + ")<br>≈ <strong>" + decimal(product) + "</strong>",
+      "(" + decimal(areaDifference) + ")²<br>≈ <strong>" + decimal(areaSquared) + "</strong>",
+    ];
+    return '<tr><th scope="row">' + house.id + "</th><td>" + cells.join("</td><td>") + "</td></tr>";
+  }).join("");
+  byId("ols-toy-product-total").textContent = decimal(crossProducts);
+  byId("ols-toy-square-total").textContent = decimal(areaSquares);
+  byId("ols-toy-coefficients").innerHTML = workedList([
+    ["Slope for three sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares) + " ≈ <strong>"
+      + dollars(slope) + " per ft²</strong>", "m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²"],
+    ["Intercept for three sales", "m × x̄ ≈ " + dollars(slopeTimesMeanArea) + "<br>" + dollars(meanPrice)
+      + " − " + dollars(slopeTimesMeanArea) + " ≈ <strong>" + dollars(intercept) + "</strong>", "b = ȳ − m × x̄"],
+  ]);
+}
+
 function setFitArithmetic() {
+  setThreeSaleFit();
   const { meanArea, meanPrice, meanAreaSquared, meanAreaTimesPrice } = fitMoments;
   const house = exampleSales[0];
   const areaDeviation = house.area - meanArea;
@@ -467,9 +514,9 @@ function setFitArithmetic() {
     ["Its two contributions", "Δx × Δy ≈ " + decimal(areaDeviation * priceDeviation)
       + " · (Δx)² ≈ " + decimal(areaDeviation ** 2)],
     ["Slope over " + split.train + " sales", decimal(crossProducts) + " ÷ " + decimal(areaSquares)
-      + " ≈ <strong>" + dollars(slope) + " per ft²</strong>"],
-    ["Intercept", dollars(meanPrice) + " − " + dollars(slope * meanArea)
-      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>"],
+      + " ≈ <strong>" + dollars(slope) + " per ft²</strong>", "m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²"],
+    ["Intercept", "m × x̄ ≈ " + dollars(slope * meanArea) + "<br>" + dollars(meanPrice) + " − " + dollars(slope * meanArea)
+      + " ≈ <strong>" + dollars(fitted.intercept) + "</strong>", "b = ȳ − m × x̄"],
   ]);
 }
 
