@@ -170,18 +170,25 @@
                 </div>
                 <p id="unit-substitution" class="formula" aria-live="polite"></p>
                 <p id="line-unit-meaning" class="quiet"></p>
-                <p class="quiet">Each step adds 1,000 ft². The slope slider uses dollars per square foot.</p>
+                <p class="quiet">Each click reads a new living area on the same line. The slope and intercept keep their current values.</p>
+                <details class="line-rise-run" open>
+                  <summary>Calculate the slope from the line</summary>
+                  <p id="line-slope-pair" class="quiet"></p>
+                  <dl class="worked" id="line-slope-work"></dl>
+                  <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show the rise and run on the plot</label>
+                </details>
               </div>
               <section class="house-line-trace" aria-labelledby="house-line-title">
                 <div>
                   <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
-                  <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. This house is set aside from training.</p>
+                  <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. Divide that area by 1,000 to use the same <var>x</var> scale as the buttons above. We held this house out of training.</p>
                 </div>
-                <div>
+                <div class="house-line-prediction">
                   <strong id="line-house-estimate-label">Estimate from this line</strong>
                   <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
                   <p class="quiet" id="line-house-calculation"></p>
                   <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
+                  <p class="quiet">Displayed values round to cents. The estimate uses the full-precision slope and intercept.</p>
                 </div>
                 <label for="line-guess">
                   <strong>Your price guess in dollars</strong>
@@ -191,7 +198,7 @@
               </section>
               <h3>Change the line</h3>
               <p class="formula" id="live-equation"></p>
-              <p class="quiet">Change one number at a time. The left handle shifts the line. The right handle tilts it. Use Reset trial line between the two button examples.</p>
+              <p class="quiet">Change <var>m</var> to tilt the line while keeping <var>b</var> fixed. Change <var>b</var> to move both ends up or down while keeping <var>m</var> fixed. The sliders use dollars per ft² for <var>m</var> and dollars for <var>b</var>.</p>
               <div class="slider-row">
                 <label for="slope"><span><strong>Slope <var>m</var></strong><output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
                 <label for="intercept"><span><strong>Intercept <var>b</var></strong><output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
@@ -200,12 +207,13 @@
                 <button type="button" id="shift-example">Add $10,000 to intercept</button>
                 <button type="button" id="tilt-example">Add $10/ft² to slope</button>
               </div>
-              <div class="slope-demo">
-                <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show rise and run from the previous step</label>
-                <dl class="worked" id="line-geometry" aria-live="off"></dl>
-              </div>
               <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
               <label class="checkbox"><input type="checkbox" id="show-training-mean"> Show the training mean on the plot</label>
+              <details class="line-handle-calculation">
+                <summary>How does dragging the right handle set the slope?</summary>
+                <p>The right handle sets a second point on the line. Subtract the intercept from that point’s height and divide by its distance from zero living area.</p>
+                <p class="formula" id="line-handle-work"></p>
+              </details>
               <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
@@ -314,7 +322,7 @@
             <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
             <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
             <dl id="ols-arithmetic" class="worked"></dl>
-            <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). Python computes the same fitted coefficients in the next section.</p>
+            <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
           </details>
         </div>
         {{QUIZ:line-fit}}
