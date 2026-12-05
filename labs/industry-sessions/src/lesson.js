@@ -254,10 +254,7 @@ const startLine = { intercept: 30000, slope: 75 };
 const line = { ...startLine };
 const slopeStartArea = 1000;
 const slopeRun = 1000;
-const shiftExample = byId("shift-example");
-const tiltExample = byId("tilt-example");
 const slopeGuide = byId("show-slope-guide");
-const meanGuide = byId("show-training-mean");
 const residualGuide = byId("show-training-residual");
 const maxArea = Math.ceil(Math.max(...trainingPoints.map((point) => point.area)) / 1000) * 1000;
 const maxPrice = Math.ceil(1.1 * Math.max(...trainingPoints.map((point) => point.price)) / 100000) * 100000;
@@ -266,7 +263,6 @@ const lineHandles = [
   { element: byId("tilt-handle"), field: "slope", area: maxArea * 0.72 },
 ];
 let lineChart = null;
-let animation = null;
 
 function plotIntro() {
   const chart = drawAxes(byId("intro-chart"), {
@@ -353,7 +349,6 @@ function plotLine() {
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
   byId("line-guess-key").hidden = plottedGuess === null;
-  byId("line-mean-key").hidden = !meanGuide.checked;
   byId("line-residual-key").hidden = !residualGuide.checked;
   const xMax = maxArea + 160;
   lineChart = drawAxes(lineCanvas, {
@@ -366,10 +361,6 @@ function plotLine() {
   if (!lineChart) return;
   const traceTop = Math.max(0, anchorEstimate, plottedGuess ?? 0);
   strokeCurve(lineChart, [[anchor.area, 0], [anchor.area, traceTop]], "#88a9bf", [4, 5]);
-  if (meanGuide.checked) {
-    const baseline = models.baseline.intercept;
-    strokeCurve(lineChart, [[0, baseline], [xMax, baseline]], color.text, [6, 5]);
-  }
   strokeCurve(lineChart, [[0, line.intercept], [xMax, line.intercept + line.slope * xMax]], color.regression);
   trainingPoints.forEach((point) => drawPoint(lineChart, point.area, point.price, color.observed, 4.2));
   plotSlopeGuide(lineChart);
@@ -482,8 +473,6 @@ function renderLine() {
   byId("live-mse").textContent = whole(mse);
   byId("live-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", intercept);
   renderLineCoefficients();
-  shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
-  tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
   byId("residual-direction").textContent = residual > 0
     ? "The actual dot is above the line. The residual is positive and the estimate was too low."
     : residual < 0
@@ -496,48 +485,20 @@ function renderLine() {
     ["Squared residual", "(" + dollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
       + " ≈ <strong>" + decimal(mse) + "</strong> dollars²", "MSE = Σ eᵢ² ÷ n"],
-    ["Slope in context", dollars(slope) + " × 100 ft² ≈ " + dollars(slope * 100), "Δŷ = m × Δx"],
   ]);
   renderExampleErrors(intercept, slope, mse);
   plotLine();
 }
 
-function cancelLineAnimation() {
-  if (animation !== null) cancelAnimationFrame(animation);
-  animation = null;
-}
-
-function setLine(intercept, slope, message, animate = false) {
-  cancelLineAnimation();
+function setLine(intercept, slope, message) {
   byId("line-fit-message").textContent = message;
-  if (!animate || motionPreference.matches) {
-    Object.assign(line, { intercept, slope });
-    renderLine();
-    return;
-  }
-  const start = performance.now();
-  const from = { ...line };
-  const draw = (now) => {
-    const progress = Math.min((now - start) / 520, 1);
-    const ease = 1 - (1 - progress) ** 3;
-    line.intercept = progress === 1 ? intercept : from.intercept + (intercept - from.intercept) * ease;
-    line.slope = progress === 1 ? slope : from.slope + (slope - from.slope) * ease;
-    renderLine();
-    animation = progress < 1 ? requestAnimationFrame(draw) : null;
-  };
-  animation = requestAnimationFrame(draw);
+  Object.assign(line, { intercept, slope });
+  renderLine();
 }
 
 function setLineControls() {
   slopeGuide.addEventListener("change", plotLine);
-  meanGuide.addEventListener("change", plotLine);
   residualGuide.addEventListener("change", plotLine);
-  shiftExample.addEventListener("click", () => setLine(
-    line.intercept + 10000, line.slope, "Every estimate rose by $10,000. The slope and the rise over 1,000 ft² stayed the same.",
-  ));
-  tiltExample.addEventListener("click", () => setLine(
-    line.intercept, line.slope + 10, "The intercept stayed fixed. The rise over 1,000 ft² increased by $10,000.",
-  ));
   lineGuess.addEventListener("input", () => {
     openingGuess.value = lineGuess.value;
     plotLine();
@@ -551,12 +512,11 @@ function setLineControls() {
   }
   selector.addEventListener("change", selectTrainingHouse);
   const coefficientFeedback = {
-    slope: "The line tilted around its intercept. The rise for each 1,000 ft² step changed.",
-    intercept: "The line shifted by the same amount at every area. The rise per 1,000 ft² stayed the same.",
+    slope: "The line tilted around its intercept.",
+    intercept: "The line shifted by the same amount at every area.",
   };
   for (const name of Object.keys(sliders)) {
     sliders[name].addEventListener("input", () => {
-      cancelLineAnimation();
       line[name] = Number(sliders[name].value);
       byId("line-fit-message").textContent = coefficientFeedback[name];
       renderLine();
@@ -566,7 +526,6 @@ function setLineControls() {
     let drag = null;
     element.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || !lineChart) return;
-      cancelLineAnimation();
       const { top, bottom } = lineChart.box;
       drag = { pointer: event.pointerId, y: event.clientY, value: line[field], pricePerPixel: maxPrice / (bottom - top) };
       element.setPointerCapture(event.pointerId);
@@ -585,13 +544,6 @@ function setLineControls() {
     });
     element.addEventListener("lostpointercapture", () => { drag = null; });
   }
-  byId("baseline-line").addEventListener("click", () => setLine(
-    models.baseline.intercept,
-    0,
-    "Average-price baseline = " + dollars(fitMoments.meanPrice * split.train, false)
-      + " ÷ " + whole(split.train) + " = " + dollars(models.baseline.intercept) + ". Every house gets the same estimate.",
-    true,
-  ));
   byId("reset-line").addEventListener("click", () => setLine(
     startLine.intercept, startLine.slope, "The trial line is back to $75 per ft² with a $30,000 intercept.",
   ));

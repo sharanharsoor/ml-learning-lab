@@ -67,7 +67,7 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 - **Read the slope and intercept.** Point to a green dot for an actual sale price `y` and the purple line for an estimate `ŷ`, read “y hat.” Use the estimates at 1,000 and 2,000 ft² to calculate the slope. `m = (ŷ₂ − ŷ₁) ÷ (x₂ − x₁) = ($180,000 − $105,000) ÷ (2,000 − 1,000) = $75 per ft²`. Use the first point to get `b = ŷ₁ − m × x₁ = $105,000 − $75 × 1,000 = $30,000`. The intercept is the height of the line at zero area.
 - **Predict House 1319.** Read `ŷ = m × x + b` and replace `x` with the house’s living area, 1,787 ft². The trial line gives `$75 × 1,787 + $30,000 = $164,025`. Follow the vertical guide to the blue estimate on the line. If you entered a guess, compare its marker with the estimate.
-- **If learners want to try the controls.** Raise the intercept by $10,000 to shift the line up. Reset, then raise the slope by $10 per ft² to tilt it. Watch House 1319’s estimate update at the same living area.
+- **If learners want to try the controls.** Use the intercept slider or handle to shift the line, or the slope slider or handle to tilt it. Watch House 1319’s estimate update at the same living area. Select **Reset trial line** to return to the example.
 - **Quiz 3.** Ask for the change in predicted price under an $80-per-square-foot slope. A change in a model estimate by itself says nothing about the effect of adding a room to a real house.
 
 **0:23–0:32 · Read the errors**

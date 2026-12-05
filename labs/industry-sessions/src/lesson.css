@@ -169,7 +169,7 @@ details p { margin: .46rem 0 0 1rem; }
 .line-controls output { color: var(--fit); }
 .line-controls input[type="range"] { accent-color: var(--fit); }
 .line-controls button { font-size: .88rem; }
-.equation-demo-actions { margin-bottom: .7rem; }
+#line-fit-message:empty { margin: 0; }
 .line-controls .plot-mse { margin: .62rem 0 0; color: var(--ink); overflow-wrap: anywhere; }
 .line-trace { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .6rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
@@ -192,7 +192,6 @@ details p { margin: .46rem 0 0 1rem; }
 .plot-legend .legend-sample-b::before { border-radius: 0; transform: rotate(45deg) scale(.75); }
 .regression-workbench .legend-point::before { background: var(--sale); }
 .regression-workbench .legend-line::before { background: var(--fit); }
-.plot-legend .legend-baseline::before { width: .9rem; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); background: transparent; vertical-align: .24em; }
 .plot-legend .legend-house-estimate::before { background: var(--house-trace); }
 .plot-legend .legend-house-guess::before { border: 2px solid var(--house-trace); border-radius: 0; background: var(--paper); transform: rotate(45deg) scale(.77); }
 .slider-row, .production-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .8rem; }

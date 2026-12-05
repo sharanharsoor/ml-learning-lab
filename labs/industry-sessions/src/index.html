@@ -151,7 +151,7 @@
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline" id="line-mean-key" hidden>Training mean</span><span class="legend-gap" id="line-residual-key" hidden>Selected house’s residual</span></div>
+              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-gap" id="line-residual-key" hidden>Selected house’s residual</span></div>
               <label class="checkbox"><input type="checkbox" id="show-slope-guide" checked> Show the rise and run on the plot</label>
             </figure>
             <div class="line-controls">
@@ -178,18 +178,13 @@
               </section>
               <h3>Change the line</h3>
               <p class="formula" id="live-equation"></p>
-              <p class="quiet">Change <var>m</var> to tilt the line while keeping <var>b</var> fixed. Change <var>b</var> to move both ends up or down while keeping <var>m</var> fixed. The sliders use dollars per ft² for <var>m</var> and dollars for <var>b</var>.</p>
+              <p class="quiet">Use the sliders or drag the handles. The slope tilts the line. The intercept shifts it up or down.</p>
               <div class="slider-row">
                 <label for="slope"><span><strong>Slope <var>m</var></strong><output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
                 <label for="intercept"><span><strong>Intercept <var>b</var></strong><output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
               </div>
-              <div class="inline-actions equation-demo-actions">
-                <button type="button" id="shift-example">Add $10,000 to intercept</button>
-                <button type="button" id="tilt-example">Add $10/ft² to slope</button>
-              </div>
-              <div class="inline-actions"><button type="button" id="baseline-line">Use average price</button><button type="button" id="reset-line">Reset trial line</button></div>
-              <label class="checkbox"><input type="checkbox" id="show-training-mean"> Show the training mean on the plot</label>
-              <p id="line-fit-message" class="status" role="status">We chose the starting numbers to explore the equation. Compare their training cost below.</p>
+              <button type="button" id="reset-line">Reset trial line</button>
+              <p id="line-fit-message" class="status" role="status"></p>
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
               <div class="line-trace">
@@ -205,7 +200,6 @@
         </div>
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
-        <details><summary>How can I tell a shift from a tilt?</summary><p>Reset the trial line and select <strong>Add $10,000 to intercept</strong>. Every estimate rises by $10,000. Reset, then select <strong>Add $10/ft² to slope</strong>. The intercept stays at $30,000 while the estimate at 1,000 ft² rises by $10,000.</p><p>When you select <strong>Use average price</strong>, the slope becomes zero. Every house gets the training mean as its estimate. We’ll use this same rule as the reference when we explain R².</p></details>
         {{QUIZ:line-equation}}
 
         <div class="panel" id="line-errors">
