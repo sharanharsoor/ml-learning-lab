@@ -180,7 +180,7 @@ Walk House 1319 through the on-screen flow using the three-feature model learner
 2. Select **Check listing and score**. Read the $261,755.14 estimate and the model version **Ames v1**. The analyst can review the estimate alongside comparable sales.
 3. Select **Load its recorded sale price**, then **Calculate and log this error**. Match the later $275,000 sale to the original estimate for House 1319 and read the residual of +$13,244.86. Use the property identifier and model version to explain how the team joins estimates with later sales.
 
-**Quiz 6 (Quiz 8 with evaluation).** Ask how to measure the error once the actual sale price arrives.
+**Quiz 6 (Quiz 8 with evaluation).** Ask which two prices measure the error of the estimate the analyst originally received.
 
 ### 1:42–1:48 · Monitor the model after launch
 
@@ -308,16 +308,16 @@ Ask for a 30-second answer before opening each explanation.
 
 **When to use it.** After tracing a prediction from a listing to the actual sale price.
 
-**Question.** A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?
+**Question.** Two months ago, the team gave an analyst a price estimate for a house. The house sells today. Which two prices should the team compare to measure the error of the original estimate?
 
 - A. The actual sale price and the original estimate for that house
 - B. The actual sale price and the estimate for the next listing
 - C. The original estimate and the model’s average training price
-- D. The actual sale price and a fresh estimate from a newer model
+- D. The actual sale price and an estimate generated today by a newer model
 
 **Correct answer.** A
 
-**Explain.** Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch.
+**Explain.** For House 1319, compare the $275,000 sale price with the original estimate of $261,755.14. Actual minus estimated is +$13,244.86, so the original estimate was too low. Comparing the sale price with a new estimate would measure the newer model’s error on this sale. You can evaluate that model separately on sales kept out of its training and selection.
 
 ### Quiz 7 · Read a prediction outside the training range
 

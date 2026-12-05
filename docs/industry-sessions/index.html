@@ -1240,13 +1240,13 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </div>
         <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
           <p class="eyebrow">Quiz <span class="quiz-number">8</span> · Check a live prediction</p>
-          <h2 id="quiz-8-title">A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?</h2>
+          <h2 id="quiz-8-title">Two months ago, the team gave an analyst a price estimate for a house. The house sells today. Which two prices should the team compare to measure the error of the original estimate?</h2>
           <details><summary>Show options</summary>
-            <ol type="A"><li>The actual sale price and the original estimate for that house</li><li>The actual sale price and the estimate for the next listing</li><li>The original estimate and the model’s average training price</li><li>The actual sale price and a fresh estimate from a newer model</li></ol>
+            <ol type="A"><li>The actual sale price and the original estimate for that house</li><li>The actual sale price and the estimate for the next listing</li><li>The original estimate and the model’s average training price</li><li>The actual sale price and an estimate generated today by a newer model</li></ol>
             <details><summary>What is the right answer?</summary>
               <p class="quiz-answer"><strong>A. The actual sale price and the original estimate for that house</strong></p>
               <details><summary>Show explanation</summary>
-                <p>Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch.</p>
+                <p>For House 1319, compare the $275,000 sale price with the original estimate of $261,755.14. Actual minus estimated is +$13,244.86, so the original estimate was too low. Comparing the sale price with a new estimate would measure the newer model’s error on this sale. You can evaluate that model separately on sales kept out of its training and selection.</p>
               </details>
             </details>
           </details>
