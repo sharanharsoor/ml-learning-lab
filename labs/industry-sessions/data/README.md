@@ -4,6 +4,8 @@
 
 The fixture was generated with the labeled set mirrored by [OpenML house_prices 42165](https://www.openml.org/search?id=42165&type=data). The downloaded ARFF matched OpenML's published MD5 `d5ca59f8d02b1b1c127034392c0f995f`. All 1,460 modeled sales were matched independently against [OpenIntro's public Ames records](https://www.openintro.org/data/index.php?data=ames), including duplicate tuples where applicable. The match uses above-grade living area, overall quality, year built, and sale price. The competition's `Id` is a row identifier. The underlying dataset was assembled by [Dean De Cock](https://jse.amstat.org/v19n3/decock.pdf) using Ames City Assessor records.
 
+The classroom notebook fetches the labeled sales automatically from OpenML, then checks the five lesson columns against the source fingerprint in `housing-data.json`. A local labeled Kaggle CSV or competition ZIP also works.
+
 ## Reproduce the fixture
 
 Download the labeled `train.csv` from Kaggle and [`ames.csv` from OpenIntro](https://www.openintro.org/data/csv/ames.csv). Use a Python environment with NumPy and scikit-learn, and run from the repository root.

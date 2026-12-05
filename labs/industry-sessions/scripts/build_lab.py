@@ -28,7 +28,7 @@ def render_quizzes(template):
         choices = "".join(f"<li>{escape(option)}</li>" for option in options)
         correct = f"{'ABCD'[answer]}. {escape(options[answer])}"
         markup = f"""<section class="lab-quiz" id="quiz-{number}" aria-labelledby="quiz-{number}-title">
-          <p class="eyebrow">Quiz {number} · {escape(quiz["title"])}</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">{number}</span> · {escape(quiz["title"])}</p>
           <h2 id="quiz-{number}-title">{escape(question)}</h2>
           <details><summary>Show options</summary>
             <ol type="A">{choices}</ol>

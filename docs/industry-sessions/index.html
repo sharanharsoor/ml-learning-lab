@@ -466,7 +466,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </li>
         </ol>
         <section class="lab-quiz" id="quiz-1" aria-labelledby="quiz-1-title">
-          <p class="eyebrow">Quiz 1 · Training or prediction?</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">1</span> · Training or prediction?</p>
           <h2 id="quiz-1-title">The analyst enters a new listing’s details into an already fitted model and gets an estimated price. Which step is this?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Collecting labeled examples</li><li>Training the model</li><li>Making a prediction</li><li>Measuring the prediction error</li></ol>
@@ -522,7 +522,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <p class="quiet">We’ll draw the first line using only area, then come back to year built and quality. The quality score rates materials and finish from 1 to 10.</p>
         <details><summary>Where did these rows come from?</summary><p>The Kaggle challenge uses historical home sales from Ames, Iowa. The classroom figures are in US dollars. The lesson illustrates a workflow for estimating sale prices from past data. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle data dictionary</a> · <a href="https://jse.amstat.org/v19n3/decock.pdf">Dean De Cock’s original Ames paper</a></p></details>
         <section class="lab-quiz" id="quiz-2" aria-labelledby="quiz-2-title">
-          <p class="eyebrow">Quiz 2 · Choose a feature and a target</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">2</span> · Choose a feature and a target</p>
           <h2 id="quiz-2-title">We want to estimate a house’s sale price before the sale. Which pairing supplies an input we can use then and the outcome we want to predict?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Feature is actual sale price. Target is living area.</li><li>Feature is living area. Target is actual sale price.</li><li>Feature is actual sale price. Target is year built.</li><li>Feature is living area. Target is year built.</li></ol>
@@ -600,7 +600,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
         <section class="lab-quiz" id="quiz-3" aria-labelledby="quiz-3-title">
-          <p class="eyebrow">Quiz 3 · Read the slope</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">3</span> · Read the slope</p>
           <h2 id="quiz-3-title">A fitted line has a slope of $80 per square foot. How much does the predicted price change when living area increases by 100 square feet?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>It increases by $80.</li><li>It increases by $800.</li><li>It decreases by $8,000.</li><li>It increases by $8,000.</li></ol>
@@ -787,7 +787,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           </details>
         </div>
         <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
-          <p class="eyebrow">Quiz 4 · What counts as the best fit?</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">4</span> · What counts as the best fit?</p>
           <h2 id="quiz-4-title">We compare several lines on the same training houses. What does ordinary least squares look for?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The line with the greatest slope</li><li>The line with the smallest sum of signed residuals</li><li>The line with the smallest sum of squared residuals</li><li>The line that exactly predicts the most sale prices</li></ol>
@@ -805,7 +805,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <section id="train" class="chapter" aria-labelledby="train-title">
         <p class="eyebrow">Colab / First model</p>
         <h1 id="train-title">Train a model and read one prediction</h1>
-        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook also runs the gradient updates you just stepped through. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
+        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook loads the same Ames sales automatically and uses the same split as this lesson. We give those rows three jobs.</p>
         <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
         <p id="line-handoff" class="callout" hidden></p>
         <div class="split">
@@ -821,11 +821,10 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <li><strong>Predict from one input row.</strong> Pass only House <span data-house-id></span>’s living area to <code>predict</code>. <code>[0]</code> takes the first estimate returned. Use the recorded sale price after making the estimate to measure its error.</li>
             </ol>
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
-            <details><summary>Get the data into Colab</summary>
+            <details><summary>Run the notebook in Colab</summary>
               <ol class="lab-steps">
-                <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
-                <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. In <strong>0. Load the Ames sales</strong>, run <strong>Imports and table formatting (run once)</strong>, then the cells that read and split the sales.</li>
-                <li>Follow the line, cost, and gradient calculations. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
+                <li>In <strong>0. Load the Ames sales</strong>, run the setup cell, then <strong>Load the labeled sales</strong>. Colab fetches the data automatically. <a href="https://www.openml.org/search?type=data&amp;id=42165">Ames sales on OpenML</a></li>
+                <li>Run the split cell and the examples in order. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
               </ol>
             </details>
           </div>
@@ -846,7 +845,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         <section class="lab-quiz" id="quiz-5" aria-labelledby="quiz-5-title">
-          <p class="eyebrow">Quiz 5 · Protect the final evaluation</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">5</span> · Protect the final evaluation</p>
           <h2 id="quiz-5-title">You fit several models on training houses and chose one using validation error. Which rows should you use to report one final estimate of how it performs on new sales?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The untouched local test houses</li><li>The same training houses</li><li>The same validation houses used to choose the model</li><li>All houses combined, including the training houses</li></ol>
@@ -1044,7 +1043,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           </div>
         </div>
         <section class="lab-quiz" id="quiz-6" aria-labelledby="quiz-6-title">
-          <p class="eyebrow">Quiz 6 · Compare models fairly</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">6</span> · Compare models fairly</p>
           <h2 id="quiz-6-title">You have a size-only model and a model that also uses quality and year built. Which comparison helps you judge whether the extra features helped?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Use the candidate with the largest coefficients.</li><li>Compare training RMSE for one with validation RMSE for the other.</li><li>Evaluate each model on different validation houses.</li><li>Compare RMSE for both on the same validation houses.</li></ol>
@@ -1086,7 +1085,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         </div>
         <details><summary>What would you change if the model misses the pattern?</summary><p>Try useful information that is available before the prediction. If the model follows training noise, start with a simpler model or fewer features and see if validation error improves. More training examples can also help a model generalize.</p></details>
         <section class="lab-quiz" id="quiz-7" aria-labelledby="quiz-7-title">
-          <p class="eyebrow">Quiz 7 · Spot a warning sign</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">7</span> · Spot a warning sign</p>
           <h2 id="quiz-7-title">A more flexible model lowers training error but raises validation error on the same split. What should you investigate first?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Whether the flexible model needs even more complexity</li><li>Whether the flexible model is overfitting</li><li>Whether the validation labels should be used for fitting</li><li>Whether training error alone is enough to choose it</li></ol>
@@ -1141,7 +1140,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <div class="panel"><h2>After releasing a model</h2><p>Watch for missing or out-of-range inputs as they arrive. When enough sales close, compare estimates with actuals, check MAE overall and by group, and investigate sustained changes. A new market can behave differently from historical Ames.</p></div>
         </div>
         <section class="lab-quiz" id="quiz-8" aria-labelledby="quiz-8-title">
-          <p class="eyebrow">Quiz 8 · Check a live prediction</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">8</span> · Check a live prediction</p>
           <h2 id="quiz-8-title">A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The actual sale price and the original estimate for that house</li><li>The actual sale price and the estimate for the next listing</li><li>The original estimate and the model’s average training price</li><li>The actual sale price and a fresh estimate from a newer model</li></ol>
@@ -1217,7 +1216,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
         </div>
         <section class="lab-quiz" id="quiz-9" aria-labelledby="quiz-9-title">
-          <p class="eyebrow">Quiz 9 · Read a prediction outside the training range</p>
+          <p class="eyebrow">Quiz <span class="quiz-number">9</span> · Read a prediction outside the training range</p>
           <h2 id="quiz-9-title">A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Use it with the same confidence as a typical training-range estimate.</li><li>Treat it as a guaranteed minimum sale price.</li><li>Trust it if the model had low overall training error.</li><li>Flag it for review and look for comparable large houses.</li></ol>
@@ -1350,6 +1349,7 @@ const includedChapter = new URLSearchParams(window.location.search).get("include
 const sections = chapters.filter((chapter) => !chapter.dataset.optionalChapter
   || chapter.dataset.optionalChapter === includedChapter);
 const sectionIds = new Set(sections.map((section) => section.id));
+const quizAnchors = new Map();
 const navigate = {
   previous: byId("previous"),
   next: byId("next"),
@@ -1359,13 +1359,16 @@ let activeSection = 0;
 let visitedLine = false;
 
 function showChapter(focus = false) {
-  const target = byId(window.location.hash.slice(1));
+  const fragment = window.location.hash.slice(1);
+  const target = byId(fragment) ?? quizAnchors.get(fragment);
   const targetChapter = target?.closest(".chapter");
   let index = sections.indexOf(targetChapter);
   if (targetChapter && index === -1) {
     index = sections.findIndex((section) => targetChapter.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (index === -1) index = sections.length - 1;
     window.history.replaceState(null, "", "#" + sections[index].id);
+  } else if (target && target.id !== fragment) {
+    window.history.replaceState(null, "", "#" + target.id);
   }
   activeSection = Math.max(0, index);
   const current = sections[activeSection];
@@ -1407,7 +1410,25 @@ function goTo(index) {
   if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
 }
 
+function setQuizNumbers() {
+  let number = 0;
+  for (const quiz of all(".lab-quiz")) {
+    const title = quiz.querySelector("h2");
+    if (sectionIds.has(quiz.closest(".chapter").id)) {
+      quizAnchors.set(quiz.id, quiz);
+      quizAnchors.set(title.id, title);
+      quiz.id = "quiz-" + ++number;
+      quiz.querySelector(".quiz-number").textContent = number;
+    } else {
+      quiz.id += "-optional";
+    }
+    title.id = quiz.id + "-title";
+    quiz.setAttribute("aria-labelledby", title.id);
+  }
+}
+
 function setNavigation() {
+  setQuizNumbers();
   all("#outline a").forEach((link) => { link.hidden = !sectionIds.has(link.hash.slice(1)); });
   Array.from(navigate.chapter.options).forEach((option) => { option.hidden = !sectionIds.has(option.value); });
   all("[data-requires-chapter]").forEach((element) => { element.hidden = !sectionIds.has(element.dataset.requiresChapter); });

@@ -381,7 +381,7 @@
       <section id="train" class="chapter" aria-labelledby="train-title">
         <p class="eyebrow">Colab / First model</p>
         <h1 id="train-title">Train a model and read one prediction</h1>
-        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook also runs the gradient updates you just stepped through. Kaggle’s <code>train.csv</code> gives us homes with known sale prices. We give those rows three jobs.</p>
+        <p class="lead">Let’s reproduce the least-squares fit in Python. The notebook loads the same Ames sales automatically and uses the same split as this lesson. We give those rows three jobs.</p>
         <div class="split-flow" id="split-flow" aria-label="Train, validation, and final test split"></div>
         <p id="line-handoff" class="callout" hidden></p>
         <div class="split">
@@ -397,11 +397,10 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <li><strong>Predict from one input row.</strong> Pass only House <span data-house-id></span>’s living area to <code>predict</code>. <code>[0]</code> takes the first estimate returned. Use the recorded sale price after making the estimate to measure its error.</li>
             </ol>
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb" target="_blank" rel="noopener">Open Colab notebook</a>
-            <details><summary>Get the data into Colab</summary>
+            <details><summary>Run the notebook in Colab</summary>
               <ol class="lab-steps">
-                <li>Download the labeled house sales from the Kaggle Data page. <a href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv">Kaggle House Prices data</a></li>
-                <li>In Colab, use the Files panel to upload <code>train.csv</code> or the Kaggle ZIP. In <strong>0. Load the Ames sales</strong>, run <strong>Imports and table formatting (run once)</strong>, then the cells that read and split the sales.</li>
-                <li>Follow the line, cost, and gradient calculations. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
+                <li>In <strong>0. Load the Ames sales</strong>, run the setup cell, then <strong>Load the labeled sales</strong>. Colab fetches the data automatically. <a href="https://www.openml.org/search?type=data&amp;id=42165">Ames sales on OpenML</a></li>
+                <li>Run the split cell and the examples in order. Under <strong>Solve the same objective directly</strong>, fit the line. Run <strong>Predict House 1319</strong> and compare its estimate with the card beside this code.</li>
               </ol>
             </details>
           </div>

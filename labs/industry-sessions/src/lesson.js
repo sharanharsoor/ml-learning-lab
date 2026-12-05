@@ -99,6 +99,7 @@ const includedChapter = new URLSearchParams(window.location.search).get("include
 const sections = chapters.filter((chapter) => !chapter.dataset.optionalChapter
   || chapter.dataset.optionalChapter === includedChapter);
 const sectionIds = new Set(sections.map((section) => section.id));
+const quizAnchors = new Map();
 const navigate = {
   previous: byId("previous"),
   next: byId("next"),
@@ -108,13 +109,16 @@ let activeSection = 0;
 let visitedLine = false;
 
 function showChapter(focus = false) {
-  const target = byId(window.location.hash.slice(1));
+  const fragment = window.location.hash.slice(1);
+  const target = byId(fragment) ?? quizAnchors.get(fragment);
   const targetChapter = target?.closest(".chapter");
   let index = sections.indexOf(targetChapter);
   if (targetChapter && index === -1) {
     index = sections.findIndex((section) => targetChapter.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING);
     if (index === -1) index = sections.length - 1;
     window.history.replaceState(null, "", "#" + sections[index].id);
+  } else if (target && target.id !== fragment) {
+    window.history.replaceState(null, "", "#" + target.id);
   }
   activeSection = Math.max(0, index);
   const current = sections[activeSection];
@@ -156,7 +160,25 @@ function goTo(index) {
   if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
 }
 
+function setQuizNumbers() {
+  let number = 0;
+  for (const quiz of all(".lab-quiz")) {
+    const title = quiz.querySelector("h2");
+    if (sectionIds.has(quiz.closest(".chapter").id)) {
+      quizAnchors.set(quiz.id, quiz);
+      quizAnchors.set(title.id, title);
+      quiz.id = "quiz-" + ++number;
+      quiz.querySelector(".quiz-number").textContent = number;
+    } else {
+      quiz.id += "-optional";
+    }
+    title.id = quiz.id + "-title";
+    quiz.setAttribute("aria-labelledby", title.id);
+  }
+}
+
 function setNavigation() {
+  setQuizNumbers();
   all("#outline a").forEach((link) => { link.hidden = !sectionIds.has(link.hash.slice(1)); });
   Array.from(navigate.chapter.options).forEach((option) => { option.hidden = !sectionIds.has(option.value); });
   all("[data-requires-chapter]").forEach((element) => { element.hidden = !sectionIds.has(element.dataset.requiresChapter); });

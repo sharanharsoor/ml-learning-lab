@@ -8,9 +8,9 @@ Industry Sessions · Presenter notes · Two-hour core with an optional third hou
 
 - Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, the slope and intercept example, the fixed-intercept cost curve, and one gradient update. Check the house price reveal. Return to the introduction with the sale price hidden.
 - The default teaching route goes from **Train and predict** to **Put a model to work**. To teach **Did the model improve?** and its two quizzes, open the full route. [Open the lesson with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#intro)
-- Open the Colab notebook and run the data-loading and split cells. Keep the official labeled `train.csv` downloaded from Kaggle on the teaching laptop so you can upload it if needed. Use `test.csv` only for the optional submission exercise. Kaggle may ask you to sign in and accept the competition’s rules before you download the files. [Kaggle data and download](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data)
+- Open the Colab notebook and run the setup, data-loading, and split cells. The notebook downloads the labeled Ames sales from OpenML and validates them against the web lesson. Use `test.csv` only for the optional submission exercise. [OpenML Ames data](https://www.openml.org/search?type=data&id=42165)
 - Verify that the notebook shows 876 training rows, 292 validation rows, and 292 local test rows, and that the opening house matches the UI. Pre-run a second copy of the notebook as a backup. Keep the live copy at the least-squares fitting and prediction cells.
-- Prepare the polls for your route. Quizzes 6 and 7 are part of the full route. Show the question, open **Show options**, and give learners 30 seconds to answer. Open **What is the right answer?**, then **Show explanation**, and allow about a minute to discuss. The timings below include these pauses.
+- Prepare the polls for your route. The default route has seven quizzes. The route with evaluation adds two quizzes after Quiz 5, so the production and interview quizzes appear as Quiz 8 and Quiz 9. Show the question, open **Show options**, and give learners 30 seconds to answer. Open **What is the right answer?**, then **Show explanation**, and allow about a minute to discuss. The timings below include these pauses.
 - Keep the lab or Colab as the shared window and these notes on the second screen. If Colab cannot connect, teach the fitting and held-out prediction from the browser, then share the notebook link for learners to run later.
 
 ## Numbers to keep beside the demo
@@ -148,7 +148,7 @@ This section is available on the full route. On the default route, go to **Follo
 - **Compare the same 292 validation houses.** Open **Reveal validation comparison**. The training-mean baseline gives RMSE of $70,968.27, area only $49,111.76, area plus year $40,072.73, and area plus year and quality $32,944.09. Choose the three-feature model by the lowest validation RMSE. Show MAE if learners want the average size of a miss in dollars.
 - **Trace the metric for another model.** Leave the validation group fixed. Use **Work out a model** to update the one-house example and the group calculation. The highlighted row continues to mark the RMSE winner.
 - **Explain the validation R² reference if asked.** For the size-only model, `R² = 1 − 704,293,648,927.53 ÷ 1,435,281,608,450.67 ≈ 0.51`. The denominator uses departures from the validation group’s actual mean of $172,790.85. Computing the score uses known validation outcomes. Making baseline predictions uses the mean from training. Area plus year scores about 0.67 and area plus year and quality scores about 0.78 on validation.
-- **Quiz 6.** Ask how to compare the effect of adding features on the same validation houses.
+- **Quiz 6 (evaluation route).** Ask how to compare the effect of adding features on the same validation houses.
 - **Reveal the local test.** Open the results for the 292 different houses held aside for the final assessment. Report the chosen model’s test RMSE of $46,673.49, MAE of $28,959.99, and R² of about 0.65. Call the checked three-feature model **Ames v1** before moving to the pricing workflow.
 
 **1:28–1:32 · Diagnose fit**
@@ -156,7 +156,7 @@ This section is available on the full route. On the default route, go to **Follo
 - **Explain underfitting.** A limited model can miss real structure. The baseline gives every house an identical prediction. If training and validation errors are both high, look for a missing relevant input such as quality or a pattern the model cannot represent. Checking plots and business knowledge helps diagnose the cause.
 - **Explain overfitting.** A flexible model can adapt to peculiarities in the training sample. On the same training houses, adding an input to ordinary least squares can only leave training SSE unchanged or reduce it because the model can assign that input a coefficient of zero. In the complexity demo, point out where training error decreases and validation error increases. Show why we might simplify the fit, collect better examples, or regularize in a follow-up lesson.
 - **Explain bias and variance at a high level.** Think across repeated training samples. A model that repeatedly misses a real pattern shows bias from restrictive assumptions. Predictions that swing a lot when training examples change show high variance. The train/validation error pattern is a diagnostic clue, and the repeated-sample idea explains why the pattern can occur.
-- **Quiz 7.** Ask what to investigate when training error falls and validation error rises.
+- **Quiz 7 (evaluation route).** Ask what to investigate when training error falls and validation error rises.
 
 **Hand off.** “We picked Ames v1 on validation and checked it on separate test sales. How does an estimate from that model get to the person who needs it?”
 
@@ -170,7 +170,7 @@ Walk House 1319 through the on-screen flow using the same three-feature model we
 2. Select **Check listing and score**. Read the $261,755.14 estimate and the model version **Ames v1**. The analyst can review the estimate alongside comparable sales.
 3. Select **Load its recorded sale price**, then **Calculate and log this error**. Match the later $275,000 sale to the original estimate for House 1319 and read the residual of +$13,244.86. Use the property identifier and model version to explain how the team joins estimates with later sales.
 
-**Quiz 8.** Ask how to measure the error once the actual sale price arrives.
+**Quiz 6 (Quiz 8 with evaluation).** Ask how to measure the error once the actual sale price arrives.
 
 ### 1:42–1:48 · Monitor the model after launch
 
@@ -201,7 +201,7 @@ Ask for a 30-second answer before opening each explanation.
 - **What about a house far larger than anything in training?** Check the training area range. The line can extrapolate, but there is little evidence the relationship holds that far. Flag the estimate for closer review or gather comparable sales.
 - **Does a positive area coefficient prove a renovation pays for itself?** The coefficient describes a fitted prediction for a change in an input. Larger houses can also differ in neighborhood, age, and condition. Estimating the effect of a renovation needs a suitable causal design.
 
-**Quiz 9.** Ask how to handle an estimate for a house outside the training range.
+**Quiz 7 (Quiz 9 with evaluation).** Ask how to handle an estimate for a house outside the training range.
 
 **Close.** “We started with a price estimate, used past sales to fit it, checked the estimate against sales the model had never seen, and decided how someone could use and monitor it.”
 
@@ -292,7 +292,45 @@ Ask for a 30-second answer before opening each explanation.
 
 **Explain.** Training fits the models and validation helps select one. The untouched test rows provide an independent check once the choice is locked.
 
-### Quiz 6 · Compare models fairly
+### Quiz 6 · Check a live prediction
+
+[Open Quiz 6](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-6) · [Open Quiz 8 with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-8)
+
+**When to use it.** After tracing a prediction from a listing to the actual sale price.
+
+**Question.** A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?
+
+- A. The actual sale price and the original estimate for that house
+- B. The actual sale price and the estimate for the next listing
+- C. The original estimate and the model’s average training price
+- D. The actual sale price and a fresh estimate from a newer model
+
+**Correct answer.** A
+
+**Explain.** Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch.
+
+### Quiz 7 · Read a prediction outside the training range
+
+[Open Quiz 7](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-7) · [Open Quiz 9 with evaluation](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-9)
+
+**When to use it.** After the interview recap, before the closing summary.
+
+**Question.** A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?
+
+- A. Use it with the same confidence as a typical training-range estimate.
+- B. Treat it as a guaranteed minimum sale price.
+- C. Trust it if the model had low overall training error.
+- D. Flag it for review and look for comparable large houses.
+
+**Correct answer.** D
+
+**Explain.** The line can extend beyond the sizes it learned from. The estimate relies on that relationship continuing, so review it against relevant sales.
+
+### Evaluation route quizzes
+
+Use these polls after Quiz 5 on the route that includes **Did the model improve?**.
+
+#### Quiz 6 · Compare models fairly
 
 [Open Quiz 6](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-6)
 
@@ -309,7 +347,7 @@ Ask for a 30-second answer before opening each explanation.
 
 **Explain.** Use the same houses and the same metric for both models. This keeps the scoring conditions fixed when you compare their predictions.
 
-### Quiz 7 · Spot a warning sign
+#### Quiz 7 · Spot a warning sign
 
 [Open Quiz 7](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#quiz-7)
 
@@ -325,40 +363,6 @@ Ask for a 30-second answer before opening each explanation.
 **Correct answer.** B
 
 **Explain.** The model improved on examples it fitted and got worse on new examples. Compare simpler candidates on the same validation rows before choosing.
-
-### Quiz 8 · Check a live prediction
-
-[Open Quiz 8](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-8)
-
-**When to use it.** After tracing a prediction from a listing to the actual sale price.
-
-**Question.** A house sells two months after the team predicted its price. What should the team compare to measure the error for that prediction?
-
-- A. The actual sale price and the original estimate for that house
-- B. The actual sale price and the estimate for the next listing
-- C. The original estimate and the model’s average training price
-- D. The actual sale price and a fresh estimate from a newer model
-
-**Correct answer.** A
-
-**Explain.** Match the actual sale price to the estimate the team originally used for the same house. These matched pairs let the team track errors after launch.
-
-### Quiz 9 · Read a prediction outside the training range
-
-[Open Quiz 9](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-9)
-
-**When to use it.** After the interview recap, before the closing summary.
-
-**Question.** A new house is much larger than every house in training. How should the analyst handle the model’s price estimate?
-
-- A. Use it with the same confidence as a typical training-range estimate.
-- B. Treat it as a guaranteed minimum sale price.
-- C. Trust it if the model had low overall training error.
-- D. Flag it for review and look for comparable large houses.
-
-**Correct answer.** D
-
-**Explain.** The line can extend beyond the sizes it learned from. The estimate relies on that relationship continuing, so review it against relevant sales.
 
 ## Optional third hour
 
