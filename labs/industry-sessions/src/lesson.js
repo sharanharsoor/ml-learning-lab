@@ -839,12 +839,18 @@ function renderFitCrossCheck() {
   const current = gradientHistory.at(-1);
   const step = gradientHistory.length - 1;
   const fitted = models.size;
-  byId("fit-cross-check").innerHTML = workedList([
-    ["Gradient descent · step " + whole(step), "m ≈ " + decimal(current.m) + ", b ≈ "
-      + decimal(current.b) + " · MSE " + decimal(current.loss) + " ($1k)²"],
-    ["Direct least squares", "m ≈ " + decimal(fitted.coefficients.area) + ", b ≈ "
-      + decimal(fitted.intercept / priceUnit) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
-  ]);
+  const gradientMse = decimal(current.loss);
+  const directMse = decimal(leastSquaresCost);
+  byId("fit-iteration").textContent = "Step " + whole(step);
+  byId("fit-cross-check").innerHTML = [
+    ["Slope per ft²", dollars(current.m), dollars(fitted.coefficients.area)],
+    ["Intercept", dollars(current.b * priceUnit), dollars(fitted.intercept)],
+    ["Training MSE<br>($1k)²", gradientMse, directMse],
+  ].map(([measure, gradient, direct]) => '<tr><th scope="row">' + measure + "</th><td>"
+    + gradient + "</td><td>" + direct + "</td></tr>").join("");
+  byId("fit-comparison-note").textContent = gradientMse === directMse
+    ? "The training MSEs match to two decimal places. Gradient descent came close to the direct fit."
+    : "The direct fit has the lower training MSE. Use it as the reference for your current gradient descent run.";
 }
 
 function setOptimization() {

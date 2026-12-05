@@ -94,7 +94,7 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:50–0:53 · Check the least-squares answer**
 
-- **Reveal the least-squares fit.** Select **Run to 1,000** with learning rate 0.10, then choose **Show least-squares fit**. Ordinary least squares chooses coefficients that minimize training SSE. A fixed training row count means SSE and MSE choose the same fit. We used gradient descent to make the search visible. A direct least-squares solver reaches the fit without tracing those steps. Match their lines and return to the House 1319 estimate.
+- **Compare the two fits.** Select **Run to 1,000** with learning rate 0.10, then choose **Show least-squares fit**. Point to the gradient descent step in the first column. In the second column, show the direct fit that minimizes training SSE. Both use the same 876 training sales, so SSE and MSE pick the same line. Their MSEs round to 3,176.29 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
 - **For a math follow-up.** Open **Work through the fitted coefficients** to show the means and sums behind the size-only least-squares fit. The fitted slope is about $112.98 per ft², the intercept is about $10,729.08, and the training MSE is about 3,176.29 in squared thousands of dollars.
 - **Quiz 4.** Ask which quantity ordinary least squares minimizes across the same training homes.
 

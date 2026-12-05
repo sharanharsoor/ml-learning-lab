@@ -229,6 +229,10 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
+#line-fit .lab-steps { margin-bottom: .75rem; }
+.fit-comparison th { white-space: normal; }
+#fit-iteration { display: block; font-weight: 500; }
+#fitted-result h3 { margin-bottom: .35rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
 .r2-summary { align-items: stretch; }

@@ -304,18 +304,33 @@
         </section>
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
-          <p><strong>Ordinary least squares (OLS)</strong> asks for the line with the smallest sum of squared errors (SSE). Dividing by the same row count gives the mean squared error (MSE) and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
+          <p>How close did gradient descent get to the best line? Both fits use the same <span data-train-count></span> training sales.</p>
+          <ol class="lab-steps">
+            <li><strong>Read your gradient descent run.</strong> It starts with a trial line and updates the slope and intercept one step at a time. The comparison shows the latest step you reached above.</li>
+            <li><strong>Reveal the direct fit.</strong> A solver computes the slope and intercept that minimize the sum of squared errors (SSE). This fitting objective is called <strong>Ordinary least squares (OLS)</strong>.</li>
+          </ol>
+          <p>Compare the fits using training MSE. It is SSE divided by the number of training sales, so the same line minimizes both.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
+            <div class="table-wrap">
+              <table class="fit-comparison">
+                <thead><tr><th scope="col">Measure</th><th scope="col">Gradient descent<span id="fit-iteration" class="quiet"></span></th><th scope="col">Direct least squares</th></tr></thead>
+                <tbody id="fit-cross-check"></tbody>
+              </table>
+            </div>
+            <p class="callout" id="fit-comparison-note"></p>
+            <h3>Direct fit equation</h3>
             <p class="formula" id="fitted-equation"></p>
-            <dl class="worked" id="fit-cross-check"></dl>
-            <p class="quiet">Both rows use the same <span data-train-count></span> training sales. Open Colab next to reproduce the solver’s coefficients and use them on House <span data-house-id></span>.</p>
+            <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
           <details><summary>Work through the fitted coefficients</summary>
-            <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
-            <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
+            <ol class="lab-steps">
+              <li><strong>Find the slope.</strong> For each sale, subtract the mean area x̄ from its area and the mean price ȳ from its price. Add the products of those two differences, then divide by the sum of squared area differences.</li>
+              <li><strong>Find the intercept.</strong> The fitted line predicts the mean sale price at the mean area. Plug those two means and the slope into the line equation to solve for the intercept.</li>
+            </ol>
+            <p class="formula">m = Σ[(xᵢ − x̄) × (yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b = ȳ − m × x̄</p>
             <dl id="ols-arithmetic" class="worked"></dl>
-            <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
+            <p>The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
           </details>
         </div>
         {{QUIZ:line-fit}}

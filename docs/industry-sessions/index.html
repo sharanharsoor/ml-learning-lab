@@ -237,6 +237,10 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .gradient-house-example { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .gradient-house-example h3, #gradient-descent > h3, #gradient-derivation h3 { margin-bottom: .4rem; }
 #gradient-work, #fitted-result { margin-top: .65rem; }
+#line-fit .lab-steps { margin-bottom: .75rem; }
+.fit-comparison th { white-space: normal; }
+#fit-iteration { display: block; font-weight: 500; }
+#fitted-result h3 { margin-bottom: .35rem; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
 .r2-summary { align-items: stretch; }
@@ -705,18 +709,33 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         </section>
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
-          <p><strong>Ordinary least squares (OLS)</strong> asks for the line with the smallest sum of squared errors (SSE). Dividing by the same row count gives the mean squared error (MSE) and picks the same line. Gradient descent approaches that minimum iteratively. A least-squares solver can compute the fit directly for this dense training table.</p>
+          <p>How close did gradient descent get to the best line? Both fits use the same <span data-train-count></span> training sales.</p>
+          <ol class="lab-steps">
+            <li><strong>Read your gradient descent run.</strong> It starts with a trial line and updates the slope and intercept one step at a time. The comparison shows the latest step you reached above.</li>
+            <li><strong>Reveal the direct fit.</strong> A solver computes the slope and intercept that minimize the sum of squared errors (SSE). This fitting objective is called <strong>Ordinary least squares (OLS)</strong>.</li>
+          </ol>
+          <p>Compare the fits using training MSE. It is SSE divided by the number of training sales, so the same line minimizes both.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
           <div id="fitted-result" hidden>
+            <div class="table-wrap">
+              <table class="fit-comparison">
+                <thead><tr><th scope="col">Measure</th><th scope="col">Gradient descent<span id="fit-iteration" class="quiet"></span></th><th scope="col">Direct least squares</th></tr></thead>
+                <tbody id="fit-cross-check"></tbody>
+              </table>
+            </div>
+            <p class="callout" id="fit-comparison-note"></p>
+            <h3>Direct fit equation</h3>
             <p class="formula" id="fitted-equation"></p>
-            <dl class="worked" id="fit-cross-check"></dl>
-            <p class="quiet">Both rows use the same <span data-train-count></span> training sales. Open Colab next to reproduce the solver’s coefficients and use them on House <span data-house-id></span>.</p>
+            <p class="quiet">Next, fit this line in Colab and use it to predict the sale price of House <span data-house-id></span>.</p>
           </div>
           <details><summary>Work through the fitted coefficients</summary>
-            <p>Use the training means as the center. For each home, find the distance from the mean area and the distance from the mean price. Multiply those two deviations for the numerator. Square the area deviation for the denominator.</p>
-            <p class="formula">b₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b₀ = ȳ − b₁ × x̄</p>
+            <ol class="lab-steps">
+              <li><strong>Find the slope.</strong> For each sale, subtract the mean area x̄ from its area and the mean price ȳ from its price. Add the products of those two differences, then divide by the sum of squared area differences.</li>
+              <li><strong>Find the intercept.</strong> The fitted line predicts the mean sale price at the mean area. Plug those two means and the slope into the line equation to solve for the intercept.</li>
+            </ol>
+            <p class="formula">m = Σ[(xᵢ − x̄) × (yᵢ − ȳ)] ÷ Σ[(xᵢ − x̄)²]<br>b = ȳ − m × x̄</p>
             <dl id="ols-arithmetic" class="worked"></dl>
-            <p>The fitted line passes through the point made by the two training means, (x̄, ȳ). The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
+            <p>The displayed coefficients are rounded. Python uses their full precision in the next section.</p>
           </details>
         </div>
         <section class="lab-quiz" id="quiz-4" aria-labelledby="quiz-4-title">
@@ -2023,12 +2042,18 @@ function renderFitCrossCheck() {
   const current = gradientHistory.at(-1);
   const step = gradientHistory.length - 1;
   const fitted = models.size;
-  byId("fit-cross-check").innerHTML = workedList([
-    ["Gradient descent · step " + whole(step), "m ≈ " + decimal(current.m) + ", b ≈ "
-      + decimal(current.b) + " · MSE " + decimal(current.loss) + " ($1k)²"],
-    ["Direct least squares", "m ≈ " + decimal(fitted.coefficients.area) + ", b ≈ "
-      + decimal(fitted.intercept / priceUnit) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
-  ]);
+  const gradientMse = decimal(current.loss);
+  const directMse = decimal(leastSquaresCost);
+  byId("fit-iteration").textContent = "Step " + whole(step);
+  byId("fit-cross-check").innerHTML = [
+    ["Slope per ft²", dollars(current.m), dollars(fitted.coefficients.area)],
+    ["Intercept", dollars(current.b * priceUnit), dollars(fitted.intercept)],
+    ["Training MSE<br>($1k)²", gradientMse, directMse],
+  ].map(([measure, gradient, direct]) => '<tr><th scope="row">' + measure + "</th><td>"
+    + gradient + "</td><td>" + direct + "</td></tr>").join("");
+  byId("fit-comparison-note").textContent = gradientMse === directMse
+    ? "The training MSEs match to two decimal places. Gradient descent came close to the direct fit."
+    : "The direct fit has the lower training MSE. Use it as the reference for your current gradient descent run.";
 }
 
 function setOptimization() {
