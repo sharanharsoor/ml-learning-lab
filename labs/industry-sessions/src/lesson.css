@@ -235,6 +235,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 #fitted-result h3 { margin-bottom: .35rem; }
 #ols-walkthrough h3 { margin: .85rem 0 .35rem; }
 #ols-walkthrough p { margin: .45rem 0; }
+.ols-derivation { margin: .45rem 0; }
+.ols-derivation > div + div { margin-top: .28rem; }
+.ols-derivation .quiet { font-family: system-ui, sans-serif; }
 .ols-toy-table th { white-space: normal; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }

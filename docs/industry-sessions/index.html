@@ -243,6 +243,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 #fitted-result h3 { margin-bottom: .35rem; }
 #ols-walkthrough h3 { margin: .85rem 0 .35rem; }
 #ols-walkthrough p { margin: .45rem 0; }
+.ols-derivation { margin: .45rem 0; }
+.ols-derivation > div + div { margin-top: .28rem; }
+.ols-derivation .quiet { font-family: system-ui, sans-serif; }
 .ols-toy-table th { white-space: normal; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
@@ -735,14 +738,35 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <p>Start with the two MSE gradients from the previous section. At the minimum, both are zero.</p>
             <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ) = 0<br>∂J/∂b = −2 × mean(eᵢ) = 0</p>
             <h3>Find the best intercept for any slope</h3>
-            <p>The intercept equation says the signed residuals sum to zero. Substitute the residual for each house and divide by the number of houses.</p>
-            <p class="formula">Σ eᵢ = Σ[yᵢ − (m × xᵢ + b)] = 0<br>ȳ − m × x̄ − b = 0<br>b = ȳ − m × x̄</p>
+            <div class="formula ols-derivation">
+              <div>Σ eᵢ = 0 <span class="quiet">(from the zero intercept gradient)</span></div>
+              <div>Σ[yᵢ − (m × xᵢ + b)] = 0 <span class="quiet">(substitute eᵢ = yᵢ − (m × xᵢ + b))</span></div>
+              <div>Σ yᵢ − m × Σ xᵢ − n × b = 0 <span class="quiet">(expand the sum over n houses)</span></div>
+              <div>ȳ − m × x̄ − b = 0 <span class="quiet">(divide by the number of houses to get the means)</span></div>
+              <div>b = ȳ − m × x̄ <span class="quiet">(add b to both sides)</span></div>
+            </div>
             <p>Here x̄ is the mean living area and ȳ is the mean sale price. With this intercept, the line passes through (x̄, ȳ) for any slope.</p>
             <h3>Find the slope with the smallest SSE</h3>
-            <p>Use that intercept in the residual. Measure each house’s area and price from their means. The line predicts a price difference of m × Δxᵢ, so the residual is Δyᵢ − m × Δxᵢ.</p>
-            <p class="formula">Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ<br>eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)] = Δyᵢ − m × Δxᵢ<br>SSE(m) = Σ(Δyᵢ − m × Δxᵢ)²</p>
-            <p>Differentiate this sum with respect to the slope and set the derivative to zero. The sum curves upward because Σ(Δxᵢ)² is positive for these houses, so the zero derivative gives the minimum.</p>
-            <p class="formula">dSSE/dm = 2m × Σ(Δxᵢ)² − 2 × Σ(Δxᵢ × Δyᵢ) = 0<br>m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ)<br>m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)²</p>
+            <div class="formula ols-derivation">
+              <div>Δxᵢ = xᵢ − x̄ &nbsp;and&nbsp; Δyᵢ = yᵢ − ȳ <span class="quiet">(area and price differences from the means)</span></div>
+              <div>eᵢ = yᵢ − [m × xᵢ + (ȳ − m × x̄)] <span class="quiet">(substitute b = ȳ − m × x̄)</span></div>
+              <div>eᵢ = (yᵢ − ȳ) − m × (xᵢ − x̄) <span class="quiet">(expand the brackets and group terms)</span></div>
+              <div>eᵢ = Δyᵢ − m × Δxᵢ <span class="quiet">(use Δxᵢ for xᵢ − x̄ and Δyᵢ for yᵢ − ȳ)</span></div>
+              <div>SSE(m) = Σ(Δyᵢ − m × Δxᵢ)² <span class="quiet">(substitute eᵢ = Δyᵢ − m × Δxᵢ in Σ eᵢ²)</span></div>
+            </div>
+            <p>Differentiate one house’s squared residual first.</p>
+            <div class="formula ols-derivation">
+              <div>deᵢ/dm = −Δxᵢ <span class="quiet">(the derivative of −m × Δxᵢ)</span></div>
+              <div>d(eᵢ²)/dm = 2 × (Δyᵢ − m × Δxᵢ) × (−Δxᵢ) <span class="quiet">(chain rule gives 2 × eᵢ × deᵢ/dm)</span></div>
+              <div>= 2m × (Δxᵢ)² − 2 × Δxᵢ × Δyᵢ <span class="quiet">(multiply out. Minus × minus gives plus in the slope term.)</span></div>
+            </div>
+            <p>Now add the derivatives across all houses. SSE curves upward because Σ(Δxᵢ)² is positive for these houses. Setting the derivative to zero finds the minimum.</p>
+            <div class="formula ols-derivation">
+              <div>dSSE/dm = 2m × Σ(Δxᵢ)² − 2 × Σ(Δxᵢ × Δyᵢ) = 0 <span class="quiet">(sum the derivatives and set to zero)</span></div>
+              <div>2m × Σ(Δxᵢ)² = 2 × Σ(Δxᵢ × Δyᵢ) <span class="quiet">(add 2 × Σ(Δxᵢ × Δyᵢ) to both sides)</span></div>
+              <div>m × Σ(Δxᵢ)² = Σ(Δxᵢ × Δyᵢ) <span class="quiet">(divide both sides by 2)</span></div>
+              <div>m = Σ(Δxᵢ × Δyᵢ) ÷ Σ(Δxᵢ)² <span class="quiet">(divide by the sum of squared area differences)</span></div>
+            </div>
             <h3>Work it out with three sales</h3>
             <p>Use the same three houses from the price-guessing exercise. Find their mean area and price, then subtract those means in each row.</p>
             <dl id="ols-toy-means" class="worked"></dl>
