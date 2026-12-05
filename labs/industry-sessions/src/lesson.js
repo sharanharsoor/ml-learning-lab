@@ -378,7 +378,7 @@ function plotLine() {
   const guessOutside = guess !== null && guess > maxPrice;
   const plottedGuess = guessOutside ? null : guess;
   byId("line-house-estimate").textContent = dollars(anchorEstimate);
-  byId("line-house-calculation").textContent = priceEquation(line.intercept, line.slope, anchor.area);
+  byId("line-house-calculation").textContent = priceEquation(line.slope, whole(anchor.area), line.intercept);
   byId("line-house-range").hidden = anchorEstimate >= 0 && anchorEstimate <= maxPrice;
   byId("line-guess-range").hidden = !guessOutside;
   byId("line-guess-key").hidden = plottedGuess === null;
@@ -432,14 +432,17 @@ function workedList(rows) {
   ).join("");
 }
 
-function priceEquation(intercept, coefficient, area) {
-  return exactDollars(intercept) + " + " + exactDollars(coefficient) + " × " + whole(area);
+function priceEquation(slope, input, intercept, format = exactDollars) {
+  const sign = intercept < 0 ? " − " : " + ";
+  return format(slope) + " × " + input + sign + format(Math.abs(intercept));
 }
 
 function renderUnitSubstitution() {
   const rise = line.slope * slopeRun;
-  byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ " + dollars(line.intercept) + " + "
-    + dollars(rise) + " × " + unitInput + " ≈ " + dollars(line.intercept + rise * unitInput);
+  byId("unit-slope").textContent = dollars(rise);
+  byId("unit-intercept").textContent = dollars(line.intercept);
+  byId("unit-substitution").textContent = "ŷ(" + unitInput + ") ≈ "
+    + priceEquation(rise, unitInput, line.intercept, dollars) + " ≈ " + dollars(rise * unitInput + line.intercept);
   byId("line-unit-meaning").textContent = unitInput === 0
     ? "The slope term is zero at this input. The ring marks the intercept on the same purple line."
     : "From " + whole((unitInput - 1) * slopeRun) + " to " + whole(unitInput * slopeRun) + " ft², the estimate changes by "
@@ -472,8 +475,7 @@ function setFitArithmetic() {
   const areaSquares = (meanAreaSquared - meanArea ** 2) * split.train;
   const fitted = models.size;
   const slope = fitted.coefficients.area;
-  byId("fitted-equation").textContent = "ŷ = " + exactDollars(fitted.intercept)
-    + " + " + exactDollars(slope) + " × x";
+  byId("fitted-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", fitted.intercept);
   byId("ols-arithmetic").innerHTML = workedList([
     ["Training means", "x̄ ≈ " + decimal(meanArea) + " ft² · ȳ ≈ " + dollars(meanPrice)],
     ["House " + house.id + " deviations", whole(house.area) + " − " + decimal(meanArea) + " ≈ "
@@ -500,16 +502,14 @@ function renderLine() {
   byId("intercept-value").textContent = dollars(intercept);
   byId("slope-value").textContent = dollars(slope) + " / ft²";
   byId("live-mse").textContent = whole(mse);
-  const interceptSign = intercept < 0 ? " − " : " + ";
-  byId("live-equation").textContent = "ŷ ≈ " + exactDollars(slope) + " × area in ft²"
-    + interceptSign + exactDollars(Math.abs(intercept));
+  byId("live-equation").textContent = "ŷ ≈ " + priceEquation(slope, "area in ft²", intercept);
   const rise = slope * slopeRun;
   renderUnitSubstitution();
   byId("line-geometry").innerHTML = workedList([
     ["At x = 0 · 0 ft²", "ŷ = " + dollars(intercept)],
     ["Rise over 1,000 ft²", exactDollars(slope) + " × " + whole(slopeRun) + " ≈ " + dollars(rise)],
     ["Slope", dollars(rise) + " ÷ " + whole(slopeRun) + " ft² ≈ " + dollars(slope) + " per ft²", "m = rise ÷ run"],
-    ["At x = 1 · 1,000 ft²", "ŷ = " + dollars(intercept) + " + " + dollars(rise) + " ≈ " + dollars(intercept + rise)],
+    ["At x = 1 · 1,000 ft²", "ŷ ≈ " + priceEquation(rise, 1, intercept, dollars) + " ≈ " + dollars(rise + intercept)],
   ]);
   shiftExample.disabled = intercept + 10000 > Number(sliders.intercept.max);
   tiltExample.disabled = slope + 10 > Number(sliders.slope.max);
@@ -520,7 +520,7 @@ function renderLine() {
       : "The dot is on the line. The residual is zero.";
   byId("line-calculation").innerHTML = workedList([
     ["House " + selected.id, whole(selected.area) + " ft² · Actual " + dollars(selected.price)],
-    ["Prediction", priceEquation(intercept, slope, selected.area) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = b + m × xᵢ"],
+    ["Prediction", priceEquation(slope, whole(selected.area), intercept) + " ≈ <strong>" + dollars(estimate) + "</strong>", "ŷᵢ = m × xᵢ + b"],
     ["Residual", dollars(selected.price) + " − (" + dollars(estimate) + ") ≈ <strong>" + signedDollars(residual) + "</strong>", "eᵢ = yᵢ − ŷᵢ"],
     ["Squared residual", "(" + exactDollars(residual) + ")² ≈ " + decimal(squared) + " dollars²", "eᵢ² = (yᵢ − ŷᵢ)²"],
     ["Training mean squared error (MSE)", decimal(mse * split.train) + " total squared dollars ÷ " + whole(split.train)
@@ -632,7 +632,7 @@ function setLineControls() {
     true,
   ));
   byId("reset-line").addEventListener("click", () => setLine(
-    startLine.intercept, startLine.slope, "The trial line is back at $30,000 plus $75 per ft².",
+    startLine.intercept, startLine.slope, "The trial line is back to $75 per ft² with a $30,000 intercept.",
   ));
   lineCanvas.addEventListener("click", (event) => {
     if (!lineChart) return;
@@ -755,8 +755,8 @@ function renderCostValues(slope) {
   const derivative = costGradient(trialIntercept, slope).m;
   byId("cost-slope-value").textContent = decimal(slope) + " ($1k per 1,000 ft²)";
   byId("cost-work").innerHTML = workedList([
-    ["House " + house.id + " estimate ($1k)", decimal(trialIntercept) + " + " + decimal(slope)
-      + " × " + x + " ≈ <strong>" + decimal(prediction) + "</strong>", "ŷ = b + m × x"],
+    ["House " + house.id + " estimate ($1k)", priceEquation(slope, x, trialIntercept, decimal)
+      + " ≈ <strong>" + decimal(prediction) + "</strong>", "ŷ = m × x + b"],
     ["One squared loss", "(" + decimal(house.price / priceUnit) + " − " + decimal(prediction)
       + ")² ≈ " + decimal(residual ** 2) + " ($1k)²", "(y − ŷ)²"],
     ["Cost for all " + whole(split.train) + " training sales", decimal(loss * split.train) + " ÷ "
@@ -861,10 +861,10 @@ function renderGradient() {
   const calculate = (parameter) => coefficient(current[parameter]) + " − " + decimal(rate) + " × ("
     + coefficient(grad[parameter]) + ") ≈ <strong>" + coefficient(next[parameter]) + "</strong>";
   byId("gradient-work").innerHTML = workedList([
-    ["Intercept gradient", "−2 × (" + coefficient(-grad.b / 2) + ") ≈ " + coefficient(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
     ["Slope gradient", "−2 × (" + coefficient(-grad.m / 2) + ") ≈ " + coefficient(grad.m), "∂J/∂m = −2 × mean(xᵢ × eᵢ)"],
-    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
+    ["Intercept gradient", "−2 × (" + coefficient(-grad.b / 2) + ") ≈ " + coefficient(grad.b), "∂J/∂b = −2 × mean(eᵢ)"],
     ["Update slope m", calculate("m"), "m next = m − α × ∂J/∂m"],
+    ["Update intercept b", calculate("b"), "b next = b − α × ∂J/∂b"],
     ["Training mean squared error (MSE)", decimal(current.loss) + " → <strong>" + decimal(next.loss) + "</strong> ($1k)²"],
   ]);
   if (gradientIsDone() && gradientTimer !== null) stopGradientRun();
@@ -878,10 +878,10 @@ function renderFitCrossCheck() {
   const step = gradientHistory.length - 1;
   const fitted = models.size;
   byId("fit-cross-check").innerHTML = workedList([
-    ["Gradient descent · step " + whole(step), "b ≈ " + coefficient(current.b) + ", m ≈ "
-      + coefficient(current.m) + " · MSE " + decimal(current.loss) + " ($1k)²"],
-    ["Direct least squares", "b ≈ " + coefficient(fitted.intercept / priceUnit) + ", m ≈ "
-      + coefficient(fitted.coefficients.area) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
+    ["Gradient descent · step " + whole(step), "m ≈ " + coefficient(current.m) + ", b ≈ "
+      + coefficient(current.b) + " · MSE " + decimal(current.loss) + " ($1k)²"],
+    ["Direct least squares", "m ≈ " + coefficient(fitted.coefficients.area) + ", b ≈ "
+      + coefficient(fitted.intercept / priceUnit) + " · MSE " + decimal(leastSquaresCost) + " ($1k)²"],
   ]);
 }
 
@@ -952,7 +952,7 @@ function setTraining() {
   const estimate = predict(models.size, anchor);
   const residual = anchor.price - estimate;
   byId("trained-prediction").textContent = dollars(estimate);
-  byId("trained-formula").textContent = priceEquation(models.size.intercept, models.size.coefficients.area, anchor.area)
+  byId("trained-formula").textContent = priceEquation(models.size.coefficients.area, whole(anchor.area), models.size.intercept)
     + " ≈ " + dollars(estimate);
   byId("sale-price-calculation").innerHTML = '<dl class="worked">' + workedList([
     ["Actual sale price", "<strong>" + dollars(anchor.price) + "</strong>"],
@@ -1297,7 +1297,7 @@ function setSales() {
     const forecast = 4000 + 3 * amount;
     byId("sales-spend-value").textContent = dollars(amount, false);
     byId("sales-forecast").textContent = dollars(forecast, false);
-    byId("sales-math").textContent = "$4,000 + 3 × " + dollars(amount, false) + " = " + dollars(forecast, false);
+    byId("sales-math").textContent = "3 × " + dollars(amount, false) + " + $4,000 = " + dollars(forecast, false);
   };
   spend.addEventListener("input", update);
   update();
@@ -1390,9 +1390,9 @@ function setRSquared() {
     byId("r2-house-example").innerHTML = workedList([
       ["House " + focus.id, whole(focus.area) + " ft² · Sold for " + dollars(focus.price)],
       [fit ? "Fitted-line estimate" : "Mean-price estimate",
-        (fit ? priceEquation(models.size.intercept, models.size.coefficients.area, focus.area) + " ≈ " : "")
+        (fit ? priceEquation(models.size.coefficients.area, whole(focus.area), models.size.intercept) + " ≈ " : "")
           + "<strong>" + dollars(prediction) + "</strong>",
-        fit ? "ŷᵢ = intercept + slope × living area" : "ŷᵢ = ȳ for every house"],
+        fit ? "ŷᵢ = slope × living area + intercept" : "ŷᵢ = ȳ for every house"],
       ["Residual", dollars(focus.price) + " − " + dollars(prediction) + " ≈ <strong>" + signedDollars(residual) + "</strong>",
         "eᵢ = yᵢ − ŷᵢ"],
       ["Squared error", "(" + exactDollars(residual) + ")² ≈ " + decimal(residual ** 2) + " dollars²", "eᵢ²"],
@@ -1533,11 +1533,11 @@ function featureScenario() {
 function featureWork(model, house) {
   const terms = featureTerms.filter(({ key }) => key in model.coefficients);
   return [
-    ["Intercept", exactDollars(model.intercept), "b₀"],
     ...terms.map(({ key, label, weight, symbol }) => [label,
       exactDollars(model.coefficients[key]) + " × " + (key === "year" ? house.year : whole(house[key]))
         + " ≈ " + dollars(model.coefficients[key] * house[key]), weight + " × " + symbol]),
-    ["Estimated sale price", "<strong>" + dollars(predict(model, house)) + "</strong>", "Add the intercept and the displayed terms"],
+    ["Intercept", exactDollars(model.intercept), "b₀"],
+    ["Estimated sale price", "<strong>" + dollars(predict(model, house)) + "</strong>", "Add the feature terms and the intercept"],
   ];
 }
 
@@ -1665,7 +1665,7 @@ function renderFeatureRefit() {
   const terms = featureTerms.filter(({ key }) => key in after.coefficients).map(({ key, label }) => [
     label, key in before.coefficients ? before.coefficients[key] * anchor[key] : null, after.coefficients[key] * anchor[key],
   ]);
-  const rows = [["Intercept", before.intercept, after.intercept], ...terms, ["Total estimate", oldEstimate, newEstimate]];
+  const rows = [...terms, ["Intercept", before.intercept, after.intercept], ["Total estimate", oldEstimate, newEstimate]];
   byId("feature-refit-rows").innerHTML = rows.map(([label, oldTerm, newTerm]) => (
     '<tr><th scope="row">' + label + "</th><td>" + (oldTerm === null ? "Unused" : dollars(oldTerm))
     + "</td><td>" + dollars(newTerm) + "</td><td>" + signedDollars(newTerm - (oldTerm ?? 0)) + "</td></tr>"
@@ -1691,8 +1691,8 @@ function setFeatureModels() {
     });
     byId("plane-option").hidden = featureKey !== "areaYear";
     byId("feature-chart-label").textContent = showPlane ? "Predicted price across area and year built" : "Area versus estimated price";
-    byId("feature-equation").textContent = "ŷ = b₀" + featureTerms.filter(({ key }) => key in model.coefficients)
-      .map(({ label, weight }) => " + " + weight + " × " + label.toLowerCase()).join("");
+    byId("feature-equation").textContent = "ŷ = " + featureTerms.filter(({ key }) => key in model.coefficients)
+      .map(({ label, weight }) => weight + " × " + label.toLowerCase()).join(" + ") + " + b₀";
     byId("feature-substitution").innerHTML = workedList(featureWork(model, house));
     const effect = byId("feature-effect");
     if (change) {

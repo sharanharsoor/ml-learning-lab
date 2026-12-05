@@ -157,8 +157,8 @@
               <h3 id="line-equation-title">Build ŷ = mx + b</h3>
               <p>Each green dot shows a past sale. The purple line gives the estimate <var>ŷ</var>, read “y hat,” at each living area. The blue dot shows where House <span data-house-id></span> lands on that line.</p>
               <dl class="line-terms">
-                <div><dt>Intercept <var>b</var></dt><dd>The line’s height at zero living area.</dd></div>
-                <div><dt>Slope <var>m</var></dt><dd>The estimate’s change per 1,000 ft² here.</dd></div>
+                <div><dt>Slope <var>m</var></dt><dd><output id="unit-slope"></output> change per 1,000 ft²</dd></div>
+                <div><dt>Intercept <var>b</var></dt><dd><output id="unit-intercept"></output> at zero living area</dd></div>
               </dl>
               <div class="lesson-example">
                 <div class="button-group line-unit-buttons" role="group" aria-label="Plot a living area in steps of 1,000 square feet">
@@ -193,8 +193,8 @@
               <p class="formula" id="live-equation"></p>
               <p class="quiet">Change one number at a time. The left handle shifts the line. The right handle tilts it. Use Reset trial line between the two button examples.</p>
               <div class="slider-row">
-                <label for="intercept"><span><strong>Intercept <var>b</var></strong><output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
                 <label for="slope"><span><strong>Slope <var>m</var></strong><output id="slope-value"></output></span><input type="range" id="slope" min="0" max="240" step="any" value="75"></label>
+                <label for="intercept"><span><strong>Intercept <var>b</var></strong><output id="intercept-value"></output></span><input type="range" id="intercept" min="-120000" max="220000" step="any" value="30000"></label>
               </div>
               <div class="inline-actions equation-demo-actions">
                 <button type="button" id="shift-example">Add $10,000 to intercept</button>
@@ -255,7 +255,7 @@
         <section class="panel" id="cost-curve" aria-labelledby="cost-title">
           <h2 id="cost-title">One trial line becomes one point on the cost curve</h2>
           <p>Return to our starting line and hold the intercept at $30,000. On this page, let <var>x</var> count thousands of ft² and <var>y</var> count thousands of dollars. The starting slope <var>m</var> = 75 means a rise of $75,000 per 1,000 ft², or $75 per ft².</p>
-          <p class="formula">ŷᵢ = b + m × xᵢ<br>J(b, m) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
+          <p class="formula">ŷᵢ = m × xᵢ + b<br>J(m, b) = Σ(yᵢ − ŷᵢ)² ÷ n</p>
           <p><strong>J</strong> is our training cost, the <strong>mean squared error (MSE)</strong>. Use the slider or try the two slopes below. The left chart shows the predictions. The right chart scores that exact line.</p>
           <div class="lab-plot-pair">
             <figure><figcaption>Living area → estimated price</figcaption><div class="chart-shell"><canvas id="cost-line-chart" role="img" aria-label="The same training sales with a trial regression line and House 723’s residual."></canvas></div></figure>
@@ -287,7 +287,7 @@
               <button type="button" id="gradient-reset">Reset</button>
             </div>
           </div>
-          <p class="quiet">Changing the learning rate restarts from <var>b</var> = 30 and <var>m</var> = 75. Each step uses every training house.</p>
+          <p class="quiet">Changing the learning rate restarts from <var>m</var> = 75 and <var>b</var> = 30. Each step uses every training house.</p>
           <div class="lab-plot-pair">
             <figure><figcaption>Current line on the training sales</figcaption><div class="chart-shell"><canvas id="gradient-line-chart" role="img" aria-label="The prediction line moves as gradient descent updates the intercept and slope."></canvas></div></figure>
             <figure><figcaption>Training cost by step</figcaption><div class="chart-shell"><canvas id="gradient-loss-chart" role="img" aria-label="Training MSE by gradient descent iteration, with the direct least-squares cost as the reference."></canvas></div></figure>
@@ -296,8 +296,8 @@
           <p class="callout" id="gradient-status" role="status"></p>
           <dl class="worked" id="gradient-work"></dl>
           <details><summary>Where do the two gradients come from?</summary>
-            <p>Use residual <var>eᵢ</var> = actual − estimate. Raising the intercept raises every estimate by the same amount. Raising the slope changes each estimate in proportion to that home’s area <var>xᵢ</var>. Differentiating squared loss gives:</p>
-            <p class="formula">∂J/∂b = −2 × mean(eᵢ)<br>∂J/∂m = −2 × mean(xᵢ × eᵢ)</p>
+            <p>Use residual <var>eᵢ</var> = actual − estimate. Raising the slope changes each estimate in proportion to that home’s area <var>xᵢ</var>. Raising the intercept raises every estimate by the same amount. Differentiate the squared loss to get the two gradients.</p>
+            <p class="formula">∂J/∂m = −2 × mean(xᵢ × eᵢ)<br>∂J/∂b = −2 × mean(eᵢ)</p>
             <p>Compute both gradients using the same current line, then apply both updates together. A negative gradient increases that parameter because we subtract a negative value.</p>
           </details>
         </section>
@@ -667,7 +667,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <h1 id="interviews-title">Use the same reasoning in a new business</h1>
         <p class="lead">For houses, we measured living area before the sale and checked the price afterward. A retailer can use the same workflow with planned ad spend before the week and actual revenue after the week ends.</p>
         <div class="panel sales">
-          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. The <strong>intercept</strong> is a forecast of $4,000 at zero spend. The <strong>slope</strong> adds $3 to the forecast for every extra dollar of planned spend.</p><p class="formula">Estimated weekly sales = $4,000 + 3 × planned ad spend</p><p class="quiet">Move the slider one step to the right. In this illustrative model, $250 more spend means 3 × $250 = $750 more in predicted weekly sales.</p></div>
+          <div><h2>A quick sales example</h2><p>Imagine a store uses planned weekly advertising spend to estimate weekly sales. The <strong>slope</strong> adds $3 to the forecast for every extra dollar of planned spend. The <strong>intercept</strong> is a forecast of $4,000 at zero spend.</p><p class="formula">Estimated weekly sales = 3 × planned ad spend + $4,000</p><p class="quiet">Move the slider one step to the right. In this illustrative model, $250 more spend means 3 × $250 = $750 more in predicted weekly sales.</p></div>
           <div>
             <label for="sales-spend"><span>Planned spend <output id="sales-spend-value"></output></span><input id="sales-spend" type="range" min="0" max="5000" step="250" value="2000"></label>
             <p class="big-value" id="sales-forecast"></p>
