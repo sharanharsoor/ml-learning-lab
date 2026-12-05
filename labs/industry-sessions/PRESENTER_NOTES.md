@@ -97,7 +97,7 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 - **Explain the intuition.** Tilt the line around the mean area and mean price. Each residual changes at a steady rate. Squaring and adding the residuals gives the U shape. Point to the flat tangent at 2. The cost gradient is zero there. Read down to $112.98 per ft² to get the slope of the house-price line. Gradient descent approaches the same fit by taking steps that lower MSE.
 - **Compare the two fits.** Select **Show least-squares fit** and point to the direct fit as the minimum for these 876 training sales. The other column shows the current gradient descent step. Select **Run to 1,000** with learning rate 0.10, then read the gap. Both MSEs round to 3,176.29 and differ by less than 0.01 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
 - **For a math follow-up.** Open **Work through the fitted coefficients**. Set the intercept gradient to zero, substitute b = ȳ − m × x̄ into SSE, and set the remaining slope derivative to zero. Work through the three sales first. Their totals give a slope of $89.26 per ft² and an intercept of $49,509.35. Repeating the calculation with all 876 training sales gives $112.98 per ft² and $10,729.08 for the lesson model.
-- **Quiz 4.** Ask which quantity ordinary least squares minimizes across the same training homes.
+- **Quiz 4.** Point to the flat tangent and ask how the direct calculation uses it to find the fitted slope and intercept.
 
 **Hand off.** “The fitted line estimates $212,615.89 for House 1319. Let’s fit the model in Python, check that it gives the same estimate, and then reveal what the house actually sold for.”
 
@@ -259,22 +259,22 @@ Ask for a 30-second answer before opening each explanation.
 
 **Explain.** The slope gives a change of $80 per square foot. Multiply 100 × $80 to get an increase of $8,000.
 
-### Quiz 4 · What counts as the best fit?
+### Quiz 4 · Find the least-squares line
 
 [Open Quiz 4](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#quiz-4)
 
-**When to use it.** After comparing training loss across lines and revealing the least-squares fit.
+**When to use it.** After pointing out the flat tangent on the Ames cost graph and comparing the direct fit with gradient descent.
 
-**Question.** We compare several lines on the same training houses. What does ordinary least squares look for?
+**Question.** On the Ames cost graph, the tangent is flat at the bottom. How does the direct least-squares calculation use this to find the best-fitting house-price line?
 
-- A. The line with the greatest slope
-- B. The line with the smallest sum of signed residuals
-- C. The line with the smallest sum of squared residuals
-- D. The line that exactly predicts the most sale prices
+- A. Set the house-price slope to zero so the fitted line is flat.
+- B. Set the total squared error to zero so every sale price is predicted exactly.
+- C. Set the cost derivatives to zero and solve for the slope and intercept.
+- D. Take repeated downhill steps that update the slope and intercept.
 
 **Correct answer.** C
 
-**Explain.** Ordinary least squares minimizes the sum of squared training residuals. Dividing that sum by the fixed number of training houses gives the same best-fitting line.
+**Explain.** The graph gives each tilt its best intercept, so the line passes through the average point. At the bottom of the U, the cost gradient is zero and total squared error is smallest. The fitted house-price slope there is $112.98 per square foot, and some predictions still miss the actual sale price. The direct fit solves two zero-gradient equations, one for slope and one for intercept. Gradient descent takes repeated downhill steps toward the same fit.
 
 ### Quiz 5 · Protect the final evaluation
 

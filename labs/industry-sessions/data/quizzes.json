@@ -44,16 +44,16 @@
   {
     "id": 4,
     "after": "line-fit",
-    "title": "What counts as the best fit?",
-    "question": "We compare several lines on the same training houses. What does ordinary least squares look for?",
+    "title": "Find the least-squares line",
+    "question": "On the Ames cost graph, the tangent is flat at the bottom. How does the direct least-squares calculation use this to find the best-fitting house-price line?",
     "options": [
-      "The line with the greatest slope",
-      "The line with the smallest sum of signed residuals",
-      "The line with the smallest sum of squared residuals",
-      "The line that exactly predicts the most sale prices"
+      "Set the house-price slope to zero so the fitted line is flat.",
+      "Set the total squared error to zero so every sale price is predicted exactly.",
+      "Set the cost derivatives to zero and solve for the slope and intercept.",
+      "Take repeated downhill steps that update the slope and intercept."
     ],
     "answer": 2,
-    "explanation": "Ordinary least squares minimizes the sum of squared training residuals. Dividing that sum by the fixed number of training houses gives the same best-fitting line."
+    "explanation": "The graph gives each tilt its best intercept, so the line passes through the average point. At the bottom of the U, the cost gradient is zero and total squared error is smallest. The fitted house-price slope there is $112.98 per square foot, and some predictions still miss the actual sale price. The direct fit solves two zero-gradient equations, one for slope and one for intercept. Gradient descent takes repeated downhill steps toward the same fit."
   },
   {
     "id": 5,
