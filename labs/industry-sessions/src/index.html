@@ -281,22 +281,11 @@
           </div>
           <section id="gradient-derivation" aria-labelledby="gradient-derivation-title">
             <h3 id="gradient-derivation-title">Derive the gradients from MSE</h3>
-            <p>Start with the cost <var>J</var>, the mean squared error across <var>n</var> training houses. For house <var>i</var>, its residual <var>eᵢ</var> is the actual sale price minus the prediction from the current line.</p>
-            <p class="formula">J = MSE = (e₁² + ⋯ + eₙ²) ÷&nbsp;n<br>eᵢ = actual price − (m × xᵢ + b)</p>
-            <p>For one house, the derivative of eᵢ² with respect to its residual is 2 × eᵢ. The chain rule multiplies that by how fast the residual changes when we adjust one coefficient.</p>
-            <div class="equation-terms">
-              <div>
-                <h4>Change slope <var>m</var></h4>
-                <p>Keep <var>b</var> fixed. Increasing <var>m</var> by 1 raises the estimate by the house’s area <var>xᵢ</var> in the demo’s units, so the residual falls by <var>xᵢ</var>. The same tilt moves the estimates of larger houses more.</p>
-                <p class="formula">∂eᵢ/∂m = −xᵢ<br>∂(eᵢ²)/∂m = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)</p>
-              </div>
-              <div>
-                <h4>Change intercept <var>b</var></h4>
-                <p>Keep <var>m</var> fixed. Increasing <var>b</var> by 1 raises every estimate by 1, so every residual falls by 1. The shift is the same for every house.</p>
-                <p class="formula">∂eᵢ/∂b = −1<br>∂(eᵢ²)/∂b = (2 × eᵢ) × (−1) = −2 × eᵢ</p>
-              </div>
-            </div>
-            <p>MSE is an average, so its gradients average these per-house derivatives. Both have a factor of −2. The next example works out the terms inside those averages, <var>xᵢ</var> × <var>eᵢ</var> for slope and <var>eᵢ</var> for intercept.</p>
+            <p>For house <var>i</var>, <var>yᵢ</var> is the actual sale price and <var>xᵢ</var> is the living area. Substitute the residual into MSE across the <var>n</var> training houses.</p>
+            <p class="formula">J = MSE = (e₁² + ⋯ + eₙ²) ÷&nbsp;n<br>eᵢ = yᵢ − (m × xᵢ + b)<br>J(m, b) = (1 ÷ n) × Σᵢ [yᵢ − (m × xᵢ + b)]²</p>
+            <p>Differentiate the square using the chain rule. Multiply 2 × eᵢ by the derivative of the residual with respect to the coefficient.</p>
+            <p class="formula">∂eᵢ/∂m = −xᵢ<br>∂(eᵢ²)/∂m = (2 × eᵢ) × (−xᵢ) = −2 × (xᵢ × eᵢ)<br>∂eᵢ/∂b = −1<br>∂(eᵢ²)/∂b = (2 × eᵢ) × (−1) = −2 × eᵢ</p>
+            <p>Average these per-house derivatives to get the two MSE gradients. The worked example starts with House 723’s terms, then combines all <span data-train-count></span> training sales.</p>
           </section>
           <div class="gradient-house-example">
             <h3>Plug in House 723</h3>
