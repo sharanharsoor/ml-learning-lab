@@ -150,13 +150,19 @@ details p { margin: .46rem 0 0 1rem; }
 :is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
-.lesson-example { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem .8rem; align-items: center; padding: .75rem .85rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
-.lesson-example .formula { margin: 0; background: var(--paper); color: var(--fit); }
-.lesson-example .quiet { grid-column: 1 / -1; margin: 0; }
-.regression-workbench { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
+#line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
+#line > .lead { max-width: none; }
+.lesson-example { display: grid; gap: .42rem; padding: .65rem .75rem; margin-bottom: .8rem; border: 1px solid #d7cee3; border-radius: .55rem; background: var(--fit-light); }
+.line-controls .lesson-example .formula { margin: 0; background: var(--paper); }
+.lesson-example .quiet { margin: 0; }
+.regression-workbench { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .85rem; align-items: start; }
 .regression-workbench figure { margin: 0; min-width: 0; }
 .regression-workbench figcaption { margin-bottom: .34rem; }
-.house-line-trace { display: grid; grid-template-columns: 1.25fr .85fr 1fr; gap: .8rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
+.line-terms { display: grid; gap: .38rem; margin: 0 0 .7rem; }
+.line-terms > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .3rem; align-items: baseline; line-height: 1.4; }
+.line-terms dt { color: var(--fit); font-weight: 700; }
+.house-line-trace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: start; padding: .72rem .85rem; margin-bottom: .8rem; background: #ebf2f7; border-left: .25rem solid var(--house-trace); border-radius: .5rem; }
+.house-line-trace > div:first-child { grid-column: 1 / -1; }
 .house-line-trace h3 { margin-bottom: .22rem; }
 .house-line-trace output { display: block; color: var(--house-trace); font-size: 1.15rem; font-weight: 730; }
 .house-line-trace p { overflow-wrap: anywhere; }
@@ -184,11 +190,11 @@ details p { margin: .46rem 0 0 1rem; }
 .line-trace select { max-width: 100%; margin: 0 .12rem .25rem; }
 .chart-shell { background: #f8faf6; border: 1px solid var(--line); border-radius: .55rem; }
 .chart-shell canvas { display: block; width: 100%; height: clamp(250px, 31vw, 384px); }
-.line-chart-shell { position: relative; }
+.line-chart-shell { position: relative; overflow: hidden; }
 .line-handle { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--fit); border-radius: .28rem; background: var(--fit); cursor: ns-resize; touch-action: none; }
 .line-handle:hover { box-shadow: 0 0 0 2px var(--fit), 0 0 0 5px var(--fit-light); }
 .small-chart canvas { height: clamp(250px, 30vw, 366px); }
-#line-chart { cursor: crosshair; }
+#line-chart { height: clamp(250px, 38vh, 384px); cursor: crosshair; }
 .plot-legend { display: flex; gap: .35rem 1.05rem; flex-wrap: wrap; margin: .52rem 0 .8rem; color: var(--muted); font-size: .88rem; }
 .plot-legend span { white-space: nowrap; }
 .plot-mse { font-variant-numeric: tabular-nums; }
@@ -320,6 +326,9 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .teaching .rail { display: none; }
 .teaching .chapter { font-size: 1.13rem; }
 .teaching .controls { padding-inline: .15rem; }
+@media (min-width: 1021px) and (min-height: 680px) {
+  .regression-workbench figure { position: sticky; top: 5rem; }
+}
 @media (max-width: 1020px) {
   .layout { grid-template-columns: 174px minmax(0, 1fr); }
   .split { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
@@ -337,8 +346,6 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .extension-agenda { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
   .lifecycle-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitoring-checks { grid-template-columns: minmax(0, 1fr); }
-  .house-line-trace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .house-line-trace > div:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 555px) {
   .top-section { display: none; }
@@ -352,7 +359,6 @@ pre { white-space: pre-wrap; line-height: 1.65; }
   .split-flow, .house-timing, .equation-terms { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-flow { grid-template-columns: minmax(0, 1fr); }
   .house-line-trace { grid-template-columns: minmax(0, 1fr); }
-  .lesson-example { grid-template-columns: minmax(0, 1fr); }
   .lab-control-row .short-control { flex-basis: 100%; }
   :is(.r2-summary, .detail-demo, .metric-bridge) .worked > div { grid-template-columns: minmax(0, 1fr); gap: .12rem; }
   .process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -521,45 +527,10 @@ pre { white-space: pre-wrap; line-height: 1.65; }
       <section id="line" class="chapter" aria-labelledby="line-title">
         <p class="eyebrow">Linear regression</p>
         <h1 id="line-title">Draw a line through the sales</h1>
-        <p class="lead">A straight line turns living area into a price estimate. Its intercept sets where it crosses the price axis, and its slope sets how much it rises as the area grows.</p>
-        <section class="panel" id="line-equation" aria-labelledby="line-equation-title">
-          <h2 id="line-equation-title">Build y = mx + b</h2>
-          <p>Each green dot is an actual sale price <var>y</var>. The height of the line is the estimated price <var>ŷ</var>, read “y hat.” To see a one-unit change clearly, start with <var>x</var> measured in thousands of square feet.</p>
-          <p class="formula">ŷ = m × x + b</p>
-          <div class="equation-terms">
-            <div><h3>Intercept <var>b</var></h3><p>Put <var>x</var> = 0. The estimate is <var>b</var>, the height where the line crosses the price axis. Change <var>b</var> and every point on the line moves by the same amount.</p></div>
-            <div><h3>Slope <var>m</var></h3><p>Move from <var>x</var> = 0 to <var>x</var> = 1. The estimate rises by <var>m</var> in one step of 1,000 ft². We can divide the rise by 1,000 to read the slope in dollars per square foot.</p></div>
-          </div>
-          <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. The intercept places the line vertically. We can read it on the graph and use it in the equation.</p></details>
-        </section>
+        <p class="lead">You guessed a price for House <span data-house-id></span>. What does a straight line estimate for that same living area?</p>
         <div class="panel plot-panel" id="line-workbench">
           <h2>Living area and sale price</h2>
-          <div class="lesson-example">
-            <div class="button-group" aria-label="Trace one input along the line">
-              <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
-              <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
-            </div>
-            <p id="unit-substitution" class="formula" aria-live="polite"></p>
-            <p class="quiet">The chart labels area in ft². Here <var>x</var> = 1 means 1,000 ft². The sliders below display slope per ft².</p>
-          </div>
-          <section class="house-line-trace" aria-labelledby="house-line-title">
-            <div>
-              <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
-              <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. This house is set aside from training.</p>
-            </div>
-            <div>
-              <strong id="line-house-estimate-label">Estimate from this line</strong>
-              <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
-              <p class="quiet" id="line-house-calculation"></p>
-              <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
-            </div>
-            <label for="line-guess">
-              <strong>Your price guess in dollars</strong>
-              <input id="line-guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Optional">
-              <span class="quiet" id="line-guess-range" hidden>The guess is outside the chart’s price range.</span>
-            </label>
-          </section>
-          <div class="regression-workbench">
+          <section class="regression-workbench" id="line-equation" aria-labelledby="line-equation-title">
             <figure>
               <figcaption class="quiet">Sale price in dollars · <span data-plotted-count></span> homes shown from <span data-train-count></span> training sales</figcaption>
               <div class="chart-shell line-chart-shell">
@@ -567,10 +538,41 @@ pre { white-space: pre-wrap; line-height: 1.65; }
                 <span class="line-handle" id="shift-handle" title="Drag to shift the line" aria-hidden="true"></span>
                 <span class="line-handle" id="tilt-handle" title="Drag to tilt the line" aria-hidden="true"></span>
               </div>
-              <div class="plot-legend"><span class="legend-point">Past sale</span><span class="legend-line">Your line</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span></div>
+              <div class="plot-legend"><span class="legend-point"><var>y</var> · Actual sale price</span><span class="legend-line"><var>ŷ</var> · Price estimated by the line</span><span class="legend-house-estimate">House <span data-house-id></span> estimate</span><span class="legend-house-guess" id="line-guess-key" hidden>Your guess</span><span class="legend-baseline">Training mean</span><span class="legend-gap">Residual</span></div>
               <p class="quiet">The hollow purple circle marks the input you selected. The dashed horizontal line marks the average training sale price, <strong data-baseline-price></strong>. For the selected training house, the filled orange dot is the actual price and the hollow orange dot is the estimate at the same living area.</p>
             </figure>
             <div class="line-controls">
+              <h3 id="line-equation-title">Build ŷ = mx + b</h3>
+              <p>Pick a green dot. Read its living area <var>x</var> across the chart and actual sale price <var>y</var> up the chart. At that same area, the purple line gives the estimate <var>ŷ</var>, read “y hat.”</p>
+              <dl class="line-terms">
+                <div><dt>Intercept <var>b</var></dt><dd>The line’s height at zero living area.</dd></div>
+                <div><dt>Slope <var>m</var></dt><dd>The estimate’s change per 1,000 ft² here.</dd></div>
+              </dl>
+              <div class="lesson-example">
+                <div class="button-group" aria-label="Trace one input along the line">
+                  <button type="button" data-line-x="0" aria-pressed="true">Plot x = 0</button>
+                  <button type="button" data-line-x="1" aria-pressed="false">Plot x = 1</button>
+                </div>
+                <p id="unit-substitution" class="formula" aria-live="polite"></p>
+                <p class="quiet">Here <var>x</var> = 1 means 1,000 ft². The slope slider uses dollars per square foot.</p>
+              </div>
+              <section class="house-line-trace" aria-labelledby="house-line-title">
+                <div>
+                  <h3 id="house-line-title">Trace House <span data-house-id></span></h3>
+                  <p class="quiet">Follow the blue guide at <strong><span data-house-area></span> ft²</strong> to the circle on the line. This house is set aside from training.</p>
+                </div>
+                <div>
+                  <strong id="line-house-estimate-label">Estimate from this line</strong>
+                  <output id="line-house-estimate" aria-labelledby="line-house-estimate-label" aria-live="off"></output>
+                  <p class="quiet" id="line-house-calculation"></p>
+                  <p class="quiet" id="line-house-range" hidden>The estimate is outside the chart’s price range.</p>
+                </div>
+                <label for="line-guess">
+                  <strong>Your price guess in dollars</strong>
+                  <input id="line-guess" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Optional">
+                  <span class="quiet" id="line-guess-range" hidden>The guess is outside the chart’s price range.</span>
+                </label>
+              </section>
               <h3>Change the line</h3>
               <p class="formula" id="live-equation"></p>
               <p class="quiet">Change one number at a time. The left handle shifts the line. The right handle tilts it. Use Reset trial line between the two button examples.</p>
@@ -591,7 +593,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               <p class="plot-mse"><strong>Training mean squared error (MSE)</strong> <output id="live-mse"></output> dollars² across <span data-train-count></span> houses</p>
               <p class="quiet">Subtract each estimate from the known price, square the gap, then average.</p>
             </div>
-          </div>
+          </section>
           <div class="line-trace">
             <label for="training-house"><strong>Trace a training house</strong> <select id="training-house"></select></label>
             <p>The <strong>residual</strong> is the signed vertical price gap at the same living area. Subtract the prediction on the line from the actual price at the dot. The length of the orange gap is the <strong>absolute error</strong>.</p>
@@ -600,6 +602,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
             <dl id="line-calculation" class="worked" aria-live="off"></dl>
           </div>
         </div>
+        <details><summary>Why can the intercept look unrealistic?</summary><p>Zero living area lies outside the areas we trained on. It gives us a reference height for placing the line and writing the equation.</p></details>
         <details><summary>Does adding 100 ft² cause this price change?</summary><p>The slope describes how the model’s estimate changes. Homes with different sizes can also differ in location, condition, and other features. The fitted slope alone cannot tell us the effect of a renovation.</p></details>
         <details><summary>How can I tell a shift from a tilt?</summary><p>Reset the trial line and select <strong>Add $10,000 to intercept</strong>. Both x = 0 and x = 1 rise by $10,000. Reset, then select <strong>Add $10/ft² to slope</strong>. The estimate at x = 0 stays at $30,000 and x = 1 rises by $10,000 because it is 1,000 ft² to the right.</p><p>When you select <strong>Use average price</strong>, the slope becomes zero. Every house gets the training mean as its estimate. We’ll use this same rule as the reference when we explain R².</p></details>
         <section class="lab-quiz" id="quiz-3" aria-labelledby="quiz-3-title">
@@ -1511,7 +1514,7 @@ function plotSlopeGuide(chart) {
   if (y(base) >= box.top && y(base) <= box.bottom) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    const runLabelY = y(base) + 19 <= box.bottom ? y(base) + 5 : y(base) - 30;
+    const runLabelY = y(base) + 15 <= box.bottom ? y(base) + 3 : y(base) - 30;
     ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
   }
 }

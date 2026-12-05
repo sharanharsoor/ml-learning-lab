@@ -327,7 +327,7 @@ function plotSlopeGuide(chart) {
   if (y(base) >= box.top && y(base) <= box.bottom) {
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    const runLabelY = y(base) + 19 <= box.bottom ? y(base) + 5 : y(base) - 30;
+    const runLabelY = y(base) + 15 <= box.bottom ? y(base) + 3 : y(base) - 30;
     ctx.fillText("1,000 ft² run", x(slopeRun / 2), runLabelY);
   }
 }
