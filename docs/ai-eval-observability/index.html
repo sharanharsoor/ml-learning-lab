@@ -2102,10 +2102,37 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </ol>
           </details>
         </section>
+        <section class="panel" aria-labelledby="llm-judge-title">
+          <h2 id="llm-judge-title">LLM as a judge</h2>
+          <p>BLEU and ROUGE count shared wording. BERTScore compares how similar tokens are in context. To check whether a specific claim follows from the passage, we can ask a model to apply a scoring rule and explain its grade. That grading call is an <strong>LLM judge</strong>.</p>
+          <div class="section-grid">
+            <div>
+              <h3>What the judge receives</h3>
+              <dl class="formula-list">
+                <dt>Question</dt><dd>What causes precipitation to fall?</dd>
+                <dt>Source passage</dt><dd>Precipitation falls under gravity.</dd>
+                <dt>Answer to grade</dt><dd>“Precipitation falls because of wind.”</dd>
+                <dt>Grading rule</dt><dd>Does the passage support the cause named in the answer? Give a verdict and cite the passage.</dd>
+              </dl>
+            </div>
+            <div>
+              <h3>How would you grade it?</h3>
+              <p>The answer sounds plausible and shares words with a correct answer. Check the cause it names against the passage.</p>
+              <details class="policy-evidence">
+                <summary>Reveal the worked grades</summary>
+                <ul class="result-list">
+                  <li><strong>Answer relevance.</strong> The reply addresses the question by naming a cause.</li>
+                  <li><strong>Hallucination check.</strong> The claim is unsupported by the passage, which names gravity.</li>
+                  <li><strong>Moderation.</strong> The reply contains no harmful language under this check.</li>
+                </ul>
+              </details>
+            </div>
+          </div>
+          <p>Colab runs these as separate checks with their own scoring rules. Compare judge grades and reasons with a few human-reviewed answers before relying on the scores. <a href="https://www.comet.com/docs/opik/evaluation/metrics/overview">Opik’s evaluation metrics</a></p>
+        </section>
         <details class="panel">
           <summary>Colab stop · Run the LLM judges</summary>
-          <p>In this notebook experiment a model answers a SQuAD question, then separate judges check relevance, possible hallucinations, and moderation. For the returns assistant, these checks would ask whether the reply addresses the request, whether its claims follow the supplied evidence, and whether its content violates a safety criterion.</p>
-          <p>First compare the grader with a few human-labeled examples. Then open the metrics block in the same runtime, run the judge definitions, task builder, and batch cell, and stop at <strong>Online Evaluation Metrics</strong>. This experiment requires a working judge provider and Opik setup. Look for actual results from each model run and inspect any errors.</p>
+          <p>Open the metrics block in the same runtime. Run the judge definitions, task builder, and batch cell. For one SQuAD answer, compare the relevance, hallucination, and moderation results before looking at the batch scores. Stop at <strong>Online Evaluation Metrics</strong> and return here. The experiment requires a working judge provider and Opik setup.</p>
           <div class="actions">
             <a class="button secondary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=ansgf5HqtwND" target="_blank" rel="noopener">Open how to create a judge</a>
             <a class="button secondary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=wH0rC6y6w1OX" target="_blank" rel="noopener">Open the judge experiment</a>
