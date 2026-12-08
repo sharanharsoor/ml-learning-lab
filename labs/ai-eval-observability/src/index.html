@@ -49,13 +49,13 @@
       <section id="intro" class="chapter sampling-chapter" aria-labelledby="intro-title">
         <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
         <h1 id="intro-title">Same prompt. Same answer?</h1>
-        <p class="lead">A customer asks an online store’s support chatbot about returning headphones. The chatbot starts asking for the delivery date. Which word will it choose next?</p>
+        <p class="lead">A customer asks an online store’s chatbot about returning headphones. The store’s policy depends on when they arrived, so the chatbot asks for the delivery date. Which word will it choose next?</p>
         <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word? Share your prediction in the chat.</p>
 
         <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
           <h2 id="sampling-lab-title">Choose one word in the reply</h2>
           <ol class="sampling-path" id="sampling-flow" aria-label="Steps in choosing the next token">
-            <li data-sampling-stage="logits" aria-current="step"><strong>Score tokens</strong><span>The transformer assigns raw scores.</span></li>
+            <li data-sampling-stage="logits" aria-current="step"><strong>Score tokens</strong><span>The transformer produces raw scores called logits.</span></li>
             <li data-sampling-stage="temperature"><strong>Set the odds</strong><span>Temperature changes the probabilities.</span></li>
             <li data-sampling-stage="filter"><strong>Choose candidates</strong><span>Top-k or top-p sets who can be drawn.</span></li>
             <li data-sampling-stage="draw"><strong>Draw one token</strong><span>The choice becomes part of the next input.</span></li>
@@ -126,7 +126,7 @@
 
           <details class="sampling-math">
             <summary>Show the sampling math</summary>
-            <p>For each token, divide its raw score by temperature, then apply <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
+            <p>Training learns the model’s weights. While generating a reply, the transformer scores the next token from the text so far. The decoder divides those scores by temperature and applies <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
             <p class="formula">P(token) = exp(raw score ÷ temperature) ÷ sum of exp(scaled scores)</p>
             <p class="formula" id="sampling-softmax-work"></p>
             <p><strong>Top-k</strong> keeps a fixed count. <strong>Top-p</strong> adds the highest-ranked probabilities until their running total reaches the threshold. Divide each retained probability by the retained total to bring their sum back to 100%.</p>
@@ -134,12 +134,33 @@
             <p>A greedy decoder always picks the highest-scoring token. With sampling, the draw picks one of the eligible tokens according to its rescaled probability.</p>
             <p class="formula" id="sampling-draw-work"></p>
           </details>
+          <details class="sampling-math">
+            <summary>Why use temperature with top-p?</summary>
+            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Draw at 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
+            <div class="section-grid">
+              <div class="policy-evidence">
+                <strong>Temperature 0.7</strong>
+                <p>Top-p keeps <em>confirm</em> and <em>check</em>. After rescaling, <em>confirm</em> covers <strong>80.67%</strong> of the strip. The 80% draw picks <em>confirm</em>.</p>
+              </div>
+              <div class="policy-evidence">
+                <strong>Temperature 1.2</strong>
+                <p>Top-p still keeps <em>confirm</em> and <em>check</em>. <em>Confirm</em> now covers <strong>69.71%</strong> of the strip. The 80% draw picks <em>check</em>.</p>
+              </div>
+            </div>
+            <h3>When would you choose each control?</h3>
+            <ul>
+              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
+              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
+              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
+            </ul>
+            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
+          </details>
         </section>
 
         <p class="sampling-eval-bridge">“Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
         <details class="panel" id="sampling-api">
           <summary>Which controls does my API accept?</summary>
-          <p>Choose settings for the model and API version you call. Some hosted models handle decoding for you. In a self-hosted decoder, the same generation library can expose all three controls.</p>
+          <p>In a hosted app, your code sends the supported settings to the provider’s API. The provider runs the decoder. If you host the model yourself, the generation library can expose all three controls directly.</p>
           <ul>
             <li><strong>OpenAI.</strong> Omit <code>temperature</code> and <code>top_p</code> for GPT‑6.2 Astra and Sol. GPT‑5.4 accepts them with reasoning effort set to <code>none</code>. <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#migration-quickstart">GPT‑6.2 guidance</a> · <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4">GPT‑5.4 guidance</a></li>
             <li><strong>Anthropic.</strong> Claude 4.7 and later reject non-default values for <code>temperature</code>, <code>top_p</code>, and <code>top_k</code>. Messages API version <code>2026-10-21</code> rejects these fields at any value on all models. <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages#basic-request-and-response">Messages API guidance</a></li>
