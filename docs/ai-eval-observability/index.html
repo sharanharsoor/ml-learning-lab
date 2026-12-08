@@ -1113,32 +1113,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               </math>
             </div></div>
           </div>
-          <details class="sampling-math" id="sampling-control-examples">
+          <details class="sampling-math">
             <summary>When would you use each control?</summary>
-            <p>Start with the model’s recommended settings and decide what a good answer looks like. These examples give you settings to compare when your model exposes the controls.</p>
-            <div class="section-grid">
-              <article class="sampling-concept">
-                <h3>Python coding assistant</h3>
-                <p class="chat-prompt">Write a Python function for the store. Accept a return through day 30. Ask for the delivery date when it is missing.</p>
-                <p><strong>Try.</strong> Compare temperature <strong>0.2</strong> and <strong>0.8</strong> at the same filter settings. Use the recommended filter settings for your model as the baseline. If the chatbot sends one answer, score that answer. If it can test and choose from five candidates, hold that budget fixed across both temperatures.</p>
-                <p><strong>Check.</strong> Test day 30, day 31, and a missing date. For several attempts, record whether the batch contains a passing program and how long it takes. For a Python explanation, check the claims against the target Python version and run the example it gives.</p>
-                <p class="note"><strong>Published example.</strong> HumanEval held top-p at 0.95. Of the temperatures tested for a 679M-parameter Codex model, 0.2 worked best for one attempt and 0.8 for finding at least one passing program in 100 attempts. In <em>pass@k</em>, <var>k</var> counts complete programs. In top-k, it counts eligible tokens at one step. <a href="https://arxiv.org/pdf/2107.03374#page=5">Chen et al., Figure 5</a></p>
-              </article>
-              <article class="sampling-concept">
-                <h3>Story-writing assistant</h3>
-                <p class="chat-prompt">Continue a mystery on the last train home. The main character has a ticket dated tomorrow. Keep the next scene on the train.</p>
-                <p><strong>Try.</strong> At a fixed temperature, compare top-p <strong>0.90</strong> and <strong>0.95</strong>. Generate several continuations for each. To study temperature, hold the filter fixed and compare <strong>0.7</strong> and <strong>1.0</strong> in a separate run.</p>
-                <p><strong>Check.</strong> Which drafts suggest genuinely different explanations for the ticket? Which fit the brief and make sense as the next scene? Rate originality and coherence separately.</p>
-                <p class="note"><strong>Published examples.</strong> A GPT-2 writing study compared top-p 0.90 with top-k 40. Top-p produced less repetitive text. Writers’ preferences were close. In a separate one-prompt Llama 2-Chat study, higher temperature was weakly associated with novelty and moderately associated with lower coherence. <a href="https://aclanthology.org/2021.naacl-main.279.pdf#page=4">Clark and Smith, §4 and Appendix C</a> · <a href="https://computationalcreativity.net/iccc24/papers/ICCC24_paper_70.pdf#page=7">Peeperkorn et al., Table 2</a></p>
-              </article>
-            </div>
-            <h3>Which control should you change first?</h3>
             <ul>
-              <li><strong>Temperature</strong> to test how concentrated the odds should be. Keep the filter settings and the number of full replies you generate per prompt fixed.</li>
-              <li><strong>Top-p</strong> to let the shortlist size adapt from token to token. At 0.90, a next token with 92% probability fills the shortlist by itself. When the odds are 50%, 30%, and 20%, all three are needed to reach 90%. <a href="https://arxiv.org/abs/1904.09751">Holtzman et al., nucleus sampling</a></li>
-              <li><strong>Top-k</strong> to cap the shortlist at a fixed number of tokens. If you run your own decoder, compare <strong>20</strong> and <strong>40</strong> with temperature and other settings fixed. Fan et al. used top-k 10 when generating stories with their model. <a href="https://aclanthology.org/P18-1082.pdf#page=5">Fan et al., §5.4</a></li>
+              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
+              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
+              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
             </ul>
-            <p class="note">Use the same model version, prompts, and scoring criteria for each setting. For the store chatbot, judge whether the advice follows the policy. Choose settings based on the results for your app.</p>
+            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
+            <p>For a coding agent, try a lower temperature for one focused fix or a higher temperature to explore several fixes it can test.</p>
           </details>
         </section>
 
