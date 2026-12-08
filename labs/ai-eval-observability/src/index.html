@@ -22,7 +22,8 @@
     <aside class="rail">
       <div class="rail-title">Session outline</div>
       <nav id="outline" aria-label="Lesson sections">
-        <a href="#intro">Same prompt. Same answer?</a>
+        <a href="#intro">What are we evaluating?</a>
+        <a href="#sampling" id="sampling-outline" hidden>Same prompt. Same answer?</a>
         <a href="#trust-answer">Would you trust this answer?</a>
         <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
@@ -33,7 +34,7 @@
         <a href="#verify-fix">Verify the fix</a>
         <a href="#monitor">After release</a>
       </nav>
-      <a class="button secondary" href="{{COLAB_SETUP}}" target="_blank" rel="noopener">Open course notebook</a>
+      <a class="button secondary" href="{{COLAB_NOTEBOOK}}" target="_blank" rel="noopener">Open course notebook</a>
     </aside>
 
     <main id="lesson" class="lesson" tabindex="-1">
@@ -46,9 +47,47 @@
         </div>
       </nav>
 
-      <section id="intro" class="chapter sampling-chapter" aria-labelledby="intro-title">
+      <section id="intro" class="chapter" aria-labelledby="intro-title">
         <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
-        <h1 id="intro-title">Same prompt. Same answer?</h1>
+        <h1 id="intro-title">What are we evaluating?</h1>
+        <p class="lead">An online store wants to help customers return purchases. What should its AI assistant be able to do, and how would we know it did it well?</p>
+        <div class="panel">
+          <h2>Choose the task before the test</h2>
+          <div class="section-grid">
+            <article class="policy-evidence">
+              <h3>Single prompt</h3>
+              <p>Rewrite a customer’s return email in a polite tone. Check that the rewrite keeps the original facts.</p>
+            </article>
+            <article class="policy-evidence">
+              <h3>Retrieval-augmented generation (RAG)</h3>
+              <p>Look up the current policy before answering whether an item can be returned. Check which rule was found and whether the reply uses it.</p>
+            </article>
+            <article class="policy-evidence">
+              <h3>Prompt chain</h3>
+              <p>Extract the order facts, decide eligibility, then draft the reply. Check that each step passes the right information to the next.</p>
+            </article>
+            <article class="policy-evidence">
+              <h3>Tool-using agent</h3>
+              <p>Find the order, ask for confirmation, and start a permitted return. Check the tool choice, order ID, and whether the correct action happened.</p>
+            </article>
+          </div>
+        </div>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Evaluate the model and the product</h2>
+            <p>A <strong>model eval</strong> can compare models on a shared task, such as classifying labeled movie reviews. A <strong>product eval</strong> checks the behavior customers get from the full app, including its instructions, data, and actions.</p>
+          </article>
+          <article class="panel">
+            <h2>Allow different valid answers</h2>
+            <p>The same request can produce different wording on repeated runs. A good reply can use its own words while preserving the policy, reaching the correct decision, and asking for missing information when needed.</p>
+          </article>
+        </div>
+        <a class="button primary section-next" href="#trust-answer">Check the store’s first reply</a>
+      </section>
+
+      <section id="sampling" class="chapter sampling-chapter" aria-labelledby="sampling-title" hidden>
+        <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
+        <h1 id="sampling-title">Same prompt. Same answer?</h1>
         <p class="lead">A customer asks an online store’s chatbot about returning headphones. The store’s policy depends on when they arrived, so the chatbot asks for the delivery date. Which word will it choose next?</p>
         <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word?</p>
 
@@ -319,9 +358,9 @@
           <li><strong>How do we check the fix?</strong><span>Run the same test cases again.</span></li>
         </ol>
         <details class="panel">
-          <summary>Open the course notebook for the live examples</summary>
-          <p>Open the setup section first and keep one runtime for the later stops. We’ll use this same notebook for sentiment classification, question answering, and judging.</p>
-          <a class="button secondary" href="{{COLAB_SETUP}}" target="_blank" rel="noopener">Open notebook setup</a>
+          <summary>Connect this case to the course notebook</summary>
+          <p>Start at <strong>Understanding LLM Products</strong>, then find <strong>Why LLM Evals Are Hard</strong>. Return here to score the store’s reply. Later, use the same notebook for the live examples.</p>
+          <a class="button secondary" href="{{COLAB_NOTEBOOK}}" target="_blank" rel="noopener">Open course notebook</a>
         </details>
         <a class="button primary section-next" href="#app-pipeline">Follow the customer’s question</a>
       </section>
@@ -357,14 +396,10 @@
             </dl>
           </article>
           <article class="panel">
-            <h2>Which kind of app are we evaluating?</h2>
-            <p><strong>Prompt-only.</strong> “Rewrite this message about returning an item in a polite tone.” The input already includes the message. Check whether the rewrite keeps the facts and improves the tone.</p>
-            <p><strong>Retrieval-augmented generation (RAG).</strong> “Can I return these headphones?” Look up the current policy before the model replies. Check the passages found, the evidence supplied, and the final answer.</p>
-            <p><strong>Tool-using agent.</strong> “Start a return for this order.” The app may look up the order, ask for confirmation, and call a return service. Check tool choice, the order ID, permissions, and whether the correct action occurred.</p>
-            <details>
-              <summary>Where can we place an evaluation?</summary>
-              <p>A retrieval check compares search results with relevant passages. A generation check tests the reply against the evidence the model actually received. An end-to-end check compares the customer’s final outcome with the applicable policy. An app can fail the last check even when individual steps appear to work.</p>
-            </details>
+            <h2>Where can we place an evaluation?</h2>
+            <p><strong>Retrieval.</strong> Compare the search results with the passages needed for this question.</p>
+            <p><strong>Generation.</strong> Check whether the reply follows the passages the model actually received.</p>
+            <p><strong>End to end.</strong> Check whether the customer received the right decision under the current policy. This can fail even when individual steps appear to work.</p>
           </article>
         </div>
         {{QUIZ:app-pipeline}}
@@ -420,6 +455,15 @@
             <summary>Where did the facts in the reply come from?</summary>
             <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
             <p>If the app outputs fields such as eligibility and deadline, the evaluator can read them directly. For a reply written in plain language, a person or model can assess the claims. Check the automated grader’s scores against examples people have reviewed.</p>
+          </details>
+          <details>
+            <summary>How do we choose an evaluator?</summary>
+            <ul>
+              <li><strong>Known label or value.</strong> Compare the predicted sentiment label or extracted deadline with the expected label or value.</li>
+              <li><strong>Required format or action.</strong> Validate the output schema or check that the correct order was returned.</li>
+              <li><strong>Similarity to a reference.</strong> Use overlap or meaning as a signal, then check any facts that affect the decision.</li>
+              <li><strong>Open-ended quality.</strong> Ask a reviewer or an LLM judge to apply a rubric for a trait such as how clearly the reply explains the next step.</li>
+            </ul>
           </details>
         </div>
         {{QUIZ:score-answer}}
@@ -556,7 +600,7 @@
           <p>Inspect the disagreement. Add an example that shows a polished reply still needs the policy rule for full credit. Check the revised judge on a fresh set of human-graded answers.</p>
         </div>
         <div class="callout">
-          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Compare the notebook’s judging instructions with the rubric we just built. Identify what the judge reads, what it checks, and what it reports.</p></div>
+          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Pick one prepared example and identify the question, the answer, and the evidence available to the judge. Compare the judge’s score and explanation with your own before looking at the experiment summary.</p></div>
           <div class="actions"><a class="button primary" href="{{COLAB_JUDGE}}" target="_blank" rel="noopener">Open LLM as a Judge</a></div>
         </div>
         {{QUIZ:rubrics}}
@@ -793,11 +837,11 @@
         </div>
         <section class="panel" aria-labelledby="deadline-notebook-title">
           <h2 id="deadline-notebook-title">Run the text metrics in Colab</h2>
-          <p>Each link opens a heading in the same course notebook. For a live BLEU or ROUGE run, finish the notebook setup and load SQuAD once. Use the same runtime for both metrics.</p>
+          <p>Each link opens a heading in the same course notebook. Use the worked scores above for the calculation. To run a prepared BLEU or ROUGE example, finish setup and load SQuAD once in the same runtime.</p>
           <ol class="result-list">
             <li><strong>Load SQuAD.</strong> Run the dataset cells and read one passage, question, and reference answer. <a href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">Open Dataset Loading for Text Generation Evaluation (SQuAD)</a></li>
-            <li><strong>Score with BLEU.</strong> Run the task setup cell, then the evaluation cell. Read the SentenceBLEU result. <a href="{{COLAB_BLEU}}" target="_blank" rel="noopener">Open BLEU Evaluation with Opik</a></li>
-            <li><strong>Score with ROUGE.</strong> Run the task setup cell, then the evaluation cell, using the same loaded data. Read which ROUGE variants are reported. <a href="{{COLAB_ROUGE}}" target="_blank" rel="noopener">Open ROUGE Evaluation with Opik</a></li>
+            <li><strong>Score with BLEU.</strong> Compare one generated answer with its reference. Check that the candidate contains text before reading its SentenceBLEU result. <a href="{{COLAB_BLEU}}" target="_blank" rel="noopener">Open BLEU Evaluation with Opik</a></li>
+            <li><strong>Score with ROUGE.</strong> Use the same candidate and reference to see what each reported ROUGE variant counts. <a href="{{COLAB_ROUGE}}" target="_blank" rel="noopener">Open ROUGE Evaluation with Opik</a></li>
             <li><strong>Plot BERTScore.</strong> Start with the imports under the heading, then run the helper cells and the example in order until the similarity matrix and score breakdown appear. <a href="{{COLAB_BERTSCORE}}" target="_blank" rel="noopener">Open Code - An Illustrative Example of BERTScore</a></li>
           </ol>
         </section>
@@ -839,6 +883,14 @@
               <p>Use timing to find a slow step. To diagnose a wrong deadline, attach the source version and the safe fields needed to reconstruct the decision. Keep sensitive order and customer details out of general-purpose trace views. <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces and spans</a></p>
             </details>
           </article>
+        </div>
+        <div class="panel">
+          <h2>Inspect one evaluated example in Opik</h2>
+          <ol class="result-list">
+            <li>In the prepared Colab, open <a href="{{COLAB_JUDGE_RUN}}" target="_blank" rel="noopener">the judge evaluation cell</a>. Open the Opik link from a completed run and choose a scored example.</li>
+            <li>Read its input, the model’s answer, the reference or context used, and the score. Check any reported error before comparing scores.</li>
+            <li>Open the associated trace when available and inspect a recorded step. The worked comparison above shows the extra spans a retrieval app can record to explain a wrong answer.</li>
+          </ol>
         </div>
         {{QUIZ:traces}}
         <a class="button primary section-next" href="#verify-fix">Check the revised app</a>

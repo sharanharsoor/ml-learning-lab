@@ -15,7 +15,8 @@
 
   function useTeachingCopy() {
     const [, options = ""] = location.hash.split("?", 2);
-    const notebook = new URLSearchParams(options).get("notebook");
+    const notebook = new URLSearchParams(location.search).get("notebook")
+      ?? new URLSearchParams(options).get("notebook");
     if (!notebook || !/^[\w-]{20,100}$/.test(notebook)) return;
     for (const link of document.querySelectorAll('a[href^="https://colab.research.google.com/drive/"]')) {
       const destination = new URL(link.href);
@@ -893,7 +894,9 @@
   }
 
   function connectSections() {
-    const outline = Array.from(read("outline").querySelectorAll("a"));
+    const samplingEnabled = new URLSearchParams(location.search).get("include") === "sampling";
+    read("sampling-outline").hidden = !samplingEnabled;
+    const outline = Array.from(read("outline").querySelectorAll("a:not([hidden])"));
     const sections = outline.map((link) => read(link.hash.slice(1)));
     const menu = read("chapter");
     const previous = read("previous");

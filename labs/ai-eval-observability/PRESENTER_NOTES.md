@@ -6,46 +6,29 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 ## Before class
 
-1. Open the teaching page at **Same prompt. Same answer?** and select **Teaching view**. Keep these notes within reach. Leave the sampling details, policy, and quiz answers collapsed.
+1. Open the teaching page at **What are we evaluating?** and select **Teaching view**. Leave the policy and quiz answers collapsed.
 2. Keep one tab for the course notebook. Rehearse the setup and the selected dataset cells before class. Start with **Environment Setup** if you intend to run the live provider calls. Use credentials and workspace configuration already approved for your teaching environment. Keep setup and credentials off the shared screen. Learners can follow the prepared output and the browser exercises.
-3. Start each transition with the browser case. Switch to Colab to read one real input and its labeled reference, then return to the same browser section and explain the connection. If another direct link opens a tab, switch back to the tab with the warm runtime and pick the heading in **Table of contents**.
+3. Use the lesson’s links to move between the worked case and the corresponding notebook example. If another direct link opens a tab, switch back to the tab with the warm runtime and pick the heading in **Table of contents**.
 4. If you can run the provided Colab beforehand, leave the selected outputs available. Source setup, dataset availability, model access, and external integrations may differ across accounts. Use the browser lesson’s worked real examples as the fallback for either dataset. The fictional return cases and worked scores run with the lesson page itself.
 5. Use the same polling rhythm throughout. Read the question, open **Show options**, and let learners vote. Open **What is the right answer?**, then **Show explanation**. If the room splits, ask for one reason from each side before revealing the answer.
 
 **Offline fallback.** Serve the built site from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open the lesson in the browser at the local address. The saved return cases, scores, and traces are built into the page. [Open the local lesson](http://127.0.0.1:8000/ai-eval-observability/#intro)
 
-**Use one teaching copy.** Open the lesson from your personal teaching link. The lesson address ends with `#intro?notebook=` followed by the ID of your editable copy. The buttons there jump to the matching heading in that copy. The regular lesson and the links in this guide use the original course notebook. Keep one Colab tab open and use its **Table of contents** to preserve the runtime during class.
+**Use one teaching copy.** Open the lesson with `?notebook=<copy-id>#intro`, using the ID of your editable copy. The buttons jump to the matching section in that copy. The regular lesson and the links in this guide use the original course notebook. Keep one Colab tab open and use its **Table of contents** to preserve the runtime during class.
 
 ### Where to switch to the course notebook
 
+- **Concepts, at the opening.** Use the notebook’s **Understanding LLM Products** and **Why LLM Evals Are Hard** headings alongside the product opening. Return to the browser for the store case. [Open the course notebook][notebook-start]
 - **Setup, before class.** Check the provider and evaluation-tool configuration only for the cells you intend to run. Keep the same runtime through the session. [Open notebook setup][notebook-setup]
 - **SST-2, after Run the first eval.** Show one labeled movie-review row, identify the expected label, then inspect the experiment results and one error. Use a prepared result if the evaluation needs a provider call. [Open the sentiment example][notebook-sentiment] · [Return to the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
-- **Text metrics, after the deadline comparison.** Load SQuAD once, then show the BLEU and ROUGE results in the same runtime. For BERTScore, start at the illustrative code header to show the cosine matrix and score breakdown. [Load SQuAD][notebook-squad] · [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
+- **Text metrics, after the deadline comparison.** Load SQuAD once. Use the playground for BLEU and ROUGE, or open a prepared result in the same runtime. For BERTScore, start at the illustrative code header to show the cosine matrix and score breakdown. [Load SQuAD][notebook-squad] · [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
 - **LLM as a judge, while teaching the rubric.** Reveal which inputs the grader needs for each check, then open the explanation on equivalent wording. Come back to the three scored return answers before the poll. [Open the judge explanation][notebook-judge] · [Return to the scoring rubric](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#rubrics)
 
-## 0:00–0:10 · Sample one token, then evaluate a reply
+## 0:00–0:10 · Introduce the product and check its first reply
 
-[Open the sampling demo](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the headphones return case](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#trust-answer)
+[Open What are we evaluating?](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the course notebook][notebook-start] · [Open the headphones return case](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#trust-answer)
 
-**0:00–0:01 · Ask the opening question.** “You ask the store’s chatbot about returning your headphones. It starts with ‘Please ___ the delivery date.’ Which word would you put in the blank? Would the chatbot have to choose that word every time?” Take two suggestions before touching the controls.
-
-**Read Three controls for choosing the next token.** Use the definitions and formulas on the page to set up the playground. Temperature divides each raw score by T. The softmax probability for token i is exp(score i ÷ T) ÷ the sum of those exponentials across tokens. Top-k keeps the k highest-scoring candidates. Top-p keeps the smallest group of highest-ranked candidates whose probabilities add up to at least p. After either filter, divide each kept probability by their total so the final probabilities add up to 100%. Select **Score tokens**, **Set the odds**, **Choose candidates**, then **Draw one token** as you work through the example.
-
-**0:01–0:03 · Read the scores and change the odds.** Start in **All candidates** and click **Score tokens**. Point to the four raw scores, 3, 2, 1, and 0. They represent the model’s output scores, called logits, for one step in our example. Click **Set the odds** and show temperature **1**, then **0.5** and **2**. The chance of drawing *confirm* goes from **64.39%** at 1 to **86.50%** at 0.5 and **45.51%** at 2. Read the live math by the probability chart while you change the setting. The model computes its scores first, then the decoder applies temperature and softmax. [Transformers generation settings](https://huggingface.co/docs/transformers/main_classes/text_generation)
-
-**0:03–0:05 · Change who can be drawn.** Click **Choose candidates**, then select **Top-k** with k set to **2**. Ask learners whether a temperature change can increase the count, then select **Play temperature sweep**. The same two candidates are eligible at every temperature because their rank stays the same here. Select **Top-p** at **0.80** and replay the sweep. As the probabilities spread out, the number of eligible candidates goes from **one to two to three**. Return to temperature **1** and point to the filter calculation beside the chart. *Confirm* contributes **64.39%**, which is below **80%**. Adding *check* reaches **88.08%**, which is enough. Read the rescaling in **Ready to sample**. [Nucleus sampling paper](https://arxiv.org/abs/1904.09751)
-
-**0:05–0:06 · Draw a token.** Click **Draw one token**. In **Pick the next word**, keep temperature at **1** and **Top-p** at **0.80** from the previous step. Point to the colored labels for *confirm* and *check*. Click **Try 20%** to pick *confirm*, then **Try 80%** to pick *check*. Read both replies aloud. They use different words and still ask for the same delivery date. If useful, click **Pick a word** to choose a random position on the strip. A random pick can give the same word twice. The chosen token joins the text the model uses to predict the next token.
-
-**If learners ask how the strip works.** Open **Show how the strip is calculated**. Use **Load the two-word example** if settings have changed. After rescaling the odds, *confirm* covers the first **73.11%** of the strip and *check* covers the remaining **26.89%**. A draw exactly on the boundary picks the word in the segment that starts there. The displayed cutoff is rounded.
-
-**Optional temperature comparison.** After the basic example, open **Compare temperatures at the same marker** below the strip in **Pick the next word**. Click **Temperature 0.7**, then **Temperature 1.2**. Both buttons set **Top-p** to **0.80** and put the marker at **80%**. The same words stay eligible in the same order, with *confirm* first and *check* second. Point to the boundary. At **0.7**, *confirm* extends to **80.67%**, so the marker picks *confirm*. At **1.2**, its segment ends at **69.71%**, so the same marker picks *check*. Temperature changes how much of the strip each word gets.
-
-**If learners ask when to use a control.** Open **When would you use each control?** with the definitions. Use top-k to set a fixed shortlist size, top-p to let that size adapt, and temperature to adjust how strongly the sampler favors the highest-scoring words. Compare settings on the same eval cases before deciding which to use. For a coding agent, try a lower temperature for one focused fix or a higher temperature to explore several fixes it can test.
-
-**0:06–0:07 · Connect to practice.** Open **Which controls does my API accept?** if learners ask why they see different settings in their tools. The panel lists examples by model and API version checked December 8, 2026.
-
-**0:07–0:10 · Move from wording to a decision.** Click **Next** to open the headphones return case. Say, “The chatbot can ask us to ‘confirm’ or ‘check’ the delivery date. Could it also say we have 60 days?” Ask what the learner would check before shipping the headphones back. Open **Reveal the store’s current return policy**. Assume the headphones meet the other return conditions. Compare **45 days since delivery**, **30 days allowed**, and the chatbot’s **60 days**. Say, “We can accept different wording and still require the same policy facts. We just evaluated one answer.” Close by asking which step in the app might have introduced the 60-day claim.
+Start at the notebook’s product overview or the matching opening slide. Continue to **Would you trust this answer?** and pause before opening **Reveal the store’s current return policy**. Move to **Inside the AI app** after checking the decision.
 
 ## 0:10–0:25 · Walk through the app
 
@@ -60,8 +43,6 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 3. **Select context.** The app chooses which evidence to include with the question. **Context** is the evidence actually supplied to the model. Show where filtering by effective date or selecting the highest-ranked result happens. The **prompt** is the full input sent to the model, which can contain instructions, the user’s question, and the selected context. Point out why a current page in search results can still be missing from the model’s prompt.
 4. **Generate.** The model reads the prompt and produces an output. Ask which instruction you would give it when two policies conflict. An example is to use the current version and ask for missing delivery information. An input can be sound and still yield an incorrect response.
 5. **Answer.** The customer sees the app’s reply. In this case it’s a message. In other apps, the customer might see an eligibility decision in a form or a confirmation that an action succeeded. The evaluation checks what the customer actually received.
-
-**Explain three ways the app can answer.** A prompt-only answer uses the instructions and question already in the prompt. This works when the task is to rewrite the customer’s draft message. **Retrieval-augmented generation**, or **RAG**, lets the app search for evidence, such as the store’s current policy, and supply it to the model. A **tool call** lets the app query an order system for the delivery date or perform a permitted action. In an **agent** workflow, the model may choose which tool to call or what to do next. Once an app takes an action, check what tool it chose, the arguments it supplied, and the observed outcome alongside the answer.
 
 **What to evaluate by layer.** A retrieval check asks whether the right policy was found. A context check asks whether the right paragraph reached the model. A generation check asks whether the answer uses the evidence. An end-to-end check asks whether the customer got the correct decision. For tool use, check a tool call or the resulting state using known expected values when possible.
 
@@ -170,7 +151,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 **Bridge to real question answering in Colab.** SQuAD gives the system a Wikipedia passage and a question. Its primary paper asks what causes precipitation to fall. The expected span is **gravity**. A prose answer like “It falls because of gravity” preserves the fact but would fail a strict full-string check against “gravity.” In the provided notebook, open a loaded context/question/reference row and find the answer in the paragraph. The paragraph is supplied for this task, so this demo checks answer generation or extraction given context. Measuring live retrieval requires logging which passages a search actually returned. [SQuAD paper and Figure 1](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1)
 
-**Run the text metrics from their own headers.** For the live provider calls, finish the configured setup and run **Dataset Loading for Text Generation Evaluation (SQuAD)** once. In **BLEU Evaluation with Opik**, run the task setup and evaluation cells to show a SentenceBLEU score. Use the site for the hand calculation. In **ROUGE Evaluation with Opik**, run its setup and evaluation cells on the same loaded data and read the variants the notebook reports. In **Code - An Illustrative Example of BERTScore**, start at the imports and run the helper and example cells up through the token similarity matrix and score breakdown. Use the **Table of contents** in the warm notebook tab to move between these headers while presenting. Prepared outputs work for the recap even if a live provider call is unavailable. [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
+**Open a prepared text-metric example.** Use the site to work through BLEU and ROUGE. If showing Colab, open one SQuAD passage, question, and reference. Use the same runtime throughout. Open the BERTScore example for its matrix and score breakdown. [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
 
 **Name the benchmark’s own metrics.** Official SQuAD scoring uses normalized exact match and token-overlap F1. [Official SQuAD metrics](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=6)
 
@@ -191,6 +172,8 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 - **Trace A.** The old 60-day policy appears first. The current 30-day policy is also among the search results. Only the old passage reaches the model. The answer follows the evidence seen by the model and fails the current business policy. Investigate context selection, policy version filtering, and any context truncation before changing model settings.
 - **Trace B.** The current 30-day policy reaches the model. The answer still says 60 days. Investigate the prompt and generation span. Check how the policy is presented, how instructions handle it, and what answer checks guard the critical claim.
 - **Why the comparison matters.** End-to-end checks flag both. Groundedness distinguishes whether the claim follows the actual input. Correctness checks the authoritative policy. Retrieval recall can be 100% in Trace A’s search list if the current passage is the single expected result. That score says nothing about what the app eventually supplied as context.
+
+**Dashboard stop.** Use the experiment link printed in Colab after a successful run. Follow the on-screen steps under **Inspect one evaluated example in Opik**. If the run or dashboard is unavailable, continue with the browser’s two worked traces.
 
 **After teaching.** Run **Quiz 6**. Ask the learner which evidence in the trace supports their choice.
 
@@ -222,6 +205,28 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 **Close in three sentences.** “The eval tells us what failed the check. The trace shows what happened in one request. The regression test helps catch the same failure in a later version.”
 
 Spend the remaining time on learner questions. If learners ask whether the model should always answer, return to the missing-date case. If they ask how to measure a vague quality like helpfulness, return to the rubric and its scored examples. If they ask whether only one correct answer can count, revisit the two accepted phrasings and the SQuAD span versus prose example.
+
+## Optional · Sampling playground
+
+[Open Same prompt. Same answer?](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/?include=sampling#sampling)
+
+**Ask the opening question.** “You ask the store’s chatbot about returning your headphones. It starts with ‘Please ___ the delivery date.’ Which word would you put in the blank? Would the chatbot have to choose that word every time?” Take two suggestions before touching the controls.
+
+**Read Three controls for choosing the next token.** Use the definitions and formulas on the page to set up the playground. Temperature divides each raw score by T. The softmax probability for token i is exp(score i ÷ T) ÷ the sum of those exponentials across tokens. Top-k keeps the k highest-scoring candidates. Top-p keeps the smallest group of highest-ranked candidates whose probabilities add up to at least p. After either filter, divide each kept probability by their total so the final probabilities add up to 100%. Select **Score tokens**, **Set the odds**, **Choose candidates**, then **Draw one token** as you work through the example.
+
+**Read the scores and change the odds.** Start in **All candidates** and click **Score tokens**. Point to the four raw scores, 3, 2, 1, and 0. They represent the model’s output scores, called logits, for one step in our example. Click **Set the odds** and show temperature **1**, then **0.5** and **2**. The chance of drawing *confirm* goes from **64.39%** at 1 to **86.50%** at 0.5 and **45.51%** at 2. Read the live math by the probability chart while you change the setting. The model computes its scores first, then the decoder applies temperature and softmax. [Transformers generation settings](https://huggingface.co/docs/transformers/main_classes/text_generation)
+
+**Change who can be drawn.** Click **Choose candidates**, then select **Top-k** with k set to **2**. Ask learners whether a temperature change can increase the count, then select **Play temperature sweep**. The same two candidates are eligible at every temperature because their rank stays the same here. Select **Top-p** at **0.80** and replay the sweep. As the probabilities spread out, the number of eligible candidates goes from **one to two to three**. Return to temperature **1** and point to the filter calculation beside the chart. *Confirm* contributes **64.39%**, which is below **80%**. Adding *check* reaches **88.08%**, which is enough. Read the rescaling in **Ready to sample**. [Nucleus sampling paper](https://arxiv.org/abs/1904.09751)
+
+**Draw a token.** Click **Draw one token**. In **Pick the next word**, keep temperature at **1** and **Top-p** at **0.80** from the previous step. Point to the colored labels for *confirm* and *check*. Click **Try 20%** to pick *confirm*, then **Try 80%** to pick *check*. Read both replies aloud. They use different words and still ask for the same delivery date. If useful, click **Pick a word** to choose a random position on the strip. A random pick can give the same word twice. The chosen token joins the text the model uses to predict the next token.
+
+**If learners ask how the strip works.** Open **Show how the strip is calculated**. Use **Load the two-word example** if settings have changed. After rescaling the odds, *confirm* covers the first **73.11%** of the strip and *check* covers the remaining **26.89%**. A draw exactly on the boundary picks the word in the segment that starts there. The displayed cutoff is rounded.
+
+**Optional temperature comparison.** After the basic example, open **Compare temperatures at the same marker** below the strip in **Pick the next word**. Click **Temperature 0.7**, then **Temperature 1.2**. Both buttons set **Top-p** to **0.80** and put the marker at **80%**. The same words stay eligible in the same order, with *confirm* first and *check* second. Point to the boundary. At **0.7**, *confirm* extends to **80.67%**, so the marker picks *confirm*. At **1.2**, its segment ends at **69.71%**, so the same marker picks *check*. Temperature changes how much of the strip each word gets.
+
+**If learners ask when to use a control.** Open **When would you use each control?** with the definitions. Use top-k to set a fixed shortlist size, top-p to let that size adapt, and temperature to adjust how strongly the sampler favors the highest-scoring words. Compare settings on the same eval cases before deciding which to use. For a coding agent, try a lower temperature for one focused fix or a higher temperature to explore several fixes it can test.
+
+**Connect to practice.** Open **Which controls does my API accept?** if learners ask why they see different settings in their tools. The panel lists examples by model and API version checked December 8, 2026.
 
 ## Quiz copy for the live polls
 
@@ -325,6 +330,7 @@ A live request completes quickly and shows no service error, but the answer give
 - **Why keep comparing the full fixed suite?** Fixing one bug can break a case that already worked. Report new failures even when more cases pass overall.
 - **Do I need to make a new notebook for each topic?** Keep the same course notebook and move by heading. The review cadence is one browser case, one matching notebook example, then back to the browser to apply the idea.
 
+[notebook-start]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing
 [notebook-setup]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fe9lmTGN5GJL
 [notebook-sentiment]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=OTsQH6yZ6NZo
 [notebook-squad]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5

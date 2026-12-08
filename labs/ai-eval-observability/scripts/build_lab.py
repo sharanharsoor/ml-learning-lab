@@ -16,6 +16,7 @@ COLAB_SECTIONS = {
     "ROUGE": "fBQVZn3KKGKN",
     "BERTSCORE": "USQmQigCwLSZ",
     "JUDGE": "PFaYSiagJaIL",
+    "JUDGE_RUN": "WfvnpaD8sq3b",
 }
 
 
@@ -54,6 +55,7 @@ def render_lesson():
 
     data = json.loads((LAB / "data/scenarios.json").read_text(encoding="utf-8"))
     replacements = {
+        "{{COLAB_NOTEBOOK}}": COLAB,
         "{{SCENARIOS}}": json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
         "{{STYLES}}": (LAB / "src/lesson.css").read_text(encoding="utf-8"),
         "{{SCRIPT}}": (LAB / "src/lesson.js").read_text(encoding="utf-8"),
