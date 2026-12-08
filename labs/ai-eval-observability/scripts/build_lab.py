@@ -9,9 +9,23 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[1]
 COLAB = "https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing"
 COLAB_SECTIONS = {
+    "METHODS": "dyDxOW0KjZ4W",
+    "SETUP": "fe9lmTGN5GJL",
     "SENTIMENT": "OTsQH6yZ6NZo",
+    "SENTIMENT_PROMPT": "vFvFdD1M6gcc",
+    "SENTIMENT_DATASET": "Xuq0c-gB6qRu",
+    "SENTIMENT_INFERENCE": "h1cfJ_xyAbeG",
+    "SENTIMENT_METRICS": "jR5-ifyAAvYP",
     "SQUAD": "EERvv48H5vF5",
+    "QA_PROMPT": "YpbUzsOu51E2",
+    "QA_INFERENCE": "G4KF1C2756CP",
+    "BLEU": "zx7MmpHN6QqF",
+    "ROUGE": "fBQVZn3KKGKN",
     "BERTSCORE": "USQmQigCwLSZ",
+    "BERTSCORE_CODE": "YcPSBsCrTHrj",
+    "JUDGE_GUIDE": "ansgf5HqtwND",
+    "JUDGE_RUN": "wH0rC6y6w1OX",
+    "ONLINE": "uAOQ_Nl0YBMT",
 }
 
 
@@ -61,6 +75,8 @@ def render_lesson():
     })
     for marker, value in replacements.items():
         template = template.replace(marker, value)
+    if "{{COLAB_" in template:
+        raise ValueError("Unfilled Colab link.")
     return template.encode("utf-8")
 
 

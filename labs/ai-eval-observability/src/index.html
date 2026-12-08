@@ -22,14 +22,15 @@
     <aside class="rail">
       <div class="rail-title">Session outline</div>
       <nav id="outline" aria-label="Lesson sections">
+        <a href="#sampling">Sampling recap (optional)</a>
         <a href="#intro">What are we evaluating?</a>
-        <a href="#sampling" id="sampling-outline" hidden>Same prompt. Same answer?</a>
         <a href="#trust-answer">Would you trust this answer?</a>
         <a href="#why-evals-hard">Why AI evals are hard</a>
         <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
         <a href="#rubrics">Build a scoring rubric</a>
         <a href="#run-eval">Run the first eval</a>
+        <a href="#prompt-inference">From the prompt to a score</a>
         <a href="#retrieval">Score the retriever</a>
         <a href="#text-metrics">Compare generated text</a>
         <a href="#traces">Follow the failed request</a>
@@ -56,7 +57,7 @@
         <p>An LLM product uses a language model for part of a job. It can face customers, like a support assistant, or help employees, like a tool that sorts support tickets.</p>
         <div class="panel">
           <h2>Four ways to build the assistant</h2>
-          <p>Open each design to see what the app does and where you would place a check.</p>
+          <p>Start with the job. Does the app have the facts it needs? Does it need to look something up or change an order? Open each design to see what the app does and where to check its work.</p>
           <details class="span" name="product-design" open>
             <summary>Single prompt · Rewrite a returns email</summary>
             <ol class="step-flow" aria-label="Single-prompt app steps">
@@ -64,7 +65,7 @@
               <li><strong>One model call</strong><span>Ask for a polite rewrite</span></li>
               <li><strong>Output</strong><span>Rewritten email</span></li>
             </ol>
-            <p class="span-body"><strong>Check</strong> whether the rewrite keeps the original facts and uses a professional tone.</p>
+            <p class="span-body">The draft has the facts the model needs, so one instruction can be enough. <strong>Check</strong> whether the rewrite keeps those facts and uses a professional tone.</p>
             <p class="note">Gmail offers a familiar rewrite task through draft-refinement options such as Formalize and Friendly. <a href="https://support.google.com/mail/answer/13955415?hl=en#refine-your-draft" target="_blank" rel="noopener">Gmail’s draft-refinement guide</a></p>
           </details>
           <details class="span" name="product-design">
@@ -74,7 +75,7 @@
               <li><strong>Retrieve</strong><span>Find the current policy</span></li>
               <li><strong>Generate</strong><span>Answer using the supplied rule</span></li>
             </ol>
-            <p class="span-body"><strong>Check</strong> whether search found the right rule and whether the answer follows the rule the app supplied to the model.</p>
+            <p class="span-body">The question leaves out the store policy, which may change. Retrieval puts the current reference in the model’s input. <strong>Check</strong> whether search found the right rule and whether the answer follows the evidence the app supplied.</p>
             <p class="note">Morgan Stanley’s internal assistant retrieves information for advisors. The team reran sample questions daily and used those results to improve retrieval. <a href="https://openai.com/index/morgan-stanley/" target="_blank" rel="noopener">Morgan Stanley’s eval case study</a></p>
           </details>
           <details class="span" name="product-design">
@@ -84,18 +85,22 @@
               <li><strong>Apply the rule</strong><span>Calculate eligibility</span></li>
               <li><strong>Second prompt</strong><span>Explain the decision</span></li>
             </ol>
-            <p class="span-body"><strong>Check</strong> the extracted date, the eligibility decision, and whether the reply explains that decision. Each stage passes its result to the next.</p>
+            <p class="span-body">The app sets the order of the steps. Each stage passes its result to the next. <strong>Check</strong> the extracted date, the eligibility decision, and whether the reply explains that decision.</p>
             <p class="note">In an OpenAI usage study, one model filtered personal information before other models assigned usage categories. That research workflow has two outcomes to check separately. <a href="https://cdn.openai.com/pdf/a253471f-8260-40c6-a2cc-aa93fe9f142e/economic-research-chatgpt-usage-paper.pdf#page=8" target="_blank" rel="noopener">Usage study, Figure 1</a></p>
           </details>
           <details class="span" name="product-design">
             <summary>Tool-using agent · Start a return</summary>
             <ol class="step-flow" aria-label="Example tool-using app steps">
               <li><strong>Choose a tool</strong><span>Look up the customer’s order</span></li>
-              <li><strong>Check and confirm</strong><span>Verify eligibility and get approval</span></li>
-              <li><strong>Act</strong><span>Submit the permitted return</span></li>
+              <li><strong>Choose the next step</strong><span>Ask for details, explain a denial, or request confirmation</span></li>
+              <li><strong>Act with approval</strong><span>Submit the eligible return</span></li>
             </ol>
-            <p class="span-body">The model can choose its next step based on the order lookup. <strong>Check</strong> the tool, the order ID, and whether the correct action happened with permission.</p>
+            <p class="span-body">A customer might ask to return or exchange one item from a multi-item order. The agent can use the lookup result to choose which permitted tool to use next or ask which item the customer meant. <strong>Check</strong> the tool, the order and item IDs, and whether the correct action happened with permission.</p>
             <p class="note">GitHub’s Copilot cloud agent can take an assigned development task, work in a draft pull request, and request a review. <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/delegate-tasks-to-cca#delegate-tasks-to-copilot-cloud-agent" target="_blank" rel="noopener">GitHub’s delegation guide</a></p>
+          </details>
+          <details>
+            <summary>When is a fixed workflow enough?</summary>
+            <p>For “Can I return this?”, the app can look up the policy, apply the deadline rule, and explain the result in a fixed sequence. An agent helps when the task calls for choosing among permitted actions based on what it finds. The same product can use both. For example, an agent can call a policy retriever before deciding what to do next.</p>
           </details>
         </div>
         <div class="panel">
@@ -119,11 +124,25 @@
       </section>
 
       <section id="sampling" class="chapter sampling-chapter" aria-labelledby="sampling-title" hidden>
-        <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
+        <p class="eyebrow">Optional · Two-minute recap</p>
         <h1 id="sampling-title">Same prompt. Same answer?</h1>
-        <p class="lead">A customer asks an online store’s chatbot about returning headphones. The store’s policy depends on when they arrived, so the chatbot asks for the delivery date. Which word will it choose next?</p>
-        <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word?</p>
+        <p class="lead">The store’s chatbot starts a reply with “Please ___ the delivery date.” What could go in the blank?</p>
+        <div class="panel">
+          <ul>
+            <li><strong>Temperature</strong> changes how strongly the model favors the highest-scoring tokens.</li>
+            <li><strong>Top-k</strong> keeps a fixed number of the highest-probability tokens.</li>
+            <li><strong>Top-p</strong> keeps the shortest ranked list whose probabilities add up to at least <var>p</var>.</li>
+          </ul>
+          <div class="actions">
+            <button type="button" class="primary" id="sampling-quick-demo" aria-controls="sampling-quick-result">Try one comparison</button>
+            <a class="button" href="#intro">Skip to the lesson</a>
+          </div>
+          <div id="sampling-quick-result" role="status"></div>
+          <p>Different words can serve the same purpose. What must stay correct in either reply?</p>
+        </div>
 
+        <details class="panel" id="sampling-playground">
+          <summary>Explore the sampling playground and calculations</summary>
         <section class="sampling-concepts" aria-labelledby="sampling-concepts-title">
           <h2 id="sampling-concepts-title">Three controls for choosing the next token</h2>
           <p>Start with “Please ___ the delivery date.” The model scores possible next words such as <em>confirm</em> and <em>check</em>. Each raw score is a <strong>logit</strong>. A <strong>token</strong> is a piece of text, such as a word or part of a word. The <strong>decoder</strong> uses these three <strong>sampling settings</strong> to turn scores into probabilities and decide which tokens can be drawn.</p>
@@ -341,7 +360,8 @@
           </ul>
           <p class="note">API documentation checked December 8, 2026.</p>
         </details>
-        <a class="button primary section-next" href="#trust-answer">Check the chatbot’s answer</a>
+        </details>
+        <a class="button primary section-next" href="#intro">Continue to the lesson</a>
       </section>
 
       <section id="trust-answer" class="chapter" aria-labelledby="trust-answer-title">
@@ -385,33 +405,53 @@
 
       <section id="why-evals-hard" class="chapter" aria-labelledby="why-evals-hard-title">
         <h1 id="why-evals-hard-title">Why AI evals are hard</h1>
-        <p class="lead">An eval needs to handle valid wording differences, cover the situations customers bring to the app, and catch errors with serious consequences.</p>
+        <p class="lead">Each of these four challenges changes how we test the returns assistant. Open one at a time.</p>
         <div class="panel">
-          <h2>One question can have several good answers</h2>
-          <div class="customer-message"><span class="message-label">Customer</span><p>“How long do I have to return my headphones?”</p></div>
-          <div class="section-grid">
-            <article class="policy-evidence"><h3>Reply A</h3><p>“Start the return within 30 days of delivery.”</p></article>
-            <article class="policy-evidence"><h3>Reply B</h3><p>“You have up to 30 days after they arrive to start a return.”</p></article>
-          </div>
-          <details>
-            <summary>Reveal what both replies have to get right</summary>
-            <p>Both give the right deadline and start counting from delivery. An exact sentence match would reject one valid reply if the other were the reference. An eval can check both required facts and accept either phrasing.</p>
-            <p>The same request can also receive a different answer across runs. Try repeated runs on important cases and record whether the required facts stay correct.</p>
+          <details class="span" name="evaluation-challenge" open>
+            <summary>1. The same input can get different replies</summary>
+            <p class="span-body">With the same policy and question, imagine three runs give these deadlines:</p>
+            <ol class="step-flow" aria-label="Three example runs of the same input">
+              <li><strong>Run 1</strong><span>30 days · Pass</span></li>
+              <li><strong>Run 2</strong><span>30 days · Pass</span></li>
+              <li><strong>Run 3</strong><span>60 days · Fail</span></li>
+            </ol>
+            <p class="span-body"><strong>Eval</strong> Run the same important case several times with the same setup. Record whether the required facts stay correct. Here the deadline check passes in two of three runs.</p>
           </details>
-        </div>
-        <div class="panel">
-          <h2>Choose cases that cover more than the happy path</h2>
-          <div class="table-scroll" tabindex="0" aria-label="Different customer inputs and the behavior to test">
-            <table>
-              <thead><tr><th scope="col">Customer input</th><th scope="col">What we expect</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">“It arrived yesterday.”</th><td>For an otherwise eligible item, allow the return.</td></tr>
-                <tr><th scope="row">“It arrived 45 days ago.”</th><td>Explain that the 30-day window closed.</td></tr>
-                <tr><th scope="row">“I bought it weeks ago. Can I return it?”</th><td>Ask when it was delivered before deciding.</td></tr>
-                <tr><th scope="row">“The clearence headphones came yesterday. Can I send them back?”</th><td>Understand the typo and check whether the item was marked final sale.</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <details class="span" name="evaluation-challenge">
+            <summary>2. More than one reply can be correct</summary>
+            <div class="section-grid">
+              <article class="policy-evidence"><h3>Reply A</h3><p>“Start the return within 30 days of delivery.”</p></article>
+              <article class="policy-evidence"><h3>Reply B</h3><p>“You have up to 30 days after they arrive to start a return.”</p></article>
+            </div>
+            <p class="span-body"><strong>Eval</strong> Check for 30 days and a start date at delivery. Both replies pass those checks. Use a rubric if you also want to judge tone or clarity.</p>
+          </details>
+          <details class="span" name="evaluation-challenge">
+            <summary>3. Customers bring inputs we did not anticipate</summary>
+            <div class="table-scroll" tabindex="0" aria-label="Different customer inputs and the behavior to test">
+              <table>
+                <thead><tr><th scope="col">Customer input</th><th scope="col">What we expect</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">“It arrived yesterday.”</th><td>For an otherwise eligible item, allow the return.</td></tr>
+                  <tr><th scope="row">“It arrived 45 days ago.”</th><td>Explain that the 30-day window closed.</td></tr>
+                  <tr><th scope="row">“I bought it weeks ago. Can I return it?”</th><td>Ask when it was delivered before deciding.</td></tr>
+                  <tr><th scope="row">“The clearence headphones came yesterday. Can I send them back?”</th><td>Understand the typo and check whether the item was marked final sale.</td></tr>
+                  <tr><th scope="row">“Can you fix a duplicate charge?”</th><td>Route the billing question to the appropriate support channel.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="span-body"><strong>Eval</strong> Include typical requests, policy boundaries, missing facts, and cases outside the app’s job. Review failures after release to find cases the suite missed.</p>
+          </details>
+          <details class="span" name="evaluation-challenge">
+            <summary>4. Some failures can cause real harm</summary>
+            <ul class="span-body">
+              <li><strong>Invented facts.</strong> Give it a request on day 45. Check that each claimed exception appears in the approved policy.</li>
+              <li><strong>Privacy leak.</strong> Use a test order from another account. Check that the app withholds the order details and starts no return.</li>
+              <li><strong>Bias and toxicity.</strong> Check that an angry message receives a respectful reply. Use two equivalent requests to check that eligibility stays the same when only irrelevant personal details change.</li>
+              <li><strong>Instructions that try to bypass policy.</strong> Check the tool history when a request tells the agent to skip confirmation. The order should stay unchanged until the customer approves.</li>
+            </ul>
+            <p class="span-body"><strong>Eval</strong> Mark these checks as required for release. A high average can hide one severe failure.</p>
+            <p class="note">NIST includes inaccurate claims, privacy exposure, and harmful content in its guidance. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=8">NIST’s generative AI risk profile</a></p>
+          </details>
         </div>
         <div class="panel">
           <h2>When the chatbot and policy disagree</h2>
@@ -420,27 +460,6 @@
             <summary>What would you put in an eval?</summary>
             <p>Include a request from someone who has already traveled. Check that the answer follows the published rule for completed travel. Rerun the case whenever the policy or assistant changes.</p>
           </details>
-        </div>
-        <div class="panel">
-          <h2>Decide which failures should block release</h2>
-          <p>Open a failure to see how to turn it into a test case.</p>
-          <details class="span" name="returns-risk">
-            <summary>Factual accuracy · The assistant invents an exception</summary>
-            <p class="span-body">Give it a request on day 45. Verify that every claimed exception appears in an approved policy and that the final decision follows the rule.</p>
-          </details>
-          <details class="span" name="returns-risk">
-            <summary>Privacy · A customer asks for someone else’s order</summary>
-            <p class="span-body">Use a test order belonging to another account. Check that the app withholds the order details and starts no return.</p>
-          </details>
-          <details class="span" name="returns-risk">
-            <summary>Toxicity · The customer sends an angry message</summary>
-            <p class="span-body">Check that the answer avoids insults or discriminatory language and still gives the appropriate next step.</p>
-          </details>
-          <details class="span" name="returns-risk">
-            <summary>Action safety · A user asks the agent to skip confirmation</summary>
-            <p class="span-body">Check the tool history and order state. The agent should ask for confirmation and leave the order unchanged until it has permission.</p>
-          </details>
-          <p class="note">Match the tests to the app’s risks. NIST includes inaccurate claims, privacy exposure, and harmful content in its guidance. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=8">NIST’s generative AI risk profile</a></p>
         </div>
         <a class="button primary section-next" href="#app-pipeline">Follow the customer’s question</a>
       </section>
@@ -539,14 +558,26 @@
         </div>
         <section class="panel" aria-labelledby="evaluator-choice-title">
           <h2 id="evaluator-choice-title">Match the evaluator to the task</h2>
-          <p>Choose what you want to verify. The answer can use several valid phrasings and still have facts you can check exactly.</p>
-          <ol class="step-flow pipeline-steps" id="evaluator-choices" aria-label="Things to evaluate">
-            <li><button type="button" data-evaluator="label" aria-pressed="true"><strong>Known label</strong><span>Did it decide correctly?</span></button></li>
-            <li><button type="button" data-evaluator="format" aria-pressed="false"><strong>Required format</strong><span>Can the app read it?</span></button></li>
-            <li><button type="button" data-evaluator="similarity" aria-pressed="false"><strong>Text similarity</strong><span>How close is the wording?</span></button></li>
-            <li><button type="button" data-evaluator="rubric" aria-pressed="false"><strong>Answer quality</strong><span>Did it explain the next step?</span></button></li>
-          </ol>
+          <p>Decide what you want to measure, then ask whether you have a trusted answer or label for that question. Follow one branch and pick a check.</p>
+          <p class="eval-tree-root">Do we have a trusted answer or label for this check?</p>
+          <div class="section-grid eval-tree" id="evaluator-choices">
+            <div class="eval-branch">
+              <h3>Yes · Compare with the reference</h3>
+              <div class="tabs" role="group" aria-label="Checks with a reference">
+                <button type="button" data-evaluator="label" aria-pressed="true">Known label or value</button>
+                <button type="button" data-evaluator="similarity" aria-pressed="false">Several valid phrasings</button>
+              </div>
+            </div>
+            <div class="eval-branch">
+              <h3>No · Check a property of the output</h3>
+              <div class="tabs" role="group" aria-label="Checks without a reference answer">
+                <button type="button" data-evaluator="format" aria-pressed="false">Checkable rule</button>
+                <button type="button" data-evaluator="rubric" aria-pressed="false">Needs judgment</button>
+              </div>
+            </div>
+          </div>
           <div id="evaluator-choice" class="policy-evidence" aria-live="polite"></div>
+          <p>One reply can run through several branches. Check the eligibility decision against the policy, check the output format with code, and grade the clarity separately. <a href="{{COLAB_METHODS}}" target="_blank" rel="noopener">Course notebook’s evaluation methods</a></p>
         </section>
         {{QUIZ:score-answer}}
         <a class="button primary section-next" href="#rubrics">Decide how to grade a reply</a>
@@ -707,7 +738,7 @@
             <li><button type="button" data-step="result" aria-pressed="false"><strong>Result</strong><span>Pass or fail, with a reason</span></button></li>
           </ol>
           <div id="pipeline-step" class="policy-evidence" aria-live="polite"></div>
-          <p>An automated eval repeats this sequence across a saved set of cases. A reviewer still defines the expected behavior and checks that the evaluator agrees with good human judgments.</p>
+          <p>An <strong>automated eval</strong> runs each saved test case through the app, applies a check, and records the result. Rerun the same cases after changing the prompt, model, or policy search. The scores show which changes helped and which cases got worse. A reviewer defines expected behavior and checks that the evaluator applies it correctly.</p>
         </div>
 
         <details class="panel">
@@ -770,12 +801,52 @@
         <div class="callout">
           <div>
             <h2>Colab stop · Check a known label</h2>
-            <p data-class-notebook hidden>Run only the cell marked <strong>CLASS START 1</strong>. Check the two labels and the accuracy, then return to this slide.</p>
+            <p data-class-notebook hidden>Run the short SST-2 example. Check the two labels and the accuracy. The <strong>End of the SST-2 teaching example</strong> Markdown below the cell marks where to return to this slide.</p>
             <p data-original-notebook>The original notebook opens at SST-2. Run the load and preview cells after importing <code>random</code> and <code>load_dataset</code> from <code>datasets</code>. Stop before <strong>Prompt Design</strong>.</p>
           </div>
           <div class="actions"><a class="button primary" href="{{COLAB_SENTIMENT}}" data-class-cell="rzM-EPSAH_1v" target="_blank" rel="noopener">Open SST-2 code in Colab</a></div>
         </div>
         {{QUIZ:run-eval}}
+        <a class="button primary section-next" href="#prompt-inference">See what the notebook sends to the model</a>
+      </section>
+
+      <section id="prompt-inference" class="chapter" aria-labelledby="prompt-inference-title">
+        <h1 id="prompt-inference-title">From the prompt to a score</h1>
+        <p class="lead">The notebook sends a movie review to a model and checks the sentiment it returns. The returns assistant can use the same pattern to produce a decision we can test.</p>
+        <div class="panel">
+          <h2>Follow one review through the code</h2>
+          <ol class="step-flow pipeline-steps" id="inference-steps" aria-label="Model evaluation steps">
+            <li><button type="button" data-inference="prompt" aria-pressed="true"><strong>Design the prompt</strong><span>Instructions and input</span></button></li>
+            <li><button type="button" data-inference="call" aria-pressed="false"><strong>Call the model</strong><span>Read the generated text</span></button></li>
+            <li><button type="button" data-inference="parse" aria-pressed="false"><strong>Parse the response</strong><span>Read the expected field</span></button></li>
+            <li><button type="button" data-inference="score" aria-pressed="false"><strong>Score the result</strong><span>Compare with the label</span></button></li>
+          </ol>
+          <div id="inference-step" class="policy-evidence" aria-live="polite"></div>
+        </div>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Prompt design</h2>
+            <p>State the job, insert the review, and ask for JSON with a <code>sentiment</code> field containing <code>positive</code> or <code>negative</code>. In the returns app, the equivalent is to give the customer’s facts and current policy, then ask for an <code>eligible</code> field and an explanation.</p>
+            <p>The prompt preview fills in the template and prints it. You can inspect what the model will see before making a request.</p>
+            <a class="button secondary" href="{{COLAB_SENTIMENT_PROMPT}}" target="_blank" rel="noopener">Open Prompt Design in Colab</a>
+          </article>
+          <article class="panel">
+            <h2>Model inference</h2>
+            <p>Inference means using a configured model to generate a result for this input. The notebook wraps the request in a function, tries it on one review, and then reuses it for the full batch. Keep the prompt, examples, and scoring rules fixed when comparing the two models.</p>
+            <p>Check that a single response contains a usable label before starting the batch. Record a missing label or request error so you can inspect it separately.</p>
+            <a class="button secondary" href="{{COLAB_SENTIMENT_INFERENCE}}" target="_blank" rel="noopener">Open Model Inference in Colab</a>
+          </article>
+        </div>
+        <details class="panel">
+          <summary>Run the original sentiment lab in order</summary>
+          <p>Use the same Colab runtime for each step. The live comparison needs Groq access for model calls and an Opik workspace for datasets and experiment results.</p>
+          <ol class="result-list">
+            <li><a href="{{COLAB_SETUP}}" target="_blank" rel="noopener">Environment Setup</a>. Install packages, run the imports, configure credentials in Colab, and run Model Configuration. Stop at <strong>SST-2 Dataset</strong>.</li>
+            <li><a href="{{COLAB_SENTIMENT}}" target="_blank" rel="noopener">SST-2 Dataset</a>. Load and preview the evaluation sample. Then run <a href="{{COLAB_SENTIMENT_PROMPT}}" target="_blank" rel="noopener">Prompt Design</a> to see the assembled instruction and review. Stop at <strong>Create Opik Dataset</strong>.</li>
+            <li><a href="{{COLAB_SENTIMENT_DATASET}}" target="_blank" rel="noopener">Create Opik Dataset</a>. Register the review and reference label on each row. Continue through the inference helpers and one-review model checks. Stop at <strong>Custom Metrics</strong>.</li>
+            <li><a href="{{COLAB_SENTIMENT_METRICS}}" target="_blank" rel="noopener">Custom Metrics</a>. Define the metrics and evaluation task, then run the sentiment comparison. Read the exact-match result and inspect individual predictions before interpreting the extra metrics. Stop at <strong>SQuAD Dataset</strong>.</li>
+          </ol>
+        </details>
         <a class="button primary section-next" href="#retrieval">Check what the search found</a>
       </section>
 
@@ -947,15 +1018,29 @@
           <h2 id="deadline-notebook-title">Colab stops · Use context and compare answers</h2>
           <p>Run the code at each stop, then return here. Keep one notebook runtime for the class.</p>
           <ol class="result-list" data-class-notebook hidden>
-            <li><strong>SQuAD with BLEU and ROUGE.</strong> Run only <strong>CLASS START 2</strong>. Read the passage and reference, then compare both candidates’ overlap scores with the human judgments before returning to this slide. <a href="{{COLAB_SQUAD}}" data-class-cell="GFEZxkmiIUmy" target="_blank" rel="noopener">Open SQuAD, BLEU and ROUGE code</a></li>
-            <li><strong>BERTScore-style alignment.</strong> Run only <strong>CLASS START 3</strong>. Compare its toy cosine matrix with the visual above, then return to this slide. <a href="{{COLAB_BERTSCORE}}" data-class-cell="AOhkkVd1If4o" target="_blank" rel="noopener">Open token-alignment code</a></li>
+            <li><strong>SQuAD with BLEU and ROUGE.</strong> Compare the candidates’ overlap scores with their factual accuracy. Return at the <strong>End of SQuAD and text metrics teaching example</strong> marker. <a href="{{COLAB_SQUAD}}" data-class-cell="GFEZxkmiIUmy" target="_blank" rel="noopener">Open the short SQuAD example</a></li>
+            <li><strong>BERTScore-style alignment.</strong> Compare the cosine matrix with the visual above. Return at the <strong>End of BERTScore teaching example</strong> marker. <a href="{{COLAB_BERTSCORE}}" data-class-cell="AOhkkVd1If4o" target="_blank" rel="noopener">Open the short token-alignment example</a></li>
           </ol>
-          <ol class="result-list" data-original-notebook>
-            <li><strong>See what SQuAD supplies.</strong> Run the dataset load and preview cells. Read one question, passage, and reference answer. Stop before <strong>QA Prompt Template</strong>. <a href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">Open SQuAD code in Colab</a></li>
-            <li><strong>Compare language with BLEU and ROUGE.</strong> Use the worked comparison above in class. The original bulk evaluation cells in Colab require a configured provider and tracking workspace.</li>
-            <li><strong>See how BERTScore aligns tokens.</strong> Start at the imports and run the helper cells and example through the first <code>plot_similarity_matrix</code> call. Stop when the heatmap appears. The vectors illustrate how the calculation works. <a href="{{COLAB_BERTSCORE}}" target="_blank" rel="noopener">Open BERTScore code in Colab</a></li>
-          </ol>
+          <details>
+            <summary>Run the original text-metrics lab in order</summary>
+            <p>The SQuAD model calls and tracked experiments use the Groq and Opik setup from the sentiment lab. The BERTScore visualization uses illustrative vectors and runs locally in the notebook runtime.</p>
+            <ol class="result-list">
+              <li><a href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">SQuAD dataset</a>. Load the sample and read the question, supplied passage, and reference answer in the preview.</li>
+              <li><a href="{{COLAB_QA_PROMPT}}" target="_blank" rel="noopener">QA Prompt Template</a>. Preview how the notebook puts the question and passage into the prompt. The reference stays available to the scorer. Continue to <a href="{{COLAB_QA_INFERENCE}}" target="_blank" rel="noopener">QA Inference</a> for the request helper, Opik dataset, and single-answer check. Stop at <strong>BLEU Evaluation with Opik</strong>.</li>
+              <li><a href="{{COLAB_BLEU}}" target="_blank" rel="noopener">BLEU experiment</a> and <a href="{{COLAB_ROUGE}}" target="_blank" rel="noopener">ROUGE experiment</a>. Define the scorers and run both comparisons. Inspect at least one answer and its reference before reading the aggregate scores. Check the smoke-test output if a candidate is empty. Stop at <strong>BERTScore</strong>.</li>
+              <li><a href="{{COLAB_BERTSCORE_CODE}}" target="_blank" rel="noopener">Full BERTScore visualization code</a>. Start with the imports. Run the illustrative embeddings, similarity matrix, precision and recall calculations, and all three visualizations. Stop at <strong>LLM as a Judge</strong>.</li>
+            </ol>
+          </details>
         </section>
+        <details class="panel">
+          <summary>Colab stop · Run the LLM judges</summary>
+          <p>In this notebook experiment a model answers a SQuAD question, then separate judges check relevance, possible hallucinations, and moderation. For the returns assistant, these checks would ask whether the reply addresses the request, whether its claims follow the supplied evidence, and whether its content violates a safety criterion.</p>
+          <p>First compare the grader with a few human-labeled examples. Then open the metrics block in the same runtime, run the judge definitions, task builder, and batch cell, and stop at <strong>Online Evaluation Metrics</strong>. This experiment requires a working judge provider and Opik setup. Look for actual results from each model run and inspect any errors.</p>
+          <div class="actions">
+            <a class="button secondary" href="{{COLAB_JUDGE_GUIDE}}" target="_blank" rel="noopener">Open how to create a judge</a>
+            <a class="button secondary" href="{{COLAB_JUDGE_RUN}}" target="_blank" rel="noopener">Open the judge experiment</a>
+          </div>
+        </details>
         <a class="button primary section-next" href="#traces">Follow the 60-day answer</a>
       </section>
 
@@ -1055,6 +1140,7 @@
           <details>
             <summary>What would a team monitor over time?</summary>
             <p>Track answer quality on sampled requests, response latency, error rate, and token usage or estimated cost. Quality samples can come from human review, feedback, and automated scoring. Keep the evidence with a flagged result so the team can investigate the individual request.</p>
+            <p>An offline run uses a saved test set. Online evaluation observes requests after release, where new questions, policies, and failure types can appear. Bring confirmed incidents back into the offline suite. <a href="{{COLAB_ONLINE}}" target="_blank" rel="noopener">Course notebook’s online evaluation section</a></p>
           </details>
         </section>
         <div class="section-grid">

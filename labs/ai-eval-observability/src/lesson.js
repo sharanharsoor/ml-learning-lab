@@ -125,19 +125,20 @@
     showStep(buttons[0]);
   }
 
-  function connectStepper(controlsId, outputId, key, render) {
+  function connectStepper(controlsId, outputId, key, render, showTrack = true) {
     const controls = read(controlsId);
     const buttons = Array.from(controls.querySelectorAll("button"));
     const output = read(outputId);
-    const track = element("div", "", "demo-track");
-    track.setAttribute("aria-hidden", "true");
-    track.append(element("span"));
-    controls.after(track);
+    const track = showTrack ? element("div", "", "demo-track") : null;
+    if (track) {
+      track.setAttribute("aria-hidden", "true");
+      track.append(element("span"));
+      controls.after(track);
+    }
 
     function selectStep(button) {
-      const index = buttons.indexOf(button);
       for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
-      track.style.setProperty("--position", `${100 * index / (buttons.length - 1)}%`);
+      track?.style.setProperty("--position", `${100 * buttons.indexOf(button) / (buttons.length - 1)}%`);
       const pane = element("div", "", "demo-arrival");
       pane.append(...render(button.dataset[key]));
       output.replaceChildren(pane);
@@ -150,12 +151,12 @@
   function showEvaluator(choice) {
     const choices = {
       label: [
-        "Compare a known label",
+        "Use a direct comparison",
         "At day 45, the expected decision is ineligible. A reply that approves the return fails even if it sounds helpful.",
         "In Colab, the same comparison checks a movie review’s predicted sentiment against its dataset label.",
       ],
       format: [
-        "Validate the data the app expects",
+        "Use a programmatic rule",
         "A response can include the required eligible and days fields with the right data types and still give a 60-day deadline.",
         "Use a schema check for structure and a separate policy check for the values.",
       ],
@@ -165,13 +166,42 @@
         "Use BLEU or ROUGE for overlap, BERTScore for contextual token similarity, and a policy check for the actual deadline.",
       ],
       rubric: [
-        "Grade a specific quality with a rubric",
+        "Use a rubric with a human reviewer or an LLM judge",
         "Two replies can both deny a late return. Give full credit to a reply that also explains the 30-day rule and when it starts.",
-        "A reviewer or an LLM judge can apply the rubric. Give it the policy if it needs to verify facts.",
+        "Write a rubric with examples of each grade. Give the grader the policy if it needs to verify facts.",
       ],
     };
     const [method, example, interpretation] = choices[choice];
     return [element("strong", method), element("p", example), element("p", interpretation)];
+  }
+
+  function showInference(stage) {
+    const review = "It’s a charming and often affecting journey.";
+    const response = '{"sentiment":"positive"}';
+    const stages = {
+      prompt: [
+        "Combine instructions and the review",
+        `Review: “${review}”`,
+        "Ask for a JSON object with one sentiment label: positive or negative. The dataset’s reference label stays with the evaluator.",
+      ],
+      call: [
+        "Read the text returned by the model",
+        response,
+        "This is an illustrative response. The live Colab function calls the configured model and reads its generated message.",
+      ],
+      parse: [
+        "Extract a usable label",
+        `${response} → positive`,
+        "The parser reads the sentiment field. An empty response or invalid label needs its own error result.",
+      ],
+      score: [
+        "Compare the prediction with the reference",
+        "Predicted: positive · Reference: positive · Score: 1",
+        "Repeat for every review in the same sample. Accuracy is the share of reviews with a correct label.",
+      ],
+    };
+    const [title, example, explanation] = stages[stage];
+    return [element("strong", title), element("p", example, "formula"), element("p", explanation)];
   }
 
   function showAppStage(stage) {
@@ -484,6 +514,18 @@
       draw = position;
       render("draw");
     }
+    read("sampling-quick-demo").addEventListener("click", () => {
+      loadDrawExample("0.7", comparisonMarker);
+      const lowerTemperatureWord = drawWord.textContent;
+      loadDrawExample("1.2", comparisonMarker);
+      const result = element("div", "", "policy-evidence");
+      result.append(
+        element("p", "Keep top-p at 0.80 and the draw marker at 80%. Only the temperature changes."),
+        element("p", `At 0.7, “Please ${lowerTemperatureWord} the delivery date.”`),
+        element("p", `At 1.2, “Please ${drawWord.textContent} the delivery date.”`),
+      );
+      read("sampling-quick-result").replaceChildren(result);
+    });
     read("sampling-draw-example").addEventListener("click", () => loadDrawExample("1"));
     for (const button of comparisonButtons) {
       button.addEventListener("click", () => loadDrawExample(button.dataset.samplingCompare, comparisonMarker));
@@ -924,8 +966,6 @@
   }
 
   function connectSections() {
-    const samplingEnabled = new URLSearchParams(location.search).get("include") === "sampling";
-    read("sampling-outline").hidden = !samplingEnabled;
     const outline = Array.from(read("outline").querySelectorAll("a:not([hidden])"));
     const sections = outline.map((link) => read(link.hash.slice(1)));
     const menu = read("chapter");
@@ -970,7 +1010,8 @@
   connectVersions("eval-versions", showBatch);
   connectSamplingLab();
   connectPipeline();
-  connectStepper("evaluator-choices", "evaluator-choice", "evaluator", showEvaluator);
+  connectStepper("evaluator-choices", "evaluator-choice", "evaluator", showEvaluator, false);
+  connectStepper("inference-steps", "inference-step", "inference", showInference);
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
   connectStepper("incident-stages", "incident-screen", "incidentStage", showIncidentStep);

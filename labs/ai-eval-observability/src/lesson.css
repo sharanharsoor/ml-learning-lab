@@ -207,6 +207,25 @@ li + li { margin-top: .33rem; }
 }
 :is(#pipeline-step, #evaluator-choice) p { margin: 0; }
 :is(#pipeline-step, #evaluator-choice) p + p { margin-top: .25rem; }
+.eval-tree-root {
+  width: fit-content;
+  margin: 1rem auto .75rem;
+  padding: .55rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: var(--blue-light);
+  font-weight: 750;
+}
+.eval-tree { margin-top: .75rem; }
+.eval-branch {
+  position: relative;
+  padding: .75rem;
+  border: 1px solid var(--blue-line);
+  border-top: 3px solid var(--blue);
+  border-radius: .55rem;
+}
+.eval-branch h3 { margin: 0 0 .55rem; }
+.eval-branch .tabs { margin-bottom: 0; }
 .demo-track {
   --position: 0%;
   position: relative;

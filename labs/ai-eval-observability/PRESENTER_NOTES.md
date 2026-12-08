@@ -2,25 +2,27 @@
 
 Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
-[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the original course notebook][notebook-start]
+[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#sampling) · [Open the original course notebook][notebook-start]
 
 ## Before class
 
-1. Open the teaching page at **What are we evaluating?** and select **Teaching view**. Leave the policy and quiz answers collapsed.
-2. Use the single teaching copy in Colab. Rehearse the three cells marked **CLASS START** on a CPU runtime. Each works with prepared examples using Python’s standard library.
-3. Teach each concept on the site. Open its code link, run just the marked cell, and return to the same slide after reviewing the result.
+1. Open the optional **Sampling recap** and select **Teaching view**. Choose **Skip to the lesson** to go straight to the returns assistant.
+2. Use the single teaching copy in Colab. Rehearse the three short examples on a CPU runtime. Each works with prepared examples using Python’s standard library.
+3. Teach each concept on the site and open its Colab link. Return to the slide at the end-of-example Markdown for a short demo. For a full experiment, follow the named start and stop headings in the slides.
 4. Keep the saved outputs visible for rehearsal. The website’s worked cases and metric playgrounds are also available if the notebook runtime is unavailable.
 5. Use the same polling rhythm throughout. Read the question, open **Show options**, and let learners vote. Open **What is the right answer?**, then **Show explanation**. If the room splits, ask for one reason from each side before revealing the answer.
 
-**Offline fallback.** Serve the built site from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open the lesson in the browser at the local address. The saved return cases, scores, and traces are built into the page. [Open the local lesson](http://127.0.0.1:8000/ai-eval-observability/#intro)
+**Offline fallback.** Serve the built site from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open the lesson in the browser at the local address. The saved return cases, scores, and traces are built into the page. [Open the local lesson](http://127.0.0.1:8000/ai-eval-observability/#sampling)
 
-**Use one teaching copy.** Open the lesson with `?notebook=<copy-id>#intro`, using the ID of your editable copy. The buttons jump to the matching section in that copy. The regular lesson and the links in this guide use the original course notebook. Keep one Colab tab open and use its **Table of contents** to preserve the runtime during class.
+**Use one teaching copy.** Open the lesson with `?notebook=<copy-id>#sampling`, using the ID of your editable copy. The buttons jump to the matching section in that copy. The regular lesson and the links in this guide use the original course notebook. Keep one Colab runtime for the whole class.
 
 ### Where to switch to the teaching copy
 
 - **Class stop 1.** After the test-suite walkthrough, run the SST-2 code. Compare the prepared predictions to the two reference labels. [Run the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
 - **Class stop 2.** After the overlap playground, run the SQuAD example. Compare the two candidate scores with their factual judgments. [Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
 - **Class stop 3.** After the token-alignment visual, run the illustrative vector comparison. [Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
+
+The slides also walk through the original notebook’s setup, dataset registration, prompt previews, inference, and experiments in order. The tracked SST-2, BLEU, ROUGE, and judge experiments need working Groq and Opik access. [From the prompt to a score](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#prompt-inference) · [Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
 
 ## 0:00–0:10 · Introduce the product and check its first reply
 
@@ -199,6 +201,8 @@ Spend the remaining time on learner questions. If learners ask whether the model
 ## Optional · Sampling playground
 
 [Open Same prompt. Same answer?](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/?include=sampling#sampling)
+
+For the two-minute opening, click **Try one comparison**. Ask which word changed and what the assistant was trying to find out in both replies. Continue to the store case and check whether the answer follows the policy. Open the full playground for the longer walkthrough below.
 
 **Ask the opening question.** “You ask the store’s chatbot about returning your headphones. It starts with ‘Please ___ the delivery date.’ Which word would you put in the blank? Would the chatbot have to choose that word every time?” Take two suggestions before touching the controls.
 
