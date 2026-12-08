@@ -459,7 +459,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .sampling-concepts > p { max-inline-size: 76ch; }
 .sampling-concept-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65rem;
 }
 .sampling-concept, .sampling-rescale {
@@ -472,6 +472,19 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .sampling-concept { border-block-start: 3px solid var(--accent); }
 .sampling-concept p { margin-bottom: .5rem; }
 .sampling-concept p:last-child { margin-bottom: 0; }
+.sampling-temperature-concept {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+  gap: .85rem;
+}
+.sampling-temperature-concept h4 { margin: 0 0 .35rem; font-size: 1.05em; }
+.sampling-temperature-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+.sampling-temperature-examples > .sampling-equations { margin-block: .2rem; }
 .sampling-rescale {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -853,6 +866,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .rail { position: static; padding: .85rem 0 .35rem; }
   .rail nav { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .4rem; }
   .rail nav a { padding: .3rem .52rem; font-size: .88rem; }
+  .sampling-temperature-concept { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 651px) and (min-height: 560px) {
@@ -860,6 +874,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 }
 
 @media (max-width: 650px) {
+  .sampling-temperature-examples { grid-template-columns: minmax(0, 1fr); }
   .frame, .teaching .layout { width: calc(100% - 1.5rem); }
   .top-inner { min-height: 60px; gap: .55rem; }
   .top-section { display: none; }
@@ -934,18 +949,46 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <h2 id="sampling-concepts-title">Three controls for choosing the next token</h2>
           <p>Start with “Please ___ the delivery date.” The model scores possible next words such as <em>confirm</em> and <em>check</em>. Each raw score is a <strong>logit</strong>. A <strong>token</strong> is a piece of text, such as a word or part of a word. The <strong>decoder</strong> uses these three <strong>sampling settings</strong> to turn scores into probabilities and decide which tokens can be drawn.</p>
           <div class="sampling-concept-grid">
-            <article class="sampling-concept">
-              <h3>Temperature <var>T</var></h3>
-              <p>Controls how strongly the decoder favors high scores. Divide every logit <var>zᵢ</var> by <var>T</var>, then use <strong>softmax</strong> to get its probability <var>qᵢ</var>.</p>
-              <div class="sampling-equations"><div>
-                <math aria-label="Probability q i equals exponential of z i divided by T, divided by the sum of the exponentials of all scaled logits">
-                  <msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mfrac>
-                    <mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
-                    <mrow><msub><mo>∑</mo><mi>j</mi></msub><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
-                  </mfrac>
-                </math>
-              </div></div>
-              <p>Here <strong>exp</strong> raises <var>e</var> to the scaled score. At <var>T</var> = 1, the scores go into softmax as they are. At 0.5, scores 3 and 2 become 6 and 4. At 2, they become 1.5 and 1. The larger gap at 0.5 gives <em>confirm</em> more probability.</p>
+            <article class="sampling-concept sampling-temperature-concept">
+              <div>
+                <h3>Temperature <var>T</var></h3>
+                <p>Controls how strongly the decoder favors high scores. Divide every logit <var>zᵢ</var> by <var>T</var>, then use <strong>softmax</strong> to get its probability <var>qᵢ</var>.</p>
+                <div class="sampling-equations"><div>
+                  <math aria-label="Probability q i equals exponential of z i divided by T, divided by the sum of the exponentials of all scaled logits">
+                    <msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mfrac>
+                      <mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                      <mrow><msub><mo>∑</mo><mi>j</mi></msub><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                    </mfrac>
+                  </math>
+                </div></div>
+                <p>Here <strong>exp</strong> raises <var>e</var> to the scaled score. Give <em>confirm</em> its share of the total weight by dividing its weight by the sum of all four.</p>
+              </div>
+              <div>
+                <h4>Calculate the chance of “confirm”</h4>
+                <p>Use the same raw scores each time. <em>Confirm</em> = 3, <em>check</em> = 2, <em>share</em> = 1, <em>guess</em> = 0.</p>
+                <div class="sampling-temperature-examples">
+                  <div class="sampling-equations">
+                    <div><strong><var>T</var> = 0.5</strong></div>
+                    <div><span class="sampling-work-label">Scaled scores</span>(3, 2, 1, 0) ÷ 0.5<br>= (6, 4, 2, 0)</div>
+                    <div><span class="sampling-work-label">Total weight</span>exp(6) + exp(4) + exp(2) + exp(0) ≈ 466.42</div>
+                    <div><span class="sampling-work-label">Confirm’s weight ÷ total</span>exp(6) ≈ 403.43<br>403.43 ÷ 466.42 ≈ <strong>86.50%</strong></div>
+                  </div>
+                  <div class="sampling-equations">
+                    <div><strong><var>T</var> = 1</strong></div>
+                    <div><span class="sampling-work-label">Scaled scores</span>(3, 2, 1, 0) ÷ 1<br>= (3, 2, 1, 0)</div>
+                    <div><span class="sampling-work-label">Total weight</span>exp(3) + exp(2) + exp(1) + exp(0) ≈ 31.19</div>
+                    <div><span class="sampling-work-label">Confirm’s weight ÷ total</span>exp(3) ≈ 20.09<br>20.09 ÷ 31.19 ≈ <strong>64.39%</strong></div>
+                  </div>
+                  <div class="sampling-equations">
+                    <div><strong><var>T</var> = 2</strong></div>
+                    <div><span class="sampling-work-label">Scaled scores</span>(3, 2, 1, 0) ÷ 2<br>= (1.5, 1, 0.5, 0)</div>
+                    <div><span class="sampling-work-label">Total weight</span>exp(1.5) + exp(1) + exp(0.5) + exp(0) ≈ 9.85</div>
+                    <div><span class="sampling-work-label">Confirm’s weight ÷ total</span>exp(1.5) ≈ 4.48<br>4.48 ÷ 9.85 ≈ <strong>45.51%</strong></div>
+                  </div>
+                </div>
+                <p class="note">The calculations use full precision and display rounded values.</p>
+                <p>Compare the gap between <em>confirm</em> and <em>check</em>. It grows from 3 − 2 = 1 to 6 − 4 = 2 at <var>T</var> = 0.5. It shrinks to 1.5 − 1 = 0.5 at <var>T</var> = 2. The wider gap gives <em>confirm</em> a larger share.</p>
+              </div>
             </article>
             <article class="sampling-concept">
               <h3>Top-k sampling</h3>

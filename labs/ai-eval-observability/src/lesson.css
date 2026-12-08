@@ -451,7 +451,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .sampling-concepts > p { max-inline-size: 76ch; }
 .sampling-concept-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65rem;
 }
 .sampling-concept, .sampling-rescale {
@@ -464,6 +464,19 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .sampling-concept { border-block-start: 3px solid var(--accent); }
 .sampling-concept p { margin-bottom: .5rem; }
 .sampling-concept p:last-child { margin-bottom: 0; }
+.sampling-temperature-concept {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+  gap: .85rem;
+}
+.sampling-temperature-concept h4 { margin: 0 0 .35rem; font-size: 1.05em; }
+.sampling-temperature-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+.sampling-temperature-examples > .sampling-equations { margin-block: .2rem; }
 .sampling-rescale {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -845,6 +858,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .rail { position: static; padding: .85rem 0 .35rem; }
   .rail nav { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .4rem; }
   .rail nav a { padding: .3rem .52rem; font-size: .88rem; }
+  .sampling-temperature-concept { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 651px) and (min-height: 560px) {
@@ -852,6 +866,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 }
 
 @media (max-width: 650px) {
+  .sampling-temperature-examples { grid-template-columns: minmax(0, 1fr); }
   .frame, .teaching .layout { width: calc(100% - 1.5rem); }
   .top-inner { min-height: 60px; gap: .55rem; }
   .top-section { display: none; }
