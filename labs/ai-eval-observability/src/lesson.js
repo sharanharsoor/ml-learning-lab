@@ -146,19 +146,19 @@
   function showAppStage(stage) {
     const { baseline } = openingCase;
     const stages = {
-      question: ["Read the customer’s request", openingCase.question, "The request gives the delivery age. The app needs the policy that applies today."],
+      question: ["Read the customer’s request", openingCase.question, "We know the headphones arrived 45 days ago. The chatbot still needs the store’s current return policy."],
       retrieve: [
         "Search retrieves a ranked list of passages",
         baseline.ranked.map((id) => passages[id].title).join(" → "),
-        "The current policy appears at rank 2. Even a good hit on this search can be lost at the next step.",
+        "Search found the current policy in second place. Next, check which passages the app sends to the model.",
       ],
       context: [
         "The app supplies just one passage",
         passages[baseline.context[0]].text,
         "This is the text the model actually received. The current policy was in the search results and was left out of the prompt.",
       ],
-      generate: ["The model writes from the supplied prompt", baseline.answer, "The response follows the expired passage. Compare it with the authoritative current policy to check business correctness."],
-      answer: ["The customer sees the final answer", baseline.answer, "The service delivered a reply. Our evaluator fails it because day 45 is outside the current 30-day window."],
+      generate: ["The model writes a reply using its input", baseline.answer, "The reply follows the expired passage. Check the advice against the store’s current return policy."],
+      answer: ["The customer sees the final answer", baseline.answer, "The chatbot replied successfully, but the answer fails the policy check. The headphones arrived 45 days ago, outside the 30-day window."],
     };
     const [title, evidence, reasoning] = stages[stage];
     return [element("strong", title), element("p", evidence), element("p", reasoning)];

@@ -6,7 +6,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 ## Before class
 
-1. Open the teaching page at **Would you trust this answer?**, select **Teaching view**, and keep the class chat and these notes within reach. Keep the page on the opening question, with the policy and the quiz answers collapsed.
+1. Open the teaching page at the opening question and select **Teaching view**. Keep the class chat and these notes within reach. Leave the policy and the quiz answers collapsed.
 2. Keep one tab for the course notebook. Rehearse the setup and the selected dataset cells before class. Start with **Environment Setup** if you intend to run the live provider calls. Use credentials and workspace configuration already approved for your teaching environment. Keep setup and credentials off the shared screen. Learners can follow the prepared output and the browser exercises.
 3. Start each transition with the browser case. Switch to Colab to read one real input and its labeled reference, then return to the same browser section and explain the connection. If another direct link opens a tab, switch back to the tab with the warm runtime and pick the heading in **Table of contents**.
 4. If you can run the provided Colab beforehand, leave the selected outputs available. Source setup, dataset availability, model access, and external integrations may differ across accounts. Use the browser lesson’s worked real examples as the fallback for either dataset. The fictional return cases and worked scores run with the lesson page itself.
@@ -27,9 +27,9 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 [Open the opening question](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro)
 
-**Ask in chat.** “Your headphones arrived 45 days ago. The store’s chatbot says you can still return them. Before you ship them back, what would you check? Put one thing in the chat.” Pause for about 30 seconds. Take the store policy, the delivery date, or eligibility. Ask what a customer could lose by trusting the wrong answer, such as time and postage.
+**Ask in chat.** “Imagine you bought headphones from an online store. They arrived 45 days ago. You ask the store’s customer support chatbot if you can still return them. It says yes and tells you the store allows 60 days from delivery. Before you ship the headphones back, what would you check? Put one thing in the chat.” Pause for about 30 seconds. Take the store’s current policy, the delivery date, or whether the headphones qualify for a return. Ask what happens if the customer acts on the wrong advice. They could spend time and money shipping the headphones back and still get no refund.
 
-**Reveal.** Open **Reveal current policy**. Assume these headphones meet the other return conditions. Point to **45 days since delivery**, **30 days allowed**, and the chatbot’s **60 days**. Use a sentence instead of a definition at first. “We found the rule, applied it to the customer’s situation, and checked the bot’s advice.”
+**Reveal.** Open **Reveal the store’s current return policy**. Assume these headphones meet the other return conditions. Point to **45 days since delivery**, **30 days allowed**, and the chatbot’s **60 days**. Say, “We found the store’s current rule, worked out whether this customer could return the headphones, and checked the chatbot’s advice against that decision. We just evaluated one answer.”
 
 **Recap generation in two minutes.** Compare “You have 30 days from delivery to start a return” with “Start your return within 30 days after the order arrives.” Both preserve the rule. A model predicts next-token probabilities. Temperature reshapes those probabilities, top-k retains a fixed number of high-ranked candidates, and top-p retains the shortest high-ranked prefix that reaches a cumulative probability threshold. The generated wording can change across runs. The decision and policy facts should still pass the same check.
 
@@ -47,9 +47,9 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 2. **Retrieve.** The **retriever** is the search component. It looks in an **index**, the searchable store of prepared sources. A **document** might be the returns policy. A **chunk** is a smaller piece, such as its deadline paragraph. A search produces an ordered list of candidate chunks, which can include both current and expired versions.
 3. **Select context.** The app chooses which evidence to include with the question. **Context** is the evidence actually supplied to the model. Show where filtering by effective date or selecting the highest-ranked result happens. The **prompt** is the full input sent to the model, which can contain instructions, the user’s question, and the selected context. Point out why a current page in search results can still be missing from the model’s prompt.
 4. **Generate.** The model reads the prompt and produces an output. Ask which instruction you would give it when two policies conflict. An example is to use the current version and ask for missing delivery information. An input can be sound and still yield an incorrect response.
-5. **Answer.** The user sees what the app returns. That can be generated text, a field such as eligibility, or the result of a tool action. A quality check can inspect the user-visible response even when it has access to the internal steps.
+5. **Answer.** The customer sees the app’s reply. In this case it’s a message. In other apps, the customer might see an eligibility decision in a form or a confirmation that an action succeeded. The evaluation checks what the customer actually received.
 
-**Place the three app patterns.** A prompt-only answer uses the instructions and question already in the prompt. This works when the task is to rewrite the customer’s draft message. **Retrieval-augmented generation**, or **RAG**, supplies external evidence to the model. This helps when current policy or private documentation is needed. A **tool call** lets the app query an order system for the delivery date or perform a permitted action. In an **agent** workflow, the model may choose which tool to call or what to do next. Once an app takes an action, check what tool it chose, the arguments it supplied, and the observed outcome alongside the answer.
+**Explain three ways the app can answer.** A prompt-only answer uses the instructions and question already in the prompt. This works when the task is to rewrite the customer’s draft message. **Retrieval-augmented generation**, or **RAG**, lets the app search for evidence, such as the store’s current policy, and supply it to the model. A **tool call** lets the app query an order system for the delivery date or perform a permitted action. In an **agent** workflow, the model may choose which tool to call or what to do next. Once an app takes an action, check what tool it chose, the arguments it supplied, and the observed outcome alongside the answer.
 
 **What to evaluate by layer.** A retrieval check asks whether the right policy was found. A context check asks whether the right paragraph reached the model. A generation check asks whether the answer uses the evidence. An end-to-end check asks whether the customer got the correct decision. For tool use, check a tool call or the resulting state using known expected values when possible.
 
@@ -59,9 +59,9 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 [Open Score one answer](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#score-answer)
 
-**Ask before teaching.** “If we rewrote the reply, what must stay true for this exact customer?” Take three required facts: **no** for a 45-day-old eligible item, a **30-day** limit, and **delivery** as the start of the window.
+**Ask before teaching.** “If the chatbot rewrote its reply to the customer with the headphones, which facts must it get right?” Take three required facts. The answer is **no** because it has been 45 days, the limit is **30 days**, and the window starts at **delivery**.
 
-**Choose Baseline and read the comparison.** The output says yes, 60 days, starting at delivery. Call out each match aloud: no versus yes fails, 30 versus 60 fails, delivery versus delivery passes. One out of three facts matched, but the entire example fails because all required facts must match. Select **Revised** and point to each fact again. A positive fact tally and a case-level pass serve different reporting needs.
+**Choose Baseline and read the comparison.** The first version says yes and gives the customer 60 days from delivery. Check each fact aloud. The decision and the deadline are wrong. The starting point, delivery, is correct. One of the three facts matched. The test case still fails because all three facts are required. Select **Revised** and check the facts again for the updated version. The fact count tells us how much of the answer was correct. The case result tells us whether it met all the requirements.
 
 **Define the checks in context.**
 
@@ -81,7 +81,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 [Open Build a scoring rubric](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#rubrics)
 
-**Ask in chat.** “One bot says ‘No.’ The other says no and explains the 30-day rule. They make the same decision. Do they deserve the same score?” Let learners name the reason before naming a **rubric**, written criteria with examples or descriptions for each score.
+**Ask in chat.** “Here are two replies to the customer with the headphones. One says ‘No.’ The other says no and explains the 30-day rule. Do they deserve the same score?” Let learners say what makes one answer more useful. Then introduce a **rubric**, a scoring guide that spells out what an answer needs to earn each score.
 
 **Have the class score before each click.** The example is still the headphones that arrived 45 days ago. Open the three worked replies in order.
 
@@ -104,13 +104,13 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 **Open the judge section briefly.** Find the explanation of judge criteria and graded responses in the course notebook. Ask which input the grader would need for the deadline and which would be enough for tone. Return to the three scored answers before the poll. [Open the judge explanation][notebook-judge]
 
-**After teaching.** Run **Quiz 3**. Ask what evidence would turn the score-1 response into a 2.
+**After teaching.** Run **Quiz 3**. Ask which two policy details the reply needs to add to earn 2 points.
 
 ## 0:58–1:16 · Build a repeatable eval and use real sentiment data
 
 [Open Run the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
 
-**Ask before showing the dataset.** “What shopper would break an evaluator that only saw the late-return example?” Invite an in-window customer, an exception, and a customer with a missing date.
+**Ask before showing the dataset.** “So far we checked one answer about an item that arrived 45 days ago. What other questions about returns should we test before we trust this chatbot?” Invite examples involving an item still within the return window, an item marked final sale, and a request with no delivery date.
 
 **Point to a case row.** Read the input, the trusted expected facts, the approved source IDs, and the check to apply. Keep the predicted answer and score in the run result. A dataset is the collection of cases. A run tells us how an app version behaved on that collection.
 
@@ -121,7 +121,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 **Run the batch on the page.** Count two passing cases. Use the on-screen worked result. Pass rate = passing cases ÷ evaluated cases = 2 ÷ 4 = **50%**. Point to the two failed rows. Ask why a sample of ordinary cases alone could have yielded a misleadingly high result. In a real test set, include routine cases, boundary cases, exceptions, missing information, and known high-impact failures. Preserve enough independently selected cases to see whether improvements generalize.
 
-**Bridge to real labels in Colab.** SST-2 gives a short movie-review text with a positive/negative human label. One training row in the public dataset says “lend some dignity to a dumb story” and is labeled **negative**. Ask learners how a scorer can distinguish a predicted label from its reference. In the provided notebook, use an actual loaded validation row if available, mark which field is the label, and read one prediction beside it. The movie-review benchmark measures sentiment, while the return app uses a policy decision. Both can use a repeatable case, a known expected output, and a rule that checks the prediction. [Stanford Sentiment Treebank](https://nlp.stanford.edu/sentiment/index.html) · [SST-2 data viewer](https://huggingface.co/datasets/stanfordnlp/sst2/viewer/default)
+**Bridge to real labels in Colab.** SST-2 pairs short movie-review excerpts with labels that people assigned, either positive or negative. One training row in the public dataset says “lend some dignity to a dumb story” and is labeled **negative**. Ask learners to point out the expected label and the label the model predicted. In the provided notebook, use an actual loaded validation row if available, mark which field is the label, and read one prediction beside it. In the notebook, the expected output is a sentiment label. In the store’s chatbot, it is a decision based on the return policy. Both tasks use a repeatable test case, a known expected output, and a rule for checking the prediction. [Stanford Sentiment Treebank](https://nlp.stanford.edu/sentiment/index.html) · [SST-2 data viewer](https://huggingface.co/datasets/stanfordnlp/sst2/viewer/default)
 
 **Show one experiment result.** Accuracy = correct sentiment labels ÷ evaluated sentiment examples. If a classroom example gets 3 out of 4 labeled rows right, accuracy = **75%**. Preview the real output if it is already loaded, and use the notebook’s printed count and result rather than treating the classroom arithmetic as a benchmark claim. If scoring depends on a strict label parser, check whether an unexpected output like “mixed” is counted as invalid or failed.
 
@@ -146,7 +146,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 3. Set **Top 3**. The added passage explains shipping. Precision@3 = matched results ÷ returned results = 1 ÷ 3 ≈ **33.33%**. Recall@3 = matched expected passages ÷ expected passages = 1 ÷ 2 = **50%**. The return window is still the only expected passage found.
 4. Select **Revised**, keeping **Top 3**. The revised list includes the current window and current final-sale rule, plus the extra shipping FAQ. Precision@3 = 2 ÷ 3 ≈ **66.67%**, Recall@3 = 2 ÷ 2 = **100%**, and Hit@3 remains yes. The hit alone cannot tell whether the app found all evidence.
 
-**Give the intuition.** Precision measures how much of what we handed back was useful. Recall measures how much of what we needed was found. In this lesson, “useful” means current and applicable as defined by the case labels. Ranking determines what enters the top k. The app can separately filter, rerank, or truncate those results before assembling the final context. Inspect the actual prompt to verify which evidence made it through. [Ranked retrieval evaluation](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
+**Give the intuition.** Precision asks how many of the returned passages match the expected evidence. Recall asks how many of the passages needed to answer the question actually appeared in the results. In this case, the expected evidence is the current deadline and the final-sale rule. Ranking determines which passages appear among the first k results. The app can separately filter, rerank, or shorten that list before choosing what to send to the model. Inspect the actual prompt to verify which passages the model received. [Ranked retrieval evaluation](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html)
 
 **If asked about relevance judgments.** Reviewers can judge a returned passage for relevance. Recall requires a defined expected set, or a clear alternative sampling design to estimate coverage. Illustrate a reviewer saying “This discusses return windows” and then asking “Does this version apply to this customer?” Keep evidence IDs and version dates where the decision depends on them.
 
@@ -164,7 +164,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 [Open the trace comparison](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#traces) · [Open Verify the fix](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#verify-fix)
 
-**Ask in chat.** “Two runs say yes and 60 days. Can you tell where both went wrong just by reading those final answers?” Then reveal the search, the exact context, and the model answer one stage at a time.
+**Ask in chat.** “We asked the chatbot the headphones question twice. Both replies incorrectly said the customer could return them within 60 days. Can we tell where each run went wrong from the replies alone?” Then reveal what the search returned, which passages the model received, and what the model answered.
 
 **Define what each record shows.** A **trace** follows one request across its operations. A **span** covers one operation within it, such as searching or generating. A trace ID connects the spans to the same request. A span can carry its own timing, status, and attributes such as the selected policy version or model name. Aggregate metrics help find a pattern. A trace helps inspect the evidence for one request. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) · [OpenTelemetry metrics](https://opentelemetry.io/docs/concepts/signals/metrics/)
 
@@ -180,7 +180,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 [Open the production example](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#monitor)
 
-**Ask before revealing.** “The dashboard shows a request took 320 ms and returned HTTP 200. What can we conclude?” Take answers, then reveal the wrong 60-day policy. Speed, service success, and answer quality answer separate questions.
+**Ask before revealing.** “The chatbot replied in 320 milliseconds and the server reported HTTP 200, a successful response. Does that tell us whether the advice was correct?” Take answers, then reveal the incorrect 60-day advice. Measure how quickly the system responded, whether it completed the request, and whether the answer was correct as three separate checks.
 
 **Read each metric with units and a denominator.**
 
@@ -246,7 +246,7 @@ Our rubric gives 2 for a correct decision with the policy, 1 for a correct decis
 
 ### Quiz 4 · Compare two runs
 
-We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?
+We compare two versions of the store’s support chatbot. Which setup gives us a fair comparison of their pass rates?
 
 - A. Run the same cases with the same scoring rules on both versions
 - B. Give the revised version simpler questions and keep the rules

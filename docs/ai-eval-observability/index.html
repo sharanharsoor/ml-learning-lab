@@ -459,37 +459,37 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="intro" class="chapter" aria-labelledby="intro-title">
         <h1 id="intro-title">Designing Eval Pipelines for AI Apps and Observability</h1>
-        <p class="lead">Would you trust the return chatbot with your order?</p>
+        <p class="lead">Imagine you bought headphones from an online store. You ask the store’s support chatbot whether you can send them back.</p>
         <div class="section-grid scenario">
           <article class="panel">
-            <h2>A customer asks about a return</h2>
+            <h2>Can you still return the headphones?</h2>
             <div class="customer-message">
               <span class="message-label">Customer</span>
               <p data-opening-question>My headphones arrived 45 days ago. Can I still return them?</p>
             </div>
             <div class="bot-message">
-              <span class="message-label">Chatbot</span>
+              <span class="message-label">Store’s support chatbot</span>
               <p data-opening-answer>Yes. You can start a return within 60 days of delivery.</p>
             </div>
           </article>
           <article class="panel">
-            <h2>What would you check?</h2>
-            <p class="chat-prompt">Before relying on the chatbot, what one thing would you check? Put it in the chat.</p>
+            <h2>Would you act on this answer?</h2>
+            <p class="chat-prompt">What would you check before you tried to send the headphones back? Share one idea in the chat.</p>
             <details>
-              <summary>Reveal current policy</summary>
+              <summary>Reveal the store’s current return policy</summary>
               <blockquote class="policy-evidence">
                 <strong class="policy-title">Current policy v2</strong>
                 <p data-current-policy>Start a return for an eligible item within 30 days of delivery.</p>
               </blockquote>
-              <p>Assume the headphones otherwise qualify for a return. Day 45 is past day 30. The chatbot gave the customer the wrong decision.</p>
+              <p>Assume the headphones meet the store’s other return conditions. They arrived 45 days ago, so the customer is 15 days past the deadline. The chatbot should have said the return window had closed.</p>
               <p class="note">This store, its policies, and the request records are teaching examples.</p>
             </details>
           </article>
         </div>
 
         <div class="panel">
-          <h2>What can vary between answers?</h2>
-          <p>Suppose a customer asks for the deadline. Would you accept both replies?</p>
+          <h2>Can different wording still be correct?</h2>
+          <p>Suppose a customer asks how long they have to send an item back. Do both replies give the same deadline?</p>
           <div class="section-grid">
             <p class="bot-message">“Start the return within 30 days of delivery.”</p>
             <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
@@ -500,10 +500,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </details>
         </div>
 
+        <p>An <strong>evaluation pipeline</strong> runs test questions through the app, checks the replies, and records the results. <strong>Observability</strong> gives us records we can inspect to understand what happened inside the app when a check fails.</p>
         <ol class="step-flow" aria-label="Three questions for the session">
           <li><strong>Did the app get it right?</strong><span>Score the answer.</span></li>
           <li><strong>Where did it go wrong?</strong><span>Follow what the app did.</span></li>
-          <li><strong>How do we check the fix?</strong><span>Run the cases again.</span></li>
+          <li><strong>How do we check the fix?</strong><span>Run the same test cases again.</span></li>
         </ol>
         <details class="panel">
           <summary>Open the course notebook for the live examples</summary>
@@ -515,10 +516,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="app-pipeline" class="chapter" aria-labelledby="app-title">
         <h1 id="app-title">Inside the AI app</h1>
-        <p class="lead">The shopper sees a single answer. The app can search, select what to share, and ask a model to write a reply before the customer ever sees it.</p>
-        <p class="chat-prompt">Where should our chatbot get a rule that might change next month?</p>
+        <p class="lead">Before replying, the store’s chatbot searches the policy documents, chooses which passages to show the language model, and asks the model to write an answer.</p>
+        <p class="chat-prompt">If the store changes its return deadline next month, where should the chatbot look up the new rule?</p>
         <div class="panel">
-          <h2>Follow the 45-day question</h2>
+          <h2>Follow the question about the headphones</h2>
           <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the opening.</p>
           <ol class="step-flow pipeline-steps" id="rag-walkthrough" aria-label="AI app stages">
             <li><button type="button" data-rag-step="question" aria-pressed="true"><strong>Question</strong><span>Read the request</span></button></li>
@@ -529,23 +530,23 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </ol>
           <div id="rag-step-output" class="policy-evidence" aria-live="polite">
             <strong>Question</strong>
-            <p>“My headphones arrived 45 days ago. Can I still return them?” The delivery age is known. The applicable policy still needs to be looked up.</p>
+            <p>“My headphones arrived 45 days ago. Can I still return them?” We know when the headphones arrived. We still need the store’s current return policy.</p>
           </div>
         </div>
         <div class="section-grid">
           <article class="panel">
             <h2>What each part does</h2>
             <dl class="formula-list">
-              <dt>Knowledge base</dt><dd>The source collection. Ours holds current and archived store policies and a shipping FAQ.</dd>
+              <dt>Knowledge base</dt><dd>The documents the app can search. This store keeps current and archived policies and answers to common shipping questions here.</dd>
               <dt>Passage or chunk</dt><dd>One piece of a document that search can return. The deadline and final-sale rule can be separate passages.</dd>
               <dt>Retriever</dt><dd>The search step that finds and ranks candidate passages. The approved rule may be one of several matches.</dd>
-              <dt>Context</dt><dd>The actual passages passed to the model, together with the question and instructions. Compare this with the full search result list.</dd>
+              <dt>Context</dt><dd>Here, context means the policy passages the app includes in the model’s input. The model also receives the customer’s question and instructions.</dd>
               <dt>Generator</dt><dd>The language model writing a response from the input it receives. The app then presents the response to the customer.</dd>
             </dl>
           </article>
           <article class="panel">
             <h2>Which kind of app are we evaluating?</h2>
-            <p><strong>Prompt-only.</strong> “Rewrite this return message politely.” The input already has the content to rewrite. Check whether the rewrite keeps the facts and improves the tone.</p>
+            <p><strong>Prompt-only.</strong> “Rewrite this message about returning an item in a polite tone.” The input already includes the message. Check whether the rewrite keeps the facts and improves the tone.</p>
             <p><strong>Retrieval-augmented generation (RAG).</strong> “Can I return these headphones?” Look up the current policy before the model replies. Check the passages found, the evidence supplied, and the final answer.</p>
             <p><strong>Tool-using agent.</strong> “Start a return for this order.” The app may look up the order, ask for confirmation, and call a return service. Check tool choice, the order ID, permissions, and whether the correct action occurred.</p>
             <details>
@@ -567,12 +568,12 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </details>
         </section>
-        <a class="button primary section-next" href="#score-answer">Score the customer’s answer</a>
+        <a class="button primary section-next" href="#score-answer">Score the chatbot’s answer</a>
       </section>
 
       <section id="score-answer" class="chapter" aria-labelledby="score-title">
         <h1 id="score-title">Score one answer</h1>
-        <p class="lead">What would you check before calling this reply correct?</p>
+        <p class="lead">The chatbot told the customer they had 60 days to return the headphones. Which facts from its reply should we check against the store’s current policy?</p>
         <div class="section-grid">
           <article class="panel">
             <h2>Compare the answer with the policy</h2>
@@ -587,6 +588,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </article>
           <article class="panel">
             <h2>Read the evaluator’s checks</h2>
+            <p><strong>Baseline</strong> shows the original chatbot’s reply. <strong>Revised</strong> shows the reply after the fix. Try both and see which facts match the policy.</p>
             <div class="tabs" id="answer-versions" role="group" aria-label="Answer version">
               <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
               <button type="button" data-version="revised" aria-pressed="false">Revised</button>
@@ -612,12 +614,12 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </dl>
           <details>
             <summary>Can a reply be grounded and still wrong?</summary>
-            <p>If the model saw only an old policy saying 60 days and repeated it, the reply is supported by its supplied passage. The official policy for this customer says 30 days, so the end-to-end answer fails. Different checks point to different repairs.</p>
+            <p>If the model saw only an expired policy saying 60 days and repeated it, the reply is grounded in the passage it received. The answer is still incorrect under the current 30-day rule. Here, checking correctness tells us the answer failed. Checking groundedness tells us where the 60-day claim came from.</p>
           </details>
           <details>
             <summary>Where did the facts in the reply come from?</summary>
             <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
-            <p>In an app that returns structured decisions, the evaluator can read those fields directly. When the app returns free text, you can judge or extract claims and check the scorer against human-reviewed examples.</p>
+            <p>If the app outputs fields such as eligibility and deadline, the evaluator can read them directly. For a reply written in plain language, a person or model can assess the claims. Check the automated grader’s scores against examples people have reviewed.</p>
           </details>
         </div>
         <section class="quiz" aria-labelledby="quiz-score-answer">
@@ -638,8 +640,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="rubrics" class="chapter" aria-labelledby="rubrics-title">
         <h1 id="rubrics-title">Build a scoring rubric</h1>
-        <p class="lead">Start with a decision a reviewer can explain. Then write down what earns each score.</p>
-        <p class="chat-prompt">“No, the return window has passed.” It gives the correct decision for the 45-day customer. What is still missing?</p>
+        <p class="lead">A scoring rubric tells reviewers what earns each score. Let’s build one for the chatbot’s reply to the customer whose headphones arrived 45 days ago.</p>
+        <p class="chat-prompt">“No, the return window has passed.” The chatbot gives the right decision. What does it leave out that would help the customer understand why?</p>
         <div class="section-grid">
           <article class="panel">
             <h2>Put a name to each part</h2>
@@ -663,7 +665,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               <p>The decision is correct and the reply states the applicable rule.</p>
             </div>
             <ul class="result-list">
-              <li><strong>2</strong> · Correct decision plus the applicable 30 days from delivery rule.</li>
+              <li><strong>2</strong> · The reply gives the correct decision and explains the 30-day deadline and when it starts.</li>
               <li><strong>1</strong> · Correct decision with a missing or incomplete explanation of the rule.</li>
               <li><strong>0</strong> · Wrong or unclear decision.</li>
             </ul>
@@ -672,8 +674,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <div class="section-grid">
           <article class="panel">
             <h2>Pick the right grader</h2>
-            <p><strong>Code rule.</strong> If the output contains a structured field for the deadline, require <code>deadline_days = 30</code> and the expected start event. This is a precise check that runs quickly on every case.</p>
-            <p><strong>Judge with a reference.</strong> Give the judge the customer’s question, the answer, the approved policy or expected facts, and the 0–2 rubric. Use this when valid answers can word the same decision differently.</p>
+            <p><strong>Check with code.</strong> If the app gives us a deadline field and a field for when the countdown begins, the code checks that the values are <code>30</code> and <code>delivery</code>.</p>
+            <p><strong>Judge with a reference.</strong> Give a language model the customer’s question, the chatbot’s answer, the approved policy or expected facts, and the 0–2 rubric. It can check whether differently worded answers communicate the same rule.</p>
             <p><strong>Judge without a reference answer.</strong> Give it the question, the answer, and a rubric for a quality it can see directly, such as whether the reply asks for the missing delivery date. Give the grader authoritative evidence for checks that depend on factual accuracy.</p>
             <p><strong>Human review.</strong> Ask reviewers to grade ambiguous or high-impact cases. Use their grades to spot where the rubric or automated grader needs work.</p>
           </article>
@@ -684,7 +686,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <details>
               <summary>Compare two replies to the late-return case</summary>
               <p><strong>A.</strong> “No, the return window has passed.” <strong>B.</strong> “No. It has been 45 days, and the return window is 30 days from delivery.”</p>
-              <p>On the single-answer rubric, A earns one point and B earns two. In a pairwise comparison that values the supporting policy, prefer B. Check the hard policy rule separately so the winner also meets your factual standard.</p>
+              <p>On the single-answer rubric, A earns one point and B earns two. When comparing the replies directly, choose B because it explains the rule. Also check whether the chosen reply gives the right deadline and decision.</p>
             </details>
             <details>
               <summary>How can the judge get it wrong?</summary>
@@ -726,7 +728,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <p>Inspect the disagreement. Add an example that shows a polished reply still needs the policy rule for full credit. Check the revised judge on a fresh set of human-graded answers.</p>
         </div>
         <div class="callout">
-          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Compare the notebook’s judging instructions with the rubric we just built. Identify the inputs the judge sees, the criterion it applies, and the score it returns.</p></div>
+          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Compare the notebook’s judging instructions with the rubric we just built. Identify what the judge reads, what it checks, and what it reports.</p></div>
           <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=PFaYSiagJaIL" target="_blank" rel="noopener">Open LLM as a Judge</a></div>
         </div>
         <section class="quiz" aria-labelledby="quiz-rubrics">
@@ -747,8 +749,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="run-eval" class="chapter" aria-labelledby="eval-title">
         <h1 id="eval-title">Run the first eval</h1>
-        <p class="lead">A good test suite asks more than one version of the easy question.</p>
-        <p class="chat-prompt">What other question should we test before putting this chatbot in front of customers?</p>
+        <p class="lead">One correct reply tells us how the chatbot handled one question. A <strong>test suite</strong> groups cases that check different situations, such as returning an item on time, missing the deadline, or leaving out the delivery date.</p>
+        <p class="chat-prompt">What other question about returning an item could uncover a mistake we haven’t tested for yet?</p>
         <div class="panel">
           <h2>Follow a case through the pipeline</h2>
           <ol class="step-flow pipeline-steps" id="pipeline-steps" aria-label="Evaluation steps">
@@ -777,16 +779,16 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p class="formula" id="eval-rate" aria-live="polite"></p>
           </article>
           <article class="panel">
-            <h2>What belongs in a test case?</h2>
+            <h2>What do we save for each test?</h2>
             <dl class="formula-list">
               <dt>Input</dt><dd>The question and customer facts available when the app runs.</dd>
-              <dt>Expected behavior</dt><dd>Human-approved facts or an expected action. For the 45-day case, the answer needs to decline the return and preserve 30 days from delivery.</dd>
-              <dt>Evidence labels</dt><dd>The sources we expect the app to find. Keep source versions so an archived rule can be distinguished from a current one.</dd>
-              <dt>Actual result</dt><dd>The answer, selected evidence, and trace recorded by the test harness. Keep these with the result so the failed check can be inspected.</dd>
+              <dt>Expected behavior</dt><dd>The facts or actions we expect under the current policy. Here, the chatbot should explain that the headphones are outside the 30-day window that starts at delivery.</dd>
+              <dt>Evidence labels</dt><dd>The policy passages we expect the app to find. Record which version applies so the older 60-day rule won’t count as valid evidence.</dd>
+              <dt>Actual result</dt><dd>After running the test, save the answer the app gave, the passages it sent to the model, and a trace of the request. Use them to investigate if the test fails.</dd>
             </dl>
             <details>
               <summary>Why these four cases?</summary>
-              <p>Ten days tests an eligible return. Forty-five days tests refusal. The clearance question tests a second rule. The missing-date question tests whether the app asks for information. A suite should cover each distinct behavior the customer might need.</p>
+              <p>At 10 days after delivery, the chatbot should say the headphones are still within the return window. At 45 days, it should say the window has closed. A question about a final-sale item checks whether it explains the exception. A question without a delivery date checks whether it asks for the missing information.</p>
             </details>
             <details>
               <summary>How do we make the comparison fair?</summary>
@@ -814,7 +816,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         </div>
         <section class="quiz" aria-labelledby="quiz-run-eval">
           <p class="eyebrow">Quiz 4 · Compare two runs</p>
-          <h2 id="quiz-run-eval">We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?</h2>
+          <h2 id="quiz-run-eval">We compare two versions of the store’s support chatbot. Which setup gives us a fair comparison of their pass rates?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Run the same cases with the same scoring rules on both versions</li><li>Give the revised version simpler questions and keep the rules</li><li>Use the same cases but let each version choose its own scoring rules</li><li>Compare the baseline pass rate with the revised version’s response time</li></ol>
             <details><summary>What is the right answer?</summary>
@@ -831,7 +833,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       <section id="retrieval" class="chapter" aria-labelledby="retrieval-title">
         <h1 id="retrieval-title">Score the retriever</h1>
         <p class="lead">The context-selection step can only use the candidates it receives. First ask whether search found the passages needed for this question.</p>
-        <p class="chat-prompt">To answer “What is the deadline, and can I return a clearance item marked final sale?”, which two policy passages would you look for?</p>
+        <p class="chat-prompt">A customer asks, “What is the return deadline, and can I return a clearance item marked final sale?” Which two parts of the policy would you look up?</p>
         <div class="section-grid retrieval-layout">
           <article class="panel">
             <h2>Explore the first search results</h2>
@@ -858,8 +860,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p id="retrieval-missing"></p>
             <p><strong>Read the denominators aloud.</strong> Precision divides by the results we saw. Recall divides by the passages we needed. A hit only asks whether at least one required passage appeared.</p>
             <details>
-              <summary>What changes as we give the model more passages?</summary>
-              <p>Increase the number of search results from one to three and watch whether complete evidence appears. Extra results can provide a missing rule. They can also add unrelated or expired text. Inspect both the value of <em>k</em> and what the app actually sends as context.</p>
+              <summary>What changes when we inspect more search results?</summary>
+              <p>Look at the first result, then the first three. Did the search find both rules? Looking further down the list can uncover a missing rule or expose unrelated and expired passages. The app still has to decide which passages to send to the model.</p>
             </details>
             <details>
               <summary>Why does the expired policy fail this evidence check?</summary>
@@ -874,7 +876,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <div class="panel">
           <h2>Separate search from reading with a real SQuAD question</h2>
           <p class="chat-prompt">“What causes precipitation to fall?” The supplied Wikipedia passage says precipitation falls under <strong>gravity</strong>. What would a valid answer say?</p>
-          <p>The Stanford Question Answering Dataset (SQuAD) pairs passages with questions and reference answer spans. The reference span for this question is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. A normalized exact-match score against the one-word span can still give zero for the longer answer.</p>
+          <p>The Stanford Question Answering Dataset (SQuAD) pairs a passage and a question with a short reference answer copied from that passage. Here the reference answer is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. An exact-match check can still score it zero because it contains extra words.</p>
           <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
           <details>
             <summary>Why look beyond word overlap?</summary>
@@ -905,10 +907,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="traces" class="chapter" aria-labelledby="trace-title">
         <h1 id="trace-title">Follow the failed request</h1>
-        <p class="lead">Two runs give the same 60-day answer. Follow the steps inside each run and decide where you would investigate first.</p>
+        <p class="lead">In two sample runs, the chatbot tells the same customer they have 60 days to return the headphones. Follow what happened in each run and decide which step you would investigate first.</p>
         <p class="chat-prompt">If both answers are wrong in the same way, could the app have failed at different steps?</p>
         <div class="panel">
-          <p>A <strong>trace</strong> follows one request through the app. A <strong>span</strong> records one operation, such as the policy search or the model call. These are illustrative step records for the same 45-day customer question.</p>
+          <p>A <strong>trace</strong> records the steps the app took to handle one request. A <strong>span</strong> records one step, such as searching the policy documents or calling the model.</p>
           <button type="button" class="button secondary" id="replay-trace" hidden>Replay both traces</button>
           <p id="trace-animation-status" aria-live="polite"></p>
           <div class="comparison-grid" id="trace-comparison"></div>
@@ -956,7 +958,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="verify-fix" class="chapter" aria-labelledby="verify-title">
         <h1 id="verify-title">Verify the fix</h1>
-        <p class="lead">If the 45-day case now passes, what else would you check before release?</p>
+        <p class="lead">The revised chatbot now tells the customer that the return window has closed. What else should we test before releasing the fix?</p>
         <p class="chat-prompt">Think of a case that passed before the fix. What would happen if we forgot to rerun it?</p>
         <div class="section-grid">
           <article class="panel">
@@ -979,7 +981,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p>Inspect the two cases we fixed and the two that were already passing. A <strong>regression</strong> is when a change breaks behavior that used to work.</p>
             <details>
               <summary>What would you require before release?</summary>
-              <p>A rule for this exercise could require all critical return-policy cases to pass and all previously passing cases to stay green. Four teaching cases illustrate the release check. In a real app, use a larger set that covers the policies and questions customers actually encounter.</p>
+              <p>Require the revised chatbot to pass the critical policy tests and keep passing the cases that already worked. These four cases illustrate the release check. In a real app, use a larger set that covers the policies and questions customers actually encounter.</p>
             </details>
             <details>
               <summary>What if the pass rate rises and something breaks?</summary>
@@ -1000,14 +1002,13 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <p class="chat-prompt">If the dashboard says the service is healthy, how could we find out that customers are being misled?</p>
         <div class="section-grid">
           <article class="panel">
-            <h2>Inspect one live-style request</h2>
-            <p class="note">Illustrative request and timing.</p>
+            <h2>Inspect an example of a request after release</h2>
             <div class="metrics-grid">
               <div class="metric"><span>Latency</span><strong>320 ms</strong></div>
               <div class="metric"><span>Service result</span><strong>HTTP 200</strong></div>
               <div class="metric"><span>Answer quality</span><strong>Wrong deadline</strong></div>
             </div>
-            <p>Latency tells us how long a request took. The response status tells us the service completed it successfully. A quality check can still flag that the answer gave the wrong deadline.</p>
+            <p>The chatbot replied in 320 milliseconds. HTTP 200 means the service returned a successful response. A separate quality check found that the reply said 60 days when the current policy says 30.</p>
           </article>
           <article class="panel">
             <h2>Turn an incident into an eval</h2>
@@ -1029,7 +1030,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <dl class="formula-list">
               <dt>Metrics</dt><dd>Measurements summarized over many requests. Use counts, rates, percentiles, and score trends to see when behavior changed.</dd>
               <dt>Logs</dt><dd>Records of events. A log might say when a policy refresh completed and which version was indexed.</dd>
-              <dt>Traces</dt><dd>Where work happened in one request. Open a failed case to see the individual operations and the evidence that moved between them.</dd>
+              <dt>Traces</dt><dd>Records of the steps in one request. Open a trace to see what the app did and which policy passages reached the model.</dd>
             </dl>
             <p>Use a metric to notice a jump in wrong deadlines, a trace to find the failing step, and logs to see whether a recent policy refresh helps explain it. <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></p>
           </article>
@@ -1236,19 +1237,19 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   function showAppStage(stage) {
     const { baseline } = openingCase;
     const stages = {
-      question: ["Read the customer’s request", openingCase.question, "The request gives the delivery age. The app needs the policy that applies today."],
+      question: ["Read the customer’s request", openingCase.question, "We know the headphones arrived 45 days ago. The chatbot still needs the store’s current return policy."],
       retrieve: [
         "Search retrieves a ranked list of passages",
         baseline.ranked.map((id) => passages[id].title).join(" → "),
-        "The current policy appears at rank 2. Even a good hit on this search can be lost at the next step.",
+        "Search found the current policy in second place. Next, check which passages the app sends to the model.",
       ],
       context: [
         "The app supplies just one passage",
         passages[baseline.context[0]].text,
         "This is the text the model actually received. The current policy was in the search results and was left out of the prompt.",
       ],
-      generate: ["The model writes from the supplied prompt", baseline.answer, "The response follows the expired passage. Compare it with the authoritative current policy to check business correctness."],
-      answer: ["The customer sees the final answer", baseline.answer, "The service delivered a reply. Our evaluator fails it because day 45 is outside the current 30-day window."],
+      generate: ["The model writes a reply using its input", baseline.answer, "The reply follows the expired passage. Check the advice against the store’s current return policy."],
+      answer: ["The customer sees the final answer", baseline.answer, "The chatbot replied successfully, but the answer fails the policy check. The headphones arrived 45 days ago, outside the 30-day window."],
     };
     const [title, evidence, reasoning] = stages[stage];
     return [element("strong", title), element("p", evidence), element("p", reasoning)];

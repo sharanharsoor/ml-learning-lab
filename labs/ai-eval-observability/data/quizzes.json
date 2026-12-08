@@ -26,7 +26,7 @@
   {
     "section": "run-eval",
     "title": "Compare two runs",
-    "question": "We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?",
+    "question": "We compare two versions of the store’s support chatbot. Which setup gives us a fair comparison of their pass rates?",
     "options": [
       "Run the same cases with the same scoring rules on both versions",
       "Give the revised version simpler questions and keep the rules",
