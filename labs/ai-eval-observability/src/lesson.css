@@ -205,8 +205,8 @@ li + li { margin-top: .33rem; }
   background: var(--blue);
   color: #fff;
 }
-#pipeline-step p { margin: 0; }
-#pipeline-step p + p { margin-top: .25rem; }
+:is(#pipeline-step, #evaluator-choice) p { margin: 0; }
+:is(#pipeline-step, #evaluator-choice) p + p { margin-top: .25rem; }
 .demo-track {
   --position: 0%;
   position: relative;

@@ -2,33 +2,31 @@
 
 Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
-[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the original course notebook][notebook-setup]
+[Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the original course notebook][notebook-start]
 
 ## Before class
 
 1. Open the teaching page at **What are we evaluating?** and select **Teaching view**. Leave the policy and quiz answers collapsed.
-2. Keep one tab for the course notebook. Rehearse the setup and the selected dataset cells before class. Start with **Environment Setup** if you intend to run the live provider calls. Use credentials and workspace configuration already approved for your teaching environment. Keep setup and credentials off the shared screen. Learners can follow the prepared output and the browser exercises.
-3. Use the lesson’s links to move between the worked case and the corresponding notebook example. If another direct link opens a tab, switch back to the tab with the warm runtime and pick the heading in **Table of contents**.
-4. If you can run the provided Colab beforehand, leave the selected outputs available. Source setup, dataset availability, model access, and external integrations may differ across accounts. Use the browser lesson’s worked real examples as the fallback for either dataset. The fictional return cases and worked scores run with the lesson page itself.
+2. Use the single teaching copy in Colab. Rehearse the three cells marked **CLASS START** on a CPU runtime. Each works with prepared examples using Python’s standard library.
+3. Teach each concept on the site. Click its code link, run just the marked cell, and return to the same slide when **CLASS END** prints.
+4. Keep the saved outputs visible for rehearsal. The website’s worked cases and metric playgrounds are also available if the notebook runtime is unavailable.
 5. Use the same polling rhythm throughout. Read the question, open **Show options**, and let learners vote. Open **What is the right answer?**, then **Show explanation**. If the room splits, ask for one reason from each side before revealing the answer.
 
 **Offline fallback.** Serve the built site from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open the lesson in the browser at the local address. The saved return cases, scores, and traces are built into the page. [Open the local lesson](http://127.0.0.1:8000/ai-eval-observability/#intro)
 
 **Use one teaching copy.** Open the lesson with `?notebook=<copy-id>#intro`, using the ID of your editable copy. The buttons jump to the matching section in that copy. The regular lesson and the links in this guide use the original course notebook. Keep one Colab tab open and use its **Table of contents** to preserve the runtime during class.
 
-### Where to switch to the course notebook
+### Where to switch to the teaching copy
 
-- **Concepts, at the opening.** Use the notebook’s **Understanding LLM Products** and **Why LLM Evals Are Hard** headings alongside the product opening. Return to the browser for the store case. [Open the course notebook][notebook-start]
-- **Setup, before class.** Check the provider and evaluation-tool configuration only for the cells you intend to run. Keep the same runtime through the session. [Open notebook setup][notebook-setup]
-- **SST-2, after Run the first eval.** Show one labeled movie-review row, identify the expected label, then inspect the experiment results and one error. Use a prepared result if the evaluation needs a provider call. [Open the sentiment example][notebook-sentiment] · [Return to the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
-- **Text metrics, after the deadline comparison.** Load SQuAD once. Use the playground for BLEU and ROUGE, or open a prepared result in the same runtime. For BERTScore, start at the illustrative code header to show the cosine matrix and score breakdown. [Load SQuAD][notebook-squad] · [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
-- **LLM as a judge, while teaching the rubric.** Reveal which inputs the grader needs for each check, then open the explanation on equivalent wording. Come back to the three scored return answers before the poll. [Open the judge explanation][notebook-judge] · [Return to the scoring rubric](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#rubrics)
+- **Class stop 1.** After the test-suite walkthrough, run the SST-2 code. Compare the prepared predictions to the two reference labels. [Run the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
+- **Class stop 2.** After the overlap playground, run the SQuAD example. Compare the two candidate scores with their factual judgments. [Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
+- **Class stop 3.** After the token-alignment visual, run the illustrative vector comparison. [Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
 
 ## 0:00–0:10 · Introduce the product and check its first reply
 
-[Open What are we evaluating?](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the course notebook][notebook-start] · [Open the headphones return case](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#trust-answer)
+[Open What are we evaluating?](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Open the headphones return case](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#trust-answer) · [Open Why AI evals are hard](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#why-evals-hard)
 
-Start at the notebook’s product overview or the matching opening slide. Continue to **Would you trust this answer?** and pause before opening **Reveal the store’s current return policy**. Move to **Inside the AI app** after checking the decision.
+Start on the site. Open the four designs as you compare what each product has to do. Continue to **Would you trust this answer?** and pause before revealing the store’s policy. In **Why AI evals are hard**, compare the two valid replies, then open a risk or coverage case before following the request through the app.
 
 ## 0:10–0:25 · Walk through the app
 
@@ -95,8 +93,6 @@ Start at the notebook’s product overview or the matching opening slide. Contin
 
 **Calibrate with a small labeled set.** Read human scores **[2, 1, 0, 2]** and judge scores **[2, 2, 0, 2]**. They match on cases 1, 3, and 4. Agreement = matching scores ÷ reviewed cases = 3 ÷ 4 = **75%**. In case 2, the judge gave full credit to a bare decision. Ask how to fix the evaluation. Tighten the description for score 2, add one labeled example, then test on a fresh reviewed set. Check disagreements on critical cases as well as the average. Four examples illustrate the calculation.
 
-**Open the judge section briefly.** Find the explanation of judge criteria and graded responses in the course notebook. Ask which input the grader would need for the deadline and which would be enough for tone. Return to the three scored answers before the poll. [Open the judge explanation][notebook-judge]
-
 **After teaching.** Run **Quiz 3**. Ask which two policy details the reply needs to add to earn 2 points.
 
 ## 0:58–1:16 · Build a repeatable eval and use real sentiment data
@@ -114,11 +110,9 @@ Start at the notebook’s product overview or the matching opening slide. Contin
 
 **Run the batch on the page.** Count two passing cases. Use the on-screen worked result. Pass rate = passing cases ÷ evaluated cases = 2 ÷ 4 = **50%**. Point to the two failed rows. Ask why a sample of ordinary cases alone could have yielded a misleadingly high result. In a real test set, include routine cases, boundary cases, exceptions, missing information, and known high-impact failures. Preserve enough independently selected cases to see whether improvements generalize.
 
-**Bridge to real labels in Colab.** SST-2 pairs short movie-review excerpts with labels that people assigned, either positive or negative. One training row in the public dataset says “lend some dignity to a dumb story” and is labeled **negative**. Ask learners to point out the expected label and the label the model predicted. In the provided notebook, use an actual loaded validation row if available, mark which field is the label, and read one prediction beside it. In the notebook, the expected output is a sentiment label. In the store’s chatbot, it is a decision based on the return policy. Both tasks use a repeatable test case, a known expected output, and a rule for checking the prediction. [Stanford Sentiment Treebank](https://nlp.stanford.edu/sentiment/index.html) · [SST-2 data viewer](https://huggingface.co/datasets/stanfordnlp/sst2/viewer/default)
+**Bridge to real labels in Colab.** In class stop 1, ask learners to pick out the two SST-2 labels and the prepared predictions. Compare each pair, then read the 50% accuracy. Back on the site, compare a predicted return decision against the expected decision. Both use the same idea of checking a known value. [Stanford Sentiment Treebank](https://nlp.stanford.edu/sentiment/index.html) · [SST-2 data viewer](https://huggingface.co/datasets/stanfordnlp/sst2/viewer/default)
 
 **Show one experiment result.** Accuracy = correct sentiment labels ÷ evaluated sentiment examples. If a classroom example gets 3 out of 4 labeled rows right, accuracy = **75%**. Preview the real output if it is already loaded, and use the notebook’s printed count and result rather than treating the classroom arithmetic as a benchmark claim. If scoring depends on a strict label parser, check whether an unexpected output like “mixed” is counted as invalid or failed.
-
-[Open the sentiment example][notebook-sentiment] · [Return to the first eval](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#run-eval)
 
 **After teaching.** Run **Quiz 4**. Ask what could change the score even if the application code stayed the same. Learners can mention easier questions, altered scoring, model version, or changing sampling. For comparisons, fix the dataset, rules, and run settings, and record the compared versions.
 
@@ -149,15 +143,13 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 **Read the BERTScore matrix.** Select **Reworded reply**, reveal, and open **How BERTScore compares tokens in context**. Point to the worked cosine between *thirty* and *30*. With these illustrative vectors, it is **0.96**. Average the best cell from each reply row for precision. Average the best cell from each reference column for recall. The harmonic mean combines them. Try **Short reply** to show why a reply can have full precision and miss reference content. Try **60-day reply** to show why the separate policy check still matters. The illustration uses small vectors you can read on screen. A real run uses embeddings from its configured contextual encoder. [BERTScore paper](https://arxiv.org/abs/1904.09675)
 
-**Bridge to real question answering in Colab.** SQuAD gives the system a Wikipedia passage and a question. Its primary paper asks what causes precipitation to fall. The expected span is **gravity**. A prose answer like “It falls because of gravity” preserves the fact but would fail a strict full-string check against “gravity.” In the provided notebook, open a loaded context/question/reference row and find the answer in the paragraph. The paragraph is supplied for this task, so this demo checks answer generation or extraction given context. Measuring live retrieval requires logging which passages a search actually returned. [SQuAD paper and Figure 1](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1)
+**Bridge to real question answering in Colab.** In class stop 2, read the passage excerpt, question, and reference span **gravity**. A full-sentence answer can preserve the fact and still fail a strict string comparison with that span. The passage is supplied in this task. Measuring retrieval requires recording which passages a search actually returned. [SQuAD paper and Figure 1](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1)
 
-**Open a prepared text-metric example.** Use the site to work through BLEU and ROUGE. If showing Colab, open one SQuAD passage, question, and reference. Use the same runtime throughout. Open the BERTScore example for its matrix and score breakdown. [Open BLEU][notebook-bleu] · [Open ROUGE][notebook-rouge] · [Open the BERTScore code][notebook-bertscore]
+**Open the two code stops.** After the playground, run class stop 2 for SQuAD and overlap. Return to the slides at the printed cue. After the alignment visual, run class stop 3 and compare the resulting cosine matrix with the visual. [Open Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
 
 **Name the benchmark’s own metrics.** Official SQuAD scoring uses normalized exact match and token-overlap F1. [Official SQuAD metrics](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=6)
 
 **Work one token-overlap example if asked.** “It falls because of gravity” has five words after ignoring case and punctuation. One of the five words matches the one-word reference “gravity.” Token precision = 1 ÷ 5 = **20%**, token recall = 1 ÷ 1 = **100%**, and token F1 = 2 × 0.20 × 1 ÷ (0.20 + 1) = **33.33%**. The scoring convention rewards a concise extractive answer. A business-facing evaluator could accept the longer answer for conveying the same fact.
-
-[Open the question-answering example][notebook-squad] · [Return to the retriever](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#retrieval)
 
 **After teaching.** Run **Quiz 5**. Read the denominator as a sentence after revealing the answer.
 
@@ -172,8 +164,6 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 - **Trace A.** The old 60-day policy appears first. The current 30-day policy is also among the search results. Only the old passage reaches the model. The answer follows the evidence seen by the model and fails the current business policy. Investigate context selection, policy version filtering, and any context truncation before changing model settings.
 - **Trace B.** The current 30-day policy reaches the model. The answer still says 60 days. Investigate the prompt and generation span. Check how the policy is presented, how instructions handle it, and what answer checks guard the critical claim.
 - **Why the comparison matters.** End-to-end checks flag both. Groundedness distinguishes whether the claim follows the actual input. Correctness checks the authoritative policy. Retrieval recall can be 100% in Trace A’s search list if the current passage is the single expected result. That score says nothing about what the app eventually supplied as context.
-
-**Dashboard stop.** Use the experiment link printed in Colab after a successful run. Follow the on-screen steps under **Inspect one evaluated example in Opik**. If the run or dashboard is unavailable, continue with the browser’s two worked traces.
 
 **After teaching.** Run **Quiz 6**. Ask the learner which evidence in the trace supports their choice.
 
@@ -331,10 +321,3 @@ A live request completes quickly and shows no service error, but the answer give
 - **Do I need to make a new notebook for each topic?** Keep the same course notebook and move by heading. The review cadence is one browser case, one matching notebook example, then back to the browser to apply the idea.
 
 [notebook-start]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing
-[notebook-setup]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fe9lmTGN5GJL
-[notebook-sentiment]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=OTsQH6yZ6NZo
-[notebook-squad]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5
-[notebook-bleu]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=zx7MmpHN6QqF
-[notebook-rouge]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fBQVZn3KKGKN
-[notebook-bertscore]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=USQmQigCwLSZ
-[notebook-judge]: https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=PFaYSiagJaIL

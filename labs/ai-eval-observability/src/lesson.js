@@ -22,8 +22,11 @@
       const destination = new URL(link.href);
       destination.pathname = `/drive/${notebook}`;
       destination.search = "";
+      if (link.dataset.classCell) destination.hash = `scrollTo=${link.dataset.classCell}`;
       link.href = destination.href;
     }
+    for (const item of document.querySelectorAll("[data-class-notebook]")) item.hidden = false;
+    for (const item of document.querySelectorAll("[data-original-notebook]")) item.hidden = true;
   }
 
   function element(tag, value = "", className = "") {
@@ -142,6 +145,33 @@
 
     for (const button of buttons) button.addEventListener("click", () => selectStep(button));
     selectStep(buttons[0]);
+  }
+
+  function showEvaluator(choice) {
+    const choices = {
+      label: [
+        "Compare a known label",
+        "At day 45, the expected decision is ineligible. A reply that approves the return fails even if it sounds helpful.",
+        "In Colab, the same comparison checks a movie review’s predicted sentiment against its dataset label.",
+      ],
+      format: [
+        "Validate the data the app expects",
+        "A response can include the required eligible and days fields with the right data types and still give a 60-day deadline.",
+        "Use a schema check for structure and a separate policy check for the values.",
+      ],
+      similarity: [
+        "Compare the words or meaning with a reference",
+        "“60 days from delivery” shares three of four words with “30 days from delivery.” The shared wording gives overlap credit.",
+        "Use BLEU or ROUGE for overlap, BERTScore for contextual token similarity, and a policy check for the actual deadline.",
+      ],
+      rubric: [
+        "Grade a specific quality with a rubric",
+        "Two replies can both deny a late return. Give full credit to a reply that also explains the 30-day rule and when it starts.",
+        "A reviewer or an LLM judge can apply the rubric. Give it the policy if it needs to verify facts.",
+      ],
+    };
+    const [method, example, interpretation] = choices[choice];
+    return [element("strong", method), element("p", example), element("p", interpretation)];
   }
 
   function showAppStage(stage) {
@@ -940,6 +970,7 @@
   connectVersions("eval-versions", showBatch);
   connectSamplingLab();
   connectPipeline();
+  connectStepper("evaluator-choices", "evaluator-choice", "evaluator", showEvaluator);
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
   connectStepper("incident-stages", "incident-screen", "incidentStage", showIncidentStep);

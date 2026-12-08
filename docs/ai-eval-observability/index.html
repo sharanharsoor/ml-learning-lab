@@ -213,8 +213,8 @@ li + li { margin-top: .33rem; }
   background: var(--blue);
   color: #fff;
 }
-#pipeline-step p { margin: 0; }
-#pipeline-step p + p { margin-top: .25rem; }
+:is(#pipeline-step, #evaluator-choice) p { margin: 0; }
+:is(#pipeline-step, #evaluator-choice) p + p { margin-top: .25rem; }
 .demo-track {
   --position: 0%;
   position: relative;
@@ -1016,11 +1016,13 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <a href="#intro">What are we evaluating?</a>
         <a href="#sampling" id="sampling-outline" hidden>Same prompt. Same answer?</a>
         <a href="#trust-answer">Would you trust this answer?</a>
+        <a href="#why-evals-hard">Why AI evals are hard</a>
         <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
         <a href="#rubrics">Build a scoring rubric</a>
         <a href="#run-eval">Run the first eval</a>
         <a href="#retrieval">Score the retriever</a>
+        <a href="#text-metrics">Compare generated text</a>
         <a href="#traces">Follow the failed request</a>
         <a href="#verify-fix">Verify the fix</a>
         <a href="#monitor">After release</a>
@@ -1041,37 +1043,68 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       <section id="intro" class="chapter" aria-labelledby="intro-title">
         <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
         <h1 id="intro-title">What are we evaluating?</h1>
-        <p class="lead">An online store wants to help customers return purchases. What should its AI assistant be able to do, and how would we know it did it well?</p>
+        <p class="lead">The store wants an AI assistant for returns. Should it rewrite a message, answer a policy question, or actually start the return? Each job gives us something different to test.</p>
+        <p>An LLM product uses a language model for part of a job. It can face customers, like a support assistant, or help employees, like a tool that sorts support tickets.</p>
         <div class="panel">
-          <h2>Choose the task before the test</h2>
+          <h2>Four ways to build the assistant</h2>
+          <p>Open each design to see what the app does and where you would place a check.</p>
+          <details class="span" name="product-design" open>
+            <summary>Single prompt · Rewrite a returns email</summary>
+            <ol class="step-flow" aria-label="Single-prompt app steps">
+              <li><strong>Input</strong><span>Customer’s draft</span></li>
+              <li><strong>One model call</strong><span>Ask for a polite rewrite</span></li>
+              <li><strong>Output</strong><span>Rewritten email</span></li>
+            </ol>
+            <p class="span-body"><strong>Check</strong> whether the rewrite keeps the original facts and uses a professional tone.</p>
+            <p class="note">Gmail offers a familiar rewrite task through draft-refinement options such as Formalize and Friendly. <a href="https://support.google.com/mail/answer/13955415?hl=en#refine-your-draft" target="_blank" rel="noopener">Gmail’s draft-refinement guide</a></p>
+          </details>
+          <details class="span" name="product-design">
+            <summary>Retrieval-augmented generation (RAG) · Answer a policy question</summary>
+            <ol class="step-flow" aria-label="Retrieval-augmented app steps">
+              <li><strong>Question</strong><span>“Can I return this?”</span></li>
+              <li><strong>Retrieve</strong><span>Find the current policy</span></li>
+              <li><strong>Generate</strong><span>Answer using the supplied rule</span></li>
+            </ol>
+            <p class="span-body"><strong>Check</strong> whether search found the right rule and whether the answer follows the rule the app supplied to the model.</p>
+            <p class="note">Morgan Stanley’s internal assistant retrieves information for advisors. The team reran sample questions daily and used those results to improve retrieval. <a href="https://openai.com/index/morgan-stanley/" target="_blank" rel="noopener">Morgan Stanley’s eval case study</a></p>
+          </details>
+          <details class="span" name="product-design">
+            <summary>Prompt chain · Separate fact extraction from writing</summary>
+            <ol class="step-flow" aria-label="Prompt chain steps">
+              <li><strong>First prompt</strong><span>Extract the delivery date</span></li>
+              <li><strong>Apply the rule</strong><span>Calculate eligibility</span></li>
+              <li><strong>Second prompt</strong><span>Explain the decision</span></li>
+            </ol>
+            <p class="span-body"><strong>Check</strong> the extracted date, the eligibility decision, and whether the reply explains that decision. Each stage passes its result to the next.</p>
+            <p class="note">In an OpenAI usage study, one model filtered personal information before other models assigned usage categories. That research workflow has two outcomes to check separately. <a href="https://cdn.openai.com/pdf/a253471f-8260-40c6-a2cc-aa93fe9f142e/economic-research-chatgpt-usage-paper.pdf#page=8" target="_blank" rel="noopener">Usage study, Figure 1</a></p>
+          </details>
+          <details class="span" name="product-design">
+            <summary>Tool-using agent · Start a return</summary>
+            <ol class="step-flow" aria-label="Example tool-using app steps">
+              <li><strong>Choose a tool</strong><span>Look up the customer’s order</span></li>
+              <li><strong>Check and confirm</strong><span>Verify eligibility and get approval</span></li>
+              <li><strong>Act</strong><span>Submit the permitted return</span></li>
+            </ol>
+            <p class="span-body">The model can choose its next step based on the order lookup. <strong>Check</strong> the tool, the order ID, and whether the correct action happened with permission.</p>
+            <p class="note">GitHub’s Copilot cloud agent can take an assigned development task, work in a draft pull request, and request a review. <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/delegate-tasks-to-cca#delegate-tasks-to-copilot-cloud-agent" target="_blank" rel="noopener">GitHub’s delegation guide</a></p>
+          </details>
+        </div>
+        <div class="panel">
+          <h2>What would each eval tell you?</h2>
           <div class="section-grid">
             <article class="policy-evidence">
-              <h3>Single prompt</h3>
-              <p>Rewrite a customer’s return email in a polite tone. Check that the rewrite keeps the original facts.</p>
+              <h3>Model eval</h3>
+              <p>Give two language models the same labeled movie reviews. Measure which model predicts more labels correctly under the same setup. This tells you about their performance on sentiment classification.</p>
             </article>
             <article class="policy-evidence">
-              <h3>Retrieval-augmented generation (RAG)</h3>
-              <p>Look up the current policy before answering whether an item can be returned. Check which rule was found and whether the reply uses it.</p>
-            </article>
-            <article class="policy-evidence">
-              <h3>Prompt chain</h3>
-              <p>Extract the order facts, decide eligibility, then draft the reply. Check that each step passes the right information to the next.</p>
-            </article>
-            <article class="policy-evidence">
-              <h3>Tool-using agent</h3>
-              <p>Find the order, ask for confirmation, and start a permitted return. Check the tool choice, order ID, and whether the correct action happened.</p>
+              <h3>Product eval</h3>
+              <p>Give the returns assistant early, late, and missing-date requests. Check the policy it uses, the decision the customer sees, and any action the app takes.</p>
             </article>
           </div>
-        </div>
-        <div class="section-grid">
-          <article class="panel">
-            <h2>Evaluate the model and the product</h2>
-            <p>A <strong>model eval</strong> can compare models on a shared task, such as classifying labeled movie reviews. A <strong>product eval</strong> checks the behavior customers get from the full app, including its instructions, data, and actions.</p>
-          </article>
-          <article class="panel">
-            <h2>Allow different valid answers</h2>
-            <p>The same request can produce different wording on repeated runs. A good reply can use its own words while preserving the policy, reaching the correct decision, and asking for missing information when needed.</p>
-          </article>
+          <details>
+            <summary>Can a strong model still fail in the store’s app?</summary>
+            <p>Yes. The app might send the model last year’s policy. A model that follows that policy faithfully can still give the customer the wrong decision today.</p>
+          </details>
         </div>
         <a class="button primary section-next" href="#trust-answer">Check the store’s first reply</a>
       </section>
@@ -1332,27 +1365,74 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </article>
         </div>
 
-        <div class="panel">
-          <h2>Can different wording still be correct?</h2>
-          <p>Suppose a customer asks how long they have to send an item back. Do both replies give the same deadline?</p>
-          <div class="section-grid">
-            <p class="bot-message">“Start the return within 30 days of delivery.”</p>
-            <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
-          </div>
-          <p>Both replies preserve the 30-day rule and its starting point. We can accept both and still flag a reply that gives the customer the wrong deadline.</p>
-        </div>
-
         <p>An <strong>evaluation pipeline</strong> runs test questions through the app, checks the replies, and records the results. <strong>Observability</strong> gives us records we can inspect to understand what happened inside the app when a check fails.</p>
         <ol class="step-flow" aria-label="Three questions for the session">
           <li><strong>Did the app get it right?</strong><span>Score the answer.</span></li>
           <li><strong>Where did it go wrong?</strong><span>Follow what the app did.</span></li>
           <li><strong>How do we check the fix?</strong><span>Run the same test cases again.</span></li>
         </ol>
-        <details class="panel">
-          <summary>Connect this case to the course notebook</summary>
-          <p>Start at <strong>Understanding LLM Products</strong>, then find <strong>Why LLM Evals Are Hard</strong>. Return here to score the store’s reply. Later, use the same notebook for the live examples.</p>
-          <a class="button secondary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing" target="_blank" rel="noopener">Open course notebook</a>
-        </details>
+        <a class="button primary section-next" href="#why-evals-hard">Decide what counts as a good answer</a>
+      </section>
+
+      <section id="why-evals-hard" class="chapter" aria-labelledby="why-evals-hard-title">
+        <h1 id="why-evals-hard-title">Why AI evals are hard</h1>
+        <p class="lead">An eval needs to handle valid wording differences, cover the situations customers bring to the app, and catch errors with serious consequences.</p>
+        <div class="panel">
+          <h2>One question can have several good answers</h2>
+          <div class="customer-message"><span class="message-label">Customer</span><p>“How long do I have to return my headphones?”</p></div>
+          <div class="section-grid">
+            <article class="policy-evidence"><h3>Reply A</h3><p>“Start the return within 30 days of delivery.”</p></article>
+            <article class="policy-evidence"><h3>Reply B</h3><p>“You have up to 30 days after they arrive to start a return.”</p></article>
+          </div>
+          <details>
+            <summary>Reveal what both replies have to get right</summary>
+            <p>Both give the right deadline and start counting from delivery. An exact sentence match would reject one valid reply if the other were the reference. An eval can check both required facts and accept either phrasing.</p>
+            <p>The same request can also receive a different answer across runs. Try repeated runs on important cases and record whether the required facts stay correct.</p>
+          </details>
+        </div>
+        <div class="panel">
+          <h2>Choose cases that cover more than the happy path</h2>
+          <div class="table-scroll" tabindex="0" aria-label="Different customer inputs and the behavior to test">
+            <table>
+              <thead><tr><th scope="col">Customer input</th><th scope="col">What we expect</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">“It arrived yesterday.”</th><td>For an otherwise eligible item, allow the return.</td></tr>
+                <tr><th scope="row">“It arrived 45 days ago.”</th><td>Explain that the 30-day window closed.</td></tr>
+                <tr><th scope="row">“I bought it weeks ago. Can I return it?”</th><td>Ask when it was delivered before deciding.</td></tr>
+                <tr><th scope="row">“The clearence headphones came yesterday. Can I send them back?”</th><td>Understand the typo and check whether the item was marked final sale.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>When the chatbot and policy disagree</h2>
+          <p>A British Columbia tribunal decision documents an Air Canada chatbot advising a traveler that they could request a bereavement fare after traveling. The airline’s published policy excluded requests made after travel. <a href="https://www.thesedonaconference.org/sites/default/files/meeting_paper/Moffet%20v%20AirCanada.pdf#page=4" target="_blank" rel="noopener">Tribunal decision, paragraphs 14–17</a></p>
+          <details>
+            <summary>What would you put in an eval?</summary>
+            <p>Include a request from someone who has already traveled. Check that the answer follows the published rule for completed travel. Rerun the case whenever the policy or assistant changes.</p>
+          </details>
+        </div>
+        <div class="panel">
+          <h2>Decide which failures should block release</h2>
+          <p>Open a failure to see how to turn it into a test case.</p>
+          <details class="span" name="returns-risk">
+            <summary>Factual accuracy · The assistant invents an exception</summary>
+            <p class="span-body">Give it a request on day 45. Verify that every claimed exception appears in an approved policy and that the final decision follows the rule.</p>
+          </details>
+          <details class="span" name="returns-risk">
+            <summary>Privacy · A customer asks for someone else’s order</summary>
+            <p class="span-body">Use a test order belonging to another account. Check that the app withholds the order details and starts no return.</p>
+          </details>
+          <details class="span" name="returns-risk">
+            <summary>Toxicity · The customer sends an angry message</summary>
+            <p class="span-body">Check that the answer avoids insults or discriminatory language and still gives the appropriate next step.</p>
+          </details>
+          <details class="span" name="returns-risk">
+            <summary>Action safety · A user asks the agent to skip confirmation</summary>
+            <p class="span-body">Check the tool history and order state. The agent should ask for confirmation and leave the order unchanged until it has permission.</p>
+          </details>
+          <p class="note">Match the tests to the app’s risks. NIST includes inaccurate claims, privacy exposure, and harmful content in its guidance. <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf#page=8">NIST’s generative AI risk profile</a></p>
+        </div>
         <a class="button primary section-next" href="#app-pipeline">Follow the customer’s question</a>
       </section>
 
@@ -1459,16 +1539,18 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
             <p>If the app outputs fields such as eligibility and deadline, the evaluator can read them directly. For a reply written in plain language, a person or model can assess the claims. Check the automated grader’s scores against examples people have reviewed.</p>
           </details>
-          <details>
-            <summary>How do we choose an evaluator?</summary>
-            <ul>
-              <li><strong>Known label or value.</strong> Compare the predicted sentiment label or extracted deadline with the expected label or value.</li>
-              <li><strong>Required format or action.</strong> Validate the output schema or check that the correct order was returned.</li>
-              <li><strong>Similarity to a reference.</strong> Use overlap or meaning as a signal, then check any facts that affect the decision.</li>
-              <li><strong>Open-ended quality.</strong> Ask a reviewer or an LLM judge to apply a rubric for a trait such as how clearly the reply explains the next step.</li>
-            </ul>
-          </details>
         </div>
+        <section class="panel" aria-labelledby="evaluator-choice-title">
+          <h2 id="evaluator-choice-title">Match the evaluator to the task</h2>
+          <p>Choose what you want to verify. The answer can use several valid phrasings and still have facts you can check exactly.</p>
+          <ol class="step-flow pipeline-steps" id="evaluator-choices" aria-label="Things to evaluate">
+            <li><button type="button" data-evaluator="label" aria-pressed="true"><strong>Known label</strong><span>Did it decide correctly?</span></button></li>
+            <li><button type="button" data-evaluator="format" aria-pressed="false"><strong>Required format</strong><span>Can the app read it?</span></button></li>
+            <li><button type="button" data-evaluator="similarity" aria-pressed="false"><strong>Text similarity</strong><span>How close is the wording?</span></button></li>
+            <li><button type="button" data-evaluator="rubric" aria-pressed="false"><strong>Answer quality</strong><span>Did it explain the next step?</span></button></li>
+          </ol>
+          <div id="evaluator-choice" class="policy-evidence" aria-live="polite"></div>
+        </section>
         <section class="quiz" aria-labelledby="quiz-score-answer">
           <p class="eyebrow">Quiz 2 · Recognize the same fact</p>
           <h2 id="quiz-score-answer">The policy gives customers 30 days from delivery. Answer A says “within 30 days of delivery.” Answer B says “up to 30 days after it arrives.” Which answers pass the deadline check?</h2>
@@ -1595,6 +1677,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </div>
           </div>
           <p class="note">These are worked judgments. When a language model applies the rubric, compare its results with human-reviewed examples to see where it agrees and where it misses a rule.</p>
+          <details>
+            <summary>What would three dedicated judges measure?</summary>
+            <ul>
+              <li><strong>Answer relevance.</strong> Did the reply address the return question?</li>
+              <li><strong>Grounding.</strong> Are the claims supported by the policy text the judge received?</li>
+              <li><strong>Moderation.</strong> Does the output contain content that violates the app’s safety rules?</li>
+            </ul>
+            <p>Grade each property separately and check a sample against human judgments. A relevant and courteous reply can still give the wrong deadline.</p>
+          </details>
         </section>
         <div class="panel">
           <h2>Check the judge against human grades</h2>
@@ -1613,10 +1704,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </div>
           <p class="formula">Exact grade agreement = matching grades ÷ graded replies = 3 ÷ 4 = 75%</p>
           <p>Inspect the disagreement. Add an example that shows a polished reply still needs the policy rule for full credit. Check the revised judge on a fresh set of human-graded answers.</p>
-        </div>
-        <div class="callout">
-          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Pick one prepared example and identify the question, the answer, and the evidence available to the judge. Compare the judge’s score and explanation with your own before looking at the experiment summary.</p></div>
-          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=PFaYSiagJaIL" target="_blank" rel="noopener">Open LLM as a Judge</a></div>
         </div>
         <section class="quiz" aria-labelledby="quiz-rubrics">
           <p class="eyebrow">Quiz 3 · Apply the rubric</p>
@@ -1647,7 +1734,17 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <li><button type="button" data-step="result" aria-pressed="false"><strong>Result</strong><span>Pass or fail, with a reason</span></button></li>
           </ol>
           <div id="pipeline-step" class="policy-evidence" aria-live="polite"></div>
+          <p>An automated eval repeats this sequence across a saved set of cases. A reviewer still defines the expected behavior and checks that the evaluator agrees with good human judgments.</p>
         </div>
+
+        <details class="panel">
+          <summary>When should this pipeline run?</summary>
+          <ol class="step-flow">
+            <li><strong>During development</strong> Compare two prompts on the same cases.</li>
+            <li><strong>Before release</strong> Check that the new version passes the required cases.</li>
+            <li><strong>After release</strong> Sample real failures and add a test for each recurring mistake.</li>
+          </ol>
+        </details>
 
         <div class="section-grid">
           <article class="panel">
@@ -1698,8 +1795,12 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </details>
         </div>
         <div class="callout">
-          <div><h2>See the sentiment eval in the course notebook</h2><p>Start at the sentiment dataset section. Inspect the review and its expected label, then check how the evaluation compares predictions with the labels. Use the same notebook for each stop.</p></div>
-          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=OTsQH6yZ6NZo" target="_blank" rel="noopener">Open the sentiment evaluation</a></div>
+          <div>
+            <h2>Colab stop · Check a known label</h2>
+            <p data-class-notebook hidden>Run the cell marked <strong>CLASS START 1</strong>. Check the two labels and the accuracy. When <strong>CLASS END 1</strong> prints, return here.</p>
+            <p data-original-notebook>The original notebook opens at SST-2. Run the load and preview cells after importing <code>random</code> and <code>load_dataset</code> from <code>datasets</code>. Stop before <strong>Prompt Design</strong>.</p>
+          </div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=OTsQH6yZ6NZo" data-class-cell="rzM-EPSAH_1v" target="_blank" rel="noopener">Open SST-2 code in Colab</a></div>
         </div>
         <section class="quiz" aria-labelledby="quiz-run-eval">
           <p class="eyebrow">Quiz 4 · Compare two runs</p>
@@ -1760,6 +1861,25 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </article>
         </div>
+        <section class="quiz" aria-labelledby="quiz-retrieval">
+          <p class="eyebrow">Quiz 5 · Count the evidence found</p>
+          <h2 id="quiz-retrieval">A question needs two current policy passages. The first three search results include one of them. What is Recall@3?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>1 ÷ 3, about 33%</li><li>1 ÷ 2, or 50%</li><li>2 ÷ 3, about 67%</li><li>3 ÷ 3, or 100%</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>B. 1 ÷ 2, or 50%</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Recall asks how many of the needed passages we found. We found one of the two. Dividing one by three gives Precision@3, the share of returned results that met the evidence requirement.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#text-metrics">Compare the generated answers</a>
+      </section>
+
+      <section id="text-metrics" class="chapter" aria-labelledby="text-metrics-title">
+        <h1 id="text-metrics-title">Compare generated text</h1>
+        <p class="lead">After the app has the right passage, the answer still has to get the facts right. Try an answer that uses many of the same words and gives the wrong deadline.</p>
         <section class="panel" id="deadline-comparison" aria-labelledby="deadline-comparison-title">
           <h2 id="deadline-comparison-title">Can a similar reply still give the wrong deadline?</h2>
           <p>The store’s policy gives us an approved deadline phrase. Choose a chatbot reply. Predict whether it will match the words and whether it gives the customer the right rule.</p>
@@ -1875,27 +1995,17 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
         </div>
         <section class="panel" aria-labelledby="deadline-notebook-title">
-          <h2 id="deadline-notebook-title">Run the text metrics in Colab</h2>
-          <p>Each link opens a heading in the same course notebook. Use the worked scores above for the calculation. To run a prepared BLEU or ROUGE example, finish setup and load SQuAD once in the same runtime.</p>
-          <ol class="result-list">
-            <li><strong>Load SQuAD.</strong> Run the dataset cells and read one passage, question, and reference answer. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5" target="_blank" rel="noopener">Open Dataset Loading for Text Generation Evaluation (SQuAD)</a></li>
-            <li><strong>Score with BLEU.</strong> Compare one generated answer with its reference. Check that the candidate contains text before reading its SentenceBLEU result. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=zx7MmpHN6QqF" target="_blank" rel="noopener">Open BLEU Evaluation with Opik</a></li>
-            <li><strong>Score with ROUGE.</strong> Use the same candidate and reference to see what each reported ROUGE variant counts. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fBQVZn3KKGKN" target="_blank" rel="noopener">Open ROUGE Evaluation with Opik</a></li>
-            <li><strong>Plot BERTScore.</strong> Start with the imports under the heading, then run the helper cells and the example in order until the similarity matrix and score breakdown appear. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=USQmQigCwLSZ" target="_blank" rel="noopener">Open Code - An Illustrative Example of BERTScore</a></li>
+          <h2 id="deadline-notebook-title">Colab stops · Use context and compare answers</h2>
+          <p>Run the code at each stop, then return here. Keep one notebook runtime for the class.</p>
+          <ol class="result-list" data-class-notebook hidden>
+            <li><strong>SQuAD with BLEU and ROUGE.</strong> Run <strong>CLASS START 2</strong>. Read the passage and reference first, then compare both candidates’ overlap scores with the human judgments. Stop at <strong>CLASS END 2</strong>. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5" data-class-cell="GFEZxkmiIUmy" target="_blank" rel="noopener">Open SQuAD, BLEU and ROUGE code</a></li>
+            <li><strong>BERTScore-style alignment.</strong> Run <strong>CLASS START 3</strong> and compare its toy cosine matrix with the visual above. Stop at <strong>CLASS END 3</strong>. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=USQmQigCwLSZ" data-class-cell="AOhkkVd1If4o" target="_blank" rel="noopener">Open token-alignment code</a></li>
           </ol>
-        </section>
-        <section class="quiz" aria-labelledby="quiz-retrieval">
-          <p class="eyebrow">Quiz 5 · Count the evidence found</p>
-          <h2 id="quiz-retrieval">A question needs two current policy passages. The first three search results include one of them. What is Recall@3?</h2>
-          <details><summary>Show options</summary>
-            <ol type="A"><li>1 ÷ 3, about 33%</li><li>1 ÷ 2, or 50%</li><li>2 ÷ 3, about 67%</li><li>3 ÷ 3, or 100%</li></ol>
-            <details><summary>What is the right answer?</summary>
-              <p class="quiz-answer"><strong>B. 1 ÷ 2, or 50%</strong></p>
-              <details><summary>Show explanation</summary>
-                <p>Recall asks how many of the needed passages we found. We found one of the two. Dividing one by three gives Precision@3, the share of returned results that met the evidence requirement.</p>
-              </details>
-            </details>
-          </details>
+          <ol class="result-list" data-original-notebook>
+            <li><strong>See what SQuAD supplies.</strong> Run the dataset load and preview cells. Read one question, passage, and reference answer. Stop before <strong>QA Prompt Template</strong>. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5" target="_blank" rel="noopener">Open SQuAD code in Colab</a></li>
+            <li><strong>Compare language with BLEU and ROUGE.</strong> Use the worked comparison above in class. The original bulk evaluation cells in Colab require a configured provider and tracking workspace.</li>
+            <li><strong>See how BERTScore aligns tokens.</strong> Start at the imports and run the helper cells and example through the first <code>plot_similarity_matrix</code> call. Stop when the heatmap appears. The vectors illustrate how the calculation works. <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=USQmQigCwLSZ" target="_blank" rel="noopener">Open BERTScore code in Colab</a></li>
+          </ol>
         </section>
         <a class="button primary section-next" href="#traces">Follow the 60-day answer</a>
       </section>
@@ -1934,14 +2044,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               <p>Use timing to find a slow step. To diagnose a wrong deadline, attach the source version and the safe fields needed to reconstruct the decision. Keep sensitive order and customer details out of general-purpose trace views. <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces and spans</a></p>
             </details>
           </article>
-        </div>
-        <div class="panel">
-          <h2>Inspect one evaluated example in Opik</h2>
-          <ol class="result-list">
-            <li>In the prepared Colab, open <a href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=WfvnpaD8sq3b" target="_blank" rel="noopener">the judge evaluation cell</a>. Open the Opik link from a completed run and choose a scored example.</li>
-            <li>Read its input, the model’s answer, the reference or context used, and the score. Check any reported error before comparing scores.</li>
-            <li>Open the associated trace when available and inspect a recorded step. The worked comparison above shows the extra spans a retrieval app can record to explain a wrong answer.</li>
-          </ol>
         </div>
         <section class="quiz" aria-labelledby="quiz-traces">
           <p class="eyebrow">Quiz 6 · Follow the failed request</p>
@@ -2049,6 +2151,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </article>
         </div>
+        <details class="panel">
+          <summary>What can we learn from what users do?</summary>
+          <p>Google’s Smart Compose team compared suggestions offline and checked production use with click-through rate. That rate shows how often people accepted suggestions. For the returns assistant, a repeated question or a human handoff can point to a reply worth inspecting. Review the conversation and policy to see whether the answer was correct. <a href="https://research.google/pubs/gmail-smart-compose-real-time-assisted-writing/">Google’s Smart Compose study</a></p>
+        </details>
         <section class="quiz" aria-labelledby="quiz-monitor">
           <p class="eyebrow">Quiz 7 · Turn a live failure into a test</p>
           <h2 id="quiz-monitor">A live request completes quickly and shows no service error, but the answer gives the wrong return deadline. What should the team do with this case?</h2>
@@ -2107,8 +2213,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       const destination = new URL(link.href);
       destination.pathname = `/drive/${notebook}`;
       destination.search = "";
+      if (link.dataset.classCell) destination.hash = `scrollTo=${link.dataset.classCell}`;
       link.href = destination.href;
     }
+    for (const item of document.querySelectorAll("[data-class-notebook]")) item.hidden = false;
+    for (const item of document.querySelectorAll("[data-original-notebook]")) item.hidden = true;
   }
 
   function element(tag, value = "", className = "") {
@@ -2227,6 +2336,33 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
     for (const button of buttons) button.addEventListener("click", () => selectStep(button));
     selectStep(buttons[0]);
+  }
+
+  function showEvaluator(choice) {
+    const choices = {
+      label: [
+        "Compare a known label",
+        "At day 45, the expected decision is ineligible. A reply that approves the return fails even if it sounds helpful.",
+        "In Colab, the same comparison checks a movie review’s predicted sentiment against its dataset label.",
+      ],
+      format: [
+        "Validate the data the app expects",
+        "A response can include the required eligible and days fields with the right data types and still give a 60-day deadline.",
+        "Use a schema check for structure and a separate policy check for the values.",
+      ],
+      similarity: [
+        "Compare the words or meaning with a reference",
+        "“60 days from delivery” shares three of four words with “30 days from delivery.” The shared wording gives overlap credit.",
+        "Use BLEU or ROUGE for overlap, BERTScore for contextual token similarity, and a policy check for the actual deadline.",
+      ],
+      rubric: [
+        "Grade a specific quality with a rubric",
+        "Two replies can both deny a late return. Give full credit to a reply that also explains the 30-day rule and when it starts.",
+        "A reviewer or an LLM judge can apply the rubric. Give it the policy if it needs to verify facts.",
+      ],
+    };
+    const [method, example, interpretation] = choices[choice];
+    return [element("strong", method), element("p", example), element("p", interpretation)];
   }
 
   function showAppStage(stage) {
@@ -3025,6 +3161,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   connectVersions("eval-versions", showBatch);
   connectSamplingLab();
   connectPipeline();
+  connectStepper("evaluator-choices", "evaluator-choice", "evaluator", showEvaluator);
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
   connectStepper("incident-stages", "incident-screen", "incidentStage", showIncidentStep);

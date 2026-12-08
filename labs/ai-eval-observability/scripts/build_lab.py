@@ -9,14 +9,9 @@ from pathlib import Path
 LAB = Path(__file__).resolve().parents[1]
 COLAB = "https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing"
 COLAB_SECTIONS = {
-    "SETUP": "fe9lmTGN5GJL",
     "SENTIMENT": "OTsQH6yZ6NZo",
     "SQUAD": "EERvv48H5vF5",
-    "BLEU": "zx7MmpHN6QqF",
-    "ROUGE": "fBQVZn3KKGKN",
     "BERTSCORE": "USQmQigCwLSZ",
-    "JUDGE": "PFaYSiagJaIL",
-    "JUDGE_RUN": "WfvnpaD8sq3b",
 }
 
 
