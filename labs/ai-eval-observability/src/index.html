@@ -52,12 +52,56 @@
         <p class="lead">A customer asks an online store’s chatbot about returning headphones. The store’s policy depends on when they arrived, so the chatbot asks for the delivery date. Which word will it choose next?</p>
         <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word?</p>
 
+        <section class="sampling-concepts" aria-labelledby="sampling-concepts-title">
+          <h2 id="sampling-concepts-title">Three controls for choosing the next token</h2>
+          <p>Start with “Please ___ the delivery date.” The model scores possible next words such as <em>confirm</em> and <em>check</em>. Each raw score is a <strong>logit</strong>. A <strong>token</strong> is a piece of text, such as a word or part of a word. The <strong>decoder</strong> uses these three <strong>sampling settings</strong> to turn scores into probabilities and decide which tokens can be drawn.</p>
+          <div class="sampling-concept-grid">
+            <article class="sampling-concept">
+              <h3>Temperature <var>T</var></h3>
+              <p>Controls how strongly the decoder favors high scores. Divide every logit <var>zᵢ</var> by <var>T</var>, then use <strong>softmax</strong> to get its probability <var>qᵢ</var>.</p>
+              <div class="sampling-equations"><div>
+                <math aria-label="Probability q i equals exponential of z i divided by T, divided by the sum of the exponentials of all scaled logits">
+                  <msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mfrac>
+                    <mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                    <mrow><msub><mo>∑</mo><mi>j</mi></msub><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                  </mfrac>
+                </math>
+              </div></div>
+              <p>Here <strong>exp</strong> raises <var>e</var> to the scaled score. At <var>T</var> = 1, the scores go into softmax as they are. At 0.5, scores 3 and 2 become 6 and 4. At 2, they become 1.5 and 1. The larger gap at 0.5 gives <em>confirm</em> more probability.</p>
+            </article>
+            <article class="sampling-concept">
+              <h3>Top-k sampling</h3>
+              <p>Sort the tokens from highest to lowest probability. Keep a fixed number <var>k</var>, starting at the top.</p>
+              <div class="sampling-equations"><div>Keep a token if its rank ≤ <var>k</var></div></div>
+              <p>With <var>k</var> = 2, <em>confirm</em> and <em>check</em> stay eligible. Temperature can change their chances while the ranking stays the same.</p>
+            </article>
+            <article class="sampling-concept">
+              <h3>Top-p (nucleus) sampling</h3>
+              <p>Sort the tokens the same way. Add their probabilities in order and stop as soon as the total reaches the threshold <var>p</var>.</p>
+              <div class="sampling-equations"><div>
+                <math aria-label="q one plus q two plus through q j is greater than or equal to p">
+                  <msub><mi>q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>q</mi><mi>j</mi></msub><mo>≥</mo><mi>p</mi>
+                </math>
+              </div></div>
+              <p>With <var>p</var> = 0.80, keep the shortest list that covers at least 80% of the probability. The number of tokens can change as temperature changes.</p>
+            </article>
+          </div>
+          <div class="sampling-rescale">
+            <p><strong>Bring the eligible probabilities back to 100%.</strong> After either filter, divide each kept token’s probability by the total probability you kept. That gives its final chance in the draw. Excluded tokens get 0%.</p>
+            <div class="sampling-equations"><div>
+              <math aria-label="Final probability r i equals q i divided by the sum of the q values for kept tokens">
+                <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><mrow><mo>∑</mo><msub><mi>q</mi><mtext>kept</mtext></msub></mrow></mfrac>
+              </math>
+            </div></div>
+          </div>
+        </section>
+
         <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
           <h2 id="sampling-lab-title">Choose one word in the reply</h2>
           <ol class="sampling-path" id="sampling-flow" aria-label="Steps in choosing the next token">
             <li><button type="button" data-sampling-stage="logits" aria-current="step" aria-controls="sampling-stage-guide"><strong>Score tokens</strong><span>The transformer produces raw scores called logits.</span></button></li>
             <li><button type="button" data-sampling-stage="temperature" aria-controls="sampling-stage-guide"><strong>Set the odds</strong><span>Temperature changes the probabilities.</span></button></li>
-            <li><button type="button" data-sampling-stage="filter" aria-controls="sampling-stage-guide"><strong>Choose candidates</strong><span>Top-k or top-p sets who can be drawn.</span></button></li>
+            <li><button type="button" data-sampling-stage="filter" aria-controls="sampling-stage-guide"><strong>Choose candidates</strong><span>Top-k or top-p decides which tokens are eligible.</span></button></li>
             <li><button type="button" data-sampling-stage="draw" aria-controls="sampling-stage-guide"><strong>Draw one token</strong><span>The choice becomes part of the next input.</span></button></li>
           </ol>
           <p class="sampling-stage-guide" id="sampling-stage-guide" aria-live="polite"></p>
@@ -76,6 +120,15 @@
                   <button type="button" data-sampling-temperature="2" aria-pressed="false">2</button>
                 </div>
                 <button type="button" class="secondary" id="sampling-sweep">Play temperature sweep</button>
+                <div class="sampling-equations" id="sampling-temperature-work">
+                  <div><span class="sampling-work-label">Divide the scores by temperature</span><span id="sampling-scale-work"></span></div>
+                  <div>
+                    <span class="sampling-work-label">Exponentiate and add the weights</span>
+                    <span id="sampling-weight-work"></span><br>
+                    <span id="sampling-total-work"></span>
+                  </div>
+                  <div><span class="sampling-work-label">Divide confirm’s weight by the total</span><span id="sampling-softmax-work"></span></div>
+                </div>
               </fieldset>
 
               <fieldset class="sampling-filter">
@@ -95,6 +148,10 @@
                   <output id="sampling-p-value" for="sampling-p">0.80</output>
                   <input type="range" id="sampling-p" min="0.05" max="1" step="0.01" value="0.8">
                 </div>
+                <div class="sampling-equations" id="sampling-filter-math">
+                  <div><span class="sampling-work-label">Decide which tokens stay</span><span id="sampling-filter-work"></span></div>
+                  <div id="sampling-rescale-row" hidden><span class="sampling-work-label">Rescale confirm’s probability</span><span id="sampling-rescale-work"></span></div>
+                </div>
               </fieldset>
             </div>
 
@@ -106,10 +163,15 @@
               </div>
               <div class="sampling-bars" id="sampling-candidates"></div>
               <p id="sampling-filter-status" class="sampling-legend">All four candidates can be drawn.</p>
+              <p class="note">Calculations use full precision. Displayed numbers are rounded.</p>
+            </div>
+          </div>
 
-              <div class="sampling-draw">
-                <h3>Where does the draw land?</h3>
-                <p class="note">Each candidate gets a share of the strip equal to its final probability.</p>
+          <section class="sampling-draw" aria-labelledby="sampling-draw-title">
+            <h3 id="sampling-draw-title">Where does the draw land?</h3>
+            <p>Read <strong>Ready to sample</strong> as a horizontal strip from 0% on the left to 100% on the right. Lay the tokens end to end. A token with a 73% chance gets about 73% of the strip. The vertical marker shows the position drawn. A wider segment is more likely to catch it.</p>
+            <div class="sampling-draw-grid">
+              <div>
                 <div class="sampling-strip" aria-hidden="true">
                   <div id="sampling-draw-strip"></div>
                   <span class="sampling-marker" id="sampling-marker" hidden></span>
@@ -121,20 +183,23 @@
                   <button type="button" class="primary" id="sampling-random">Sample again</button>
                 </div>
                 <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
+                <div class="sampling-equations"><div id="sampling-draw-work"></div></div>
+                <p class="note">Changing temperature or a filter keeps the marker at the same position and rebuilds the strip. <strong>Sample again</strong> chooses a new random position.</p>
+              </div>
+              <div>
+                <div class="sampling-equations">
+                  <div><span class="sampling-work-label">Build each interval</span>End = start + final probability</div>
+                  <div><span class="sampling-work-label">Read the marker at position <var>u</var></span>Start ≤ <var>u</var> &lt; end</div>
+                </div>
+                <p class="note">At a boundary, the token on the right wins. A random draw can start at 0% and is always below 100%.</p>
+                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
               </div>
             </div>
-          </div>
-
-          <details class="sampling-math">
-            <summary>Show the sampling math</summary>
-            <p>Training learns the model’s weights. While generating a reply, the transformer scores the next token from the text so far. The decoder divides those scores by temperature and applies <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
-            <p class="formula">P(token) = exp(raw score ÷ temperature) ÷ sum of exp(scaled scores)</p>
-            <p class="formula" id="sampling-softmax-work"></p>
-            <p><strong>Top-k</strong> keeps a fixed count. <strong>Top-p</strong> adds the highest-ranked probabilities until their running total reaches the threshold. Divide each retained probability by the retained total to bring their sum back to 100%.</p>
-            <p class="formula" id="sampling-filter-work"></p>
-            <p>A greedy decoder always picks the highest-scoring token. With sampling, the draw picks one of the eligible tokens according to its rescaled probability.</p>
-            <p class="formula" id="sampling-draw-work"></p>
-          </details>
+            <div class="sampling-draw-example">
+              <button type="button" class="secondary" id="sampling-draw-example">Load the worked example</button>
+              <p class="note">This sets <var>T</var> = 1 and Top-p = 0.80. Then try both fixed draws. At 20% the marker falls inside <em>confirm</em> (0% to 73.11%). At 80% it falls inside <em>check</em> (73.11% to 100%). Watch which word fills the reply.</p>
+            </div>
+          </section>
           <details class="sampling-math">
             <summary>Why use temperature with top-p?</summary>
             <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Draw at 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
@@ -158,7 +223,7 @@
           </details>
         </section>
 
-        <p class="sampling-eval-bridge">“Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
+        <p class="sampling-eval-bridge"><strong>Why evaluate the answer?</strong> Greedy decoding always takes the highest-scoring token. Sampling can pick different tokens for the same request. “Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
         <details class="panel" id="sampling-api">
           <summary>Which controls does my API accept?</summary>
           <p>In a hosted app, your code sends the supported settings to the provider’s API. The provider runs the decoder. If you host the model yourself, the generation library can expose all three controls directly.</p>

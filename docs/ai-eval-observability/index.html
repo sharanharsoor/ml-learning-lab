@@ -455,6 +455,55 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .deadline-check-grid > div:last-child { background: var(--paper); }
 .deadline-steps { padding-inline-start: 1.4rem; }
 .deadline-steps li { margin-block: .35rem; }
+.sampling-concepts { margin-block: 1rem; }
+.sampling-concepts > p { max-inline-size: 76ch; }
+.sampling-concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .65rem;
+}
+.sampling-concept, .sampling-rescale {
+  min-width: 0;
+  padding: clamp(.65rem, 1.6vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: var(--paper);
+}
+.sampling-concept { border-block-start: 3px solid var(--accent); }
+.sampling-concept p { margin-bottom: .5rem; }
+.sampling-concept p:last-child { margin-bottom: 0; }
+.sampling-rescale {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
+  margin-top: .65rem;
+  background: var(--teal-light);
+}
+.sampling-rescale > p, .sampling-rescale > .sampling-equations { margin: 0; }
+.sampling-equations {
+  min-width: 0;
+  margin: .5rem 0;
+  padding: .1rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .44rem;
+  background: #f8faf6;
+}
+.sampling-equations > div, .sampling-intervals > li > span {
+  color: #194e43;
+  font: clamp(1.03rem, 1.45vw, 1.18rem)/1.45 "Cambria Math", "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+.sampling-equations > div { padding-block: .28rem; overflow-x: auto; }
+.sampling-equations > div + div { border-block-start: 1px solid var(--line); }
+.sampling-equations math, .sampling-intervals math { math-style: normal; vertical-align: middle; }
+.sampling-work-label {
+  display: block;
+  margin-block-end: .1rem;
+  color: var(--muted);
+  font: 680 .8rem/1.25 system-ui, sans-serif;
+}
 #sampling-lab {
   --sampling-unit: #2d6f6b;
   --sampling-final: #285f8c;
@@ -513,11 +562,13 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   line-height: 1.4;
 }
 #sampling-lab[data-sampling-focus="logits"] .sampling-token > span,
+#sampling-lab[data-sampling-focus="logits"] .sampling-chart-head > :first-child,
 #sampling-lab[data-sampling-focus="temperature"] .sampling-chart-head > :nth-child(2),
 #sampling-lab[data-sampling-focus="filter"] .sampling-chart-head > :nth-child(3) {
   color: var(--accent-dark);
   font-weight: 760;
 }
+#sampling-lab[data-sampling-focus="logits"] .sampling-visual,
 #sampling-lab[data-sampling-focus="temperature"] .sampling-temperature,
 #sampling-lab[data-sampling-focus="filter"] .sampling-filter,
 #sampling-lab[data-sampling-focus="draw"] .sampling-draw {
@@ -526,9 +577,9 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 }
 .sampling-workbench {
   display: grid;
-  grid-template-columns: minmax(12rem, .82fr) minmax(0, 1.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   gap: .85rem;
-  align-items: stretch;
+  align-items: start;
   margin-block: .85rem;
   line-height: 1.35;
 }
@@ -549,6 +600,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .45rem;
 }
 .sampling-settings fieldset:first-child { margin-top: 0; }
+.sampling-settings .sampling-equations:last-child { margin-bottom: 0; }
 .sampling-settings legend { padding-inline: .18rem; font-weight: 700; }
 .sampling-settings label { font-weight: 680; }
 .sampling-settings input[type="range"] {
@@ -660,6 +712,48 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .55rem;
   background: #f3f7fa;
 }
+.sampling-draw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .6rem .85rem;
+}
+.sampling-draw-grid > div { min-width: 0; }
+.sampling-draw-grid .note { margin: .3rem 0; }
+.sampling-intervals {
+  display: grid;
+  gap: .3rem;
+  margin: .5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sampling-intervals > li {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: .25rem .6rem;
+  margin: 0;
+  padding: .33rem .52rem;
+  border: 1px solid var(--blue-line);
+  border-inline-start: 3px solid var(--segment-color, var(--blue-line));
+  border-radius: .3rem;
+  background: var(--paper);
+}
+.sampling-intervals > li > strong { font-size: .86em; }
+.sampling-intervals > li > span { min-width: 0; }
+.sampling-intervals > li[data-selected="true"] {
+  background: #eaf5ef;
+  box-shadow: inset 0 0 0 1px #95c0b3;
+}
+.sampling-draw-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .7rem;
+  margin-top: .65rem;
+  padding-top: .55rem;
+  border-block-start: 1px solid var(--blue-line);
+}
+.sampling-draw-example > p { flex: 1 1 22rem; margin: 0; }
 .sampling-draw .sampling-actions { margin: .53rem 0 .4rem; }
 .sampling-strip {
   position: relative;
@@ -761,6 +855,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .rail nav a { padding: .3rem .52rem; font-size: .88rem; }
 }
 
+@media (min-width: 651px) and (min-height: 560px) {
+  .sampling-visual { position: sticky; top: 5rem; }
+}
+
 @media (max-width: 650px) {
   .frame, .teaching .layout { width: calc(100% - 1.5rem); }
   .top-inner { min-height: 60px; gap: .55rem; }
@@ -776,7 +874,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .section-grid, .comparison-grid, .retrieval-layout { grid-template-columns: minmax(0, 1fr); }
   .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
   .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
-  .sampling-workbench { grid-template-columns: minmax(0, 1fr); }
+  .sampling-concept-grid, .sampling-rescale, .sampling-workbench, .sampling-draw-grid { grid-template-columns: minmax(0, 1fr); }
   .sampling-chart-head, .sampling-token-row { gap: .3rem; padding-inline: .24rem; }
   #sampling-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -832,12 +930,56 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <p class="lead">A customer asks an online store’s chatbot about returning headphones. The store’s policy depends on when they arrived, so the chatbot asks for the delivery date. Which word will it choose next?</p>
         <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word?</p>
 
+        <section class="sampling-concepts" aria-labelledby="sampling-concepts-title">
+          <h2 id="sampling-concepts-title">Three controls for choosing the next token</h2>
+          <p>Start with “Please ___ the delivery date.” The model scores possible next words such as <em>confirm</em> and <em>check</em>. Each raw score is a <strong>logit</strong>. A <strong>token</strong> is a piece of text, such as a word or part of a word. The <strong>decoder</strong> uses these three <strong>sampling settings</strong> to turn scores into probabilities and decide which tokens can be drawn.</p>
+          <div class="sampling-concept-grid">
+            <article class="sampling-concept">
+              <h3>Temperature <var>T</var></h3>
+              <p>Controls how strongly the decoder favors high scores. Divide every logit <var>zᵢ</var> by <var>T</var>, then use <strong>softmax</strong> to get its probability <var>qᵢ</var>.</p>
+              <div class="sampling-equations"><div>
+                <math aria-label="Probability q i equals exponential of z i divided by T, divided by the sum of the exponentials of all scaled logits">
+                  <msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mfrac>
+                    <mrow><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                    <mrow><msub><mo>∑</mo><mi>j</mi></msub><mi>exp</mi><mo>(</mo><msub><mi>z</mi><mi>j</mi></msub><mo>/</mo><mi>T</mi><mo>)</mo></mrow>
+                  </mfrac>
+                </math>
+              </div></div>
+              <p>Here <strong>exp</strong> raises <var>e</var> to the scaled score. At <var>T</var> = 1, the scores go into softmax as they are. At 0.5, scores 3 and 2 become 6 and 4. At 2, they become 1.5 and 1. The larger gap at 0.5 gives <em>confirm</em> more probability.</p>
+            </article>
+            <article class="sampling-concept">
+              <h3>Top-k sampling</h3>
+              <p>Sort the tokens from highest to lowest probability. Keep a fixed number <var>k</var>, starting at the top.</p>
+              <div class="sampling-equations"><div>Keep a token if its rank ≤ <var>k</var></div></div>
+              <p>With <var>k</var> = 2, <em>confirm</em> and <em>check</em> stay eligible. Temperature can change their chances while the ranking stays the same.</p>
+            </article>
+            <article class="sampling-concept">
+              <h3>Top-p (nucleus) sampling</h3>
+              <p>Sort the tokens the same way. Add their probabilities in order and stop as soon as the total reaches the threshold <var>p</var>.</p>
+              <div class="sampling-equations"><div>
+                <math aria-label="q one plus q two plus through q j is greater than or equal to p">
+                  <msub><mi>q</mi><mn>1</mn></msub><mo>+</mo><msub><mi>q</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>q</mi><mi>j</mi></msub><mo>≥</mo><mi>p</mi>
+                </math>
+              </div></div>
+              <p>With <var>p</var> = 0.80, keep the shortest list that covers at least 80% of the probability. The number of tokens can change as temperature changes.</p>
+            </article>
+          </div>
+          <div class="sampling-rescale">
+            <p><strong>Bring the eligible probabilities back to 100%.</strong> After either filter, divide each kept token’s probability by the total probability you kept. That gives its final chance in the draw. Excluded tokens get 0%.</p>
+            <div class="sampling-equations"><div>
+              <math aria-label="Final probability r i equals q i divided by the sum of the q values for kept tokens">
+                <msub><mi>r</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><mrow><mo>∑</mo><msub><mi>q</mi><mtext>kept</mtext></msub></mrow></mfrac>
+              </math>
+            </div></div>
+          </div>
+        </section>
+
         <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
           <h2 id="sampling-lab-title">Choose one word in the reply</h2>
           <ol class="sampling-path" id="sampling-flow" aria-label="Steps in choosing the next token">
             <li><button type="button" data-sampling-stage="logits" aria-current="step" aria-controls="sampling-stage-guide"><strong>Score tokens</strong><span>The transformer produces raw scores called logits.</span></button></li>
             <li><button type="button" data-sampling-stage="temperature" aria-controls="sampling-stage-guide"><strong>Set the odds</strong><span>Temperature changes the probabilities.</span></button></li>
-            <li><button type="button" data-sampling-stage="filter" aria-controls="sampling-stage-guide"><strong>Choose candidates</strong><span>Top-k or top-p sets who can be drawn.</span></button></li>
+            <li><button type="button" data-sampling-stage="filter" aria-controls="sampling-stage-guide"><strong>Choose candidates</strong><span>Top-k or top-p decides which tokens are eligible.</span></button></li>
             <li><button type="button" data-sampling-stage="draw" aria-controls="sampling-stage-guide"><strong>Draw one token</strong><span>The choice becomes part of the next input.</span></button></li>
           </ol>
           <p class="sampling-stage-guide" id="sampling-stage-guide" aria-live="polite"></p>
@@ -856,6 +998,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                   <button type="button" data-sampling-temperature="2" aria-pressed="false">2</button>
                 </div>
                 <button type="button" class="secondary" id="sampling-sweep">Play temperature sweep</button>
+                <div class="sampling-equations" id="sampling-temperature-work">
+                  <div><span class="sampling-work-label">Divide the scores by temperature</span><span id="sampling-scale-work"></span></div>
+                  <div>
+                    <span class="sampling-work-label">Exponentiate and add the weights</span>
+                    <span id="sampling-weight-work"></span><br>
+                    <span id="sampling-total-work"></span>
+                  </div>
+                  <div><span class="sampling-work-label">Divide confirm’s weight by the total</span><span id="sampling-softmax-work"></span></div>
+                </div>
               </fieldset>
 
               <fieldset class="sampling-filter">
@@ -875,6 +1026,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                   <output id="sampling-p-value" for="sampling-p">0.80</output>
                   <input type="range" id="sampling-p" min="0.05" max="1" step="0.01" value="0.8">
                 </div>
+                <div class="sampling-equations" id="sampling-filter-math">
+                  <div><span class="sampling-work-label">Decide which tokens stay</span><span id="sampling-filter-work"></span></div>
+                  <div id="sampling-rescale-row" hidden><span class="sampling-work-label">Rescale confirm’s probability</span><span id="sampling-rescale-work"></span></div>
+                </div>
               </fieldset>
             </div>
 
@@ -886,10 +1041,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               </div>
               <div class="sampling-bars" id="sampling-candidates"></div>
               <p id="sampling-filter-status" class="sampling-legend">All four candidates can be drawn.</p>
+              <p class="note">Calculations use full precision. Displayed numbers are rounded.</p>
+            </div>
+          </div>
 
-              <div class="sampling-draw">
-                <h3>Where does the draw land?</h3>
-                <p class="note">Each candidate gets a share of the strip equal to its final probability.</p>
+          <section class="sampling-draw" aria-labelledby="sampling-draw-title">
+            <h3 id="sampling-draw-title">Where does the draw land?</h3>
+            <p>Read <strong>Ready to sample</strong> as a horizontal strip from 0% on the left to 100% on the right. Lay the tokens end to end. A token with a 73% chance gets about 73% of the strip. The vertical marker shows the position drawn. A wider segment is more likely to catch it.</p>
+            <div class="sampling-draw-grid">
+              <div>
                 <div class="sampling-strip" aria-hidden="true">
                   <div id="sampling-draw-strip"></div>
                   <span class="sampling-marker" id="sampling-marker" hidden></span>
@@ -901,20 +1061,23 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                   <button type="button" class="primary" id="sampling-random">Sample again</button>
                 </div>
                 <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
+                <div class="sampling-equations"><div id="sampling-draw-work"></div></div>
+                <p class="note">Changing temperature or a filter keeps the marker at the same position and rebuilds the strip. <strong>Sample again</strong> chooses a new random position.</p>
+              </div>
+              <div>
+                <div class="sampling-equations">
+                  <div><span class="sampling-work-label">Build each interval</span>End = start + final probability</div>
+                  <div><span class="sampling-work-label">Read the marker at position <var>u</var></span>Start ≤ <var>u</var> &lt; end</div>
+                </div>
+                <p class="note">At a boundary, the token on the right wins. A random draw can start at 0% and is always below 100%.</p>
+                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
               </div>
             </div>
-          </div>
-
-          <details class="sampling-math">
-            <summary>Show the sampling math</summary>
-            <p>Training learns the model’s weights. While generating a reply, the transformer scores the next token from the text so far. The decoder divides those scores by temperature and applies <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
-            <p class="formula">P(token) = exp(raw score ÷ temperature) ÷ sum of exp(scaled scores)</p>
-            <p class="formula" id="sampling-softmax-work"></p>
-            <p><strong>Top-k</strong> keeps a fixed count. <strong>Top-p</strong> adds the highest-ranked probabilities until their running total reaches the threshold. Divide each retained probability by the retained total to bring their sum back to 100%.</p>
-            <p class="formula" id="sampling-filter-work"></p>
-            <p>A greedy decoder always picks the highest-scoring token. With sampling, the draw picks one of the eligible tokens according to its rescaled probability.</p>
-            <p class="formula" id="sampling-draw-work"></p>
-          </details>
+            <div class="sampling-draw-example">
+              <button type="button" class="secondary" id="sampling-draw-example">Load the worked example</button>
+              <p class="note">This sets <var>T</var> = 1 and Top-p = 0.80. Then try both fixed draws. At 20% the marker falls inside <em>confirm</em> (0% to 73.11%). At 80% it falls inside <em>check</em> (73.11% to 100%). Watch which word fills the reply.</p>
+            </div>
+          </section>
           <details class="sampling-math">
             <summary>Why use temperature with top-p?</summary>
             <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Draw at 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
@@ -938,7 +1101,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </details>
         </section>
 
-        <p class="sampling-eval-bridge">“Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
+        <p class="sampling-eval-bridge"><strong>Why evaluate the answer?</strong> Greedy decoding always takes the highest-scoring token. Sampling can pick different tokens for the same request. “Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
         <details class="panel" id="sampling-api">
           <summary>Which controls does my API accept?</summary>
           <p>In a hosted app, your code sends the supported settings to the provider’s API. The provider runs the decoder. If you host the model yourself, the generation library can expose all three controls directly.</p>
@@ -1897,13 +2060,15 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
     const guide = read("sampling-stage-guide");
     const stageGuide = {
       logits: "Look at the raw scores beside the words. The transformer gives confirm a score of 3 and check a score of 2 for this example. A higher score ranks the word ahead of a lower one.",
-      temperature: "Try temperatures 0.5 and 2. Watch the After temperature column. The decoder turns the scaled scores into probabilities, and the bars show how the odds spread out or concentrate.",
+      temperature: "Try temperatures 0.5 and 2. Read the three calculation rows below the slider and follow confirm in the After temperature column.",
       filter: "Choose Top-k or Top-p. Read Ready to sample to see which words stay eligible and how their probabilities have been rescaled.",
-      draw: "Try Draw at 20% and Draw at 80%. Find the marker on the strip, then read the word that fills the blank. Sample again draws a random position.",
+      draw: "In Where does the draw land?, load the worked example. Try both fixed draws and match each marker to an interval and the word in the reply.",
     };
     const marker = read("sampling-marker");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
+    const formatWeight = (value) => (value >= 100000 ? scientificNumber : number).format(value);
     let mode = "all";
     let draw;
     let sweepTimer;
@@ -1929,10 +2094,15 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       row.append(token, before.wrapper, after.wrapper);
       const segment = element("span", "", "sampling-segment");
       segment.dataset.token = name;
-      return { row, before, after, segment };
+      const interval = element("li");
+      interval.dataset.token = name;
+      const intervalWork = element("span");
+      interval.append(element("strong", name), intervalWork);
+      return { row, before, after, segment, interval, intervalWork };
     });
     read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
     read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+    read("sampling-intervals").replaceChildren(...rows.map(({ interval }) => interval));
 
     function showStage(stage) {
       if (lab.dataset.samplingFocus === stage) return;
@@ -1969,21 +2139,33 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       let selected = -1;
       let start = 0;
       let selectedInterval = "";
+      let selectedComparison = "";
+      const drawPosition = draw === undefined ? "" : percent(draw, 1);
       for (const [index, probability] of final.entries()) {
+        const eligible = index < kept;
         const end = index === kept - 1 ? 1 : start + probability;
-        if (index < kept && draw >= start && draw < end) {
+        const containsDraw = eligible && draw >= start && draw < end;
+        const left = percent(start, 1);
+        const right = percent(end, 1);
+        if (containsDraw) {
           selected = index;
-          selectedInterval = percent(start, 1) + " to " + percent(end, 1);
+          selectedInterval = left + " to " + right;
+          selectedComparison = drawPosition === right
+            ? drawPosition + " falls below the right endpoint before rounding."
+            : left + " ≤ " + drawPosition + " < " + right;
         }
-        const { row, before, after, segment } = rows[index];
-        row.dataset.kept = String(index < kept);
-        row.dataset.selected = String(index === selected);
+        const { row, before, after, segment, interval, intervalWork } = rows[index];
+        row.dataset.kept = String(eligible);
+        row.dataset.selected = String(containsDraw);
         before.value.textContent = percent(probabilities[index], 1);
         before.bar.style.width = 100 * probabilities[index] + "%";
         after.value.textContent = percent(probability, 1);
         after.bar.style.width = 100 * probability + "%";
         segment.style.left = 100 * start + "%";
         segment.style.width = 100 * probability + "%";
+        interval.hidden = !eligible;
+        interval.dataset.selected = String(containsDraw);
+        intervalWork.textContent = left + " + " + percent(probability, 1) + " ≈ " + right;
         start = end;
       }
 
@@ -2012,30 +2194,40 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       const name = selected < 0 ? "" : tokens[selected].name;
       read("sampling-selected").textContent = name || "___";
       read("sampling-result").textContent = name
-        ? "Draw at " + percent(draw, 1) + " picks “" + name + ".” Its interval runs from " + selectedInterval + "."
+        ? "Draw at " + drawPosition + " picks “" + name + ".” Its interval runs from "
+          + selectedInterval + ". “Please " + name + " the delivery date.”"
         : "Choose a draw to fill in the reply.";
 
-      const divisor = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
-      read("sampling-softmax-work").textContent = "P(confirm) = exp(3 ÷ " + number.format(t) + ") ÷ ("
-        + divisor + ") ≈ " + percent(probabilities[0], 1);
-      let filterWork = "All candidates stay in, so there is no change to the probabilities.";
-      if (mode !== "all") {
-        const rescale = "Rescale confirm: " + percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
-          + " ≈ " + percent(final[0], 1) + ".";
-        if (mode === "k") {
-          filterWork = "k = " + k.value + ". Keep the first " + countLabel + ". " + rescale;
-        } else {
-          const threshold = percent(Number(p.value), 1);
-          const previousMass = mass - probabilities[kept - 1];
-          const previous = kept > 1 ? percent(previousMass, 1) + " before the last candidate, then " : "";
-          filterWork = "p = " + threshold + ". Cumulative probability reaches " + previous
-            + percent(mass, 1) + " with " + countLabel + ". " + rescale;
-        }
+      const logits = tokens.map(({ logit }) => logit).join(", ");
+      const scaled = scaledScores.map((score) => number.format(score)).join(", ");
+      read("sampling-scale-work").textContent = "(" + logits + ") ÷ " + number.format(t) + " ≈ (" + scaled + ")";
+      const exponentials = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
+      read("sampling-weight-work").textContent = "Confirm’s weight = exp(" + number.format(scaledScores[0])
+        + ") ≈ " + formatWeight(weights[0]);
+      read("sampling-total-work").textContent = "Total = " + exponentials + " ≈ " + formatWeight(total);
+      read("sampling-softmax-work").textContent = formatWeight(weights[0]) + " ÷ " + formatWeight(total)
+        + " ≈ " + percent(probabilities[0], 1);
+
+      let filterWork = "All four tokens stay. Their probabilities already add up to 100%.";
+      if (mode === "k") {
+        filterWork = "k = " + k.value + ". Keep " + keptNames + " (total " + percent(mass, 1) + ").";
+      }
+      if (mode === "p") {
+        const threshold = percent(Number(p.value), 1);
+        const previousMass = mass - probabilities[kept - 1];
+        const lastToken = tokens[kept - 1].name;
+        const added = percent(probabilities[kept - 1], 1);
+        filterWork = "p = " + threshold + ". Add " + lastToken + " at rank " + kept + ". "
+          + percent(previousMass, 1) + " + " + added + " ≈ " + percent(mass, 1)
+          + ". This is the first total to reach " + threshold + ". Keep " + countLabel + ".";
       }
       read("sampling-filter-work").textContent = filterWork;
+      read("sampling-rescale-row").hidden = mode === "all";
+      read("sampling-rescale-work").textContent = percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
+        + " ≈ " + percent(final[0], 1);
       read("sampling-draw-work").textContent = name
-        ? "u = " + number.format(draw) + " lands in the rescaled interval for “" + name + "” (" + selectedInterval + ")."
-        : "Draw u between 0 and 1. Pick the candidate whose rescaled interval contains u.";
+        ? selectedComparison + " → " + name
+        : "Choose a marker to substitute its position into the interval rule.";
     }
 
     function stopSweep() {
@@ -2078,6 +2270,14 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
         render("draw");
       });
     }
+    read("sampling-draw-example").addEventListener("click", () => {
+      stopSweep();
+      temperature.value = "1";
+      mode = "p";
+      p.value = "0.8";
+      draw = undefined;
+      render("draw");
+    });
     read("sampling-random").addEventListener("click", () => {
       stopSweep();
       draw = Math.random();

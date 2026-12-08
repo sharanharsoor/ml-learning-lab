@@ -216,13 +216,15 @@
     const guide = read("sampling-stage-guide");
     const stageGuide = {
       logits: "Look at the raw scores beside the words. The transformer gives confirm a score of 3 and check a score of 2 for this example. A higher score ranks the word ahead of a lower one.",
-      temperature: "Try temperatures 0.5 and 2. Watch the After temperature column. The decoder turns the scaled scores into probabilities, and the bars show how the odds spread out or concentrate.",
+      temperature: "Try temperatures 0.5 and 2. Read the three calculation rows below the slider and follow confirm in the After temperature column.",
       filter: "Choose Top-k or Top-p. Read Ready to sample to see which words stay eligible and how their probabilities have been rescaled.",
-      draw: "Try Draw at 20% and Draw at 80%. Find the marker on the strip, then read the word that fills the blank. Sample again draws a random position.",
+      draw: "In Where does the draw land?, load the worked example. Try both fixed draws and match each marker to an interval and the word in the reply.",
     };
     const marker = read("sampling-marker");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
+    const formatWeight = (value) => (value >= 100000 ? scientificNumber : number).format(value);
     let mode = "all";
     let draw;
     let sweepTimer;
@@ -248,10 +250,15 @@
       row.append(token, before.wrapper, after.wrapper);
       const segment = element("span", "", "sampling-segment");
       segment.dataset.token = name;
-      return { row, before, after, segment };
+      const interval = element("li");
+      interval.dataset.token = name;
+      const intervalWork = element("span");
+      interval.append(element("strong", name), intervalWork);
+      return { row, before, after, segment, interval, intervalWork };
     });
     read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
     read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+    read("sampling-intervals").replaceChildren(...rows.map(({ interval }) => interval));
 
     function showStage(stage) {
       if (lab.dataset.samplingFocus === stage) return;
@@ -288,21 +295,33 @@
       let selected = -1;
       let start = 0;
       let selectedInterval = "";
+      let selectedComparison = "";
+      const drawPosition = draw === undefined ? "" : percent(draw, 1);
       for (const [index, probability] of final.entries()) {
+        const eligible = index < kept;
         const end = index === kept - 1 ? 1 : start + probability;
-        if (index < kept && draw >= start && draw < end) {
+        const containsDraw = eligible && draw >= start && draw < end;
+        const left = percent(start, 1);
+        const right = percent(end, 1);
+        if (containsDraw) {
           selected = index;
-          selectedInterval = percent(start, 1) + " to " + percent(end, 1);
+          selectedInterval = left + " to " + right;
+          selectedComparison = drawPosition === right
+            ? drawPosition + " falls below the right endpoint before rounding."
+            : left + " ≤ " + drawPosition + " < " + right;
         }
-        const { row, before, after, segment } = rows[index];
-        row.dataset.kept = String(index < kept);
-        row.dataset.selected = String(index === selected);
+        const { row, before, after, segment, interval, intervalWork } = rows[index];
+        row.dataset.kept = String(eligible);
+        row.dataset.selected = String(containsDraw);
         before.value.textContent = percent(probabilities[index], 1);
         before.bar.style.width = 100 * probabilities[index] + "%";
         after.value.textContent = percent(probability, 1);
         after.bar.style.width = 100 * probability + "%";
         segment.style.left = 100 * start + "%";
         segment.style.width = 100 * probability + "%";
+        interval.hidden = !eligible;
+        interval.dataset.selected = String(containsDraw);
+        intervalWork.textContent = left + " + " + percent(probability, 1) + " ≈ " + right;
         start = end;
       }
 
@@ -331,30 +350,40 @@
       const name = selected < 0 ? "" : tokens[selected].name;
       read("sampling-selected").textContent = name || "___";
       read("sampling-result").textContent = name
-        ? "Draw at " + percent(draw, 1) + " picks “" + name + ".” Its interval runs from " + selectedInterval + "."
+        ? "Draw at " + drawPosition + " picks “" + name + ".” Its interval runs from "
+          + selectedInterval + ". “Please " + name + " the delivery date.”"
         : "Choose a draw to fill in the reply.";
 
-      const divisor = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
-      read("sampling-softmax-work").textContent = "P(confirm) = exp(3 ÷ " + number.format(t) + ") ÷ ("
-        + divisor + ") ≈ " + percent(probabilities[0], 1);
-      let filterWork = "All candidates stay in, so there is no change to the probabilities.";
-      if (mode !== "all") {
-        const rescale = "Rescale confirm: " + percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
-          + " ≈ " + percent(final[0], 1) + ".";
-        if (mode === "k") {
-          filterWork = "k = " + k.value + ". Keep the first " + countLabel + ". " + rescale;
-        } else {
-          const threshold = percent(Number(p.value), 1);
-          const previousMass = mass - probabilities[kept - 1];
-          const previous = kept > 1 ? percent(previousMass, 1) + " before the last candidate, then " : "";
-          filterWork = "p = " + threshold + ". Cumulative probability reaches " + previous
-            + percent(mass, 1) + " with " + countLabel + ". " + rescale;
-        }
+      const logits = tokens.map(({ logit }) => logit).join(", ");
+      const scaled = scaledScores.map((score) => number.format(score)).join(", ");
+      read("sampling-scale-work").textContent = "(" + logits + ") ÷ " + number.format(t) + " ≈ (" + scaled + ")";
+      const exponentials = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
+      read("sampling-weight-work").textContent = "Confirm’s weight = exp(" + number.format(scaledScores[0])
+        + ") ≈ " + formatWeight(weights[0]);
+      read("sampling-total-work").textContent = "Total = " + exponentials + " ≈ " + formatWeight(total);
+      read("sampling-softmax-work").textContent = formatWeight(weights[0]) + " ÷ " + formatWeight(total)
+        + " ≈ " + percent(probabilities[0], 1);
+
+      let filterWork = "All four tokens stay. Their probabilities already add up to 100%.";
+      if (mode === "k") {
+        filterWork = "k = " + k.value + ". Keep " + keptNames + " (total " + percent(mass, 1) + ").";
+      }
+      if (mode === "p") {
+        const threshold = percent(Number(p.value), 1);
+        const previousMass = mass - probabilities[kept - 1];
+        const lastToken = tokens[kept - 1].name;
+        const added = percent(probabilities[kept - 1], 1);
+        filterWork = "p = " + threshold + ". Add " + lastToken + " at rank " + kept + ". "
+          + percent(previousMass, 1) + " + " + added + " ≈ " + percent(mass, 1)
+          + ". This is the first total to reach " + threshold + ". Keep " + countLabel + ".";
       }
       read("sampling-filter-work").textContent = filterWork;
+      read("sampling-rescale-row").hidden = mode === "all";
+      read("sampling-rescale-work").textContent = percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
+        + " ≈ " + percent(final[0], 1);
       read("sampling-draw-work").textContent = name
-        ? "u = " + number.format(draw) + " lands in the rescaled interval for “" + name + "” (" + selectedInterval + ")."
-        : "Draw u between 0 and 1. Pick the candidate whose rescaled interval contains u.";
+        ? selectedComparison + " → " + name
+        : "Choose a marker to substitute its position into the interval rule.";
     }
 
     function stopSweep() {
@@ -397,6 +426,14 @@
         render("draw");
       });
     }
+    read("sampling-draw-example").addEventListener("click", () => {
+      stopSweep();
+      temperature.value = "1";
+      mode = "p";
+      p.value = "0.8";
+      draw = undefined;
+      render("draw");
+    });
     read("sampling-random").addEventListener("click", () => {
       stopSweep();
       draw = Math.random();
