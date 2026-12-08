@@ -782,9 +782,47 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .55rem;
   background: #f3f7fa;
 }
+.sampling-draw-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem 1.2rem;
+}
+.sampling-draw-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .28rem;
+  margin: .28rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sampling-draw-words > li {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  padding: .17rem .42rem;
+  border: 1px solid transparent;
+  border-radius: .3rem;
+  font-size: .87em;
+}
+.sampling-draw-words > li::before {
+  width: .7rem;
+  height: .7rem;
+  border-radius: .18rem;
+  background: var(--segment-color, var(--sampling-final));
+  content: "";
+}
+.sampling-draw-words > li[data-selected="true"] {
+  border-color: var(--segment-color);
+  background: var(--paper);
+  font-weight: 730;
+}
+.sampling-draw-details { margin-top: .65rem; }
 .sampling-draw-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: .6rem .85rem;
 }
 .sampling-draw-grid > div { min-width: 0; }
@@ -886,7 +924,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   margin: 0;
   font: 500 clamp(1.18rem, 2vw, 1.5rem)/1.45 var(--serif);
 }
-#sampling-selected {
+#sampling-selected, #sampling-draw-word {
   display: inline-block;
   min-width: 3ch;
   padding: 0 .22em;
@@ -896,12 +934,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   color: var(--accent-dark);
   font-weight: 730;
   text-align: center;
-}
-#sampling-result {
-  min-height: 1.45em;
-  margin: .25rem 0 0;
-  color: var(--ink);
-  font-size: .88em;
 }
 .sampling-math :is(code, output) { font-variant-numeric: tabular-nums; }
 .sampling-eval-bridge {
@@ -950,7 +982,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .deadline-bert-matrix :is(th, td) { padding: .38rem .2rem; white-space: normal; }
   .deadline-bert-matrix th { overflow-wrap: anywhere; }
   .deadline-bert-matrix .deadline-bert-arrow { margin-inline-start: .12rem; }
-  .sampling-concept-grid, .sampling-rescale, .sampling-workbench, .sampling-draw-grid { grid-template-columns: minmax(0, 1fr); }
+  .sampling-concept-grid, .sampling-rescale, .sampling-workbench, .sampling-draw-demo, .sampling-draw-grid { grid-template-columns: minmax(0, 1fr); }
   .sampling-chart-head, .sampling-token-row { gap: .3rem; padding-inline: .24rem; }
   #sampling-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1150,41 +1182,49 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </div>
 
           <section class="sampling-draw" aria-labelledby="sampling-draw-title">
-            <h3 id="sampling-draw-title">Where does the draw land?</h3>
-            <p>Read <strong>Ready to sample</strong> as a horizontal strip from 0% on the left to 100% on the right. Lay the tokens end to end. A token with a 73% chance gets about 73% of the strip. The vertical marker shows the position drawn. A wider segment is more likely to catch it.</p>
-            <div class="sampling-draw-grid">
+            <h3 id="sampling-draw-title">Pick the next word</h3>
+            <p>Each color is a word. A wider block has a better chance of being picked. The marker shows which word fills the blank.</p>
+            <div class="sampling-draw-demo">
               <div>
                 <div class="sampling-strip" aria-hidden="true">
                   <div id="sampling-draw-strip"></div>
                   <span class="sampling-marker" id="sampling-marker" hidden></span>
                 </div>
                 <div class="sampling-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
-                <div class="sampling-actions" role="group" aria-label="Draw a next token">
-                  <button type="button" data-sampling-draw="0.2">Draw at 20%</button>
-                  <button type="button" data-sampling-draw="0.8">Draw at 80%</button>
-                  <button type="button" class="primary" id="sampling-random">Sample again</button>
-                </div>
-                <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
-                <div class="sampling-equations"><div id="sampling-draw-work"></div></div>
-                <p class="note">Changing temperature or a filter keeps the marker at the same position and rebuilds the strip. <strong>Sample again</strong> chooses a new random position.</p>
+                <ul class="sampling-draw-words" id="sampling-draw-words" aria-label="Words on the strip"></ul>
               </div>
               <div>
-                <div class="sampling-equations">
-                  <div><span class="sampling-work-label">Build each interval</span>End = start + final probability</div>
-                  <div><span class="sampling-work-label">Read the marker at position <var>u</var></span>Start ≤ <var>u</var> &lt; end</div>
+                <p class="sampling-prompt" id="sampling-result" role="status">Please <strong id="sampling-draw-word">___</strong> the delivery date.</p>
+                <div class="sampling-actions" role="group" aria-label="Pick a word by position or at random">
+                  <button type="button" class="primary" id="sampling-random">Pick a word</button>
+                  <button type="button" data-sampling-draw="0.2">Try 20%</button>
+                  <button type="button" data-sampling-draw="0.8">Try 80%</button>
                 </div>
-                <p class="note">At a boundary, the token on the right wins. A random draw can start at 0% and is always below 100%.</p>
-                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
               </div>
             </div>
-            <div class="sampling-draw-example">
-              <button type="button" class="secondary" id="sampling-draw-example">Load the worked example</button>
-              <p class="note">This sets <var>T</var> = 1 and Top-p = 0.80. Then try both fixed draws. At 20% the marker falls inside <em>confirm</em> (0% to 73.11%). At 80% it falls inside <em>check</em> (73.11% to 100%). Watch which word fills the reply.</p>
-            </div>
+            <details class="sampling-draw-details">
+              <summary>Show how the strip is calculated</summary>
+              <div class="sampling-draw-grid">
+                <div>
+                  <p>The width of each block is its <strong>Ready to sample</strong> probability. <strong>Pick a word</strong> moves the marker to a random position. Changing temperature or the filter changes the widths and holds the marker in place.</p>
+                  <div class="sampling-equations">
+                    <div>End = start + final probability</div>
+                    <div>Start ≤ marker position &lt; end</div>
+                    <div id="sampling-draw-work"></div>
+                  </div>
+                  <p class="note">At a boundary, the word on the right wins. Positions run from 0% up to 100%, excluding 100%.</p>
+                </div>
+                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
+              </div>
+              <div class="sampling-draw-example">
+                <button type="button" class="secondary" id="sampling-draw-example">Load the two-word example</button>
+                <p class="note">Sets temperature to 1 and Top-p to 0.80. Try 20% for <em>confirm</em> and 80% for <em>check</em>.</p>
+              </div>
+            </details>
           </section>
           <details class="sampling-math">
             <summary>Why use temperature with top-p?</summary>
-            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Draw at 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
+            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Try 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
             <div class="section-grid">
               <div class="policy-evidence">
                 <strong>Temperature 0.7</strong>
@@ -2224,9 +2264,10 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       logits: "Look at the raw scores beside the words. The transformer gives confirm a score of 3 and check a score of 2 for this example. A higher score ranks the word ahead of a lower one.",
       temperature: "Try temperatures 0.5 and 2. Read the three calculation rows below the slider and follow confirm in the After temperature column.",
       filter: "Choose Top-k or Top-p. Read Ready to sample to see which words stay eligible and how their probabilities have been rescaled.",
-      draw: "In Where does the draw land?, load the worked example. Try both fixed draws and match each marker to an interval and the word in the reply.",
+      draw: "Try 20% and then 80%. Watch where the marker lands and which word fills the blank.",
     };
     const marker = read("sampling-marker");
+    const drawWord = read("sampling-draw-word");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
     const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
@@ -2256,14 +2297,17 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       row.append(token, before.wrapper, after.wrapper);
       const segment = element("span", "", "sampling-segment");
       segment.dataset.token = name;
+      const legend = element("li", name);
+      legend.dataset.token = name;
       const interval = element("li");
       interval.dataset.token = name;
       const intervalWork = element("span");
       interval.append(element("strong", name), intervalWork);
-      return { row, before, after, segment, interval, intervalWork };
+      return { row, before, after, segment, legend, interval, intervalWork };
     });
     read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
     read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+    read("sampling-draw-words").replaceChildren(...rows.map(({ legend }) => legend));
     read("sampling-intervals").replaceChildren(...rows.map(({ interval }) => interval));
 
     function showStage(stage) {
@@ -2300,7 +2344,6 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
 
       let selected = -1;
       let start = 0;
-      let selectedInterval = "";
       let selectedComparison = "";
       const drawPosition = draw === undefined ? "" : percent(draw, 1);
       for (const [index, probability] of final.entries()) {
@@ -2311,12 +2354,11 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
         const right = percent(end, 1);
         if (containsDraw) {
           selected = index;
-          selectedInterval = left + " to " + right;
           selectedComparison = drawPosition === right
             ? drawPosition + " falls below the right endpoint before rounding."
             : left + " ≤ " + drawPosition + " < " + right;
         }
-        const { row, before, after, segment, interval, intervalWork } = rows[index];
+        const { row, before, after, segment, legend, interval, intervalWork } = rows[index];
         row.dataset.kept = String(eligible);
         row.dataset.selected = String(containsDraw);
         before.value.textContent = percent(probabilities[index], 1);
@@ -2325,6 +2367,8 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
         after.bar.style.width = 100 * probability + "%";
         segment.style.left = 100 * start + "%";
         segment.style.width = 100 * probability + "%";
+        legend.hidden = !eligible;
+        legend.dataset.selected = String(containsDraw);
         interval.hidden = !eligible;
         interval.dataset.selected = String(containsDraw);
         intervalWork.textContent = left + " + " + percent(probability, 1) + " ≈ " + right;
@@ -2354,11 +2398,9 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       read("sampling-filter-status").textContent = announcement;
 
       const name = selected < 0 ? "" : tokens[selected].name;
-      read("sampling-selected").textContent = name || "___";
-      read("sampling-result").textContent = name
-        ? "Draw at " + drawPosition + " picks “" + name + ".” Its interval runs from "
-          + selectedInterval + ". “Please " + name + " the delivery date.”"
-        : "Choose a draw to fill in the reply.";
+      const word = name || "___";
+      read("sampling-selected").textContent = word;
+      if (drawWord.textContent !== word) drawWord.textContent = word;
 
       const logits = tokens.map(({ logit }) => logit).join(", ");
       const scaled = scaledScores.map((score) => number.format(score)).join(", ");
@@ -2389,7 +2431,7 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
         + " ≈ " + percent(final[0], 1);
       read("sampling-draw-work").textContent = name
         ? selectedComparison + " → " + name
-        : "Choose a marker to substitute its position into the interval rule.";
+        : "Try a pick to see where its marker lands.";
     }
 
     function stopSweep() {

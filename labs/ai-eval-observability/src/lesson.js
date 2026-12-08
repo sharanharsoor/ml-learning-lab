@@ -218,9 +218,10 @@
       logits: "Look at the raw scores beside the words. The transformer gives confirm a score of 3 and check a score of 2 for this example. A higher score ranks the word ahead of a lower one.",
       temperature: "Try temperatures 0.5 and 2. Read the three calculation rows below the slider and follow confirm in the After temperature column.",
       filter: "Choose Top-k or Top-p. Read Ready to sample to see which words stay eligible and how their probabilities have been rescaled.",
-      draw: "In Where does the draw land?, load the worked example. Try both fixed draws and match each marker to an interval and the word in the reply.",
+      draw: "Try 20% and then 80%. Watch where the marker lands and which word fills the blank.",
     };
     const marker = read("sampling-marker");
+    const drawWord = read("sampling-draw-word");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
     const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
@@ -250,14 +251,17 @@
       row.append(token, before.wrapper, after.wrapper);
       const segment = element("span", "", "sampling-segment");
       segment.dataset.token = name;
+      const legend = element("li", name);
+      legend.dataset.token = name;
       const interval = element("li");
       interval.dataset.token = name;
       const intervalWork = element("span");
       interval.append(element("strong", name), intervalWork);
-      return { row, before, after, segment, interval, intervalWork };
+      return { row, before, after, segment, legend, interval, intervalWork };
     });
     read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
     read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+    read("sampling-draw-words").replaceChildren(...rows.map(({ legend }) => legend));
     read("sampling-intervals").replaceChildren(...rows.map(({ interval }) => interval));
 
     function showStage(stage) {
@@ -294,7 +298,6 @@
 
       let selected = -1;
       let start = 0;
-      let selectedInterval = "";
       let selectedComparison = "";
       const drawPosition = draw === undefined ? "" : percent(draw, 1);
       for (const [index, probability] of final.entries()) {
@@ -305,12 +308,11 @@
         const right = percent(end, 1);
         if (containsDraw) {
           selected = index;
-          selectedInterval = left + " to " + right;
           selectedComparison = drawPosition === right
             ? drawPosition + " falls below the right endpoint before rounding."
             : left + " ≤ " + drawPosition + " < " + right;
         }
-        const { row, before, after, segment, interval, intervalWork } = rows[index];
+        const { row, before, after, segment, legend, interval, intervalWork } = rows[index];
         row.dataset.kept = String(eligible);
         row.dataset.selected = String(containsDraw);
         before.value.textContent = percent(probabilities[index], 1);
@@ -319,6 +321,8 @@
         after.bar.style.width = 100 * probability + "%";
         segment.style.left = 100 * start + "%";
         segment.style.width = 100 * probability + "%";
+        legend.hidden = !eligible;
+        legend.dataset.selected = String(containsDraw);
         interval.hidden = !eligible;
         interval.dataset.selected = String(containsDraw);
         intervalWork.textContent = left + " + " + percent(probability, 1) + " ≈ " + right;
@@ -348,11 +352,9 @@
       read("sampling-filter-status").textContent = announcement;
 
       const name = selected < 0 ? "" : tokens[selected].name;
-      read("sampling-selected").textContent = name || "___";
-      read("sampling-result").textContent = name
-        ? "Draw at " + drawPosition + " picks “" + name + ".” Its interval runs from "
-          + selectedInterval + ". “Please " + name + " the delivery date.”"
-        : "Choose a draw to fill in the reply.";
+      const word = name || "___";
+      read("sampling-selected").textContent = word;
+      if (drawWord.textContent !== word) drawWord.textContent = word;
 
       const logits = tokens.map(({ logit }) => logit).join(", ");
       const scaled = scaledScores.map((score) => number.format(score)).join(", ");
@@ -383,7 +385,7 @@
         + " ≈ " + percent(final[0], 1);
       read("sampling-draw-work").textContent = name
         ? selectedComparison + " → " + name
-        : "Choose a marker to substitute its position into the interval rule.";
+        : "Try a pick to see where its marker lands.";
     }
 
     function stopSweep() {

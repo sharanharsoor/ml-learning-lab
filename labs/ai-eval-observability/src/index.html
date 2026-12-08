@@ -196,41 +196,49 @@
           </div>
 
           <section class="sampling-draw" aria-labelledby="sampling-draw-title">
-            <h3 id="sampling-draw-title">Where does the draw land?</h3>
-            <p>Read <strong>Ready to sample</strong> as a horizontal strip from 0% on the left to 100% on the right. Lay the tokens end to end. A token with a 73% chance gets about 73% of the strip. The vertical marker shows the position drawn. A wider segment is more likely to catch it.</p>
-            <div class="sampling-draw-grid">
+            <h3 id="sampling-draw-title">Pick the next word</h3>
+            <p>Each color is a word. A wider block has a better chance of being picked. The marker shows which word fills the blank.</p>
+            <div class="sampling-draw-demo">
               <div>
                 <div class="sampling-strip" aria-hidden="true">
                   <div id="sampling-draw-strip"></div>
                   <span class="sampling-marker" id="sampling-marker" hidden></span>
                 </div>
                 <div class="sampling-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
-                <div class="sampling-actions" role="group" aria-label="Draw a next token">
-                  <button type="button" data-sampling-draw="0.2">Draw at 20%</button>
-                  <button type="button" data-sampling-draw="0.8">Draw at 80%</button>
-                  <button type="button" class="primary" id="sampling-random">Sample again</button>
-                </div>
-                <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
-                <div class="sampling-equations"><div id="sampling-draw-work"></div></div>
-                <p class="note">Changing temperature or a filter keeps the marker at the same position and rebuilds the strip. <strong>Sample again</strong> chooses a new random position.</p>
+                <ul class="sampling-draw-words" id="sampling-draw-words" aria-label="Words on the strip"></ul>
               </div>
               <div>
-                <div class="sampling-equations">
-                  <div><span class="sampling-work-label">Build each interval</span>End = start + final probability</div>
-                  <div><span class="sampling-work-label">Read the marker at position <var>u</var></span>Start ≤ <var>u</var> &lt; end</div>
+                <p class="sampling-prompt" id="sampling-result" role="status">Please <strong id="sampling-draw-word">___</strong> the delivery date.</p>
+                <div class="sampling-actions" role="group" aria-label="Pick a word by position or at random">
+                  <button type="button" class="primary" id="sampling-random">Pick a word</button>
+                  <button type="button" data-sampling-draw="0.2">Try 20%</button>
+                  <button type="button" data-sampling-draw="0.8">Try 80%</button>
                 </div>
-                <p class="note">At a boundary, the token on the right wins. A random draw can start at 0% and is always below 100%.</p>
-                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
               </div>
             </div>
-            <div class="sampling-draw-example">
-              <button type="button" class="secondary" id="sampling-draw-example">Load the worked example</button>
-              <p class="note">This sets <var>T</var> = 1 and Top-p = 0.80. Then try both fixed draws. At 20% the marker falls inside <em>confirm</em> (0% to 73.11%). At 80% it falls inside <em>check</em> (73.11% to 100%). Watch which word fills the reply.</p>
-            </div>
+            <details class="sampling-draw-details">
+              <summary>Show how the strip is calculated</summary>
+              <div class="sampling-draw-grid">
+                <div>
+                  <p>The width of each block is its <strong>Ready to sample</strong> probability. <strong>Pick a word</strong> moves the marker to a random position. Changing temperature or the filter changes the widths and holds the marker in place.</p>
+                  <div class="sampling-equations">
+                    <div>End = start + final probability</div>
+                    <div>Start ≤ marker position &lt; end</div>
+                    <div id="sampling-draw-work"></div>
+                  </div>
+                  <p class="note">At a boundary, the word on the right wins. Positions run from 0% up to 100%, excluding 100%.</p>
+                </div>
+                <ul class="sampling-intervals" id="sampling-intervals" aria-label="Current draw intervals"></ul>
+              </div>
+              <div class="sampling-draw-example">
+                <button type="button" class="secondary" id="sampling-draw-example">Load the two-word example</button>
+                <p class="note">Sets temperature to 1 and Top-p to 0.80. Try 20% for <em>confirm</em> and 80% for <em>check</em>.</p>
+              </div>
+            </details>
           </section>
           <details class="sampling-math">
             <summary>Why use temperature with top-p?</summary>
-            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Draw at 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
+            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Try 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
             <div class="section-grid">
               <div class="policy-evidence">
                 <strong>Temperature 0.7</strong>
