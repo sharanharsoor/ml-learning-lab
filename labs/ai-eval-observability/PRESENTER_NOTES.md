@@ -8,7 +8,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 1. Open the teaching page at **What are we evaluating?** and select **Teaching view**. Leave the policy and quiz answers collapsed.
 2. Use the single teaching copy in Colab. Rehearse the three cells marked **CLASS START** on a CPU runtime. Each works with prepared examples using Python’s standard library.
-3. Teach each concept on the site. Click its code link, run just the marked cell, and return to the same slide when **CLASS END** prints.
+3. Teach each concept on the site. Open its code link, run just the marked cell, and return to the same slide after reviewing the result.
 4. Keep the saved outputs visible for rehearsal. The website’s worked cases and metric playgrounds are also available if the notebook runtime is unavailable.
 5. Use the same polling rhythm throughout. Read the question, open **Show options**, and let learners vote. Open **What is the right answer?**, then **Show explanation**. If the room splits, ask for one reason from each side before revealing the answer.
 
@@ -145,7 +145,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 **Bridge to real question answering in Colab.** In class stop 2, read the passage excerpt, question, and reference span **gravity**. A full-sentence answer can preserve the fact and still fail a strict string comparison with that span. The passage is supplied in this task. Measuring retrieval requires recording which passages a search actually returned. [SQuAD paper and Figure 1](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1)
 
-**Open the two code stops.** After the playground, run class stop 2 for SQuAD and overlap. Return to the slides at the printed cue. After the alignment visual, run class stop 3 and compare the resulting cosine matrix with the visual. [Open Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
+**Open the two code stops.** After the playground, run class stop 2 for SQuAD and overlap. Review the overlap scores, then return to the slides. After the alignment visual, run class stop 3 and compare the resulting cosine matrix with the visual. [Open Compare generated text](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#text-metrics)
 
 **Name the benchmark’s own metrics.** Official SQuAD scoring uses normalized exact match and token-overlap F1. [Official SQuAD metrics](https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=6)
 
