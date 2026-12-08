@@ -801,10 +801,16 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
           <p>The Stanford Question Answering Dataset (SQuAD) pairs a passage and a question with a short reference answer copied from that passage. Here the reference answer is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. An exact-match check can still score it zero because it contains extra words.</p>
           <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
         </div>
-        <div class="callout">
-          <div><h2>See SQuAD answer scoring in the course notebook</h2><p>Start with a passage, question, and reference answer. Continue to <strong>BLEU Evaluation with Opik</strong> and <strong>ROUGE Evaluation with Opik</strong> to see library-based scoring. Later, <strong>Code - An Illustrative Example of BERTScore</strong> builds and plots a token-by-token cosine matrix.</p></div>
-          <div class="actions"><a class="button primary" href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">Open the SQuAD section</a></div>
-        </div>
+        <section class="panel" aria-labelledby="deadline-notebook-title">
+          <h2 id="deadline-notebook-title">Run the text metrics in Colab</h2>
+          <p>Each link opens a heading in the same course notebook. For a live BLEU or ROUGE run, finish the notebook setup and load SQuAD once. Use the same runtime for both metrics.</p>
+          <ol class="result-list">
+            <li><strong>Load SQuAD.</strong> Run the dataset cells and read one passage, question, and reference answer. <a href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">Open Dataset Loading for Text Generation Evaluation (SQuAD)</a></li>
+            <li><strong>Score with BLEU.</strong> Run the task setup cell, then the evaluation cell. Read the SentenceBLEU result. <a href="{{COLAB_BLEU}}" target="_blank" rel="noopener">Open BLEU Evaluation with Opik</a></li>
+            <li><strong>Score with ROUGE.</strong> Run the task setup cell, then the evaluation cell, using the same loaded data. Read which ROUGE variants are reported. <a href="{{COLAB_ROUGE}}" target="_blank" rel="noopener">Open ROUGE Evaluation with Opik</a></li>
+            <li><strong>Plot BERTScore.</strong> Start with the imports under the heading, then run the helper cells and the example in order until the similarity matrix and score breakdown appear. <a href="{{COLAB_BERTSCORE}}" target="_blank" rel="noopener">Open Code - An Illustrative Example of BERTScore</a></li>
+          </ol>
+        </section>
         {{QUIZ:retrieval}}
         <a class="button primary section-next" href="#traces">Follow the 60-day answer</a>
       </section>

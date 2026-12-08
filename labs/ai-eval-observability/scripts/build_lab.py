@@ -12,6 +12,9 @@ COLAB_SECTIONS = {
     "SETUP": "fe9lmTGN5GJL",
     "SENTIMENT": "OTsQH6yZ6NZo",
     "SQUAD": "EERvv48H5vF5",
+    "BLEU": "zx7MmpHN6QqF",
+    "ROUGE": "fBQVZn3KKGKN",
+    "BERTSCORE": "USQmQigCwLSZ",
     "JUDGE": "PFaYSiagJaIL",
 }
 
