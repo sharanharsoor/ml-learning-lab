@@ -106,7 +106,7 @@ main, .lesson { min-width: 0; }
   background: var(--page);
 }
 .controls label { color: var(--muted); font-size: .88em; font-weight: 680; }
-.controls select { width: min(100%, 16rem); }
+.controls select { width: min(100%, 18rem); }
 .pager { display: flex; gap: .4rem; margin-inline-start: auto; }
 
 button, select, .button { font: inherit; }
@@ -454,6 +454,271 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .deadline-check-grid > div:last-child { background: var(--paper); }
 .deadline-steps { padding-inline-start: 1.4rem; }
 .deadline-steps li { margin-block: .35rem; }
+#sampling-lab {
+  --sampling-unit: #2d6f6b;
+  --sampling-final: #285f8c;
+  --sampling-rail: #edf3ed;
+  --sampling-confirm: #286780;
+  --sampling-check: #d29257;
+  --sampling-share: #487c69;
+  --sampling-guess: #82689d;
+  border-color: #afc7c2;
+  border-top: 4px solid var(--sampling-unit);
+  background: var(--paper);
+}
+.sampling-chapter > h1 { max-width: 30ch; }
+.sampling-chapter > .chat-prompt { margin-bottom: .85rem; }
+#sampling-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .4rem;
+  margin: .85rem 0;
+  padding: 0;
+  list-style: none;
+}
+#sampling-flow > li {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: .45rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: .38rem;
+  background: #f6f9f6;
+  color: var(--muted);
+  font-size: .85em;
+  line-height: 1.35;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+#sampling-flow > li.is-active {
+  border-color: var(--sampling-unit);
+  background: var(--teal-light);
+  color: var(--accent-dark);
+  box-shadow: inset 0 -.17rem var(--sampling-unit);
+}
+#sampling-flow strong { display: block; color: var(--ink); }
+.sampling-workbench {
+  display: grid;
+  grid-template-columns: minmax(12rem, .82fr) minmax(0, 1.8fr);
+  gap: .85rem;
+  align-items: stretch;
+  margin-block: .85rem;
+  line-height: 1.35;
+}
+.sampling-settings, .sampling-visual {
+  min-width: 0;
+  padding: clamp(.65rem, 1.6vw, 1rem);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.sampling-settings { background: var(--sampling-rail); }
+.sampling-visual { background: #fff; }
+.sampling-workbench .note { margin: .25rem 0 .5rem; }
+.sampling-settings fieldset {
+  min-width: 0;
+  margin: .75rem 0 0;
+  padding: .58rem .65rem;
+  border: 1px solid #b6cac4;
+  border-radius: .45rem;
+}
+.sampling-settings fieldset:first-child { margin-top: 0; }
+.sampling-settings legend { padding-inline: .18rem; font-weight: 700; }
+.sampling-settings label { font-weight: 680; }
+.sampling-settings input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  margin: .2rem 0;
+  accent-color: var(--sampling-unit);
+  cursor: pointer;
+}
+.sampling-settings output {
+  color: var(--accent-dark);
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+}
+#sampling-modes, .sampling-presets, .sampling-actions {
+  display: flex;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+#sampling-modes button, .sampling-presets button, .sampling-actions button { padding-inline: .61rem; font-size: .87em; }
+.sampling-presets button { flex: 1; }
+#sampling-sweep { margin-top: .45rem; font-size: .87em; }
+.sampling-settings button[aria-pressed="true"] {
+  border-color: var(--sampling-unit);
+  background: var(--sampling-unit);
+  color: white;
+}
+.sampling-range { margin-top: .48rem; }
+.sampling-chart-head, .sampling-token-row {
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) repeat(2, minmax(0, 1.2fr));
+  gap: .5rem;
+  align-items: center;
+}
+.sampling-chart-head {
+  padding: .12rem .5rem .4rem;
+  color: var(--muted);
+  font-size: .8em;
+  font-weight: 730;
+  line-height: 1.35;
+}
+.sampling-token-row {
+  min-height: 2.75rem;
+  padding: .24rem .5rem;
+  border: 1px solid transparent;
+  border-top-color: #e5ece8;
+  border-radius: .25rem;
+  transition: background-color 210ms ease, border-color 210ms ease;
+}
+.sampling-token-row[data-selected="true"] {
+  border-color: #95c0b3;
+  background: #eaf5ef;
+}
+.sampling-token strong, .sampling-token > span { display: block; }
+.sampling-token strong { font-family: ui-monospace, monospace; font-size: .93em; }
+.sampling-token-row[data-token] .sampling-token strong::before {
+  display: inline-block;
+  width: .58rem;
+  height: .58rem;
+  margin-inline-end: .28rem;
+  border-radius: .16rem;
+  background: var(--segment-color);
+  content: "";
+}
+.sampling-token > span { color: var(--muted); font-size: .76em; }
+.sampling-probability { display: grid; gap: .2rem; min-width: 0; }
+.sampling-prob-value {
+  min-width: 0;
+  font-size: .84em;
+  line-height: 1.25;
+  font-weight: 710;
+  font-variant-numeric: tabular-nums;
+}
+.sampling-bar {
+  display: block;
+  height: .48rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf1ef;
+}
+.sampling-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sampling-unit);
+  transition: width 440ms cubic-bezier(.2, .8, .2, 1);
+}
+.sampling-probability:last-child .sampling-bar i { background: var(--segment-color, var(--sampling-final)); }
+.sampling-token-row[data-kept="false"] .sampling-probability:last-child {
+  color: var(--muted);
+}
+.sampling-token-row[data-kept="false"] .sampling-probability:last-child .sampling-bar {
+  background: repeating-linear-gradient(135deg, #e7ecea 0 3px, #f9fbf9 3px 6px);
+}
+#sampling-filter-status {
+  margin: .55rem 0 0;
+  padding: .48rem .62rem;
+  border-radius: .35rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  font-size: .86em;
+}
+.sampling-draw {
+  margin-top: .65rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: #f3f7fa;
+}
+.sampling-draw .sampling-actions { margin: .53rem 0 .4rem; }
+.sampling-strip {
+  position: relative;
+  margin-top: .55rem;
+}
+#sampling-draw-strip {
+  position: relative;
+  height: 1.05rem;
+  overflow: hidden;
+  border-radius: .24rem;
+  background: #dce6ec;
+}
+.sampling-segment {
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  overflow: hidden;
+  background: var(--segment-color, var(--sampling-final));
+  transition: left 440ms cubic-bezier(.2, .8, .2, 1), width 440ms cubic-bezier(.2, .8, .2, 1);
+}
+#sampling-lab [data-token="confirm"] { --segment-color: var(--sampling-confirm); }
+#sampling-lab [data-token="check"] { --segment-color: var(--sampling-check); }
+#sampling-lab [data-token="share"] { --segment-color: var(--sampling-share); }
+#sampling-lab [data-token="guess"] { --segment-color: var(--sampling-guess); }
+.sampling-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .23rem;
+  color: var(--muted);
+  font-size: .75em;
+  font-variant-numeric: tabular-nums;
+}
+#sampling-marker {
+  position: absolute;
+  z-index: 1;
+  top: -.29rem;
+  left: 0;
+  width: 3px;
+  height: 1.66rem;
+  border-radius: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px white;
+  transform: translateX(-50%);
+  transition: left 510ms cubic-bezier(.2, .75, .2, 1);
+  pointer-events: none;
+}
+#sampling-marker::before {
+  position: absolute;
+  top: -.15rem;
+  left: 50%;
+  width: .58rem;
+  height: .58rem;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+  transform: translateX(-50%);
+}
+.sampling-prompt {
+  margin: 0;
+  font: 500 clamp(1.18rem, 2vw, 1.5rem)/1.45 var(--serif);
+}
+#sampling-selected {
+  display: inline-block;
+  min-width: 3ch;
+  padding: 0 .22em;
+  border-bottom: .12em solid var(--sampling-unit);
+  border-radius: .17rem .17rem 0 0;
+  background: #e0efea;
+  color: var(--accent-dark);
+  font-weight: 730;
+  text-align: center;
+}
+#sampling-result {
+  min-height: 1.45em;
+  margin: .25rem 0 0;
+  color: var(--ink);
+  font-size: .88em;
+}
+.sampling-math :is(code, output) { font-variant-numeric: tabular-nums; }
+.sampling-eval-bridge {
+  margin-block: .85rem;
+  padding: .68rem .86rem;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .34rem;
+  background: var(--teal-light);
+}
 .reference-list { margin-bottom: 0; }
 
 .teaching .layout { display: block; width: min(100% - 3rem, 1220px); }
@@ -483,11 +748,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .section-grid, .comparison-grid, .retrieval-layout { grid-template-columns: minmax(0, 1fr); }
   .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
   .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
+  .sampling-workbench { grid-template-columns: minmax(0, 1fr); }
+  .sampling-chart-head, .sampling-token-row { gap: .3rem; padding-inline: .24rem; }
+  #sampling-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .demo-track span { transition: none; }
   .demo-arrival, .span.active-span { animation: none; }
+  #sampling-lab *, #sampling-lab *::before { transition: none; }
 }
 </style>
 </head>
@@ -505,7 +774,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     <aside class="rail">
       <div class="rail-title">Session outline</div>
       <nav id="outline" aria-label="Lesson sections">
-        <a href="#intro">Would you trust this answer?</a>
+        <a href="#intro">Same prompt. Same answer?</a>
+        <a href="#trust-answer">Would you trust this answer?</a>
         <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
         <a href="#rubrics">Build a scoring rubric</a>
@@ -528,8 +798,129 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         </div>
       </nav>
 
-      <section id="intro" class="chapter" aria-labelledby="intro-title">
-        <h1 id="intro-title">Designing Eval Pipelines for AI Apps and Observability</h1>
+      <section id="intro" class="chapter sampling-chapter" aria-labelledby="intro-title">
+        <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
+        <h1 id="intro-title">Same prompt. Same answer?</h1>
+        <p class="lead">A customer asks an online store’s support chatbot about returning headphones. The chatbot starts asking for the delivery date. Which word will it choose next?</p>
+        <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word? Share your prediction in the chat.</p>
+
+        <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
+          <h2 id="sampling-lab-title">Choose one word in the reply</h2>
+          <ol class="sampling-path" id="sampling-flow" aria-label="Steps in choosing the next token">
+            <li data-sampling-stage="logits" aria-current="step"><strong>Score tokens</strong><span>The transformer assigns raw scores.</span></li>
+            <li data-sampling-stage="temperature"><strong>Set the odds</strong><span>Temperature changes the probabilities.</span></li>
+            <li data-sampling-stage="filter"><strong>Choose candidates</strong><span>Top-k or top-p sets who can be drawn.</span></li>
+            <li data-sampling-stage="draw"><strong>Draw one token</strong><span>The choice becomes part of the next input.</span></li>
+          </ol>
+
+          <div class="sampling-workbench">
+            <div class="sampling-settings">
+              <fieldset class="sampling-temperature">
+                <legend>Temperature</legend>
+                <label class="sr-only" for="sampling-temperature">Temperature</label>
+                <output id="sampling-temperature-value" for="sampling-temperature">1.0</output>
+                <input type="range" id="sampling-temperature" min="0.1" max="2" step="0.1" value="1" aria-describedby="sampling-temperature-help">
+                <p class="note" id="sampling-temperature-help">Lower values concentrate probability on the top choices. Higher values spread it out.</p>
+                <div class="sampling-presets" role="group" aria-label="Temperature presets">
+                  <button type="button" data-sampling-temperature="0.5" aria-pressed="false">0.5</button>
+                  <button type="button" data-sampling-temperature="1" aria-pressed="true">1</button>
+                  <button type="button" data-sampling-temperature="2" aria-pressed="false">2</button>
+                </div>
+                <button type="button" class="secondary" id="sampling-sweep">Play temperature sweep</button>
+              </fieldset>
+
+              <fieldset class="sampling-filter">
+                <legend>Candidate filter</legend>
+                <div class="tabs" id="sampling-modes" role="group" aria-label="Candidate filter mode">
+                  <button type="button" data-sampling-mode="all" aria-pressed="true">All candidates</button>
+                  <button type="button" data-sampling-mode="k" aria-pressed="false">Top-k</button>
+                  <button type="button" data-sampling-mode="p" aria-pressed="false">Top-p</button>
+                </div>
+                <div class="sampling-range" id="sampling-k-control" hidden>
+                  <label for="sampling-k">Number to keep</label>
+                  <output id="sampling-k-value" for="sampling-k">2</output>
+                  <input type="range" id="sampling-k" min="1" max="4" step="1" value="2">
+                </div>
+                <div class="sampling-range" id="sampling-p-control" hidden>
+                  <label for="sampling-p">Cumulative probability</label>
+                  <output id="sampling-p-value" for="sampling-p">0.80</output>
+                  <input type="range" id="sampling-p" min="0.05" max="1" step="0.01" value="0.8">
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="sampling-visual">
+              <p class="sampling-prompt">Please <span id="sampling-selected">___</span> the delivery date.</p>
+              <p class="note">Illustrative scores for four possible next tokens.</p>
+              <div class="sampling-chart-head" aria-hidden="true">
+                <span>Candidate</span><span>After temperature</span><span>Ready to sample</span>
+              </div>
+              <div class="sampling-bars" id="sampling-candidates"></div>
+              <p id="sampling-filter-status" class="sampling-legend">All four candidates can be drawn.</p>
+
+              <div class="sampling-draw">
+                <h3>Where does the draw land?</h3>
+                <p class="note">Each candidate gets a share of the strip equal to its final probability.</p>
+                <div class="sampling-strip" aria-hidden="true">
+                  <div id="sampling-draw-strip"></div>
+                  <span class="sampling-marker" id="sampling-marker" hidden></span>
+                </div>
+                <div class="sampling-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+                <div class="sampling-actions" role="group" aria-label="Draw a next token">
+                  <button type="button" data-sampling-draw="0.2">Draw at 20%</button>
+                  <button type="button" data-sampling-draw="0.8">Draw at 80%</button>
+                  <button type="button" class="primary" id="sampling-random">Sample again</button>
+                </div>
+                <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
+              </div>
+            </div>
+          </div>
+
+          <details class="sampling-math">
+            <summary>Show the sampling math</summary>
+            <p>For each token, divide its raw score by temperature, then apply <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
+            <p class="formula">P(token) = exp(raw score ÷ temperature) ÷ sum of exp(scaled scores)</p>
+            <p class="formula" id="sampling-softmax-work"></p>
+            <p><strong>Top-k</strong> keeps a fixed count. <strong>Top-p</strong> adds the highest-ranked probabilities until their running total reaches the threshold. Divide each retained probability by the retained total to bring their sum back to 100%.</p>
+            <p class="formula" id="sampling-filter-work"></p>
+            <p>A greedy decoder always picks the highest-scoring token. With sampling, the draw picks one of the eligible tokens according to its rescaled probability.</p>
+            <p class="formula" id="sampling-draw-work"></p>
+          </details>
+        </section>
+
+        <p class="sampling-eval-bridge">“Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
+        <details class="panel" id="sampling-api">
+          <summary>Which controls does my API accept?</summary>
+          <p>Choose settings for the model and API version you call. Some hosted models handle decoding for you. In a self-hosted decoder, the same generation library can expose all three controls.</p>
+          <ul>
+            <li><strong>OpenAI.</strong> Omit <code>temperature</code> and <code>top_p</code> for GPT‑6.2 Astra and Sol. GPT‑5.4 accepts them with reasoning effort set to <code>none</code>. <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#migration-quickstart">GPT‑6.2 guidance</a> · <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4">GPT‑5.4 guidance</a></li>
+            <li><strong>Anthropic.</strong> Claude 4.7 and later reject non-default values for <code>temperature</code>, <code>top_p</code>, and <code>top_k</code>. Messages API version <code>2026-10-21</code> rejects these fields at any value on all models. <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages#basic-request-and-response">Messages API guidance</a></li>
+            <li><strong>Google.</strong> Gemini 3.6 Flash and 3.5 Flash‑Lite ignore these three settings. Google’s migration guidance tells you to remove the fields from requests to newer models as well. <a href="https://aistudio.google.com/docs/whats-new-gemini-3.6#sampling-parameter-deprecation">Gemini guidance</a></li>
+            <li><strong>Self-hosted Transformers.</strong> When sampling is enabled, the generation settings expose <code>temperature</code>, <code>top_k</code>, and <code>top_p</code>. Change one control at a time to see its effect. <a href="https://huggingface.co/docs/transformers/main_classes/text_generation">Generation settings</a></li>
+          </ul>
+          <p class="note">API documentation checked December 8, 2026.</p>
+        </details>
+        <details class="panel" id="sampling-python">
+          <summary>How would you evaluate generated Python?</summary>
+          <p>Ask the model to implement <code>return_decision(days_since_delivery)</code> for an otherwise eligible item. The input is a nonnegative count of days or <code>None</code> if the date is missing. The store accepts returns through day 30. When the date is missing, ask for it before deciding.</p>
+          <pre><code>def return_decision(days_since_delivery):
+    if days_since_delivery is None:
+        return "ask_delivery_date"
+    if days_since_delivery &lt;= 30:
+        return "eligible"
+    return "outside_window"
+
+
+assert return_decision(30) == "eligible"
+assert return_decision(31) == "outside_window"
+assert return_decision(None) == "ask_delivery_date"</code></pre>
+          <p>Start with the model’s defaults. Keep the prompt and tests the same if you compare a supported sampling setting or generate several candidates. Run the tests on each candidate and record how many pass all three. A reply can look like valid Python and still fail the day-30 test. The tests check the behavior the store needs. <a href="https://arxiv.org/abs/2107.03374">HumanEval paper on functional correctness</a></p>
+        </details>
+        <a class="button primary section-next" href="#trust-answer">Check the chatbot’s answer</a>
+      </section>
+
+      <section id="trust-answer" class="chapter" aria-labelledby="trust-answer-title">
+        <h1 id="trust-answer-title">Would you trust this answer?</h1>
         <p class="lead">Imagine you bought headphones from an online store. You ask the store’s support chatbot whether you can send them back.</p>
         <div class="section-grid scenario">
           <article class="panel">
@@ -565,10 +956,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p class="bot-message">“Start the return within 30 days of delivery.”</p>
             <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
           </div>
-          <details>
-            <summary>Connect this to sampling</summary>
-            <p>Both replies preserve the 30-day rule and when the clock starts. When the model samples its next token, <strong>temperature</strong> changes how concentrated its probabilities are, <strong>top-k</strong> limits the number of candidates, and <strong>top-p</strong> limits candidates using their cumulative probability. Those choices can change the wording. The policy still has to hold.</p>
-          </details>
+          <p>Both replies preserve the 30-day rule and its starting point. We can accept both and still flag a reply that gives the customer the wrong deadline.</p>
         </div>
 
         <p>An <strong>evaluation pipeline</strong> runs test questions through the app, checks the replies, and records the results. <strong>Observability</strong> gives us records we can inspect to understand what happened inside the app when a check fails.</p>
@@ -591,7 +979,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <p class="chat-prompt">If the store changes its return deadline next month, where should the chatbot look up the new rule?</p>
         <div class="panel">
           <h2>Follow the question about the headphones</h2>
-          <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the opening.</p>
+          <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the return-policy example.</p>
           <ol class="step-flow pipeline-steps" id="rag-walkthrough" aria-label="AI app stages">
             <li><button type="button" data-rag-step="question" aria-pressed="true"><strong>Question</strong><span>Read the request</span></button></li>
             <li><button type="button" data-rag-step="retrieve" aria-pressed="false"><strong>Retrieve</strong><span>Look up policy passages</span></button></li>
@@ -1443,6 +1831,209 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     return content;
   }
 
+  function connectSamplingLab() {
+    const tokens = [
+      { name: "confirm", logit: 3 },
+      { name: "check", logit: 2 },
+      { name: "share", logit: 1 },
+      { name: "guess", logit: 0 },
+    ];
+    const temperature = read("sampling-temperature");
+    const k = read("sampling-k");
+    const p = read("sampling-p");
+    const modeButtons = read("sampling-modes").querySelectorAll("button");
+    const flow = read("sampling-flow").querySelectorAll("[data-sampling-stage]");
+    const marker = read("sampling-marker");
+    const sweep = read("sampling-sweep");
+    const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    let mode = "all";
+    let draw;
+    let sweepTimer;
+
+    function makeBar(label) {
+      const value = element("span", "", "sampling-prob-value");
+      const track = element("span", "", "sampling-bar");
+      const bar = element("i");
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      const wrapper = element("div", "", "sampling-probability");
+      wrapper.append(element("span", label + " ", "sr-only"), value, track);
+      return { wrapper, value, bar };
+    }
+
+    const rows = tokens.map(({ name, logit }) => {
+      const row = element("div", "", "sampling-token-row");
+      row.dataset.token = name;
+      const token = element("div", "", "sampling-token");
+      const before = makeBar("After temperature");
+      const after = makeBar("Ready to sample");
+      token.append(element("strong", name), element("span", "Raw score " + logit));
+      row.append(token, before.wrapper, after.wrapper);
+      const segment = element("span", "", "sampling-segment");
+      segment.dataset.token = name;
+      return { row, before, after, segment };
+    });
+    read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
+    read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+
+    function render(stage) {
+      const t = Number(temperature.value);
+      const scaledScores = tokens.map(({ logit }) => logit / t);
+      const weights = scaledScores.map((score) => Math.exp(score));
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      const probabilities = weights.map((weight) => weight / total);
+
+      let kept = tokens.length;
+      if (mode === "k") kept = Number(k.value);
+      if (mode === "p") {
+        let cumulative = 0;
+        const threshold = Number(p.value);
+        const last = probabilities.findIndex((probability) => {
+          cumulative += probability;
+          return cumulative >= threshold;
+        });
+        if (last !== -1) kept = last + 1;
+      }
+      const mass = probabilities.slice(0, kept).reduce((sum, probability) => sum + probability, 0);
+      const final = probabilities.map((probability, index) => index < kept ? probability / mass : 0);
+
+      let selected = -1;
+      let start = 0;
+      let selectedInterval = "";
+      for (const [index, probability] of final.entries()) {
+        const end = index === kept - 1 ? 1 : start + probability;
+        if (index < kept && draw >= start && draw < end) {
+          selected = index;
+          selectedInterval = percent(start, 1) + " to " + percent(end, 1);
+        }
+        const { row, before, after, segment } = rows[index];
+        row.dataset.kept = String(index < kept);
+        row.dataset.selected = String(index === selected);
+        before.value.textContent = percent(probabilities[index], 1);
+        before.bar.style.width = 100 * probabilities[index] + "%";
+        after.value.textContent = percent(probability, 1);
+        after.bar.style.width = 100 * probability + "%";
+        segment.style.left = 100 * start + "%";
+        segment.style.width = 100 * probability + "%";
+        start = end;
+      }
+
+      read("sampling-temperature-value").textContent = t.toFixed(1);
+      read("sampling-k-value").textContent = k.value;
+      read("sampling-p-value").textContent = Number(p.value).toFixed(2);
+      read("sampling-k-control").hidden = mode !== "k";
+      read("sampling-p-control").hidden = mode !== "p";
+      for (const button of modeButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.samplingMode === mode));
+      }
+      for (const button of temperatureButtons) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.samplingTemperature) === t));
+      }
+      for (const step of flow) {
+        const active = step.dataset.samplingStage === stage;
+        step.classList.toggle("is-active", active);
+        if (active) step.setAttribute("aria-current", "step");
+        else step.removeAttribute("aria-current");
+      }
+
+      marker.hidden = draw === undefined;
+      if (draw !== undefined) marker.style.left = 100 * draw + "%";
+      const countLabel = kept === 1 ? "1 candidate" : kept + " candidates";
+      const keptNames = tokens.slice(0, kept).map(({ name }) => name).join(", ");
+      const announcement = mode === "all" ? "All four candidates stay eligible."
+        : (mode === "k" ? "Top-k" : "Top-p") + " keeps " + countLabel + " (" + keptNames
+          + "). They held " + percent(mass, 1) + " of the probability before rescaling.";
+      read("sampling-filter-status").textContent = announcement;
+
+      const name = selected < 0 ? "" : tokens[selected].name;
+      read("sampling-selected").textContent = name || "___";
+      read("sampling-result").textContent = name
+        ? "Draw at " + percent(draw, 1) + " picks “" + name + ".” Its interval runs from " + selectedInterval + "."
+        : "Choose a draw to fill in the reply.";
+
+      const divisor = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
+      read("sampling-softmax-work").textContent = "P(confirm) = exp(3 ÷ " + number.format(t) + ") ÷ ("
+        + divisor + ") ≈ " + percent(probabilities[0], 1);
+      let filterWork = "All candidates stay in, so there is no change to the probabilities.";
+      if (mode !== "all") {
+        const rescale = "Rescale confirm: " + percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
+          + " ≈ " + percent(final[0], 1) + ".";
+        if (mode === "k") {
+          filterWork = "k = " + k.value + ". Keep the first " + countLabel + ". " + rescale;
+        } else {
+          const threshold = percent(Number(p.value), 1);
+          const previousMass = mass - probabilities[kept - 1];
+          const previous = kept > 1 ? percent(previousMass, 1) + " before the last candidate, then " : "";
+          filterWork = "p = " + threshold + ". Cumulative probability reaches " + previous
+            + percent(mass, 1) + " with " + countLabel + ". " + rescale;
+        }
+      }
+      read("sampling-filter-work").textContent = filterWork;
+      read("sampling-draw-work").textContent = name
+        ? "u = " + number.format(draw) + " lands in the rescaled interval for “" + name + "” (" + selectedInterval + ")."
+        : "Draw u between 0 and 1. Pick the candidate whose rescaled interval contains u.";
+    }
+
+    function stopSweep() {
+      window.clearTimeout(sweepTimer);
+      sweepTimer = undefined;
+      sweep.textContent = "Play temperature sweep";
+      sweep.setAttribute("aria-pressed", "false");
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        mode = button.dataset.samplingMode;
+        render("filter");
+      });
+    }
+    for (const range of [temperature, k, p]) {
+      range.addEventListener("input", () => {
+        stopSweep();
+        render(range === temperature ? "temperature" : "filter");
+      });
+    }
+    for (const button of temperatureButtons) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        temperature.value = button.dataset.samplingTemperature;
+        render("temperature");
+      });
+    }
+    for (const button of document.querySelectorAll("[data-sampling-draw]")) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        draw = Number(button.dataset.samplingDraw);
+        render("draw");
+      });
+    }
+    read("sampling-random").addEventListener("click", () => {
+      stopSweep();
+      draw = Math.random();
+      render("draw");
+    });
+    sweep.addEventListener("click", () => {
+      if (sweepTimer !== undefined) {
+        stopSweep();
+        return;
+      }
+      const temperatures = ["0.5", "1", "2"];
+      let index = 0;
+      function advance() {
+        temperature.value = temperatures[index++];
+        render("temperature");
+        if (index < temperatures.length) sweepTimer = window.setTimeout(advance, 1250);
+        else stopSweep();
+      }
+      sweep.textContent = "Stop sweep";
+      sweep.setAttribute("aria-pressed", "true");
+      advance();
+    });
+    window.addEventListener("hashchange", stopSweep);
+    render("logits");
+  }
+
   function showRetrieval(version) {
     const k = Number(read("retrieval-k").value);
     const ranked = retrievalCase[version].ranked.slice(0, k);
@@ -1780,6 +2371,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   }
   connectVersions("answer-versions", showScore);
   connectVersions("eval-versions", showBatch);
+  connectSamplingLab();
   connectPipeline();
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);

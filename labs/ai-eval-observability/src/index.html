@@ -22,7 +22,8 @@
     <aside class="rail">
       <div class="rail-title">Session outline</div>
       <nav id="outline" aria-label="Lesson sections">
-        <a href="#intro">Would you trust this answer?</a>
+        <a href="#intro">Same prompt. Same answer?</a>
+        <a href="#trust-answer">Would you trust this answer?</a>
         <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
         <a href="#rubrics">Build a scoring rubric</a>
@@ -45,8 +46,129 @@
         </div>
       </nav>
 
-      <section id="intro" class="chapter" aria-labelledby="intro-title">
-        <h1 id="intro-title">Designing Eval Pipelines for AI Apps and Observability</h1>
+      <section id="intro" class="chapter sampling-chapter" aria-labelledby="intro-title">
+        <p class="eyebrow">Designing Eval Pipelines for AI Apps and Observability</p>
+        <h1 id="intro-title">Same prompt. Same answer?</h1>
+        <p class="lead">A customer asks an online store’s support chatbot about returning headphones. The chatbot starts asking for the delivery date. Which word will it choose next?</p>
+        <p class="chat-prompt">If we send the same request twice, must the chatbot pick the same next word? Share your prediction in the chat.</p>
+
+        <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
+          <h2 id="sampling-lab-title">Choose one word in the reply</h2>
+          <ol class="sampling-path" id="sampling-flow" aria-label="Steps in choosing the next token">
+            <li data-sampling-stage="logits" aria-current="step"><strong>Score tokens</strong><span>The transformer assigns raw scores.</span></li>
+            <li data-sampling-stage="temperature"><strong>Set the odds</strong><span>Temperature changes the probabilities.</span></li>
+            <li data-sampling-stage="filter"><strong>Choose candidates</strong><span>Top-k or top-p sets who can be drawn.</span></li>
+            <li data-sampling-stage="draw"><strong>Draw one token</strong><span>The choice becomes part of the next input.</span></li>
+          </ol>
+
+          <div class="sampling-workbench">
+            <div class="sampling-settings">
+              <fieldset class="sampling-temperature">
+                <legend>Temperature</legend>
+                <label class="sr-only" for="sampling-temperature">Temperature</label>
+                <output id="sampling-temperature-value" for="sampling-temperature">1.0</output>
+                <input type="range" id="sampling-temperature" min="0.1" max="2" step="0.1" value="1" aria-describedby="sampling-temperature-help">
+                <p class="note" id="sampling-temperature-help">Lower values concentrate probability on the top choices. Higher values spread it out.</p>
+                <div class="sampling-presets" role="group" aria-label="Temperature presets">
+                  <button type="button" data-sampling-temperature="0.5" aria-pressed="false">0.5</button>
+                  <button type="button" data-sampling-temperature="1" aria-pressed="true">1</button>
+                  <button type="button" data-sampling-temperature="2" aria-pressed="false">2</button>
+                </div>
+                <button type="button" class="secondary" id="sampling-sweep">Play temperature sweep</button>
+              </fieldset>
+
+              <fieldset class="sampling-filter">
+                <legend>Candidate filter</legend>
+                <div class="tabs" id="sampling-modes" role="group" aria-label="Candidate filter mode">
+                  <button type="button" data-sampling-mode="all" aria-pressed="true">All candidates</button>
+                  <button type="button" data-sampling-mode="k" aria-pressed="false">Top-k</button>
+                  <button type="button" data-sampling-mode="p" aria-pressed="false">Top-p</button>
+                </div>
+                <div class="sampling-range" id="sampling-k-control" hidden>
+                  <label for="sampling-k">Number to keep</label>
+                  <output id="sampling-k-value" for="sampling-k">2</output>
+                  <input type="range" id="sampling-k" min="1" max="4" step="1" value="2">
+                </div>
+                <div class="sampling-range" id="sampling-p-control" hidden>
+                  <label for="sampling-p">Cumulative probability</label>
+                  <output id="sampling-p-value" for="sampling-p">0.80</output>
+                  <input type="range" id="sampling-p" min="0.05" max="1" step="0.01" value="0.8">
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="sampling-visual">
+              <p class="sampling-prompt">Please <span id="sampling-selected">___</span> the delivery date.</p>
+              <p class="note">Illustrative scores for four possible next tokens.</p>
+              <div class="sampling-chart-head" aria-hidden="true">
+                <span>Candidate</span><span>After temperature</span><span>Ready to sample</span>
+              </div>
+              <div class="sampling-bars" id="sampling-candidates"></div>
+              <p id="sampling-filter-status" class="sampling-legend">All four candidates can be drawn.</p>
+
+              <div class="sampling-draw">
+                <h3>Where does the draw land?</h3>
+                <p class="note">Each candidate gets a share of the strip equal to its final probability.</p>
+                <div class="sampling-strip" aria-hidden="true">
+                  <div id="sampling-draw-strip"></div>
+                  <span class="sampling-marker" id="sampling-marker" hidden></span>
+                </div>
+                <div class="sampling-scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+                <div class="sampling-actions" role="group" aria-label="Draw a next token">
+                  <button type="button" data-sampling-draw="0.2">Draw at 20%</button>
+                  <button type="button" data-sampling-draw="0.8">Draw at 80%</button>
+                  <button type="button" class="primary" id="sampling-random">Sample again</button>
+                </div>
+                <p class="sampling-result-area" id="sampling-result" role="status">Draw at a fixed point or sample at random to complete the reply.</p>
+              </div>
+            </div>
+          </div>
+
+          <details class="sampling-math">
+            <summary>Show the sampling math</summary>
+            <p>For each token, divide its raw score by temperature, then apply <strong>softmax</strong>. Exponentiate the scaled scores and divide each result by their total.</p>
+            <p class="formula">P(token) = exp(raw score ÷ temperature) ÷ sum of exp(scaled scores)</p>
+            <p class="formula" id="sampling-softmax-work"></p>
+            <p><strong>Top-k</strong> keeps a fixed count. <strong>Top-p</strong> adds the highest-ranked probabilities until their running total reaches the threshold. Divide each retained probability by the retained total to bring their sum back to 100%.</p>
+            <p class="formula" id="sampling-filter-work"></p>
+            <p>A greedy decoder always picks the highest-scoring token. With sampling, the draw picks one of the eligible tokens according to its rescaled probability.</p>
+            <p class="formula" id="sampling-draw-work"></p>
+          </details>
+        </section>
+
+        <p class="sampling-eval-bridge">“Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
+        <details class="panel" id="sampling-api">
+          <summary>Which controls does my API accept?</summary>
+          <p>Choose settings for the model and API version you call. Some hosted models handle decoding for you. In a self-hosted decoder, the same generation library can expose all three controls.</p>
+          <ul>
+            <li><strong>OpenAI.</strong> Omit <code>temperature</code> and <code>top_p</code> for GPT‑6.2 Astra and Sol. GPT‑5.4 accepts them with reasoning effort set to <code>none</code>. <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6.2-astra#migration-quickstart">GPT‑6.2 guidance</a> · <a href="https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4">GPT‑5.4 guidance</a></li>
+            <li><strong>Anthropic.</strong> Claude 4.7 and later reject non-default values for <code>temperature</code>, <code>top_p</code>, and <code>top_k</code>. Messages API version <code>2026-10-21</code> rejects these fields at any value on all models. <a href="https://platform.claude.com/docs/en/build-with-claude/working-with-messages#basic-request-and-response">Messages API guidance</a></li>
+            <li><strong>Google.</strong> Gemini 3.6 Flash and 3.5 Flash‑Lite ignore these three settings. Google’s migration guidance tells you to remove the fields from requests to newer models as well. <a href="https://aistudio.google.com/docs/whats-new-gemini-3.6#sampling-parameter-deprecation">Gemini guidance</a></li>
+            <li><strong>Self-hosted Transformers.</strong> When sampling is enabled, the generation settings expose <code>temperature</code>, <code>top_k</code>, and <code>top_p</code>. Change one control at a time to see its effect. <a href="https://huggingface.co/docs/transformers/main_classes/text_generation">Generation settings</a></li>
+          </ul>
+          <p class="note">API documentation checked December 8, 2026.</p>
+        </details>
+        <details class="panel" id="sampling-python">
+          <summary>How would you evaluate generated Python?</summary>
+          <p>Ask the model to implement <code>return_decision(days_since_delivery)</code> for an otherwise eligible item. The input is a nonnegative count of days or <code>None</code> if the date is missing. The store accepts returns through day 30. When the date is missing, ask for it before deciding.</p>
+          <pre><code>def return_decision(days_since_delivery):
+    if days_since_delivery is None:
+        return "ask_delivery_date"
+    if days_since_delivery &lt;= 30:
+        return "eligible"
+    return "outside_window"
+
+
+assert return_decision(30) == "eligible"
+assert return_decision(31) == "outside_window"
+assert return_decision(None) == "ask_delivery_date"</code></pre>
+          <p>Start with the model’s defaults. Keep the prompt and tests the same if you compare a supported sampling setting or generate several candidates. Run the tests on each candidate and record how many pass all three. A reply can look like valid Python and still fail the day-30 test. The tests check the behavior the store needs. <a href="https://arxiv.org/abs/2107.03374">HumanEval paper on functional correctness</a></p>
+        </details>
+        <a class="button primary section-next" href="#trust-answer">Check the chatbot’s answer</a>
+      </section>
+
+      <section id="trust-answer" class="chapter" aria-labelledby="trust-answer-title">
+        <h1 id="trust-answer-title">Would you trust this answer?</h1>
         <p class="lead">Imagine you bought headphones from an online store. You ask the store’s support chatbot whether you can send them back.</p>
         <div class="section-grid scenario">
           <article class="panel">
@@ -82,10 +204,7 @@
             <p class="bot-message">“Start the return within 30 days of delivery.”</p>
             <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
           </div>
-          <details>
-            <summary>Connect this to sampling</summary>
-            <p>Both replies preserve the 30-day rule and when the clock starts. When the model samples its next token, <strong>temperature</strong> changes how concentrated its probabilities are, <strong>top-k</strong> limits the number of candidates, and <strong>top-p</strong> limits candidates using their cumulative probability. Those choices can change the wording. The policy still has to hold.</p>
-          </details>
+          <p>Both replies preserve the 30-day rule and its starting point. We can accept both and still flag a reply that gives the customer the wrong deadline.</p>
         </div>
 
         <p>An <strong>evaluation pipeline</strong> runs test questions through the app, checks the replies, and records the results. <strong>Observability</strong> gives us records we can inspect to understand what happened inside the app when a check fails.</p>
@@ -108,7 +227,7 @@
         <p class="chat-prompt">If the store changes its return deadline next month, where should the chatbot look up the new rule?</p>
         <div class="panel">
           <h2>Follow the question about the headphones</h2>
-          <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the opening.</p>
+          <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the return-policy example.</p>
           <ol class="step-flow pipeline-steps" id="rag-walkthrough" aria-label="AI app stages">
             <li><button type="button" data-rag-step="question" aria-pressed="true"><strong>Question</strong><span>Read the request</span></button></li>
             <li><button type="button" data-rag-step="retrieve" aria-pressed="false"><strong>Retrieve</strong><span>Look up policy passages</span></button></li>

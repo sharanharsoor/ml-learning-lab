@@ -200,6 +200,209 @@
     return content;
   }
 
+  function connectSamplingLab() {
+    const tokens = [
+      { name: "confirm", logit: 3 },
+      { name: "check", logit: 2 },
+      { name: "share", logit: 1 },
+      { name: "guess", logit: 0 },
+    ];
+    const temperature = read("sampling-temperature");
+    const k = read("sampling-k");
+    const p = read("sampling-p");
+    const modeButtons = read("sampling-modes").querySelectorAll("button");
+    const flow = read("sampling-flow").querySelectorAll("[data-sampling-stage]");
+    const marker = read("sampling-marker");
+    const sweep = read("sampling-sweep");
+    const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    let mode = "all";
+    let draw;
+    let sweepTimer;
+
+    function makeBar(label) {
+      const value = element("span", "", "sampling-prob-value");
+      const track = element("span", "", "sampling-bar");
+      const bar = element("i");
+      track.setAttribute("aria-hidden", "true");
+      track.append(bar);
+      const wrapper = element("div", "", "sampling-probability");
+      wrapper.append(element("span", label + " ", "sr-only"), value, track);
+      return { wrapper, value, bar };
+    }
+
+    const rows = tokens.map(({ name, logit }) => {
+      const row = element("div", "", "sampling-token-row");
+      row.dataset.token = name;
+      const token = element("div", "", "sampling-token");
+      const before = makeBar("After temperature");
+      const after = makeBar("Ready to sample");
+      token.append(element("strong", name), element("span", "Raw score " + logit));
+      row.append(token, before.wrapper, after.wrapper);
+      const segment = element("span", "", "sampling-segment");
+      segment.dataset.token = name;
+      return { row, before, after, segment };
+    });
+    read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
+    read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+
+    function render(stage) {
+      const t = Number(temperature.value);
+      const scaledScores = tokens.map(({ logit }) => logit / t);
+      const weights = scaledScores.map((score) => Math.exp(score));
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      const probabilities = weights.map((weight) => weight / total);
+
+      let kept = tokens.length;
+      if (mode === "k") kept = Number(k.value);
+      if (mode === "p") {
+        let cumulative = 0;
+        const threshold = Number(p.value);
+        const last = probabilities.findIndex((probability) => {
+          cumulative += probability;
+          return cumulative >= threshold;
+        });
+        if (last !== -1) kept = last + 1;
+      }
+      const mass = probabilities.slice(0, kept).reduce((sum, probability) => sum + probability, 0);
+      const final = probabilities.map((probability, index) => index < kept ? probability / mass : 0);
+
+      let selected = -1;
+      let start = 0;
+      let selectedInterval = "";
+      for (const [index, probability] of final.entries()) {
+        const end = index === kept - 1 ? 1 : start + probability;
+        if (index < kept && draw >= start && draw < end) {
+          selected = index;
+          selectedInterval = percent(start, 1) + " to " + percent(end, 1);
+        }
+        const { row, before, after, segment } = rows[index];
+        row.dataset.kept = String(index < kept);
+        row.dataset.selected = String(index === selected);
+        before.value.textContent = percent(probabilities[index], 1);
+        before.bar.style.width = 100 * probabilities[index] + "%";
+        after.value.textContent = percent(probability, 1);
+        after.bar.style.width = 100 * probability + "%";
+        segment.style.left = 100 * start + "%";
+        segment.style.width = 100 * probability + "%";
+        start = end;
+      }
+
+      read("sampling-temperature-value").textContent = t.toFixed(1);
+      read("sampling-k-value").textContent = k.value;
+      read("sampling-p-value").textContent = Number(p.value).toFixed(2);
+      read("sampling-k-control").hidden = mode !== "k";
+      read("sampling-p-control").hidden = mode !== "p";
+      for (const button of modeButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.samplingMode === mode));
+      }
+      for (const button of temperatureButtons) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.samplingTemperature) === t));
+      }
+      for (const step of flow) {
+        const active = step.dataset.samplingStage === stage;
+        step.classList.toggle("is-active", active);
+        if (active) step.setAttribute("aria-current", "step");
+        else step.removeAttribute("aria-current");
+      }
+
+      marker.hidden = draw === undefined;
+      if (draw !== undefined) marker.style.left = 100 * draw + "%";
+      const countLabel = kept === 1 ? "1 candidate" : kept + " candidates";
+      const keptNames = tokens.slice(0, kept).map(({ name }) => name).join(", ");
+      const announcement = mode === "all" ? "All four candidates stay eligible."
+        : (mode === "k" ? "Top-k" : "Top-p") + " keeps " + countLabel + " (" + keptNames
+          + "). They held " + percent(mass, 1) + " of the probability before rescaling.";
+      read("sampling-filter-status").textContent = announcement;
+
+      const name = selected < 0 ? "" : tokens[selected].name;
+      read("sampling-selected").textContent = name || "___";
+      read("sampling-result").textContent = name
+        ? "Draw at " + percent(draw, 1) + " picks “" + name + ".” Its interval runs from " + selectedInterval + "."
+        : "Choose a draw to fill in the reply.";
+
+      const divisor = scaledScores.map((score) => "exp(" + number.format(score) + ")").join(" + ");
+      read("sampling-softmax-work").textContent = "P(confirm) = exp(3 ÷ " + number.format(t) + ") ÷ ("
+        + divisor + ") ≈ " + percent(probabilities[0], 1);
+      let filterWork = "All candidates stay in, so there is no change to the probabilities.";
+      if (mode !== "all") {
+        const rescale = "Rescale confirm: " + percent(probabilities[0], 1) + " ÷ " + percent(mass, 1)
+          + " ≈ " + percent(final[0], 1) + ".";
+        if (mode === "k") {
+          filterWork = "k = " + k.value + ". Keep the first " + countLabel + ". " + rescale;
+        } else {
+          const threshold = percent(Number(p.value), 1);
+          const previousMass = mass - probabilities[kept - 1];
+          const previous = kept > 1 ? percent(previousMass, 1) + " before the last candidate, then " : "";
+          filterWork = "p = " + threshold + ". Cumulative probability reaches " + previous
+            + percent(mass, 1) + " with " + countLabel + ". " + rescale;
+        }
+      }
+      read("sampling-filter-work").textContent = filterWork;
+      read("sampling-draw-work").textContent = name
+        ? "u = " + number.format(draw) + " lands in the rescaled interval for “" + name + "” (" + selectedInterval + ")."
+        : "Draw u between 0 and 1. Pick the candidate whose rescaled interval contains u.";
+    }
+
+    function stopSweep() {
+      window.clearTimeout(sweepTimer);
+      sweepTimer = undefined;
+      sweep.textContent = "Play temperature sweep";
+      sweep.setAttribute("aria-pressed", "false");
+    }
+
+    for (const button of modeButtons) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        mode = button.dataset.samplingMode;
+        render("filter");
+      });
+    }
+    for (const range of [temperature, k, p]) {
+      range.addEventListener("input", () => {
+        stopSweep();
+        render(range === temperature ? "temperature" : "filter");
+      });
+    }
+    for (const button of temperatureButtons) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        temperature.value = button.dataset.samplingTemperature;
+        render("temperature");
+      });
+    }
+    for (const button of document.querySelectorAll("[data-sampling-draw]")) {
+      button.addEventListener("click", () => {
+        stopSweep();
+        draw = Number(button.dataset.samplingDraw);
+        render("draw");
+      });
+    }
+    read("sampling-random").addEventListener("click", () => {
+      stopSweep();
+      draw = Math.random();
+      render("draw");
+    });
+    sweep.addEventListener("click", () => {
+      if (sweepTimer !== undefined) {
+        stopSweep();
+        return;
+      }
+      const temperatures = ["0.5", "1", "2"];
+      let index = 0;
+      function advance() {
+        temperature.value = temperatures[index++];
+        render("temperature");
+        if (index < temperatures.length) sweepTimer = window.setTimeout(advance, 1250);
+        else stopSweep();
+      }
+      sweep.textContent = "Stop sweep";
+      sweep.setAttribute("aria-pressed", "true");
+      advance();
+    });
+    window.addEventListener("hashchange", stopSweep);
+    render("logits");
+  }
+
   function showRetrieval(version) {
     const k = Number(read("retrieval-k").value);
     const ranked = retrievalCase[version].ranked.slice(0, k);
@@ -537,6 +740,7 @@
   }
   connectVersions("answer-versions", showScore);
   connectVersions("eval-versions", showBatch);
+  connectSamplingLab();
   connectPipeline();
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
