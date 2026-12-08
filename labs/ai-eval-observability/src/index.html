@@ -269,22 +269,6 @@
           </ul>
           <p class="note">API documentation checked December 8, 2026.</p>
         </details>
-        <details class="panel" id="sampling-python">
-          <summary>How would you evaluate generated Python?</summary>
-          <p>Ask the model to implement <code>return_decision(days_since_delivery)</code> for an otherwise eligible item. The input is a nonnegative count of days or <code>None</code> if the date is missing. The store accepts returns through day 30. When the date is missing, ask for it before deciding.</p>
-          <pre><code>def return_decision(days_since_delivery):
-    if days_since_delivery is None:
-        return "ask_delivery_date"
-    if days_since_delivery &lt;= 30:
-        return "eligible"
-    return "outside_window"
-
-
-assert return_decision(30) == "eligible"
-assert return_decision(31) == "outside_window"
-assert return_decision(None) == "ask_delivery_date"</code></pre>
-          <p>Start with the model’s defaults. Keep the prompt and tests the same if you compare a supported sampling setting or generate several candidates. Run the tests on each candidate and record how many pass all three. A reply can look like valid Python and still fail the day-30 test. The tests check the behavior the store needs. <a href="https://arxiv.org/abs/2107.03374">HumanEval paper on functional correctness</a></p>
-        </details>
         <a class="button primary section-next" href="#trust-answer">Check the chatbot’s answer</a>
       </section>
 
