@@ -445,8 +445,65 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 .deadline-words .deadline-match { color: var(--blue); border-color: var(--blue); }
 #deadline-checks { margin-top: .65rem; }
 .deadline-check-grid > div:last-child { background: var(--paper); }
-.deadline-steps { padding-inline-start: 1.4rem; }
-.deadline-steps li { margin-block: .35rem; }
+.deadline-ngrams { display: flex; flex-wrap: wrap; gap: .24rem; }
+.deadline-ngram {
+  padding: .08rem .34rem;
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--paper);
+}
+.deadline-ngram[data-match="true"] {
+  border-color: #b4d5c4;
+  background: var(--success-bg);
+  color: var(--success-ink);
+}
+.deadline-ngram-mark { font-weight: 760; }
+.deadline-metrics { margin-block: .85rem; }
+.deadline-metrics > div { min-width: 0; }
+.deadline-bert-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: .8rem;
+  margin-block: .75rem;
+}
+.deadline-bert-layout > div { min-width: 0; }
+.deadline-bert-matrix caption {
+  padding-block: .4rem;
+  color: var(--muted);
+  font-size: .9em;
+  text-align: left;
+}
+.deadline-bert-matrix :is(th, td) { padding: .48rem .43rem; white-space: nowrap; }
+.deadline-bert-matrix :is(th, td):not(:first-child) { text-align: center; }
+.deadline-bert-matrix td {
+  position: relative;
+  background: hsl(165 38% calc(98% - 19% * var(--deadline-cosine, 0)));
+  border: 1px solid var(--paper);
+  font-weight: 640;
+}
+.deadline-bert-arrow {
+  display: inline-block;
+  margin-inline-start: .22rem;
+  font-size: .86em;
+  font-weight: 840;
+}
+.deadline-bert-arrow[data-direction="row"] { color: var(--blue); }
+.deadline-bert-arrow[data-direction="column"] { color: var(--amber); }
+.deadline-bert-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .7rem;
+  margin-top: .45rem;
+  font-size: .88em;
+}
+.deadline-bert-legend .deadline-bert-arrow { margin-inline: 0 .14rem; }
+.deadline-bert-math {
+  padding: .75rem .85rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: var(--blue-light);
+}
 .sampling-concepts { margin-block: 1rem; }
 .sampling-concepts > p { max-inline-size: 76ch; }
 .sampling-concept-grid {
@@ -486,7 +543,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   background: var(--teal-light);
 }
 .sampling-rescale > p, .sampling-rescale > .sampling-equations { margin: 0; }
-.sampling-equations {
+:is(.sampling-equations, .deadline-equations) {
   min-width: 0;
   margin: .5rem 0;
   padding: .1rem .65rem;
@@ -494,14 +551,14 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .44rem;
   background: #f8faf6;
 }
-.sampling-equations > div, .sampling-intervals > li > span {
+:is(.sampling-equations, .deadline-equations) > div, .sampling-intervals > li > span {
   color: #194e43;
   font: clamp(1.03rem, 1.45vw, 1.18rem)/1.45 "Cambria Math", "Times New Roman", serif;
   font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
 }
-.sampling-equations > div { padding-block: .28rem; overflow-x: auto; }
-.sampling-equations > div + div { border-block-start: 1px solid var(--line); }
+:is(.sampling-equations, .deadline-equations) > div { padding-block: .28rem; overflow-x: auto; }
+:is(.sampling-equations, .deadline-equations) > div + div { border-block-start: 1px solid var(--line); }
 .sampling-equations math, .sampling-intervals math { math-style: normal; vertical-align: middle; }
 .sampling-work-label {
   display: block;
@@ -881,6 +938,10 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .section-grid, .comparison-grid, .retrieval-layout { grid-template-columns: minmax(0, 1fr); }
   .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
   .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
+  .deadline-bert-matrix { table-layout: fixed; font-size: .86em; }
+  .deadline-bert-matrix :is(th, td) { padding: .38rem .2rem; white-space: normal; }
+  .deadline-bert-matrix th { overflow-wrap: anywhere; }
+  .deadline-bert-matrix .deadline-bert-arrow { margin-inline-start: .12rem; }
   .sampling-concept-grid, .sampling-rescale, .sampling-workbench, .sampling-draw-grid { grid-template-columns: minmax(0, 1fr); }
   .sampling-chart-head, .sampling-token-row { gap: .3rem; padding-inline: .24rem; }
   #sampling-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -503,9 +503,41 @@
     const checks = read("deadline-checks");
     let selected;
 
-    const groups = (words, size) => words.slice(0, words.length - size + 1)
+    const groups = (words, size) => words.slice(size - 1)
       .map((_, index) => words.slice(index, index + size).join(" "));
     const ratio = (matches, count) => `${matches} ÷ ${count} = ${percent(matches, count)}`;
+    const names = ["Unigrams", "Bigrams", "Trigrams"];
+
+    function scoreGroups(words, size) {
+      const referenceGroups = groups(reference, size);
+      const remaining = new Map();
+      for (const group of referenceGroups) remaining.set(group, (remaining.get(group) || 0) + 1);
+      const replyGroups = groups(words, size).map((group) => {
+        const available = remaining.get(group) || 0;
+        if (available > 0) remaining.set(group, available - 1);
+        return { group, matched: available > 0 };
+      });
+      const matches = replyGroups.filter(({ matched }) => matched).map(({ group }) => group);
+      return { replyGroups, referenceCount: referenceGroups.length, matches };
+    }
+
+    function showBleu(order, statistics, penalty, penaltyFactor) {
+      const scores = statistics.slice(0, order);
+      const geometric = read("deadline-geometric-" + order);
+      const score = read(order === 2 ? "deadline-bleu" : "deadline-bleu-3");
+      geometric.hidden = scores.some(({ replyGroups }) => replyGroups.length === 0);
+      if (geometric.hidden) {
+        score.textContent = `BLEU-${order} is unavailable because the reply has no ${order}-word groups.`;
+        return;
+      }
+      const terms = scores.map(({ matches, replyGroups }) => `(${matches.length} ÷ ${replyGroups.length})`);
+      const product = scores.reduce((value, { matches, replyGroups }) => value * matches.length / replyGroups.length, 1);
+      const mean = order === 2 ? Math.sqrt(product) : Math.cbrt(product);
+      const root = order === 2 ? "√" : "∛";
+      const meanPercent = percent(mean, 1);
+      geometric.textContent = `Geometric mean (${order} orders) = ${root}[${terms.join(" × ")}] ≈ ${meanPercent}`;
+      score.textContent = `BLEU-${order} = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
+    }
 
     function showWords(id, words, matchedWords) {
       read(id).replaceChildren(...words.flatMap((word) => [
@@ -517,7 +549,8 @@
     function showChecks(visible) {
       const { text, result, reason } = selected;
       const words = text.split(" ");
-      const matches = words.filter((word) => reference.includes(word));
+      const statistics = [1, 2, 3].map((size) => scoreGroups(words, size));
+      const matches = statistics[0].matches;
       showWords("deadline-reference", reference, visible ? matches : []);
       showWords("deadline-reply", words, visible ? matches : []);
       checks.hidden = !visible;
@@ -531,27 +564,37 @@
       read("deadline-verdict").replaceChildren(status(result, state));
       read("deadline-reason").textContent = reason;
 
-      const precisions = [];
-      const rows = [1, 2].map((size) => {
-        const replyGroups = groups(words, size);
-        const approvedGroups = groups(reference, size);
-        const shared = replyGroups.filter((group) => approvedGroups.includes(group));
-        precisions.push(shared.length / replyGroups.length);
+      const rows = statistics.map(({ replyGroups, matches, referenceCount }, index) => {
+        const chips = element("div", "", "deadline-ngrams");
+        for (const { group, matched } of replyGroups) {
+          const chip = element("span", group, "deadline-ngram");
+          chip.dataset.match = String(matched);
+          chip.prepend(element("span", matched ? "✓ " : "× ", "deadline-ngram-mark"));
+          chips.append(chip);
+        }
+        if (!replyGroups.length) chips.textContent = "None";
         return tableRow(
-          size === 1 ? "Unigrams" : "Bigrams",
-          shared.length ? `${shared.length} (${shared.join(", ")})` : "0",
-          ratio(shared.length, replyGroups.length),
-          ratio(shared.length, approvedGroups.length),
+          names[index],
+          chips,
+          replyGroups.length ? ratio(matches.length, replyGroups.length) : "Unavailable (0 groups)",
+          ratio(matches.length, referenceCount),
         );
       });
       read("deadline-ngram-counts").replaceChildren(...rows);
 
       const exponent = Math.min(0, 1 - reference.length / words.length);
       const penalty = Math.exp(exponent);
-      const bleu = penalty * Math.sqrt(precisions[0] * precisions[1]);
-      const penaltyWork = exponent < 0 ? `exp(1 − ${reference.length} ÷ ${words.length}) ≈ ` : "";
-      read("deadline-penalty").textContent = `Brevity penalty = ${penaltyWork}${number.format(penalty)}`;
-      read("deadline-bleu").textContent = `BLEU-2 = brevity penalty × √(${number.format(precisions[0])} × ${number.format(precisions[1])}) ≈ ${percent(bleu, 1)}`;
+      const penaltyFactor = exponent < 0 ? `exp(1 − ${reference.length} ÷ ${words.length})` : "1";
+      read("deadline-penalty").textContent = exponent < 0
+        ? `Brevity penalty = ${penaltyFactor} ≈ ${number.format(penalty)}`
+        : `Brevity penalty = 1 because ${words.length} ≥ ${reference.length}`;
+      showBleu(2, statistics, penalty, penaltyFactor);
+      showBleu(3, statistics, penalty, penaltyFactor);
+      for (const order of [1, 2]) {
+        const { matches, referenceCount } = statistics[order - 1];
+        read("deadline-rouge-" + order).textContent = `ROUGE-${order} recall = ${ratio(matches.length, referenceCount)}`;
+      }
+      renderDeadlineBertScore(words, reference);
     }
 
     reveal.addEventListener("click", () => showChecks(checks.hidden));
@@ -559,6 +602,78 @@
       selected = replies[key];
       showChecks(false);
     });
+  }
+
+  function renderDeadlineBertScore(words, reference) {
+    const vectors = new Map(reference.map((word, index) => [
+      word,
+      reference.map((_, dimension) => Number(dimension === index)),
+    ]));
+    vectors.set("60", [0.8, 0.6, 0, 0]);
+    vectors.set("thirty", [0.96, 0.28, 0, 0]);
+    vectors.set("after", [0, 0, 0.8, 0.6]);
+
+    const replyVectors = words.map((word) => vectors.get(word));
+    const approvedVectors = reference.map((word) => vectors.get(word));
+    const cosine = (a, b) => {
+      const dot = a.reduce((sum, value, index) => sum + value * b[index], 0);
+      return dot / (Math.hypot(...a) * Math.hypot(...b));
+    };
+    const matrix = replyVectors.map((a) => approvedVectors.map((b) => cosine(a, b)));
+    const columns = reference.map((_, column) => matrix.map((row) => row[column]));
+    const rowMaximums = matrix.map((row) => Math.max(...row));
+    const columnMaximums = columns.map((column) => Math.max(...column));
+
+    const headings = ["Reply ↓ · Approved →", ...reference].map((label) => {
+      const heading = element("th", label);
+      heading.scope = "col";
+      return heading;
+    });
+    read("deadline-bert-head").replaceChildren(...headings);
+
+    function bestMatchArrow(direction, symbol, label) {
+      const arrow = element("span", symbol, "deadline-bert-arrow");
+      arrow.dataset.direction = direction;
+      arrow.setAttribute("aria-hidden", "true");
+      return [arrow, element("span", label, "sr-only")];
+    }
+
+    const rows = matrix.map((row, rowIndex) => {
+      const label = element("th", words[rowIndex]);
+      label.scope = "row";
+      const cells = row.map((value, columnIndex) => {
+        const cell = element("td", value.toFixed(2));
+        cell.style.setProperty("--deadline-cosine", value);
+        if (value > 0 && columnIndex === row.indexOf(rowMaximums[rowIndex])) {
+          cell.append(...bestMatchArrow("row", "→", " Best in reply row"));
+        }
+        if (value > 0 && rowIndex === columns[columnIndex].indexOf(columnMaximums[columnIndex])) {
+          cell.append(...bestMatchArrow("column", "↓", " Best in approved column"));
+        }
+        return cell;
+      });
+      const result = element("tr");
+      result.append(label, ...cells);
+      return result;
+    });
+    read("deadline-bert-cells").replaceChildren(...rows);
+
+    const [a] = replyVectors;
+    const [b] = approvedVectors;
+    const products = a.map((value, index) => `${value} × ${b[index]}`).join(" + ");
+    const lengths = `${number.format(Math.hypot(...a))} × ${number.format(Math.hypot(...b))}`;
+    read("deadline-bert-cosine").textContent =
+      `cos(${words[0]}, ${reference[0]}) = (${products}) ÷ (${lengths}) = ${matrix[0][0].toFixed(2)}`;
+
+    const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+    const precision = mean(rowMaximums);
+    const recall = mean(columnMaximums);
+    const showMean = (values) => `(${values.map((value) => value.toFixed(2)).join(" + ")}) ÷ ${values.length}`;
+    const f1 = (2 * precision * recall) / (precision + recall);
+    read("deadline-bert-precision").textContent = `Precision = ${showMean(rowMaximums)} = ${precision.toFixed(2)}`;
+    read("deadline-bert-recall").textContent = `Recall = ${showMean(columnMaximums)} = ${recall.toFixed(2)}`;
+    read("deadline-bert-f1").textContent =
+      `F1 = 2PR ÷ (P + R) = (2 × ${precision.toFixed(2)} × ${recall.toFixed(2)}) ÷ (${precision.toFixed(2)} + ${recall.toFixed(2)}) ≈ ${f1.toFixed(2)}`;
   }
 
   function traceStep(title, ...content) {

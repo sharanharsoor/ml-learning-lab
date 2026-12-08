@@ -717,29 +717,81 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
             </div>
             <details>
               <summary>Work out BLEU and ROUGE</summary>
-              <p>A unigram is one word. A bigram is a pair of adjacent words. For the current reply, compare how many of each appear in the approved phrase.</p>
+              <p>The chatbot’s reply is the <strong>candidate</strong>. The approved phrase is the <strong>reference</strong>. A unigram is one word, a bigram is two adjacent words, and a trigram is three. Slide the group one word at a time. In the reference, <em>30 days from</em> and <em>days from delivery</em> are the two trigrams.</p>
+              <p><strong>Count each match only as often as it appears in the reference.</strong> In “30 days days from delivery,” only one of the two copies of <em>days</em> counts. The clipped unigram match count is 4, so modified unigram precision is 4 ÷ 5 = 80%.</p>
+              <div class="deadline-equations"><div>Modified precision <var>p</var>ₙ = clipped matches for size <var>n</var> ÷ all reply groups of size <var>n</var></div></div>
               <div class="table-scroll">
                 <table>
-                  <caption>Count matches and check each denominator</caption>
-                  <thead><tr><th scope="col">Word group</th><th scope="col">Matching groups</th><th scope="col">Precision · divide by reply count</th><th scope="col">Recall · divide by approved count</th></tr></thead>
+                  <caption>Count the groups in the selected reply. A check mark means the group counts as a match.</caption>
+                  <thead><tr><th scope="col">Size</th><th scope="col">Groups in the reply</th><th scope="col">Modified precision<br>Matches ÷ reply count</th><th scope="col">ROUGE-N recall<br>Matches ÷ reference count</th></tr></thead>
                   <tbody id="deadline-ngram-counts"></tbody>
                 </table>
               </div>
-              <p>For this classroom BLEU-2 calculation, take the square root of unigram precision × bigram precision. Then apply a brevity penalty if the reply is shorter than the approved phrase. Use no smoothing, so the score is zero when either precision is zero.</p>
-              <p id="deadline-penalty" class="formula"></p>
-              <p id="deadline-bleu" class="formula"></p>
-              <p>Read the recall column for ROUGE-1 and ROUGE-2 recall. ROUGE-1 counts words and ROUGE-2 counts adjacent pairs. The two recall values tell us how much of the approved wording the reply covered.</p>
-              <p class="note">The BLEU paper scores a corpus and uses up to four words per group in its original setup. Here we work one short pair using one- and two-word groups. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a> · <a href="https://aclanthology.org/W04-1013/">ROUGE paper</a></p>
+              <div class="section-grid deadline-metrics">
+                <div>
+                  <h3>BLEU combines the precisions</h3>
+                  <p><strong>BLEU</strong> (Bilingual Evaluation Understudy) uses a geometric mean. Multiply the precisions, then take the root for the number of orders used. Two orders give a square root. Three give a cube root.</p>
+                  <div class="deadline-equations">
+                    <div><var>GM<sub>N</sub></var> = (<var>p</var>₁ × ⋯ × <var>p<sub>N</sub></var>)<sup>1/<var>N</var></sup></div>
+                    <div>BLEU-<var>N</var> = brevity penalty × <var>GM<sub>N</sub></var></div>
+                  </div>
+                  <p>The <strong>brevity penalty</strong> lowers the score for a short reply. Let <var>c</var> be the reply’s word count and <var>r</var> the reference’s word count. When <var>c</var> ≥ <var>r</var>, the penalty is 1. When 0 &lt; <var>c</var> &lt; <var>r</var>, it is exp(1 − <var>r</var> ÷ <var>c</var>).</p>
+                </div>
+                <div>
+                  <h3>Substitute this reply’s counts</h3>
+                  <div class="deadline-equations">
+                    <div id="deadline-penalty"></div>
+                    <div id="deadline-geometric-2"></div>
+                    <div id="deadline-bleu"></div>
+                    <div id="deadline-geometric-3"></div>
+                    <div id="deadline-bleu-3"></div>
+                  </div>
+                  <p>Try <strong>Short reply</strong>. Every word and pair matches, so both precisions are 100%. The brevity penalty still lowers BLEU-2 because the reply leaves out half the reference.</p>
+                </div>
+              </div>
+              <p class="note">These are equal-weight classroom calculations for one pair, with no smoothing. A zero precision makes the geometric mean zero. A missing group size is marked as unavailable. The original BLEU setup aggregates counts across a corpus and uses up to four-word groups. Values on screen are rounded. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a></p>
+              <h3>ROUGE counts how much of the reference we covered</h3>
+              <p><strong>ROUGE</strong> (Recall-Oriented Understudy for Gisting Evaluation) divides by the reference count here. For ROUGE-1 recall, read the unigram row. For ROUGE-2, read the bigram row.</p>
+              <div class="deadline-equations">
+                <div id="deadline-rouge-1"></div>
+                <div id="deadline-rouge-2"></div>
+              </div>
+              <p><strong>ROUGE-L</strong> uses the longest common subsequence. Words stay in the same order and can have gaps. “30 days delivery” matches three ordered words in “30 days from delivery,” giving a ROUGE-L recall of 3 ÷ 4 = 75%.</p>
+              <p class="note">A high overlap score can sit alongside a wrong deadline. Check that the reply says 30 days and starts the window at delivery. <a href="https://aclanthology.org/W04-1013/">ROUGE paper</a></p>
             </details>
             <details>
               <summary>How BERTScore compares tokens in context</summary>
-              <p>Try <strong>Reworded reply</strong>. Read <strong>thirty</strong> in the reply and <strong>30</strong> in the approved phrase. Those forms express the same number here. The exact word counter sees different strings.</p>
-              <ol class="deadline-steps">
-                <li><strong>Represent each token in context.</strong> A language model gives each token a vector based on the phrase around it.</li>
-                <li><strong>Compare the vectors.</strong> For each reply token, find the most similar approved token by cosine similarity. Average those best matches for precision, then reverse the direction for recall.</li>
-                <li><strong>Keep the policy check.</strong> BERTScore combines precision and recall, but the score is still a measure of similarity. Check that the duration is 30 days and starts at delivery.</li>
-              </ol>
-              <p class="note">The word counts and policy checks above are worked results. The BERTScore steps are an illustration of how an embedding-based check would compare the phrases. <a href="https://arxiv.org/abs/1904.09675">BERTScore paper</a></p>
+              <p>Try <strong>Reworded reply</strong> and look at the cell for <strong>thirty</strong> and <strong>30</strong>. A match can receive a high similarity score even when the strings differ.</p>
+              <p class="note">We calculate the numbers below from small, illustrative vectors. A BERTScore implementation derives its vectors from a contextual language model, so its values depend on the model and tokenizer.</p>
+              <div class="deadline-bert-layout">
+                <div>
+                  <div class="table-scroll">
+                    <table class="deadline-bert-matrix">
+                      <caption>Cosine similarity for every reply and approved word pair</caption>
+                      <thead><tr id="deadline-bert-head"></tr></thead>
+                      <tbody id="deadline-bert-cells"></tbody>
+                    </table>
+                  </div>
+                  <div class="deadline-bert-legend" aria-label="Best match symbols">
+                    <span><b class="deadline-bert-arrow" data-direction="row" aria-hidden="true">→</b> Best in each reply row</span>
+                    <span><b class="deadline-bert-arrow" data-direction="column" aria-hidden="true">↓</b> Best in each approved column</span>
+                  </div>
+                  <p class="note">A cell can be best in both directions. An approved word with zero similarity to every reply word contributes zero to the recall average.</p>
+                </div>
+                <div class="deadline-bert-math">
+                  <h3>Calculate and combine the matches</h3>
+                  <p>Each cell is the vectors’ dot product divided by the product of their lengths. These vectors have length 1.</p>
+                  <div class="deadline-equations"><div id="deadline-bert-cosine"></div></div>
+                  <p>Take the average of the best similarities in the indicated direction.</p>
+                  <div class="deadline-equations">
+                    <div id="deadline-bert-precision"></div>
+                    <div id="deadline-bert-recall"></div>
+                  </div>
+                  <p>Combine precision and recall using their harmonic mean.</p>
+                  <div class="deadline-equations"><div id="deadline-bert-f1"></div></div>
+                </div>
+              </div>
+              <p>Similarity can stay high when a reply changes a required fact. The policy check above verifies the deadline itself. <a href="https://arxiv.org/abs/1904.09675">BERTScore paper</a></p>
             </details>
           </div>
         </section>
@@ -750,7 +802,7 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
           <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
         </div>
         <div class="callout">
-          <div><h2>See SQuAD answer scoring in the course notebook</h2><p>Read the question, supplied passage, and reference answer in the dataset. Then find the BLEU and ROUGE comparisons. Ask which part of the app each score tells us about.</p></div>
+          <div><h2>See SQuAD answer scoring in the course notebook</h2><p>Start with a passage, question, and reference answer. Continue to <strong>BLEU Evaluation with Opik</strong> and <strong>ROUGE Evaluation with Opik</strong> to see library-based scoring. Later, <strong>Code - An Illustrative Example of BERTScore</strong> builds and plots a token-by-token cosine matrix.</p></div>
           <div class="actions"><a class="button primary" href="{{COLAB_SQUAD}}" target="_blank" rel="noopener">Open the SQuAD section</a></div>
         </div>
         {{QUIZ:retrieval}}
