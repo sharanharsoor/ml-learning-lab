@@ -4,6 +4,8 @@ Industry Sessions · Presenter notes · Two-hour core with an optional third hou
 
 [Open the teaching page](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#intro) · [Open the instructor notebook in Colab](https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb) · [Browse the Kaggle data description](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques/data?select=train.csv)
 
+[Prediction ranges](#can-we-predict-a-price-range) · [Optional R² visual](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/?include=evaluation#r-squared) · [Updating a saved model](#can-we-update-a-saved-model-with-new-sales) · [CPU, RAM, and GPU](#when-do-we-need-more-ram-or-a-gpu)
+
 ## Before learners arrive
 
 - Open the teaching page at **From past sales to a price estimate**. Rehearse the three-stage opening, the slope and intercept example, the fixed-intercept cost curve, and one gradient update. Check the sale-price reveal in a Colab backup copy. Return to the web introduction and keep the reveal cell unrun in the live notebook.
@@ -81,7 +83,9 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:32–0:39 · Give every trial line one cost**
 
+- **Start with the math on a blank board.** Draw the upward-opening quadratic `C(t) = (t − 3)² + 4`. Its derivative `C′(t) = 2(t − 3)` is the slope of the tangent. To find the bottom, set `2(t − 3) = 0` and solve for `t = 3`. Now substitute 3 into the original curve to get `C(3) = 4`. Say “The **slope** at the bottom is zero. The **height** at the bottom is four.” A zero derivative locates a flat tangent. The upward-opening shape tells us it is the minimum.
 - **Name the objective.** Use `J(m, b) = Σ(yᵢ − ŷᵢ)² ÷ 876`. Each house contributes a squared loss. The average across the training houses is the cost of the current line. In this demo we count area in thousands of square feet and price in thousands of dollars, so the starter line is `ŷ = 75 × x + 30`. Read the cost demo’s vertical axis in squared thousands of dollars. The worked residual above used dollars, so the same squared error looks one million times smaller in the scaled display.
+- **Connect the board to the two Ames graphs.** On the house-price graph, moving across living area changes the estimate at a rate of `m` dollars per square foot. On the cost graph, moving across trial values of `m` changes the error. Each point scores a whole trial line. With the intercept fixed, each residual changes linearly with `m`. Squaring and adding gives a quadratic in `m` that opens upward because the coefficient on `m²` is positive.
 - **Fix the intercept at $30,000.** In the optimization chapter, change the slope of the trial line and point to its matching dot on the cost graph. Use **Try m = 75**, the slider near 100, then **Try m = 125**. Their costs are about 5,092.27, 3,223.64, and 4,637.31. Ask why the cost rose again even though the slope kept increasing. The cost graph has the coefficient `m` on the horizontal axis and MSE on the vertical axis. **Show best slope** locates the bottom near `m = 101.73` for this fixed intercept.
 - **Bridge to a rule for fitting.** “We can see a cheaper line nearby. How would the computer know which way to change the slope from wherever it starts?” Trace a tangent. Its slope is the local change in MSE as the coefficient changes. Keep this separate from the price change per square foot on the house graph.
 
@@ -94,7 +98,8 @@ Ask what the analyst knows at prediction time. Accept features such as living ar
 
 **0:50–0:53 · Check the least-squares answer**
 
-- **Explain the intuition.** Tilt the line around the mean area and mean price. Each residual changes at a steady rate. Squaring and adding the residuals gives the U shape. Point to the flat tangent at 2. The cost gradient is zero there. Read down to $112.98 per ft² to get the slope of the house-price line. Gradient descent approaches the same fit by taking steps that lower MSE.
+- **Let both coefficients find their best values.** The first Ames cost curve kept the intercept at $30,000. Now let the intercept adjust for each tilt, so the line passes through the point at the average area and average price. Point to the flat tangent at 2 on the resulting cost curve. Read down to get the house-price slope of $112.98 per ft². The height gives the minimum training error. The direct calculation solves for where the cost gradient is zero in both coefficient directions. Gradient descent uses those derivatives to take steps toward the same minimum.
+- **If asked why any error remains.** Preview Houses 538 and 278. Both have 864 ft² of living area, so an area-only line gives them the same estimate. They sold for $111,250 and $141,000. Even the best shared estimate for just those two sales, $126,125, misses each by $14,875. When we fit all 876 sales, we minimize the total squared error across all of them.
 - **Compare the two fits.** Select **Show least-squares fit** and point to the direct fit as the minimum for these 876 training sales. The other column shows the current gradient descent step. Select **Run to 1,000** with learning rate 0.10, then read the gap. Both MSEs round to 3,176.29 and differ by less than 0.01 in squared thousands of dollars. Use the direct fit equation for House 1319 in the next demo.
 - **For a math follow-up.** Open **Work through the fitted coefficients**. Set the intercept gradient to zero, substitute b = ȳ − m × x̄ into SSE, and set the remaining slope derivative to zero. Work through the three sales first. Their totals give a slope of $89.26 per ft² and an intercept of $49,509.35. Repeating the calculation with all 876 training sales gives $112.98 per ft² and $10,729.08 for the lesson model.
 - **Quiz 4.** Point to the flat tangent and ask how the direct calculation uses it to find the fitted slope and intercept.
@@ -119,6 +124,34 @@ Pause Colab after the reveal and keep the runtime open. Return to the browser fo
 **Quiz 5.** Ask what data should be used to evaluate a model after choosing it on validation.
 
 **Hand off.** “House 1319 got one estimate from its living area. What would the line say about two homes of the same size? What else could the analyst measure before either one sells?”
+
+#### Can we predict a price range?
+
+**Say.** “The line gives us a starting estimate. A range tells us how much an individual sale might vary around it.” The area-only `.predict()` takes one living area and returns one estimated price. A pricing analyst can use that number as a starting point, and can use a **prediction interval** to communicate uncertainty about the final sale.
+
+![Three panels show the middle 95% of the Student’s t curve, four price intervals for House 1319 around the same estimate, and 280 of 292 validation sales inside their own 95% intervals.](assets/ames-prediction-interval.png)
+
+1. **Choose a coverage target.** Start with the bell-shaped Student’s t curve. To keep the middle 95%, leave 2.5% of the area in each tail. With 874 degrees of freedom, the cutoffs are about −1.96 and +1.96 in prediction standard-error units. A higher target moves both cutoffs farther from zero. [NIST on prediction intervals](https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm)
+2. **Convert the cutoffs to dollars.** The area-only line fitted on 876 sales gives **$212,615.89** for House 1319 at 1,787 ft². Multiply the 95% t cutoff by the prediction standard error of **$56,462.69**. Using full precision gives **$110,818.31** on either side of the estimate, or **$101,797.58 to $323,434.20**. Then reveal the $275,000 closing price. The range is wide because prices at the same size can vary substantially.
+3. **Measure coverage on held-out sales.** Give each of the 292 validation houses its own prediction interval at its living area. Check whether its actual closing price fell inside its own bounds. At the 95% target, **280 landed inside and 12 outside**, giving `280 ÷ 292 ≈ 95.89%` observed coverage. This is the percentage measured on these validation sales.
+
+**Compare the four settings.** Read down the bounds to see the trade-off. Wider intervals capture more sales and give the analyst less precise guidance about one house.
+
+| Target coverage | Each tail | House 1319 price interval | Validation sales inside | Observed coverage |
+| ---: | ---: | --- | ---: | ---: |
+| 80% | 10% | $140,201.30 to $285,030.48 | 256 of 292 | 87.67% |
+| 90% | 5% | $119,644.48 to $305,587.30 | 269 of 292 | 92.12% |
+| 95% | 2.5% | $101,797.58 to $323,434.20 | 280 of 292 | 95.89% |
+| 99% | 0.5% | $66,859.35 to $358,372.43 | 285 of 292 | 97.60% |
+
+**If asked what 95% promises.** This method targets 95% coverage in repeated use under its assumptions of a linear mean and independent, normally distributed errors with constant variance. Observed coverage can differ on a particular group. A narrower **confidence interval for the mean** answers how precisely we estimated the average price at a given size. For production, check both coverage and width on recent held-out sales. [NIST on estimating the mean response](https://itl.nist.gov/div898/handbook/pmd/section5/pmd511.htm)
+
+<details>
+<summary>Work through the prediction standard error</summary>
+
+Use the residual standard deviation `s = √(SSE ÷ (876 − 2)) ≈ $56,422.99`. The slope and intercept account for the subtraction of 2. Calculate the individual prediction standard error as `s × √(1 + h)`, where `h = 1/n + (area − mean area)² ÷ Σ(training area − mean area)²`. The 1 accounts for variation in a new sale and `h` accounts for uncertainty in the fitted mean at that area. For 1,787 ft², `h ≈ 0.14%`, giving the prediction standard error of $56,462.69. Multiply by the t cutoff and add and subtract that margin from the point estimate. [Prediction intervals in statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.get_prediction.html)
+
+</details>
 
 ### 1:05–1:15 · From one feature to three
 
@@ -147,9 +180,11 @@ Use this section on the full route after **From one feature to three**. On the d
 
 **1:15–1:22 · Compare the same dots against two lines**
 
+**Say.** “RMSE gives us an error scale in dollars. R² asks how much squared error the model removed compared with giving everyone the mean price.” The optional visual and the Colab appendix both use the area-only model to show that comparison.
+
 - **Start with Mean price.** Ask what we would predict with zero input columns. The best constant under squared error is the mean of the 876 training prices, $183,797.52. Draw the vertical gaps from the displayed prices to that constant. House 723 sold for $124,500, giving a gap of about −$59,297.52. Under **Score all training houses**, the selected rule's SSE equals SST. We are comparing the mean with itself, so `R² = 1 − 1 = 0`.
 - **Switch to Fitted line.** The chart, House 723 calculation, and all-house score update together. House 723's estimate becomes $108,339.72 and its gap becomes +$16,160.28. The area model can improve many gaps while making some larger. For the same 876 actual prices, `SST = Σ(yᵢ − ȳ)² ≈ 5,902,713,777,848.54 dollars²` stays fixed, and the fitted line gives `SSE = Σ(yᵢ − ŷᵢ)² ≈ 2,782,426,406,053.44 dollars²`. Read `SSE ÷ SST ≈ 47.14%` as the share of the mean rule’s squared error that remains.
-- **Read the reduction.** `R² = (SST − SSE) ÷ SST = 1 − SSE ÷ SST ≈ 0.53`. Size alone accounts for about 52.86% of the observed price variation on these training houses, using the mean price as the reference. The percentage uses the full-precision score. This measures fit relative to that reference. For change in estimated price per square foot, read the slope. For performance on unseen houses, use validation or test. R² has no units and can be negative on held-out houses when total squared error exceeds the mean reference.
+- **Read the reduction.** `R² = (SST − SSE) ÷ SST = 1 − SSE ÷ SST ≈ 0.53`. The area-only line removes about 52.86% of the squared error of the mean-price rule on these training houses. Dividing both sums by 876 gives the same ratio of MSEs. Mean-rule MSE is the average squared spread of actual prices around their mean. With varying prices, R² is 1 for exact predictions, 0 when squared error matches the reference, and negative when squared error exceeds it. For change in estimated price per square foot, read the slope. For performance on unseen houses, use validation or test. [R² definition and interpretation](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html)
 - **Move the constant estimate.** Open **Why compare with the mean, and why does SST stay fixed?** Point along the purple horizontal line from left to right. Area changes and the estimate stays the same. Follow the orange vertical gap up or down at House 723’s area. Click **$10,000 lower** to shrink that one gap even as total squared error increases. Click **$10,000 higher** to see the same additional 87,600,000,000 dollars². The dashed training mean and the actual sale dots stay fixed. Return to **At the mean** to show the smallest total for one constant.
 
 **1:22–1:28 · Compare candidates and test the choice**
@@ -195,6 +230,23 @@ Trace the lifecycle aloud. Collect past examples, train and evaluate the model, 
 **Ask.** “If every request succeeds, could the price estimates still get worse?” Yes. A service can respond successfully while the relationship between a home’s details and its eventual sale price changes. Outcome monitoring helps the team see that decline.
 
 **If someone asks about tools.** Open the examples and point to the stage they support. The goal here is to know what teams check and why.
+
+#### Can we update a saved model with new sales?
+
+**Optional classroom question.** “We trained on one million sales. Two months later we have 200,000 more. Can we load the old model and keep training from there?” Yes, if the estimator supports incremental training. Save the fitted estimator and its fitted preprocessing so you can restore what the model learned and give it the same inputs in the same units.
+
+1. **Refit the class model.** With the notebook’s `LinearRegression`, `.fit()` uses the rows you pass in. To give all 1.2 million sales equal weight in an ordinary least-squares fit, pass all 1.2 million. Passing 200,000 fits a fresh line using that batch. [scikit-learn LinearRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html)
+2. **Resume an incremental estimator.** Train an `SGDRegressor` on the first million, then save its fitted state and preprocessing. When the next sales have actual closing prices, reload the estimator, transform those rows with the saved preprocessing, and call `partial_fit()` on each new batch. It updates the previous coefficients. The learning rate and sequence of batches affect the result, so the updated line can differ from a pooled least-squares fit. [Save and load a fitted model](https://scikit-learn.org/stable/model_persistence.html) · [SGDRegressor.partial_fit](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.SGDRegressor.html#sklearn.linear_model.SGDRegressor.partial_fit)
+3. **Reuse summaries for an exact pooled fit.** Show the idea with a constant-price model. One million sales averaging $200,000 plus 200,000 averaging $260,000 give a combined mean of $210,000. Add the new count and price sum to the saved count and price sum. For an area-only line, keeping the count and sums of area, price, squared area, and area × price is enough to recover the pooled fit with the same features and weights. Those summaries retain information beyond the two fitted coefficients.
+
+**Connect it to monitoring.** New listings can be scored immediately. Closed sales supply labels for an update. Collect them continuously and train a candidate on a schedule or when the evidence calls for it. If the market has changed, compare the current model, a full-history refit, and a model fitted to more recent sales on the same later period held out from training. Promote the update when the evaluation supports it. [Time-ordered evaluation](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html)
+
+#### When do we need more RAM or a GPU?
+
+**Optional classroom question.** “Will millions of rows need a GPU?” Start by counting the numeric columns that actually enter the model after preprocessing and checking the solver. For a dense feature matrix with 8 bytes per value, multiply `rows × columns × 8 bytes`. At 1.2 million rows, three numeric columns take **28.8 MB** and 1,000 columns take **9.6 GB**. Those figures cover the feature matrix alone. Include the target, preprocessing, temporary copies, and solver workspace when measuring peak memory.
+
+- **If RAM is limiting the job.** Consider loading rows in batches with a compatible estimator, using a sparse representation when most feature values are zero, or using a machine with more memory. The compressed file size on disk measures storage. The expanded training data and workspace determine the RAM required. [scikit-learn scaling strategies](https://scikit-learn.org/stable/computing/scaling_strategies.html)
+- **If the data fits and training takes too long.** Start with a CPU benchmark on representative data. CPU is a reasonable starting point for the three Ames inputs. For a large parallel workload, compare with a solver that supports GPUs. Measure end-to-end time, including preparation and data transfer, and check the GPU’s own memory. [RAPIDS GPU linear regression](https://docs.rapids.ai/api/cuml/legacy/api/generated/cuml.linear_model.linearregression/)
 
 ### 1:48–2:00 · Practice an interview answer and recap
 
