@@ -3,7 +3,7 @@
   "title": "Designing Eval Pipelines for AI Apps and Observability",
   "description": "Score a chatbot’s answers, measure which policy passages it finds, and investigate a wrong answer by following its trace.",
   "order": 6,
-  "topics": ["Industry Sessions", "RAG evaluation", "Observability"],
+  "topics": ["Generative AI", "RAG evaluation", "Observability"],
   "lesson_links": {
     "intro": "Open the evals session",
     "traces": "Explore a trace"

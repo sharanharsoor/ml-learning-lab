@@ -29,7 +29,7 @@ The repository includes the built website in `docs/`. If GitHub Pages is unavail
 
 3. Open the lesson in your browser and select **Teaching view**. [Open the local Ames lesson](http://127.0.0.1:8000/industry-sessions/#intro) · [Open all local labs](http://127.0.0.1:8000/)
 
-The evals session also runs from the built site. It includes an interactive trace replay and a downloadable notebook with its teaching data embedded. [Open the local evals lesson](http://127.0.0.1:8000/ai-eval-observability/#intro)
+The evals lesson runs from the built site, including its worked cases and trace replay. Its code stops point to sections of the supplied course notebook in Colab. [Open the local evals lesson](http://127.0.0.1:8000/ai-eval-observability/#intro) · [Course notebook](https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing)
 
 Press `Ctrl+C` in Terminal to stop the server. If port 8000 is already in use, try 8001 in both the command and the browser address.
 

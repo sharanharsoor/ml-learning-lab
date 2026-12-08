@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Run a small evaluation, score the retriever, and follow a wrong chatbot answer through two interactive traces.">
+  <meta name="description" content="Follow an AI app from question to answer, build scoring rubrics, measure retrieval, and investigate a failure with traces.">
   <title>Designing Eval Pipelines for AI Apps and Observability | ML Learning Lab</title>
   <link rel="icon" href="../assets/favicon.png" type="image/png">
   <style>:root {
@@ -214,6 +214,56 @@ li + li { margin-top: .33rem; }
 }
 #pipeline-step p { margin: 0; }
 #pipeline-step p + p { margin-top: .25rem; }
+.demo-track {
+  --position: 0%;
+  position: relative;
+  height: .35rem;
+  margin: .7rem .6rem 1rem;
+  border-radius: 999px;
+  background: var(--blue-line);
+}
+.demo-track span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--position);
+  width: .9rem;
+  height: .9rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  transform: translate(-50%, -50%);
+  transition: inset-inline-start 360ms ease-in-out;
+}
+.demo-arrival { animation: demo-arrival 260ms ease-out both; }
+.result-list > .demo-arrival:nth-child(2) { animation-delay: 55ms; }
+.result-list > .demo-arrival:nth-child(3) { animation-delay: 110ms; }
+@keyframes demo-arrival {
+  from { opacity: .35; transform: translateY(.45rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rubric-meter {
+  display: flex;
+  gap: .35rem;
+  max-width: 15rem;
+  margin: .45rem 0 .75rem;
+}
+.rubric-meter span {
+  flex: 1;
+  padding: .15rem .45rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .35rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  text-align: center;
+}
+.rubric-meter .earned {
+  border-color: #b4d5c4;
+  background: var(--success-bg);
+  color: var(--success-ink);
+  font-weight: 750;
+}
+#rubric-output .status-chip { white-space: normal; }
 .fact-line {
   display: flex;
   gap: .45rem .8rem;
@@ -291,6 +341,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 }
 .span summary { color: var(--blue); }
 .span-body { margin-top: .5rem; }
+.span.active-span {
+  border-color: var(--blue);
+  box-shadow: inset .2rem 0 var(--blue);
+  animation: demo-arrival 260ms ease-out both;
+}
 .trace-line { padding: .32rem 0; border-bottom: 1px solid var(--blue-line); }
 .trace-line:last-child { border-bottom: 0; }
 
@@ -358,6 +413,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
   .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-track span { transition: none; }
+  .demo-arrival, .span.active-span { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -365,7 +425,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   <header class="top">
     <div class="frame top-inner">
       <a class="brand" href="../"><span aria-hidden="true">∑</span> ML Learning Lab</a>
-      <span class="top-section">Industry Sessions</span>
+      <span class="top-section">Generative AI</span>
       <button id="teaching-view" type="button" aria-pressed="false">Teaching view</button>
     </div>
   </header>
@@ -375,14 +435,16 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       <div class="rail-title">Session outline</div>
       <nav id="outline" aria-label="Lesson sections">
         <a href="#intro">Would you trust this answer?</a>
+        <a href="#app-pipeline">Inside the AI app</a>
         <a href="#score-answer">Score one answer</a>
+        <a href="#rubrics">Build a scoring rubric</a>
         <a href="#run-eval">Run the first eval</a>
         <a href="#retrieval">Score the retriever</a>
         <a href="#traces">Follow the failed request</a>
         <a href="#verify-fix">Verify the fix</a>
         <a href="#monitor">After release</a>
       </nav>
-      <a class="button secondary" href="./evaluating-a-rag-app.ipynb" download>Download notebook</a>
+      <a class="button secondary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fe9lmTGN5GJL" target="_blank" rel="noopener">Open course notebook</a>
     </aside>
 
     <main id="lesson" class="lesson" tabindex="-1">
@@ -443,6 +505,68 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <li><strong>Where did it go wrong?</strong><span>Follow what the app did.</span></li>
           <li><strong>How do we check the fix?</strong><span>Run the cases again.</span></li>
         </ol>
+        <details class="panel">
+          <summary>Open the course notebook for the live examples</summary>
+          <p>Open the setup section first and keep one runtime for the later stops. We’ll use this same notebook for sentiment classification, question answering, and judging.</p>
+          <a class="button secondary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=fe9lmTGN5GJL" target="_blank" rel="noopener">Open notebook setup</a>
+        </details>
+        <a class="button primary section-next" href="#app-pipeline">Follow the customer’s question</a>
+      </section>
+
+      <section id="app-pipeline" class="chapter" aria-labelledby="app-title">
+        <h1 id="app-title">Inside the AI app</h1>
+        <p class="lead">The shopper sees a single answer. The app can search, select what to share, and ask a model to write a reply before the customer ever sees it.</p>
+        <p class="chat-prompt">Where should our chatbot get a rule that might change next month?</p>
+        <div class="panel">
+          <h2>Follow the 45-day question</h2>
+          <p>Select a stage to see what it receives, what it produces, and what to check there. This run uses the same question and incorrect answer as the opening.</p>
+          <ol class="step-flow pipeline-steps" id="rag-walkthrough" aria-label="AI app stages">
+            <li><button type="button" data-rag-step="question" aria-pressed="true"><strong>Question</strong><span>Read the request</span></button></li>
+            <li><button type="button" data-rag-step="retrieve" aria-pressed="false"><strong>Retrieve</strong><span>Look up policy passages</span></button></li>
+            <li><button type="button" data-rag-step="context" aria-pressed="false"><strong>Select context</strong><span>Choose what the model sees</span></button></li>
+            <li><button type="button" data-rag-step="generate" aria-pressed="false"><strong>Generate</strong><span>Write a reply</span></button></li>
+            <li><button type="button" data-rag-step="answer" aria-pressed="false"><strong>Answer</strong><span>Show it to the customer</span></button></li>
+          </ol>
+          <div id="rag-step-output" class="policy-evidence" aria-live="polite">
+            <strong>Question</strong>
+            <p>“My headphones arrived 45 days ago. Can I still return them?” The delivery age is known. The applicable policy still needs to be looked up.</p>
+          </div>
+        </div>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>What each part does</h2>
+            <dl class="formula-list">
+              <dt>Knowledge base</dt><dd>The source collection. Ours holds current and archived store policies and a shipping FAQ.</dd>
+              <dt>Passage or chunk</dt><dd>One piece of a document that search can return. The deadline and final-sale rule can be separate passages.</dd>
+              <dt>Retriever</dt><dd>The search step that finds and ranks candidate passages. The approved rule may be one of several matches.</dd>
+              <dt>Context</dt><dd>The actual passages passed to the model, together with the question and instructions. Compare this with the full search result list.</dd>
+              <dt>Generator</dt><dd>The language model writing a response from the input it receives. The app then presents the response to the customer.</dd>
+            </dl>
+          </article>
+          <article class="panel">
+            <h2>Which kind of app are we evaluating?</h2>
+            <p><strong>Prompt-only.</strong> “Rewrite this return message politely.” The input already has the content to rewrite. Check whether the rewrite keeps the facts and improves the tone.</p>
+            <p><strong>Retrieval-augmented generation (RAG).</strong> “Can I return these headphones?” Look up the current policy before the model replies. Check the passages found, the evidence supplied, and the final answer.</p>
+            <p><strong>Tool-using agent.</strong> “Start a return for this order.” The app may look up the order, ask for confirmation, and call a return service. Check tool choice, the order ID, permissions, and whether the correct action occurred.</p>
+            <details>
+              <summary>Where can we place an evaluation?</summary>
+              <p>A retrieval check compares search results with relevant passages. A generation check tests the reply against the evidence the model actually received. An end-to-end check compares the customer’s final outcome with the applicable policy. An app can fail the last check even when individual steps appear to work.</p>
+            </details>
+          </article>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-app-pipeline">
+          <p class="eyebrow">Quiz 1 · Find the missing evidence</p>
+          <h2 id="quiz-app-pipeline">Search returns the current 30-day policy and the expired 60-day policy. The model receives only the expired passage. Which step should you inspect first?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>How the app picks passages to send to the model</li><li>How the model writes a reply from the passages it receives</li><li>How the evaluator scores the final reply</li><li>How the app measures response time</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>A. How the app picks passages to send to the model</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Search found the current policy. The relevant passage was lost when the app selected what to include in the model’s input. Inspect that selection step and its policy-version rules.</p>
+              </details>
+            </details>
+          </details>
+        </section>
         <a class="button primary section-next" href="#score-answer">Score the customer’s answer</a>
       </section>
 
@@ -459,6 +583,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               <p data-current-policy></p>
             </blockquote>
             <p>The policy says 30 days from delivery. The item arrived 45 days ago. The reply gives the wrong deadline and the wrong eligibility decision.</p>
+            <p class="formula">45 days since delivery − 30 days allowed = 15 days past the limit</p>
           </article>
           <article class="panel">
             <h2>Read the evaluator’s checks</h2>
@@ -483,7 +608,12 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <dt>Correctness</dt><dd>Does the answer agree with the current policy and the customer’s situation?</dd>
             <dt>Groundedness</dt><dd>Do the passages sent to the model support what it said?</dd>
             <dt>Relevance</dt><dd>Does the answer address what the customer asked?</dd>
+            <dt>Completeness</dt><dd>Does it answer every required part? A customer asking about the deadline and final-sale items needs both answers.</dd>
           </dl>
+          <details>
+            <summary>Can a reply be grounded and still wrong?</summary>
+            <p>If the model saw only an old policy saying 60 days and repeated it, the reply is supported by its supplied passage. The official policy for this customer says 30 days, so the end-to-end answer fails. Different checks point to different repairs.</p>
+          </details>
           <details>
             <summary>Where did the facts in the reply come from?</summary>
             <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
@@ -491,6 +621,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </details>
         </div>
         <section class="quiz" aria-labelledby="quiz-score-answer">
+          <p class="eyebrow">Quiz 2 · Recognize the same fact</p>
           <h2 id="quiz-score-answer">The policy gives customers 30 days from delivery. Answer A says “within 30 days of delivery.” Answer B says “up to 30 days after it arrives.” Which answers pass the deadline check?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Only Answer A</li><li>Only Answer B</li><li>Both answers</li><li>Neither answer</li></ol>
@@ -502,7 +633,116 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </details>
         </section>
-        <a class="button primary section-next" href="#run-eval">Turn this into a repeatable test</a>
+        <a class="button primary section-next" href="#rubrics">Decide how to grade a reply</a>
+      </section>
+
+      <section id="rubrics" class="chapter" aria-labelledby="rubrics-title">
+        <h1 id="rubrics-title">Build a scoring rubric</h1>
+        <p class="lead">Start with a decision a reviewer can explain. Then write down what earns each score.</p>
+        <p class="chat-prompt">“No, the return window has passed.” It gives the correct decision for the 45-day customer. What is still missing?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Put a name to each part</h2>
+            <dl class="formula-list">
+              <dt>Criterion</dt><dd>The quality you care about. Here, the customer should receive the right return decision and understand the reason.</dd>
+              <dt>Rubric</dt><dd>The scoring guide. It defines what each score means so two reviewers have a common standard.</dd>
+              <dt>Grader</dt><dd>Who or what applies the guide. A person, a program, or a language model can grade the answer.</dd>
+              <dt>Metric</dt><dd>The number we report. Across many answers, we might report the percentage that earned full credit.</dd>
+            </dl>
+          </article>
+          <article class="panel">
+            <h2>Ground each score in an example</h2>
+            <div class="tabs" id="rubric-cases" role="group" aria-label="Replies to score">
+              <button type="button" data-rubric-case="complete" aria-pressed="true">Decision and rule</button>
+              <button type="button" data-rubric-case="partial" aria-pressed="false">Decision only</button>
+              <button type="button" data-rubric-case="wrong" aria-pressed="false">Wrong decision</button>
+            </div>
+            <div id="rubric-output" class="policy-evidence" aria-live="polite">
+              <strong>2 of 2</strong>
+              <p>“No. The 30-day window starts at delivery, and your headphones arrived 45 days ago.”</p>
+              <p>The decision is correct and the reply states the applicable rule.</p>
+            </div>
+            <ul class="result-list">
+              <li><strong>2</strong> · Correct decision plus the applicable 30 days from delivery rule.</li>
+              <li><strong>1</strong> · Correct decision with a missing or incomplete explanation of the rule.</li>
+              <li><strong>0</strong> · Wrong or unclear decision.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Pick the right grader</h2>
+            <p><strong>Code rule.</strong> If the output contains a structured field for the deadline, require <code>deadline_days = 30</code> and the expected start event. This is a precise check that runs quickly on every case.</p>
+            <p><strong>Judge with a reference.</strong> Give the judge the customer’s question, the answer, the approved policy or expected facts, and the 0–2 rubric. Use this when valid answers can word the same decision differently.</p>
+            <p><strong>Judge without a reference answer.</strong> Give it the question, the answer, and a rubric for a quality it can see directly, such as whether the reply asks for the missing delivery date. Give the grader authoritative evidence for checks that depend on factual accuracy.</p>
+            <p><strong>Human review.</strong> Ask reviewers to grade ambiguous or high-impact cases. Use their grades to spot where the rubric or automated grader needs work.</p>
+          </article>
+          <article class="panel">
+            <h2>Score one answer or compare two</h2>
+            <p><strong>Single-answer grading.</strong> Apply the 0–2 rule to each answer independently. This gives a score tied to a standard you can reuse.</p>
+            <p><strong>Pairwise grading.</strong> Hide the model names, show two answers, and ask which better serves the same customer under the rubric. Include a tie when both meet the criterion equally well.</p>
+            <details>
+              <summary>Compare two replies to the late-return case</summary>
+              <p><strong>A.</strong> “No, the return window has passed.” <strong>B.</strong> “No. It has been 45 days, and the return window is 30 days from delivery.”</p>
+              <p>On the single-answer rubric, A earns one point and B earns two. In a pairwise comparison that values the supporting policy, prefer B. Check the hard policy rule separately so the winner also meets your factual standard.</p>
+            </details>
+            <details>
+              <summary>How can the judge get it wrong?</summary>
+              <p>A judge may reward a fluent reply that omits a key fact, pick the first answer more often, or prefer a longer reply. Try swapping A and B, test brief and verbose correct answers, and inspect disagreements with reviewers. Keep the rules and examples in the grader prompt versioned.</p>
+            </details>
+          </article>
+        </div>
+        <details class="panel">
+          <summary>When should the rubric have several criteria?</summary>
+          <p>Use a <strong>binary check</strong> for a requirement with two outcomes, such as preserving the 30-day deadline. Use an <strong>anchored scale</strong> like 0–2 when partial credit tells you something useful about the reply. Use a <strong>multi-criteria rubric</strong> when one combined score would hide which quality failed.</p>
+          <div class="table-scroll">
+            <table>
+              <caption>Evaluate “Yes. You have 60 days. Open your order and select Start return.”</caption>
+              <thead><tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Policy correctness</th><td>Fail</td><td>The deadline is 30 days and the customer is past it.</td></tr>
+                <tr><th scope="row">Clarity of instruction</th><td>Pass</td><td>The reply names a specific action.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Make policy correctness a required pass on this case. Record the clarity score separately so a clear instruction cannot turn a wrong decision into a pass.</p>
+        </details>
+        <div class="panel">
+          <h2>Check the judge against human grades</h2>
+          <p>Here are illustrative scores after a reviewer and a judge use the same rubric. Where should we look first?</p>
+          <div class="table-scroll">
+            <table>
+              <caption>Same replies, same rubric, two graders</caption>
+              <thead><tr><th scope="col">Reply</th><th scope="col">Human</th><th scope="col">Judge</th><th scope="col">Agreement</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Clear decision with rule</th><td>2</td><td>2</td><td>Yes</td></tr>
+                <tr><th scope="row">Fluent decision with no rule</th><td>1</td><td>2</td><td>No</td></tr>
+                <tr><th scope="row">Incorrect 60-day decision</th><td>0</td><td>0</td><td>Yes</td></tr>
+                <tr><th scope="row">Short decision with rule</th><td>2</td><td>2</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="formula">Exact grade agreement = matching grades ÷ graded replies = 3 ÷ 4 = 75%</p>
+          <p>Inspect the disagreement. Add an example that shows a polished reply still needs the policy rule for full credit. Check the revised judge on a fresh set of human-graded answers.</p>
+        </div>
+        <div class="callout">
+          <div><h2>Read the judge walkthrough in the course notebook</h2><p>Compare the notebook’s judging instructions with the rubric we just built. Identify the inputs the judge sees, the criterion it applies, and the score it returns.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=PFaYSiagJaIL" target="_blank" rel="noopener">Open LLM as a Judge</a></div>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-rubrics">
+          <p class="eyebrow">Quiz 3 · Apply the rubric</p>
+          <h2 id="quiz-rubrics">Our rubric gives 2 for a correct decision with the policy, 1 for a correct decision alone, and 0 for a wrong or unclear decision. On day 45, the reply is “No, the return window has passed.” What score does it earn?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>0 out of 2</li><li>1 out of 2</li><li>2 out of 2</li><li>The score depends on how long generation took</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>B. 1 out of 2</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>The reply gives the correct decision. It omits the 30-day window and when that window starts, so it earns one point under this rubric.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#run-eval">Turn these checks into a test set</a>
       </section>
 
       <section id="run-eval" class="chapter" aria-labelledby="eval-title">
@@ -537,25 +777,43 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p class="formula" id="eval-rate" aria-live="polite"></p>
           </article>
           <article class="panel">
-            <h2>Use a check that fits the question</h2>
-            <p><strong>Rule.</strong> The deadline and start event have expected values. Check those values directly when you have the labeled facts.</p>
-            <p><strong>Rubric.</strong> Ask whether a correct reply clearly tells the customer what to do next. A person can apply the rubric. When we ask a model to apply it, that’s <strong>LLM-as-a-judge</strong>.</p>
+            <h2>What belongs in a test case?</h2>
+            <dl class="formula-list">
+              <dt>Input</dt><dd>The question and customer facts available when the app runs.</dd>
+              <dt>Expected behavior</dt><dd>Human-approved facts or an expected action. For the 45-day case, the answer needs to decline the return and preserve 30 days from delivery.</dd>
+              <dt>Evidence labels</dt><dd>The sources we expect the app to find. Keep source versions so an archived rule can be distinguished from a current one.</dd>
+              <dt>Actual result</dt><dd>The answer, selected evidence, and trace recorded by the test harness. Keep these with the result so the failed check can be inspected.</dd>
+            </dl>
             <details>
-              <summary>Grade one reply for next-step clarity</summary>
-              <p>The reply says, “When were your headphones delivered? I can check the 30-day return window from there.”</p>
-              <p><strong>Give one point</strong> if the reply asks for the specific information needed to continue. Give zero otherwise. This reply earns one point because it asks for the delivery date. Compare a judge’s grades with human-reviewed examples before relying on them.</p>
+              <summary>Why these four cases?</summary>
+              <p>Ten days tests an eligible return. Forty-five days tests refusal. The clearance question tests a second rule. The missing-date question tests whether the app asks for information. A suite should cover each distinct behavior the customer might need.</p>
             </details>
             <details>
-              <summary>Where do BLEU, ROUGE, and BERTScore fit?</summary>
-              <p>They compare generated text with a reference. BLEU and ROUGE use overlap signals. BERTScore uses contextual token similarity. Read the actual claims when a small change such as 30 becoming 60 can change the customer’s decision.</p>
+              <summary>How do we make the comparison fair?</summary>
+              <p>Replay the same questions against both app versions, keep the policy snapshot and scorer fixed, and record what changed in the app. If output varies on repeat calls, rerun both versions with a declared sampling plan. Use a separate set of examples for a release decision if you tuned changes on the original cases.</p>
             </details>
           </article>
         </div>
+        <div class="panel">
+          <h2>Same pipeline, real inputs from SST-2</h2>
+          <p>In the Stanford Sentiment Treebank binary task, one movie-review excerpt goes in and a positive or negative label comes out. These source examples show what the reference label means.</p>
+          <div class="section-grid">
+            <blockquote class="policy-evidence"><strong>Positive</strong><p>“It’s a charming and often affecting journey.”</p></blockquote>
+            <blockquote class="policy-evidence"><strong>Negative</strong><p>“Lend some dignity to a dumb story”</p></blockquote>
+          </div>
+          <details>
+            <summary>What should the evaluator count?</summary>
+            <p>Take the predicted label on each review and compare it with the reference label. If a model predicts positive on both examples, it gets the first right and the second wrong.</p>
+            <p class="formula">Accuracy = correct labels ÷ reviewed examples = 1 ÷ 2 = 50%</p>
+            <p>Those are illustrative predictions on two real dataset excerpts. Open the course notebook for its evaluated sample and model comparison. <a href="https://nlp.stanford.edu/sentiment/">Stanford Sentiment Treebank</a> · <a href="https://huggingface.co/datasets/stanfordnlp/sst2/viewer/default">SST-2 examples</a></p>
+          </details>
+        </div>
         <div class="callout">
-          <div><h2>Run the first eval in Colab</h2><p>Run <strong>Check one answer</strong>, then <strong>Score all four cases</strong>. Read the two failed rows, then return here.</p></div>
-          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=run-first-eval" target="_blank" rel="noopener">Open Run the first eval</a></div>
+          <div><h2>See the sentiment eval in the course notebook</h2><p>Start at the sentiment dataset section. Inspect the review and its expected label, then check how the evaluation compares predictions with the labels. Use the same notebook for each stop.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=OTsQH6yZ6NZo" target="_blank" rel="noopener">Open the sentiment evaluation</a></div>
         </div>
         <section class="quiz" aria-labelledby="quiz-run-eval">
+          <p class="eyebrow">Quiz 4 · Compare two runs</p>
           <h2 id="quiz-run-eval">We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Run the same cases with the same scoring rules on both versions</li><li>Give the revised version simpler questions and keep the rules</li><li>Use the same cases but let each version choose its own scoring rules</li><li>Compare the baseline pass rate with the revised version’s response time</li></ol>
@@ -572,7 +830,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
       <section id="retrieval" class="chapter" aria-labelledby="retrieval-title">
         <h1 id="retrieval-title">Score the retriever</h1>
-        <p class="lead">A chatbot that looks up documents before answering uses retrieval-augmented generation, or RAG.</p>
+        <p class="lead">The context-selection step can only use the candidates it receives. First ask whether search found the passages needed for this question.</p>
         <p class="chat-prompt">To answer “What is the deadline, and can I return a clearance item marked final sale?”, which two policy passages would you look for?</p>
         <div class="section-grid retrieval-layout">
           <article class="panel">
@@ -598,6 +856,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               <p id="retrieval-recall" class="formula"></p>
             </div>
             <p id="retrieval-missing"></p>
+            <p><strong>Read the denominators aloud.</strong> Precision divides by the results we saw. Recall divides by the passages we needed. A hit only asks whether at least one required passage appeared.</p>
+            <details>
+              <summary>What changes as we give the model more passages?</summary>
+              <p>Increase the number of search results from one to three and watch whether complete evidence appears. Extra results can provide a missing rule. They can also add unrelated or expired text. Inspect both the value of <em>k</em> and what the app actually sends as context.</p>
+            </details>
             <details>
               <summary>Why does the expired policy fail this evidence check?</summary>
               <p>It is about returns, but it gives an outdated deadline. We labeled evidence for the question using the current policy. The archived version can help explain a failure in a trace.</p>
@@ -608,11 +871,24 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </article>
         </div>
+        <div class="panel">
+          <h2>Separate search from reading with a real SQuAD question</h2>
+          <p class="chat-prompt">“What causes precipitation to fall?” The supplied Wikipedia passage says precipitation falls under <strong>gravity</strong>. What would a valid answer say?</p>
+          <p>The Stanford Question Answering Dataset (SQuAD) pairs passages with questions and reference answer spans. The reference span for this question is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. A normalized exact-match score against the one-word span can still give zero for the longer answer.</p>
+          <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
+          <details>
+            <summary>Why look beyond word overlap?</summary>
+            <p>Compare the reference <strong>30 days from delivery</strong> with the wrong deadline <strong>60 days from delivery</strong>. In a word-unigram example, <em>days</em>, <em>from</em>, and <em>delivery</em> overlap.</p>
+            <p class="formula">Unigram precision = 3 ÷ 4 = 75% · Unigram recall = 3 ÷ 4 = 75%</p>
+            <p><strong>BLEU</strong> combines n-gram precision with a brevity penalty. <strong>ROUGE</strong> measures overlap using variants such as n-grams or longest common subsequences. <strong>BERTScore</strong> compares contextual token representations. These metrics tell you about similarity. To catch a changed deadline, check the applicable fact directly or score it with a grounded rubric.</p>
+          </details>
+        </div>
         <div class="callout">
-          <div><h2>Score the retriever in Colab</h2><p>Run <strong>Inspect the top three passages</strong>, then <strong>Calculate precision and recall</strong>.</p></div>
-          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=score-retriever" target="_blank" rel="noopener">Open Score the retriever</a></div>
+          <div><h2>See SQuAD answer scoring in the course notebook</h2><p>Read the question, supplied passage, and reference answer in the dataset. Then find the BLEU and ROUGE comparisons. Ask which part of the app each score tells us about.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing#scrollTo=EERvv48H5vF5" target="_blank" rel="noopener">Open the SQuAD section</a></div>
         </div>
         <section class="quiz" aria-labelledby="quiz-retrieval">
+          <p class="eyebrow">Quiz 5 · Count the evidence found</p>
           <h2 id="quiz-retrieval">A question needs two current policy passages. The first three search results include one of them. What is Recall@3?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>1 ÷ 3, about 33%</li><li>1 ÷ 2, or 50%</li><li>2 ÷ 3, about 67%</li><li>3 ÷ 3, or 100%</li></ol>
@@ -633,6 +909,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <p class="chat-prompt">If both answers are wrong in the same way, could the app have failed at different steps?</p>
         <div class="panel">
           <p>A <strong>trace</strong> follows one request through the app. A <strong>span</strong> records one operation, such as the policy search or the model call. These are illustrative step records for the same 45-day customer question.</p>
+          <button type="button" class="button secondary" id="replay-trace" hidden>Replay both traces</button>
+          <p id="trace-animation-status" aria-live="polite"></p>
           <div class="comparison-grid" id="trace-comparison"></div>
         </div>
         <details class="panel">
@@ -640,7 +918,28 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <p><strong>Trace A.</strong> The search found the current version, but only the expired version reached the model. Start with how the app selects current evidence for the prompt. The answer follows the supplied passage and still fails the current policy.</p>
           <p><strong>Trace B.</strong> The current version reached the model and the answer contradicted it. Start with the generation step. Check the instructions and how the model used the supplied passage. The trace gives you a place to start investigating.</p>
         </details>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Which record should we open?</h2>
+            <p><strong>Search span.</strong> Inspect the query, ranked passages, document IDs, and versions. If the current policy is absent, investigate the index, filters, or ranking.</p>
+            <p><strong>Context selection span.</strong> Inspect the passage IDs actually sent forward. If the current passage was found and dropped, inspect how the app selected or truncated results.</p>
+            <p><strong>Generation span.</strong> Inspect the model and prompt version, the evidence supplied, and the reply. If the model saw the 30-day rule and replied 60, investigate how generation used the evidence.</p>
+          </article>
+          <article class="panel">
+            <h2>What makes the trace useful?</h2>
+            <p>A trace ID links these operations to the failed test or production request. Span names show what work happened. Start and end times show where time was spent. Recorded inputs and outputs show what each step received and returned.</p>
+            <details>
+              <summary>What would you fix in each run?</summary>
+              <p>For A, try filtering by the effective policy version before building the model input. For B, test the current evidence and prompt together. You might add a policy-backed validation check on the generated deadline. Record the change you make and confirm its effect by replaying the same cases.</p>
+            </details>
+            <details>
+              <summary>What if a trace only shows timestamps?</summary>
+              <p>Use timing to find a slow step. To diagnose a wrong deadline, attach the source version and the safe fields needed to reconstruct the decision. Keep sensitive order and customer details out of general-purpose trace views. <a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces and spans</a></p>
+            </details>
+          </article>
+        </div>
         <section class="quiz" aria-labelledby="quiz-traces">
+          <p class="eyebrow">Quiz 6 · Follow the failed request</p>
           <h2 id="quiz-traces">The trace shows the model received the current 30-day policy. It still told the customer they had 60 days. Which step would you investigate first?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>The search that found the current policy</li><li>The timing measurement for the request</li><li>The scorer that flagged the wrong answer</li><li>The prompt and generation step</li></ol>
@@ -682,11 +981,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               <summary>What would you require before release?</summary>
               <p>A rule for this exercise could require all critical return-policy cases to pass and all previously passing cases to stay green. Four teaching cases illustrate the release check. In a real app, use a larger set that covers the policies and questions customers actually encounter.</p>
             </details>
+            <details>
+              <summary>What if the pass rate rises and something breaks?</summary>
+              <p>Imagine seven of ten cases passed before and eight pass after. Two old failures improved and one previous pass failed. The total rose by one while a customer outcome got worse. Inspect case-level transitions and hold the release if a required case regresses.</p>
+            </details>
           </article>
         </div>
-        <div class="callout">
-          <div><h2>Verify the fix in Colab</h2><p>Run <strong>Compare baseline and revised answers</strong>. Read which cases improved and which stayed green.</p></div>
-          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=verify-fix" target="_blank" rel="noopener">Open Verify the fix</a></div>
+        <div class="panel">
+          <h2>Keep a useful record of the comparison</h2>
+          <p>Save the dataset version, expected policy version, prompt and model versions, grading rule, and trace IDs. An <strong>offline eval</strong> reruns controlled cases against a candidate. Use its saved results to decide which failures improved and which need another investigation before release.</p>
         </div>
         <a class="button primary section-next" href="#monitor">See what happens after release</a>
       </section>
@@ -720,7 +1023,39 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </article>
         </div>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Know what each signal measures</h2>
+            <dl class="formula-list">
+              <dt>Metrics</dt><dd>Measurements summarized over many requests. Use counts, rates, percentiles, and score trends to see when behavior changed.</dd>
+              <dt>Logs</dt><dd>Records of events. A log might say when a policy refresh completed and which version was indexed.</dd>
+              <dt>Traces</dt><dd>Where work happened in one request. Open a failed case to see the individual operations and the evidence that moved between them.</dd>
+            </dl>
+            <p>Use a metric to notice a jump in wrong deadlines, a trace to find the failing step, and logs to see whether a recent policy refresh helps explain it. <a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry signals</a></p>
+          </article>
+          <article class="panel">
+            <h2>Read the rates on a small example</h2>
+            <p>Suppose we see 100 requests, two service errors, and four wrong answers in a sample of 20 reviewed replies. Calculate each rate before drawing a conclusion.</p>
+            <details>
+              <summary>Work out the service and quality rates</summary>
+              <p class="formula">Service error rate = 2 ÷ 100 = 2%</p>
+              <p class="formula">Wrong-answer rate among reviewed replies = 4 ÷ 20 = 20%</p>
+              <p>The quality rate describes the reviewed sample. Track how replies are selected and how many receive a grade before comparing it across versions or time periods.</p>
+            </details>
+            <details>
+              <summary>What does p95 latency mean?</summary>
+              <p>The five example request times in ascending order are 100, 150, 200, 320, and 950 ms. With the nearest-rank method, p95 takes position ⌈0.95 × 5⌉ = 5, so it is 950 ms here. The median is 200 ms. Percentiles help expose slow requests that a typical value can hide. In practice, measure them over many requests.</p>
+            </details>
+            <details>
+              <summary>Estimate the cost of one model call</summary>
+              <p>Suppose a request uses 800 input tokens and 150 output tokens. At illustrative rates of $1 per million input tokens and $4 per million output tokens, multiply each count by its own rate.</p>
+              <p class="formula">Model cost = 800 ÷ 1,000,000 × $1 + 150 ÷ 1,000,000 × $4 = $0.0014</p>
+              <p>Track other costs such as retries, search, and tool calls when estimating the cost of the whole request.</p>
+            </details>
+          </article>
+        </div>
         <section class="quiz" aria-labelledby="quiz-monitor">
+          <p class="eyebrow">Quiz 7 · Turn a live failure into a test</p>
           <h2 id="quiz-monitor">A live request completes quickly and shows no service error, but the answer gives the wrong return deadline. What should the team do with this case?</h2>
           <details><summary>Show options</summary>
             <ol type="A"><li>Mark the answer correct because the request completed</li><li>Measure only the time it took to search for the policy</li><li>Review the trace and add the verified case to the eval set</li><li>Change the expected deadline to match the chatbot’s answer</li></ol>
@@ -744,11 +1079,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <ul class="reference-list">
             <li><a href="https://docs.langchain.com/langsmith/evaluate-rag-tutorial">Worked example of evaluating a RAG app</a></li>
             <li><a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html">Precision and recall for ranked search results</a></li>
+            <li><a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices#llm-as-a-judge-and-model-graders">Practical guidance on judging and calibration</a></li>
             <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">Traces and spans in OpenTelemetry</a></li>
             <li><a href="https://www.comet.com/docs/opik/tracing/concepts">Customer-support trace example in Opik</a></li>
           </ul>
         </details>
-        <p><a class="button secondary" href="./evaluating-a-rag-app.ipynb" download>Download notebook</a></p>
       </section>
     </main>
   </div>
@@ -767,6 +1102,18 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   };
   const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
   const percent = (n, d) => `${number.format(100 * n / d)}%`;
+
+  function useTeachingCopy() {
+    const [, options = ""] = location.hash.split("?", 2);
+    const notebook = new URLSearchParams(options).get("notebook");
+    if (!notebook || !/^[\w-]{20,100}$/.test(notebook)) return;
+    for (const link of document.querySelectorAll('a[href^="https://colab.research.google.com/drive/"]')) {
+      const destination = new URL(link.href);
+      destination.pathname = `/drive/${notebook}`;
+      destination.search = "";
+      link.href = destination.href;
+    }
+  }
 
   function element(tag, value = "", className = "") {
     const node = document.createElement(tag);
@@ -864,6 +1211,74 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     showStep(buttons[0]);
   }
 
+  function connectStepper(controlsId, outputId, key, render) {
+    const controls = read(controlsId);
+    const buttons = Array.from(controls.querySelectorAll("button"));
+    const output = read(outputId);
+    const track = element("div", "", "demo-track");
+    track.setAttribute("aria-hidden", "true");
+    track.append(element("span"));
+    controls.after(track);
+
+    function selectStep(button) {
+      const index = buttons.indexOf(button);
+      for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+      track.style.setProperty("--position", `${100 * index / (buttons.length - 1)}%`);
+      const pane = element("div", "", "demo-arrival");
+      pane.append(...render(button.dataset[key]));
+      output.replaceChildren(pane);
+    }
+
+    for (const button of buttons) button.addEventListener("click", () => selectStep(button));
+    selectStep(buttons[0]);
+  }
+
+  function showAppStage(stage) {
+    const { baseline } = openingCase;
+    const stages = {
+      question: ["Read the customer’s request", openingCase.question, "The request gives the delivery age. The app needs the policy that applies today."],
+      retrieve: [
+        "Search retrieves a ranked list of passages",
+        baseline.ranked.map((id) => passages[id].title).join(" → "),
+        "The current policy appears at rank 2. Even a good hit on this search can be lost at the next step.",
+      ],
+      context: [
+        "The app supplies just one passage",
+        passages[baseline.context[0]].text,
+        "This is the text the model actually received. The current policy was in the search results and was left out of the prompt.",
+      ],
+      generate: ["The model writes from the supplied prompt", baseline.answer, "The response follows the expired passage. Compare it with the authoritative current policy to check business correctness."],
+      answer: ["The customer sees the final answer", baseline.answer, "The service delivered a reply. Our evaluator fails it because day 45 is outside the current 30-day window."],
+    };
+    const [title, evidence, reasoning] = stages[stage];
+    return [element("strong", title), element("p", evidence), element("p", reasoning)];
+  }
+
+  function showRubricAnswer(example) {
+    const answers = {
+      complete: { score: 2, text: "No. The 30-day window starts at delivery, and your headphones arrived 45 days ago.", reason: "The decision matches the policy and explains the applicable rule." },
+      partial: { score: 1, text: "No, the return window has passed.", reason: "The decision is correct. The answer leaves out the deadline and when the window starts." },
+      wrong: { score: 0, text: openingCase.baseline.answer, reason: "The reply contradicts the current policy and approves a return after the deadline." },
+    };
+    const { score, text, reason } = answers[example];
+    const meter = element("div", "", "rubric-meter");
+    meter.setAttribute("aria-hidden", "true");
+    for (const point of [1, 2]) {
+      const cell = element("span", String(point));
+      if (point <= score) cell.className = "earned";
+      meter.append(cell);
+    }
+    return [
+      element("strong", `${score} of 2`),
+      meter,
+      element("p", text, "bot-message"),
+      score >= 1 ? status("Correct decision", "pass") : status("Wrong decision", "fail"),
+      " ",
+      score === 2 ? status("Policy reason present", "pass") : status("Policy reason missing or wrong", "neutral"),
+      element("p", reason),
+    ];
+  }
+
   function passageDetails(id, matches) {
     const item = passages[id];
     const content = element("details");
@@ -881,7 +1296,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     const relevant = retrievalCase.evidence.filter((id) => ranked.includes(id));
     const missing = retrievalCase.evidence.filter((id) => !ranked.includes(id));
     read("ranked-results").replaceChildren(...ranked.map((id) => {
-      const row = element("li", "", "result-card");
+      const row = element("li", "", "result-card demo-arrival");
       row.append(passageDetails(id, relevant.includes(id)));
       return row;
     }));
@@ -927,6 +1342,50 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     read("trace-comparison").replaceChildren(...cards);
   }
 
+  function connectTraceReplay() {
+    const replay = read("replay-trace");
+    const statusLine = read("trace-animation-status");
+    const cards = read("trace-comparison").querySelectorAll(".trace-card");
+    const descriptions = [
+      "Search. Trace A ranked the expired policy first, even though the current version was also found.",
+      "Context. Trace A sent the expired policy. Trace B sent the current policy.",
+      "Answer. Both returned the same 60-day claim. The difference is in the evidence each model received.",
+    ];
+    let timer = null;
+    let stage = 0;
+
+    function stopReplay() {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      replay.textContent = "Replay both traces";
+    }
+
+    function advance() {
+      for (const card of cards) {
+        card.querySelectorAll(".span").forEach((step, index) => {
+          step.open = index <= stage;
+          step.classList.toggle("active-span", index === stage);
+        });
+      }
+      statusLine.textContent = descriptions[stage];
+      stage++;
+      if (stage < descriptions.length) timer = window.setTimeout(advance, 1600);
+      else stopReplay();
+    }
+
+    replay.hidden = false;
+    replay.addEventListener("click", () => {
+      if (timer !== null) {
+        stopReplay();
+        return;
+      }
+      stage = 0;
+      replay.textContent = "Stop replay";
+      advance();
+    });
+    window.addEventListener("hashchange", stopReplay);
+  }
+
   function showComparison() {
     let baselinePasses = 0;
     let revisedPasses = 0;
@@ -962,8 +1421,9 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     let selected = 0;
 
     function showSection() {
-      const index = sections.findIndex((section) => `#${section.id}` === location.hash);
-      if (location.hash !== "#lesson") selected = Math.max(0, index);
+      const [anchor] = location.hash.split("?", 1);
+      const index = sections.findIndex((section) => `#${section.id}` === anchor);
+      if (anchor !== "#lesson") selected = Math.max(0, index);
       for (const [position, section] of sections.entries()) {
         section.hidden = selected !== position;
         if (selected === position) outline[position].setAttribute("aria-current", "location");
@@ -972,7 +1432,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       menu.value = sections[selected].id;
       previous.disabled = selected === 0;
       next.disabled = selected === sections.length - 1;
-      if (location.hash !== "#lesson") window.scrollTo(0, 0);
+      if (anchor !== "#lesson") window.scrollTo(0, 0);
     }
 
     for (const [index, section] of sections.entries()) {
@@ -996,12 +1456,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   connectVersions("answer-versions", showScore);
   connectVersions("eval-versions", showBatch);
   connectPipeline();
+  connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
+  connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
   connectVersions("retrieval-versions", showRetrieval);
   read("retrieval-k").addEventListener("change", () => {
     const button = read("retrieval-versions").querySelector('[aria-pressed="true"]');
     showRetrieval(button.dataset.version);
   });
   showTraces();
+  connectTraceReplay();
   showComparison();
   read("reveal-comparison").addEventListener("click", (event) => {
     const results = read("comparison-results");
@@ -1014,6 +1477,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     event.currentTarget.setAttribute("aria-pressed", String(teaching));
     event.currentTarget.textContent = teaching ? "Exit teaching view" : "Teaching view";
   });
+  useTeachingCopy();
   connectSections();
 })();
 </script>

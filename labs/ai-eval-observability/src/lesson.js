@@ -13,6 +13,18 @@
   const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
   const percent = (n, d) => `${number.format(100 * n / d)}%`;
 
+  function useTeachingCopy() {
+    const [, options = ""] = location.hash.split("?", 2);
+    const notebook = new URLSearchParams(options).get("notebook");
+    if (!notebook || !/^[\w-]{20,100}$/.test(notebook)) return;
+    for (const link of document.querySelectorAll('a[href^="https://colab.research.google.com/drive/"]')) {
+      const destination = new URL(link.href);
+      destination.pathname = `/drive/${notebook}`;
+      destination.search = "";
+      link.href = destination.href;
+    }
+  }
+
   function element(tag, value = "", className = "") {
     const node = document.createElement(tag);
     node.textContent = value;
@@ -109,6 +121,74 @@
     showStep(buttons[0]);
   }
 
+  function connectStepper(controlsId, outputId, key, render) {
+    const controls = read(controlsId);
+    const buttons = Array.from(controls.querySelectorAll("button"));
+    const output = read(outputId);
+    const track = element("div", "", "demo-track");
+    track.setAttribute("aria-hidden", "true");
+    track.append(element("span"));
+    controls.after(track);
+
+    function selectStep(button) {
+      const index = buttons.indexOf(button);
+      for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+      track.style.setProperty("--position", `${100 * index / (buttons.length - 1)}%`);
+      const pane = element("div", "", "demo-arrival");
+      pane.append(...render(button.dataset[key]));
+      output.replaceChildren(pane);
+    }
+
+    for (const button of buttons) button.addEventListener("click", () => selectStep(button));
+    selectStep(buttons[0]);
+  }
+
+  function showAppStage(stage) {
+    const { baseline } = openingCase;
+    const stages = {
+      question: ["Read the customer’s request", openingCase.question, "The request gives the delivery age. The app needs the policy that applies today."],
+      retrieve: [
+        "Search retrieves a ranked list of passages",
+        baseline.ranked.map((id) => passages[id].title).join(" → "),
+        "The current policy appears at rank 2. Even a good hit on this search can be lost at the next step.",
+      ],
+      context: [
+        "The app supplies just one passage",
+        passages[baseline.context[0]].text,
+        "This is the text the model actually received. The current policy was in the search results and was left out of the prompt.",
+      ],
+      generate: ["The model writes from the supplied prompt", baseline.answer, "The response follows the expired passage. Compare it with the authoritative current policy to check business correctness."],
+      answer: ["The customer sees the final answer", baseline.answer, "The service delivered a reply. Our evaluator fails it because day 45 is outside the current 30-day window."],
+    };
+    const [title, evidence, reasoning] = stages[stage];
+    return [element("strong", title), element("p", evidence), element("p", reasoning)];
+  }
+
+  function showRubricAnswer(example) {
+    const answers = {
+      complete: { score: 2, text: "No. The 30-day window starts at delivery, and your headphones arrived 45 days ago.", reason: "The decision matches the policy and explains the applicable rule." },
+      partial: { score: 1, text: "No, the return window has passed.", reason: "The decision is correct. The answer leaves out the deadline and when the window starts." },
+      wrong: { score: 0, text: openingCase.baseline.answer, reason: "The reply contradicts the current policy and approves a return after the deadline." },
+    };
+    const { score, text, reason } = answers[example];
+    const meter = element("div", "", "rubric-meter");
+    meter.setAttribute("aria-hidden", "true");
+    for (const point of [1, 2]) {
+      const cell = element("span", String(point));
+      if (point <= score) cell.className = "earned";
+      meter.append(cell);
+    }
+    return [
+      element("strong", `${score} of 2`),
+      meter,
+      element("p", text, "bot-message"),
+      score >= 1 ? status("Correct decision", "pass") : status("Wrong decision", "fail"),
+      " ",
+      score === 2 ? status("Policy reason present", "pass") : status("Policy reason missing or wrong", "neutral"),
+      element("p", reason),
+    ];
+  }
+
   function passageDetails(id, matches) {
     const item = passages[id];
     const content = element("details");
@@ -126,7 +206,7 @@
     const relevant = retrievalCase.evidence.filter((id) => ranked.includes(id));
     const missing = retrievalCase.evidence.filter((id) => !ranked.includes(id));
     read("ranked-results").replaceChildren(...ranked.map((id) => {
-      const row = element("li", "", "result-card");
+      const row = element("li", "", "result-card demo-arrival");
       row.append(passageDetails(id, relevant.includes(id)));
       return row;
     }));
@@ -172,6 +252,50 @@
     read("trace-comparison").replaceChildren(...cards);
   }
 
+  function connectTraceReplay() {
+    const replay = read("replay-trace");
+    const statusLine = read("trace-animation-status");
+    const cards = read("trace-comparison").querySelectorAll(".trace-card");
+    const descriptions = [
+      "Search. Trace A ranked the expired policy first, even though the current version was also found.",
+      "Context. Trace A sent the expired policy. Trace B sent the current policy.",
+      "Answer. Both returned the same 60-day claim. The difference is in the evidence each model received.",
+    ];
+    let timer = null;
+    let stage = 0;
+
+    function stopReplay() {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+      replay.textContent = "Replay both traces";
+    }
+
+    function advance() {
+      for (const card of cards) {
+        card.querySelectorAll(".span").forEach((step, index) => {
+          step.open = index <= stage;
+          step.classList.toggle("active-span", index === stage);
+        });
+      }
+      statusLine.textContent = descriptions[stage];
+      stage++;
+      if (stage < descriptions.length) timer = window.setTimeout(advance, 1600);
+      else stopReplay();
+    }
+
+    replay.hidden = false;
+    replay.addEventListener("click", () => {
+      if (timer !== null) {
+        stopReplay();
+        return;
+      }
+      stage = 0;
+      replay.textContent = "Stop replay";
+      advance();
+    });
+    window.addEventListener("hashchange", stopReplay);
+  }
+
   function showComparison() {
     let baselinePasses = 0;
     let revisedPasses = 0;
@@ -207,8 +331,9 @@
     let selected = 0;
 
     function showSection() {
-      const index = sections.findIndex((section) => `#${section.id}` === location.hash);
-      if (location.hash !== "#lesson") selected = Math.max(0, index);
+      const [anchor] = location.hash.split("?", 1);
+      const index = sections.findIndex((section) => `#${section.id}` === anchor);
+      if (anchor !== "#lesson") selected = Math.max(0, index);
       for (const [position, section] of sections.entries()) {
         section.hidden = selected !== position;
         if (selected === position) outline[position].setAttribute("aria-current", "location");
@@ -217,7 +342,7 @@
       menu.value = sections[selected].id;
       previous.disabled = selected === 0;
       next.disabled = selected === sections.length - 1;
-      if (location.hash !== "#lesson") window.scrollTo(0, 0);
+      if (anchor !== "#lesson") window.scrollTo(0, 0);
     }
 
     for (const [index, section] of sections.entries()) {
@@ -241,12 +366,15 @@
   connectVersions("answer-versions", showScore);
   connectVersions("eval-versions", showBatch);
   connectPipeline();
+  connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
+  connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
   connectVersions("retrieval-versions", showRetrieval);
   read("retrieval-k").addEventListener("change", () => {
     const button = read("retrieval-versions").querySelector('[aria-pressed="true"]');
     showRetrieval(button.dataset.version);
   });
   showTraces();
+  connectTraceReplay();
   showComparison();
   read("reveal-comparison").addEventListener("click", (event) => {
     const results = read("comparison-results");
@@ -259,5 +387,6 @@
     event.currentTarget.setAttribute("aria-pressed", String(teaching));
     event.currentTarget.textContent = teaching ? "Exit teaching view" : "Teaching view";
   });
+  useTeachingCopy();
   connectSections();
 })();

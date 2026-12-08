@@ -1,13 +1,31 @@
 [
   {
+    "section": "app-pipeline",
+    "title": "Find the missing evidence",
+    "question": "Search returns the current 30-day policy and the expired 60-day policy. The model receives only the expired passage. Which step should you inspect first?",
+    "options": ["How the app picks passages to send to the model", "How the model writes a reply from the passages it receives", "How the evaluator scores the final reply", "How the app measures response time"],
+    "answer": 0,
+    "explanation": "Search found the current policy. The relevant passage was lost when the app selected what to include in the model’s input. Inspect that selection step and its policy-version rules."
+  },
+  {
     "section": "score-answer",
+    "title": "Recognize the same fact",
     "question": "The policy gives customers 30 days from delivery. Answer A says “within 30 days of delivery.” Answer B says “up to 30 days after it arrives.” Which answers pass the deadline check?",
     "options": ["Only Answer A", "Only Answer B", "Both answers", "Neither answer"],
     "answer": 2,
     "explanation": "Both preserve the same deadline and starting point. A deadline check should accept the two phrasings because they communicate the same policy."
   },
   {
+    "section": "rubrics",
+    "title": "Apply the rubric",
+    "question": "Our rubric gives 2 for a correct decision with the policy, 1 for a correct decision alone, and 0 for a wrong or unclear decision. On day 45, the reply is “No, the return window has passed.” What score does it earn?",
+    "options": ["0 out of 2", "1 out of 2", "2 out of 2", "The score depends on how long generation took"],
+    "answer": 1,
+    "explanation": "The reply gives the correct decision. It omits the 30-day window and when that window starts, so it earns one point under this rubric."
+  },
+  {
     "section": "run-eval",
+    "title": "Compare two runs",
     "question": "We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?",
     "options": [
       "Run the same cases with the same scoring rules on both versions",
@@ -20,6 +38,7 @@
   },
   {
     "section": "retrieval",
+    "title": "Count the evidence found",
     "question": "A question needs two current policy passages. The first three search results include one of them. What is Recall@3?",
     "options": ["1 ÷ 3, about 33%", "1 ÷ 2, or 50%", "2 ÷ 3, about 67%", "3 ÷ 3, or 100%"],
     "answer": 1,
@@ -27,6 +46,7 @@
   },
   {
     "section": "traces",
+    "title": "Follow the failed request",
     "question": "The trace shows the model received the current 30-day policy. It still told the customer they had 60 days. Which step would you investigate first?",
     "options": ["The search that found the current policy", "The timing measurement for the request", "The scorer that flagged the wrong answer", "The prompt and generation step"],
     "answer": 3,
@@ -34,6 +54,7 @@
   },
   {
     "section": "monitor",
+    "title": "Turn a live failure into a test",
     "question": "A live request completes quickly and shows no service error, but the answer gives the wrong return deadline. What should the team do with this case?",
     "options": [
       "Mark the answer correct because the request completed",

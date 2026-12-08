@@ -206,6 +206,56 @@ li + li { margin-top: .33rem; }
 }
 #pipeline-step p { margin: 0; }
 #pipeline-step p + p { margin-top: .25rem; }
+.demo-track {
+  --position: 0%;
+  position: relative;
+  height: .35rem;
+  margin: .7rem .6rem 1rem;
+  border-radius: 999px;
+  background: var(--blue-line);
+}
+.demo-track span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--position);
+  width: .9rem;
+  height: .9rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  transform: translate(-50%, -50%);
+  transition: inset-inline-start 360ms ease-in-out;
+}
+.demo-arrival { animation: demo-arrival 260ms ease-out both; }
+.result-list > .demo-arrival:nth-child(2) { animation-delay: 55ms; }
+.result-list > .demo-arrival:nth-child(3) { animation-delay: 110ms; }
+@keyframes demo-arrival {
+  from { opacity: .35; transform: translateY(.45rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rubric-meter {
+  display: flex;
+  gap: .35rem;
+  max-width: 15rem;
+  margin: .45rem 0 .75rem;
+}
+.rubric-meter span {
+  flex: 1;
+  padding: .15rem .45rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .35rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  text-align: center;
+}
+.rubric-meter .earned {
+  border-color: #b4d5c4;
+  background: var(--success-bg);
+  color: var(--success-ink);
+  font-weight: 750;
+}
+#rubric-output .status-chip { white-space: normal; }
 .fact-line {
   display: flex;
   gap: .45rem .8rem;
@@ -283,6 +333,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 }
 .span summary { color: var(--blue); }
 .span-body { margin-top: .5rem; }
+.span.active-span {
+  border-color: var(--blue);
+  box-shadow: inset .2rem 0 var(--blue);
+  animation: demo-arrival 260ms ease-out both;
+}
 .trace-line { padding: .32rem 0; border-bottom: 1px solid var(--blue-line); }
 .trace-line:last-child { border-bottom: 0; }
 
@@ -349,4 +404,9 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .section-grid, .comparison-grid, .retrieval-layout { grid-template-columns: minmax(0, 1fr); }
   .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
   .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-track span { transition: none; }
+  .demo-arrival, .span.active-span { animation: none; }
 }

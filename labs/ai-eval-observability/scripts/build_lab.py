@@ -1,4 +1,4 @@
-"""Build the standalone lesson and its downloadable notebook."""
+"""Build the standalone lesson with links into the supplied course notebook."""
 
 import argparse
 import json
@@ -7,21 +7,24 @@ from pathlib import Path
 
 
 LAB = Path(__file__).resolve().parents[1]
-NOTEBOOK = "evaluating-a-rag-app.ipynb"
-COLAB = (
-    "https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
-    f"blob/main/labs/{LAB.name}/notebooks/{NOTEBOOK}"
-)
+COLAB = "https://colab.research.google.com/drive/1_vde-rT5CU1Yty6henpJX0m-d37daKv3?usp=sharing"
+COLAB_SECTIONS = {
+    "SETUP": "fe9lmTGN5GJL",
+    "SENTIMENT": "OTsQH6yZ6NZo",
+    "SQUAD": "EERvv48H5vF5",
+    "JUDGE": "PFaYSiagJaIL",
+}
 
 
-def render_quiz(quiz):
+def render_quiz(quiz, number):
     section = quiz["section"]
     options = quiz["options"]
     answer = quiz["answer"]
-    if len(options) != 4 or not 0 <= answer < len(options):
-        raise ValueError(f"Expected four options and one valid answer for {section}.")
+    if not 0 < len(quiz["question"]) <= 256 or len(options) != 4 or not 0 <= answer < len(options):
+        raise ValueError(f"Invalid question or options for {section}.")
     choices = "".join(f"<li>{escape(option)}</li>" for option in options)
     return f"""<section class="quiz" aria-labelledby="quiz-{section}">
+          <p class="eyebrow">Quiz {number} · {escape(quiz['title'])}</p>
           <h2 id="quiz-{section}">{escape(quiz['question'])}</h2>
           <details><summary>Show options</summary>
             <ol type="A">{choices}</ol>
@@ -38,11 +41,11 @@ def render_quiz(quiz):
 def render_lesson():
     template = (LAB / "src/index.html").read_text(encoding="utf-8")
     quizzes = json.loads((LAB / "data/quizzes.json").read_text(encoding="utf-8"))
-    for quiz in quizzes:
+    for number, quiz in enumerate(quizzes, start=1):
         marker = "{{QUIZ:" + quiz["section"] + "}}"
         if template.count(marker) != 1:
             raise ValueError(f"Expected one placement for {marker}.")
-        template = template.replace(marker, render_quiz(quiz))
+        template = template.replace(marker, render_quiz(quiz, number))
     if "{{QUIZ:" in template:
         raise ValueError("Unfilled quiz placement.")
 
@@ -51,9 +54,11 @@ def render_lesson():
         "{{SCENARIOS}}": json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
         "{{STYLES}}": (LAB / "src/lesson.css").read_text(encoding="utf-8"),
         "{{SCRIPT}}": (LAB / "src/lesson.js").read_text(encoding="utf-8"),
-        "{{COLAB}}": COLAB,
-        "{{NOTEBOOK}}": NOTEBOOK,
     }
+    replacements.update({
+        "{{COLAB_" + topic + "}}": f"{COLAB}#scrollTo={anchor}"
+        for topic, anchor in COLAB_SECTIONS.items()
+    })
     for marker, value in replacements.items():
         template = template.replace(marker, value)
     return template.encode("utf-8")
@@ -74,11 +79,6 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     write_or_check(args.output, render_lesson(), args.check)
-    write_or_check(
-        args.output.with_name(NOTEBOOK),
-        (LAB / "notebooks" / NOTEBOOK).read_bytes(),
-        args.check,
-    )
 
 
 if __name__ == "__main__":
