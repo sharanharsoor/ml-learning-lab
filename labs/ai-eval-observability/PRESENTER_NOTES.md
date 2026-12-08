@@ -6,7 +6,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 ## Before class
 
-1. Open the teaching page at **Same prompt. Same answer?** and select **Teaching view**. Keep the class chat and these notes within reach. Leave the sampling details, policy, and quiz answers collapsed.
+1. Open the teaching page at **Same prompt. Same answer?** and select **Teaching view**. Keep these notes within reach. Leave the sampling details, policy, and quiz answers collapsed.
 2. Keep one tab for the course notebook. Rehearse the setup and the selected dataset cells before class. Start with **Environment Setup** if you intend to run the live provider calls. Use credentials and workspace configuration already approved for your teaching environment. Keep setup and credentials off the shared screen. Learners can follow the prepared output and the browser exercises.
 3. Start each transition with the browser case. Switch to Colab to read one real input and its labeled reference, then return to the same browser section and explain the connection. If another direct link opens a tab, switch back to the tab with the warm runtime and pick the heading in **Table of contents**.
 4. If you can run the provided Colab beforehand, leave the selected outputs available. Source setup, dataset availability, model access, and external integrations may differ across accounts. Use the browser lesson’s worked real examples as the fallback for either dataset. The fictional return cases and worked scores run with the lesson page itself.
@@ -93,7 +93,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 [Open Build a scoring rubric](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#rubrics)
 
-**Ask in chat.** “Here are two replies to the customer with the headphones. One says ‘No.’ The other says no and explains the 30-day rule. Do they deserve the same score?” Let learners say what makes one answer more useful. Then introduce a **rubric**, a scoring guide that spells out what an answer needs to earn each score.
+**Ask before teaching.** “Here are two replies to the customer with the headphones. One says ‘No.’ The other says no and explains the 30-day rule. Do they deserve the same score?” Let learners say what makes one answer more useful. Then introduce a **rubric**, a scoring guide that spells out what an answer needs to earn each score.
 
 **Have the class score before each click.** The example is still the headphones that arrived 45 days ago. Open the three worked replies in order.
 
@@ -184,7 +184,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 [Open the trace comparison](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#traces) · [Open Verify the fix](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#verify-fix)
 
-**Ask in chat.** “We asked the chatbot the headphones question twice. Both replies incorrectly said the customer could return them within 60 days. Can we tell where each run went wrong from the replies alone?” Then reveal what the search returned, which passages the model received, and what the model answered.
+**Ask before revealing the traces.** “We asked the chatbot the headphones question twice. Both replies incorrectly said the customer could return them within 60 days. Can we tell where each run went wrong from the replies alone?” Then reveal what the search returned, which passages the model received, and what the model answered.
 
 **Define what each record shows.** A **trace** follows one request across its operations. A **span** covers one operation within it, such as searching or generating. A trace ID connects the spans to the same request. A span can carry its own timing, status, and attributes such as the selected policy version or model name. Aggregate metrics help find a pattern. A trace helps inspect the evidence for one request. [OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/) · [OpenTelemetry metrics](https://opentelemetry.io/docs/concepts/signals/metrics/)
 
