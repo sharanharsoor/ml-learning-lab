@@ -91,6 +91,7 @@ main, .lesson { min-width: 0; }
   top: 0;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .65rem;
   padding: .7rem 0;
@@ -98,7 +99,7 @@ main, .lesson { min-width: 0; }
   background: var(--page);
 }
 .controls label { color: var(--muted); font-size: .88em; font-weight: 680; }
-.controls select { width: min(100%, 18rem); }
+.controls select { flex: 0 0 auto; inline-size: max-content; max-inline-size: 100%; }
 .pager { display: flex; gap: .4rem; margin-inline-start: auto; }
 
 button, select, .button { font: inherit; }
@@ -469,25 +470,52 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   list-style: none;
 }
 #sampling-flow > li {
-  position: relative;
   min-width: 0;
   margin: 0;
+}
+#sampling-flow button {
+  display: block;
+  width: 100%;
+  height: 100%;
   padding: .45rem .6rem;
   border: 1px solid var(--line);
   border-radius: .38rem;
   background: #f6f9f6;
   color: var(--muted);
   font-size: .85em;
+  font-weight: 500;
   line-height: 1.35;
+  text-align: start;
   transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
 }
-#sampling-flow > li.is-active {
+#sampling-flow button:hover { border-color: var(--sampling-unit); background: var(--teal-light); }
+#sampling-flow button[aria-current="step"] {
   border-color: var(--sampling-unit);
   background: var(--teal-light);
   color: var(--accent-dark);
   box-shadow: inset 0 -.17rem var(--sampling-unit);
 }
 #sampling-flow strong { display: block; color: var(--ink); }
+.sampling-stage-guide {
+  margin: 0;
+  padding: .48rem .65rem;
+  border-inline-start: 3px solid var(--sampling-unit);
+  background: var(--teal-light);
+  font-size: .9em;
+  line-height: 1.4;
+}
+#sampling-lab[data-sampling-focus="logits"] .sampling-token > span,
+#sampling-lab[data-sampling-focus="temperature"] .sampling-chart-head > :nth-child(2),
+#sampling-lab[data-sampling-focus="filter"] .sampling-chart-head > :nth-child(3) {
+  color: var(--accent-dark);
+  font-weight: 760;
+}
+#sampling-lab[data-sampling-focus="temperature"] .sampling-temperature,
+#sampling-lab[data-sampling-focus="filter"] .sampling-filter,
+#sampling-lab[data-sampling-focus="draw"] .sampling-draw {
+  border-color: var(--sampling-unit);
+  box-shadow: 0 0 0 1px var(--sampling-unit);
+}
 .sampling-workbench {
   display: grid;
   grid-template-columns: minmax(12rem, .82fr) minmax(0, 1.8fr);
@@ -732,8 +760,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   .brand { gap: .35rem; font-size: .94rem; }
   .brand span:first-child { width: 29px; height: 29px; font-size: 19px; }
   .top button { padding-inline: .48rem; font-size: .88rem; }
-  .controls { position: static; flex-wrap: wrap; }
-  .controls select { min-width: 8rem; flex: 1 1 9rem; }
+  .controls { position: static; }
+  .controls select { flex: 1 0 auto; }
   .pager { flex: 0 0 auto; }
   .pager button { padding-inline: .55rem; }
   .chapter, .teaching .chapter { scroll-margin-top: .5rem; }

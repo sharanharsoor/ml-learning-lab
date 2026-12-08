@@ -212,6 +212,14 @@
     const p = read("sampling-p");
     const modeButtons = read("sampling-modes").querySelectorAll("button");
     const flow = read("sampling-flow").querySelectorAll("[data-sampling-stage]");
+    const lab = read("sampling-lab");
+    const guide = read("sampling-stage-guide");
+    const stageGuide = {
+      logits: "Look at the raw scores beside the words. The transformer gives confirm a score of 3 and check a score of 2 for this example. A higher score ranks the word ahead of a lower one.",
+      temperature: "Try temperatures 0.5 and 2. Watch the After temperature column. The decoder turns the scaled scores into probabilities, and the bars show how the odds spread out or concentrate.",
+      filter: "Choose Top-k or Top-p. Read Ready to sample to see which words stay eligible and how their probabilities have been rescaled.",
+      draw: "Try Draw at 20% and Draw at 80%. Find the marker on the strip, then read the word that fills the blank. Sample again draws a random position.",
+    };
     const marker = read("sampling-marker");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
@@ -244,6 +252,17 @@
     });
     read("sampling-candidates").replaceChildren(...rows.map(({ row }) => row));
     read("sampling-draw-strip").replaceChildren(...rows.map(({ segment }) => segment));
+
+    function showStage(stage) {
+      if (lab.dataset.samplingFocus === stage) return;
+      lab.dataset.samplingFocus = stage;
+      guide.textContent = stageGuide[stage];
+      for (const step of flow) {
+        const active = step.dataset.samplingStage === stage;
+        if (active) step.setAttribute("aria-current", "step");
+        else step.removeAttribute("aria-current");
+      }
+    }
 
     function render(stage) {
       const t = Number(temperature.value);
@@ -298,12 +317,7 @@
       for (const button of temperatureButtons) {
         button.setAttribute("aria-pressed", String(Number(button.dataset.samplingTemperature) === t));
       }
-      for (const step of flow) {
-        const active = step.dataset.samplingStage === stage;
-        step.classList.toggle("is-active", active);
-        if (active) step.setAttribute("aria-current", "step");
-        else step.removeAttribute("aria-current");
-      }
+      showStage(stage);
 
       marker.hidden = draw === undefined;
       if (draw !== undefined) marker.style.left = 100 * draw + "%";
@@ -350,6 +364,12 @@
       sweep.setAttribute("aria-pressed", "false");
     }
 
+    for (const step of flow) {
+      step.addEventListener("click", () => {
+        stopSweep();
+        showStage(step.dataset.samplingStage);
+      });
+    }
     for (const button of modeButtons) {
       button.addEventListener("click", () => {
         stopSweep();
