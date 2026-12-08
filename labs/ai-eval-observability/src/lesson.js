@@ -224,6 +224,10 @@
     const drawWord = read("sampling-draw-word");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    const comparisonButtons = document.querySelectorAll("[data-sampling-compare]");
+    const comparisonResult = read("sampling-comparison-result");
+    const exampleTopP = 0.8;
+    const comparisonMarker = 0.8;
     const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
     const formatWeight = (value) => (value >= 100000 ? scientificNumber : number).format(value);
     let mode = "all";
@@ -356,6 +360,19 @@
       read("sampling-selected").textContent = word;
       if (drawWord.textContent !== word) drawWord.textContent = word;
 
+      const fixedComparison = mode === "p" && Number(p.value) === exampleTopP && draw === comparisonMarker;
+      let comparisonActive = false;
+      for (const button of comparisonButtons) {
+        const active = fixedComparison && t === Number(button.dataset.samplingCompare);
+        button.setAttribute("aria-pressed", String(active));
+        comparisonActive ||= active;
+      }
+      comparisonResult.hidden = !comparisonActive;
+      if (comparisonActive) {
+        comparisonResult.textContent = "Confirm’s block ends at " + percent(final[0], 1)
+          + ". The marker at 80% picks “" + name + ".”";
+      }
+
       const logits = tokens.map(({ logit }) => logit).join(", ");
       const scaled = scaledScores.map((score) => number.format(score)).join(", ");
       read("sampling-scale-work").textContent = "(" + logits + ") ÷ " + number.format(t) + " ≈ (" + scaled + ")";
@@ -428,14 +445,18 @@
         render("draw");
       });
     }
-    read("sampling-draw-example").addEventListener("click", () => {
+    function loadDrawExample(exampleTemperature, position) {
       stopSweep();
-      temperature.value = "1";
+      temperature.value = exampleTemperature;
       mode = "p";
-      p.value = "0.8";
-      draw = undefined;
+      p.value = String(exampleTopP);
+      draw = position;
       render("draw");
-    });
+    }
+    read("sampling-draw-example").addEventListener("click", () => loadDrawExample("1"));
+    for (const button of comparisonButtons) {
+      button.addEventListener("click", () => loadDrawExample(button.dataset.samplingCompare, comparisonMarker));
+    }
     read("sampling-random").addEventListener("click", () => {
       stopSweep();
       draw = Math.random();

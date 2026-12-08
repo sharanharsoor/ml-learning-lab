@@ -811,6 +811,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   font-weight: 730;
 }
 .sampling-draw-details { margin-top: .65rem; }
+#sampling-temperature-comparison > p { margin: .55rem 0 0; }
+#sampling-temperature-comparison button[aria-pressed="true"] {
+  border-color: var(--sampling-unit);
+  background: var(--teal-light);
+}
 .sampling-draw-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

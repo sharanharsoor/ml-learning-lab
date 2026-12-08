@@ -122,6 +122,15 @@
               </math>
             </div></div>
           </div>
+          <details class="sampling-math">
+            <summary>When would you use each control?</summary>
+            <ul>
+              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
+              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
+              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
+            </ul>
+            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
+          </details>
         </section>
 
         <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
@@ -216,6 +225,15 @@
                 </div>
               </div>
             </div>
+            <details class="sampling-draw-details" id="sampling-temperature-comparison">
+              <summary>Compare temperatures at the same marker</summary>
+              <p>Both buttons set Top-p to 0.80 and place the marker at 80% of the strip. <em>Confirm</em> stays first and <em>check</em> stays second. Watch the color boundary move and read the word in the reply.</p>
+              <div class="sampling-actions" role="group" aria-label="Compare two temperatures with a fixed marker">
+                <button type="button" data-sampling-compare="0.7" aria-pressed="false">Temperature 0.7</button>
+                <button type="button" data-sampling-compare="1.2" aria-pressed="false">Temperature 1.2</button>
+              </div>
+              <p id="sampling-comparison-result" class="note" role="status" hidden></p>
+            </details>
             <details class="sampling-draw-details">
               <summary>Show how the strip is calculated</summary>
               <div class="sampling-draw-grid">
@@ -236,27 +254,6 @@
               </div>
             </details>
           </section>
-          <details class="sampling-math">
-            <summary>Why use temperature with top-p?</summary>
-            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Try 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
-            <div class="section-grid">
-              <div class="policy-evidence">
-                <strong>Temperature 0.7</strong>
-                <p>Top-p keeps <em>confirm</em> and <em>check</em>. After rescaling, <em>confirm</em> covers <strong>80.67%</strong> of the strip. The 80% draw picks <em>confirm</em>.</p>
-              </div>
-              <div class="policy-evidence">
-                <strong>Temperature 1.2</strong>
-                <p>Top-p still keeps <em>confirm</em> and <em>check</em>. <em>Confirm</em> now covers <strong>69.71%</strong> of the strip. The 80% draw picks <em>check</em>.</p>
-              </div>
-            </div>
-            <h3>When would you choose each control?</h3>
-            <ul>
-              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
-              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
-              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
-            </ul>
-            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
-          </details>
         </section>
 
         <p class="sampling-eval-bridge"><strong>Why evaluate the answer?</strong> Greedy decoding always takes the highest-scoring token. Sampling can pick different tokens for the same request. “Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>

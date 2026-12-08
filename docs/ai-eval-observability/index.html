@@ -819,6 +819,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   font-weight: 730;
 }
 .sampling-draw-details { margin-top: .65rem; }
+#sampling-temperature-comparison > p { margin: .55rem 0 0; }
+#sampling-temperature-comparison button[aria-pressed="true"] {
+  border-color: var(--sampling-unit);
+  background: var(--teal-light);
+}
 .sampling-draw-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1108,6 +1113,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               </math>
             </div></div>
           </div>
+          <details class="sampling-math">
+            <summary>When would you use each control?</summary>
+            <ul>
+              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
+              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
+              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
+            </ul>
+            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
+          </details>
         </section>
 
         <section class="panel sampling-lab" id="sampling-lab" aria-labelledby="sampling-lab-title">
@@ -1202,6 +1216,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                 </div>
               </div>
             </div>
+            <details class="sampling-draw-details" id="sampling-temperature-comparison">
+              <summary>Compare temperatures at the same marker</summary>
+              <p>Both buttons set Top-p to 0.80 and place the marker at 80% of the strip. <em>Confirm</em> stays first and <em>check</em> stays second. Watch the color boundary move and read the word in the reply.</p>
+              <div class="sampling-actions" role="group" aria-label="Compare two temperatures with a fixed marker">
+                <button type="button" data-sampling-compare="0.7" aria-pressed="false">Temperature 0.7</button>
+                <button type="button" data-sampling-compare="1.2" aria-pressed="false">Temperature 1.2</button>
+              </div>
+              <p id="sampling-comparison-result" class="note" role="status" hidden></p>
+            </details>
             <details class="sampling-draw-details">
               <summary>Show how the strip is calculated</summary>
               <div class="sampling-draw-grid">
@@ -1222,27 +1245,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
               </div>
             </details>
           </section>
-          <details class="sampling-math">
-            <summary>Why use temperature with top-p?</summary>
-            <p>Choose <strong>Top-p</strong> at <strong>0.80</strong>. Set temperature to <strong>0.7</strong> and click <strong>Try 80%</strong>. Move temperature to <strong>1.2</strong> and watch the same marker land on the other word.</p>
-            <div class="section-grid">
-              <div class="policy-evidence">
-                <strong>Temperature 0.7</strong>
-                <p>Top-p keeps <em>confirm</em> and <em>check</em>. After rescaling, <em>confirm</em> covers <strong>80.67%</strong> of the strip. The 80% draw picks <em>confirm</em>.</p>
-              </div>
-              <div class="policy-evidence">
-                <strong>Temperature 1.2</strong>
-                <p>Top-p still keeps <em>confirm</em> and <em>check</em>. <em>Confirm</em> now covers <strong>69.71%</strong> of the strip. The 80% draw picks <em>check</em>.</p>
-              </div>
-            </div>
-            <h3>When would you choose each control?</h3>
-            <ul>
-              <li><strong>Top-k</strong> when you want to cap how many candidates can enter the draw.</li>
-              <li><strong>Top-p</strong> when you want the shortlist to grow or shrink with how concentrated the probabilities are.</li>
-              <li><strong>Temperature</strong> when you want to adjust how strongly the decoder favors the highest-scoring tokens.</li>
-            </ul>
-            <p>Start with the model’s defaults. If your API exposes a control, change it on a fixed set of test cases and compare the results. For the store, check that the advice follows the policy. For Python, run the same functional tests on each candidate.</p>
-          </details>
         </section>
 
         <p class="sampling-eval-bridge"><strong>Why evaluate the answer?</strong> Greedy decoding always takes the highest-scoring token. Sampling can pick different tokens for the same request. “Confirm the delivery date” and “check the delivery date” can both ask for the same information. What facts should stay correct no matter how the chatbot phrases its answer?</p>
@@ -2270,6 +2272,10 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
     const drawWord = read("sampling-draw-word");
     const sweep = read("sampling-sweep");
     const temperatureButtons = document.querySelectorAll("[data-sampling-temperature]");
+    const comparisonButtons = document.querySelectorAll("[data-sampling-compare]");
+    const comparisonResult = read("sampling-comparison-result");
+    const exampleTopP = 0.8;
+    const comparisonMarker = 0.8;
     const scientificNumber = new Intl.NumberFormat("en", { notation: "scientific", maximumFractionDigits: 2 });
     const formatWeight = (value) => (value >= 100000 ? scientificNumber : number).format(value);
     let mode = "all";
@@ -2402,6 +2408,19 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
       read("sampling-selected").textContent = word;
       if (drawWord.textContent !== word) drawWord.textContent = word;
 
+      const fixedComparison = mode === "p" && Number(p.value) === exampleTopP && draw === comparisonMarker;
+      let comparisonActive = false;
+      for (const button of comparisonButtons) {
+        const active = fixedComparison && t === Number(button.dataset.samplingCompare);
+        button.setAttribute("aria-pressed", String(active));
+        comparisonActive ||= active;
+      }
+      comparisonResult.hidden = !comparisonActive;
+      if (comparisonActive) {
+        comparisonResult.textContent = "Confirm’s block ends at " + percent(final[0], 1)
+          + ". The marker at 80% picks “" + name + ".”";
+      }
+
       const logits = tokens.map(({ logit }) => logit).join(", ");
       const scaled = scaledScores.map((score) => number.format(score)).join(", ");
       read("sampling-scale-work").textContent = "(" + logits + ") ÷ " + number.format(t) + " ≈ (" + scaled + ")";
@@ -2474,14 +2493,18 @@ assert return_decision(None) == "ask_delivery_date"</code></pre>
         render("draw");
       });
     }
-    read("sampling-draw-example").addEventListener("click", () => {
+    function loadDrawExample(exampleTemperature, position) {
       stopSweep();
-      temperature.value = "1";
+      temperature.value = exampleTemperature;
       mode = "p";
-      p.value = "0.8";
-      draw = undefined;
+      p.value = String(exampleTopP);
+      draw = position;
       render("draw");
-    });
+    }
+    read("sampling-draw-example").addEventListener("click", () => loadDrawExample("1"));
+    for (const button of comparisonButtons) {
+      button.addEventListener("click", () => loadDrawExample(button.dataset.samplingCompare, comparisonMarker));
+    }
     read("sampling-random").addEventListener("click", () => {
       stopSweep();
       draw = Math.random();
