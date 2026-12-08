@@ -1,0 +1,85 @@
+"""Build the standalone lesson and its downloadable notebook."""
+
+import argparse
+import json
+from html import escape
+from pathlib import Path
+
+
+LAB = Path(__file__).resolve().parents[1]
+NOTEBOOK = "evaluating-a-rag-app.ipynb"
+COLAB = (
+    "https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/"
+    f"blob/main/labs/{LAB.name}/notebooks/{NOTEBOOK}"
+)
+
+
+def render_quiz(quiz):
+    section = quiz["section"]
+    options = quiz["options"]
+    answer = quiz["answer"]
+    if len(options) != 4 or not 0 <= answer < len(options):
+        raise ValueError(f"Expected four options and one valid answer for {section}.")
+    choices = "".join(f"<li>{escape(option)}</li>" for option in options)
+    return f"""<section class="quiz" aria-labelledby="quiz-{section}">
+          <h2 id="quiz-{section}">{escape(quiz['question'])}</h2>
+          <details><summary>Show options</summary>
+            <ol type="A">{choices}</ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>{"ABCD"[answer]}. {escape(options[answer])}</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>{escape(quiz['explanation'])}</p>
+              </details>
+            </details>
+          </details>
+        </section>"""
+
+
+def render_lesson():
+    template = (LAB / "src/index.html").read_text(encoding="utf-8")
+    quizzes = json.loads((LAB / "data/quizzes.json").read_text(encoding="utf-8"))
+    for quiz in quizzes:
+        marker = "{{QUIZ:" + quiz["section"] + "}}"
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected one placement for {marker}.")
+        template = template.replace(marker, render_quiz(quiz))
+    if "{{QUIZ:" in template:
+        raise ValueError("Unfilled quiz placement.")
+
+    data = json.loads((LAB / "data/scenarios.json").read_text(encoding="utf-8"))
+    replacements = {
+        "{{SCENARIOS}}": json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
+        "{{STYLES}}": (LAB / "src/lesson.css").read_text(encoding="utf-8"),
+        "{{SCRIPT}}": (LAB / "src/lesson.js").read_text(encoding="utf-8"),
+        "{{COLAB}}": COLAB,
+        "{{NOTEBOOK}}": NOTEBOOK,
+    }
+    for marker, value in replacements.items():
+        template = template.replace(marker, value)
+    return template.encode("utf-8")
+
+
+def write_or_check(path, content, check):
+    if check:
+        if not path.is_file() or path.read_bytes() != content:
+            raise SystemExit(f"Generated file is out of date: {path}")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    write_or_check(args.output, render_lesson(), args.check)
+    write_or_check(
+        args.output.with_name(NOTEBOOK),
+        (LAB / "notebooks" / NOTEBOOK).read_bytes(),
+        args.check,
+    )
+
+
+if __name__ == "__main__":
+    main()

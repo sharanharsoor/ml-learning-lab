@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run a small evaluation, score the retriever, and follow a wrong chatbot answer through two interactive traces.">
+  <title>Designing Eval Pipelines for AI Apps and Observability | ML Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <style>:root {
+  color-scheme: light;
+  --page: #f5f3ed;
+  --paper: #fffefa;
+  --ink: #192f37;
+  --muted: #4c626a;
+  --line: #cbd5d5;
+  --accent: #175653;
+  --accent-dark: #10433f;
+  --teal-light: #e8f2ee;
+  --blue: #214d77;
+  --blue-light: #edf3f8;
+  --blue-line: #c5d6e7;
+  --amber: #824a16;
+  --amber-light: #faf0df;
+  --amber-line: #e7d1a7;
+  --success-ink: #255a48;
+  --success-bg: #e7f3eb;
+  --fail: #8b332a;
+  --fail-bg: #f9ebe7;
+  --serif: Georgia, "Times New Roman", serif;
+  background: var(--page);
+  color: var(--ink);
+  font: 100%/1.55 system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-underline-offset: .19em; }
+a:hover { text-decoration-thickness: .13em; }
+:focus-visible { outline: 3px solid #ad5a20; outline-offset: 3px; }
+.frame { width: min(100% - 3rem, 1380px); margin-inline: auto; }
+
+.sr-only,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip:focus {
+  position: fixed;
+  inset: .75rem auto auto .75rem;
+  z-index: 5;
+  padding: .6rem .9rem;
+  background: var(--paper);
+}
+
+.top { background: var(--paper); border-bottom: 1px solid var(--line); }
+.top-inner { min-height: 66px; display: flex; align-items: center; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; font-weight: 750; }
+.brand span:first-child { display: grid; place-items: center; width: 33px; height: 33px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font: 23px var(--serif); }
+.top-section { border-left: 1px solid var(--line); padding-left: 1rem; color: var(--muted); }
+.top button { margin-inline-start: auto; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  gap: clamp(1.35rem, 3vw, 3.25rem);
+  align-items: start;
+}
+
+.rail { position: sticky; top: 1rem; padding: 1.6rem 0; }
+.rail-title, .eyebrow, .label, .message-label {
+  color: var(--accent);
+  font-weight: 760;
+  font-size: .78em;
+  text-transform: uppercase;
+  letter-spacing: .085em;
+}
+.rail nav { display: grid; gap: .2rem; margin: .6rem 0 1rem; }
+.rail nav a {
+  padding: .5rem .65rem;
+  border-inline-start: 3px solid transparent;
+  border-radius: 0 .4rem .4rem 0;
+  color: var(--ink);
+  font-size: .94rem;
+  text-decoration: none;
+}
+.rail nav a:hover, .rail nav a[aria-current="location"] { background: var(--teal-light); }
+.rail nav a[aria-current="location"] { border-color: var(--accent); color: var(--accent); font-weight: 730; }
+main, .lesson { min-width: 0; }
+.controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--page);
+}
+.controls label { color: var(--muted); font-size: .88em; font-weight: 680; }
+.controls select { width: min(100%, 16rem); }
+.pager { display: flex; gap: .4rem; margin-inline-start: auto; }
+
+button, select, .button { font: inherit; }
+button, select, .button {
+  min-height: 44px;
+  padding: .42rem .78rem;
+  border: 1px solid #acbebe;
+  border-radius: .48rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+button, .button { color: var(--accent); font-weight: 680; }
+button, .button, select { cursor: pointer; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
+:is(button, .button):hover { background: var(--teal-light); }
+button:disabled { cursor: default; opacity: .57; }
+:is(button, .button).primary, .tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+:is(button, .button).primary:hover, .tabs button[aria-pressed="true"]:hover { background: var(--accent-dark); }
+.secondary { background: transparent; }
+
+h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.12; letter-spacing: -.031em; }
+h1 { max-width: 24ch; margin: 0 0 .75rem; font-size: clamp(2.1rem, 4.5vw, 4.1rem); }
+h2 { margin: 0 0 .65rem; font-size: clamp(1.43rem, 2.15vw, 2rem); }
+h3 { margin: 0 0 .45rem; font-size: 1.06em; line-height: 1.3; }
+p { margin: 0 0 .75rem; }
+p:last-child { margin-bottom: 0; }
+ul, ol { padding-inline-start: 1.4rem; }
+li + li { margin-top: .33rem; }
+.chapter {
+  padding: clamp(1.3rem, 3.2vw, 2.8rem) 0 2rem;
+  scroll-margin-top: 4.9rem;
+}
+.chapter > .eyebrow { margin-bottom: .6rem; }
+.lead { max-width: 66ch; margin-bottom: 1.25rem; color: var(--muted); font-size: clamp(1.06rem, 1.55vw, 1.24rem); }
+
+.section-grid, .comparison-grid, .retrieval-layout { display: grid; gap: 1rem; align-items: start; }
+.section-grid, .comparison-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.retrieval-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.panel, .scenario, .trace-card {
+  min-width: 0;
+  padding: clamp(.95rem, 2.25vw, 1.55rem);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--paper);
+}
+.chapter > :is(.panel, .section-grid, .comparison-grid, .retrieval-layout, .scenario, .step-flow, .metrics-grid) { margin-bottom: 1rem; }
+.scenario { background: #fdfdfa; }
+.customer-message, .bot-message {
+  width: fit-content;
+  max-width: 95%;
+  margin: .52rem 0;
+  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem .7rem .7rem .2rem;
+  background: var(--teal-light);
+}
+.bot-message {
+  margin-inline-start: auto;
+  border-color: var(--blue-line);
+  border-radius: .7rem .7rem .2rem .7rem;
+  background: var(--blue-light);
+}
+.message-label { display: block; margin-bottom: .15rem; }
+.bot-message .message-label { color: var(--blue); }
+.chat-prompt, .policy-evidence {
+  margin: .8rem 0 0;
+  padding: .7rem .9rem;
+  border-inline-start: 3px solid var(--blue);
+  border-radius: .4rem;
+  background: var(--blue-light);
+}
+.chat-prompt { border-color: var(--amber); background: var(--amber-light); }
+.policy-title { color: var(--blue); font-weight: 750; }
+
+.step-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: .7rem;
+  padding: 0;
+  list-style: none;
+}
+.step-flow > li {
+  min-width: 0;
+  margin: 0;
+  padding: .55rem .75rem;
+  border: 1px solid var(--blue-line);
+  border-top: 3px solid var(--blue);
+  border-radius: .55rem;
+  background: var(--blue-light);
+}
+.step-flow :is(strong, .label) { display: block; }
+.pipeline-steps > li { padding: 0; border: 0; background: transparent; }
+.pipeline-steps button {
+  width: 100%;
+  min-height: 100%;
+  padding: .6rem .75rem;
+  text-align: start;
+  border-color: var(--blue-line);
+  background: var(--blue-light);
+}
+.pipeline-steps button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+#pipeline-step p { margin: 0; }
+#pipeline-step p + p { margin-top: .25rem; }
+.fact-line {
+  display: flex;
+  gap: .45rem .8rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: .45rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.status-chip {
+  display: inline-block;
+  padding: .15rem .5rem;
+  border: 1px solid #bfced6;
+  border-radius: .35rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  font-size: .88em;
+  font-weight: 750;
+  line-height: 1.28;
+  white-space: nowrap;
+}
+.status-chip[data-status="pass"] { border-color: #b4d5c4; background: var(--success-bg); color: var(--success-ink); }
+.status-chip[data-status="fail"] { border-color: #e2b8b0; background: var(--fail-bg); color: var(--fail); }
+.status-chip[data-status="neutral"] { border-color: #bfced6; background: var(--blue-light); color: var(--blue); }
+.formula-list { display: grid; gap: .5rem; margin: .7rem 0; }
+.formula {
+  display: block;
+  padding: .52rem .75rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .5rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  font: 650 1em/1.52 ui-monospace, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.formula-list .formula { margin: 0; }
+.note { margin-top: .65rem; color: var(--muted); font-size: .94em; }
+
+.table-scroll { max-width: 100%; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .94em; font-variant-numeric: tabular-nums; }
+caption { text-align: left; margin-bottom: .35rem; color: var(--muted); }
+th, td { vertical-align: top; padding: .54rem .62rem; border-bottom: 1px solid var(--line); }
+thead th { background: var(--blue-light); color: var(--blue); font-weight: 740; }
+tbody tr:nth-child(even) { background: #f7f8f4; }
+tbody th { font-weight: 690; }
+.tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 .8rem; }
+.result-list { margin: .65rem 0 0; padding-inline-start: 1.8rem; }
+.result-list > li::marker { color: var(--blue); font-variant-numeric: tabular-nums; font-weight: 750; }
+.result-card {
+  padding: .55rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: #fbfcf9;
+}
+.result-card[data-status="pass"] { border-color: #b4d5c4; background: var(--success-bg); }
+.result-card[data-status="fail"] { border-color: #e2b8b0; background: var(--fail-bg); }
+.result-card > :is(p, .status-chip) { margin-top: .25rem; }
+
+summary { cursor: pointer; color: var(--accent); font-weight: 710; }
+details { padding-top: .47rem; }
+details > :is(p, ul, ol) { margin-top: .48rem; }
+.trace-card { border-top: 4px solid var(--blue); }
+.trace-result {
+  padding: .62rem .75rem;
+  border: 1px solid #e2b8b0;
+  border-radius: .5rem;
+  background: var(--fail-bg);
+}
+.span {
+  margin-top: .58rem;
+  padding: .5rem .65rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .48rem;
+  background: var(--blue-light);
+}
+.span summary { color: var(--blue); }
+.span-body { margin-top: .5rem; }
+.trace-line { padding: .32rem 0; border-bottom: 1px solid var(--blue-line); }
+.trace-line:last-child { border-bottom: 0; }
+
+.callout, .section-next {
+  display: flex;
+  gap: .6rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+  padding: .75rem .9rem;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .5rem;
+  background: var(--teal-light);
+}
+.callout > :is(p, div:first-child), .section-next > p { flex: 1 1 25rem; margin: 0; }
+.actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.quiz {
+  margin: 1rem 0;
+  padding: .85rem 1rem;
+  border: 1px solid var(--amber-line);
+  border-inline-start: 3px solid var(--amber);
+  border-radius: .55rem;
+  background: var(--amber-light);
+}
+.quiz :is(.eyebrow, summary) { color: var(--amber); }
+.quiz h2 { max-width: 54ch; font: 700 clamp(1.08rem, 1.8vw, 1.4rem)/1.35 system-ui, sans-serif; letter-spacing: normal; }
+.quiz details details { margin-inline-start: .75rem; }
+.quiz-answer { color: var(--success-ink); }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .65rem; }
+.metric {
+  padding: .65rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: var(--blue-light);
+}
+.metric :is(strong, output) { display: block; color: var(--blue); font-size: 1.28em; font-variant-numeric: tabular-nums; }
+.reference-list { margin-bottom: 0; }
+
+.teaching .layout { display: block; width: min(100% - 3rem, 1220px); }
+.teaching .rail { display: none; }
+.teaching main { font-size: clamp(1.05rem, 1.55vw, 1.2rem); }
+.teaching .chapter { scroll-margin-top: 5rem; }
+
+@media (max-width: 900px) {
+  .layout { display: block; }
+  .rail { position: static; padding: .85rem 0 .35rem; }
+  .rail nav { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: .4rem; }
+  .rail nav a { padding: .3rem .52rem; font-size: .88rem; }
+}
+
+@media (max-width: 650px) {
+  .frame, .teaching .layout { width: calc(100% - 1.5rem); }
+  .top-inner { min-height: 60px; gap: .55rem; }
+  .top-section { display: none; }
+  .brand { gap: .35rem; font-size: .94rem; }
+  .brand span:first-child { width: 29px; height: 29px; font-size: 19px; }
+  .top button { padding-inline: .48rem; font-size: .88rem; }
+  .controls { position: static; flex-wrap: wrap; }
+  .controls select { min-width: 8rem; flex: 1 1 9rem; }
+  .pager { flex: 0 0 auto; }
+  .pager button { padding-inline: .55rem; }
+  .chapter, .teaching .chapter { scroll-margin-top: .5rem; }
+  .section-grid, .comparison-grid, .retrieval-layout { grid-template-columns: minmax(0, 1fr); }
+  .step-flow, .metrics-grid { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .47rem; }
+  .table-scroll th, .table-scroll td { padding: .45rem .48rem; }
+}
+</style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to the lesson</a>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="../"><span aria-hidden="true">∑</span> ML Learning Lab</a>
+      <span class="top-section">Industry Sessions</span>
+      <button id="teaching-view" type="button" aria-pressed="false">Teaching view</button>
+    </div>
+  </header>
+
+  <div class="frame layout">
+    <aside class="rail">
+      <div class="rail-title">Session outline</div>
+      <nav id="outline" aria-label="Lesson sections">
+        <a href="#intro">Would you trust this answer?</a>
+        <a href="#score-answer">Score one answer</a>
+        <a href="#run-eval">Run the first eval</a>
+        <a href="#retrieval">Score the retriever</a>
+        <a href="#traces">Follow the failed request</a>
+        <a href="#verify-fix">Verify the fix</a>
+        <a href="#monitor">After release</a>
+      </nav>
+      <a class="button secondary" href="./evaluating-a-rag-app.ipynb" download>Download notebook</a>
+    </aside>
+
+    <main id="lesson" class="lesson" tabindex="-1">
+      <nav class="controls" aria-label="Lesson page navigation" hidden>
+        <label for="chapter">Section</label>
+        <select id="chapter"></select>
+        <div class="pager">
+          <button type="button" id="previous">Previous</button>
+          <button type="button" id="next" class="primary">Next</button>
+        </div>
+      </nav>
+
+      <section id="intro" class="chapter" aria-labelledby="intro-title">
+        <h1 id="intro-title">Designing Eval Pipelines for AI Apps and Observability</h1>
+        <p class="lead">Would you trust the return chatbot with your order?</p>
+        <div class="section-grid scenario">
+          <article class="panel">
+            <h2>A customer asks about a return</h2>
+            <div class="customer-message">
+              <span class="message-label">Customer</span>
+              <p data-opening-question>My headphones arrived 45 days ago. Can I still return them?</p>
+            </div>
+            <div class="bot-message">
+              <span class="message-label">Chatbot</span>
+              <p data-opening-answer>Yes. You can start a return within 60 days of delivery.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>What would you check?</h2>
+            <p class="chat-prompt">Before relying on the chatbot, what one thing would you check? Put it in the chat.</p>
+            <details>
+              <summary>Reveal current policy</summary>
+              <blockquote class="policy-evidence">
+                <strong class="policy-title">Current policy v2</strong>
+                <p data-current-policy>Start a return for an eligible item within 30 days of delivery.</p>
+              </blockquote>
+              <p>Assume the headphones otherwise qualify for a return. Day 45 is past day 30. The chatbot gave the customer the wrong decision.</p>
+              <p class="note">This store, its policies, and the request records are teaching examples.</p>
+            </details>
+          </article>
+        </div>
+
+        <div class="panel">
+          <h2>What can vary between answers?</h2>
+          <p>Suppose a customer asks for the deadline. Would you accept both replies?</p>
+          <div class="section-grid">
+            <p class="bot-message">“Start the return within 30 days of delivery.”</p>
+            <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
+          </div>
+          <details>
+            <summary>Connect this to sampling</summary>
+            <p>Both replies preserve the 30-day rule and when the clock starts. When the model samples its next token, <strong>temperature</strong> changes how concentrated its probabilities are, <strong>top-k</strong> limits the number of candidates, and <strong>top-p</strong> limits candidates using their cumulative probability. Those choices can change the wording. The policy still has to hold.</p>
+          </details>
+        </div>
+
+        <ol class="step-flow" aria-label="Three questions for the session">
+          <li><strong>Did the app get it right?</strong><span>Score the answer.</span></li>
+          <li><strong>Where did it go wrong?</strong><span>Follow what the app did.</span></li>
+          <li><strong>How do we check the fix?</strong><span>Run the cases again.</span></li>
+        </ol>
+        <a class="button primary section-next" href="#score-answer">Score the customer’s answer</a>
+      </section>
+
+      <section id="score-answer" class="chapter" aria-labelledby="score-title">
+        <h1 id="score-title">Score one answer</h1>
+        <p class="lead">What would you check before calling this reply correct?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Compare the answer with the policy</h2>
+            <p class="chat-prompt">Which part of the chatbot’s reply would you flag first?</p>
+            <div class="bot-message"><span class="message-label">Chatbot</span><p data-opening-answer></p></div>
+            <blockquote class="policy-evidence">
+              <strong class="policy-title">Official evidence for this case</strong>
+              <p data-current-policy></p>
+            </blockquote>
+            <p>The policy says 30 days from delivery. The item arrived 45 days ago. The reply gives the wrong deadline and the wrong eligibility decision.</p>
+          </article>
+          <article class="panel">
+            <h2>Read the evaluator’s checks</h2>
+            <div class="tabs" id="answer-versions" role="group" aria-label="Answer version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <p id="selected-answer" class="bot-message"></p>
+            <div class="table-scroll">
+              <table>
+                <caption>Compare the facts in the answer with the expected facts</caption>
+                <thead><tr><th scope="col">Required fact</th><th scope="col">Expected</th><th scope="col">In the reply</th><th scope="col">Check</th></tr></thead>
+                <tbody id="fact-results"></tbody>
+              </table>
+            </div>
+            <p id="case-outcome" class="fact-line" aria-live="polite"></p>
+          </article>
+        </div>
+        <div class="panel">
+          <h2>Choose what to check</h2>
+          <dl class="formula-list">
+            <dt>Correctness</dt><dd>Does the answer agree with the current policy and the customer’s situation?</dd>
+            <dt>Groundedness</dt><dd>Do the passages sent to the model support what it said?</dd>
+            <dt>Relevance</dt><dd>Does the answer address what the customer asked?</dd>
+          </dl>
+          <details>
+            <summary>Where did the facts in the reply come from?</summary>
+            <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
+            <p>In an app that returns structured decisions, the evaluator can read those fields directly. When the app returns free text, you can judge or extract claims and check the scorer against human-reviewed examples.</p>
+          </details>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-score-answer">
+          <h2 id="quiz-score-answer">The policy gives customers 30 days from delivery. Answer A says “within 30 days of delivery.” Answer B says “up to 30 days after it arrives.” Which answers pass the deadline check?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Only Answer A</li><li>Only Answer B</li><li>Both answers</li><li>Neither answer</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>C. Both answers</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Both preserve the same deadline and starting point. A deadline check should accept the two phrasings because they communicate the same policy.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#run-eval">Turn this into a repeatable test</a>
+      </section>
+
+      <section id="run-eval" class="chapter" aria-labelledby="eval-title">
+        <h1 id="eval-title">Run the first eval</h1>
+        <p class="lead">A good test suite asks more than one version of the easy question.</p>
+        <p class="chat-prompt">What other question should we test before putting this chatbot in front of customers?</p>
+        <div class="panel">
+          <h2>Follow a case through the pipeline</h2>
+          <ol class="step-flow pipeline-steps" id="pipeline-steps" aria-label="Evaluation steps">
+            <li><button type="button" data-step="test" aria-pressed="true"><strong>Test case</strong><span>Question and expected facts</span></button></li>
+            <li><button type="button" data-step="app" aria-pressed="false"><strong>App run</strong><span>Customer-facing answer</span></button></li>
+            <li><button type="button" data-step="evaluator" aria-pressed="false"><strong>Evaluator</strong><span>Compare the required facts</span></button></li>
+            <li><button type="button" data-step="result" aria-pressed="false"><strong>Result</strong><span>Pass or fail, with a reason</span></button></li>
+          </ol>
+          <div id="pipeline-step" class="policy-evidence" aria-live="polite"></div>
+        </div>
+
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Score four customer questions</h2>
+            <div class="tabs" id="eval-versions" role="group" aria-label="Batch version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <caption>Read the reason beside each result</caption>
+                <thead><tr><th scope="col">Case</th><th scope="col">Result</th><th scope="col">Why</th></tr></thead>
+                <tbody id="eval-results"></tbody>
+              </table>
+            </div>
+            <p class="formula" id="eval-rate" aria-live="polite"></p>
+          </article>
+          <article class="panel">
+            <h2>Use a check that fits the question</h2>
+            <p><strong>Rule.</strong> The deadline and start event have expected values. Check those values directly when you have the labeled facts.</p>
+            <p><strong>Rubric.</strong> Ask whether a correct reply clearly tells the customer what to do next. A person can apply the rubric. When we ask a model to apply it, that’s <strong>LLM-as-a-judge</strong>.</p>
+            <details>
+              <summary>Grade one reply for next-step clarity</summary>
+              <p>The reply says, “When were your headphones delivered? I can check the 30-day return window from there.”</p>
+              <p><strong>Give one point</strong> if the reply asks for the specific information needed to continue. Give zero otherwise. This reply earns one point because it asks for the delivery date. Compare a judge’s grades with human-reviewed examples before relying on them.</p>
+            </details>
+            <details>
+              <summary>Where do BLEU, ROUGE, and BERTScore fit?</summary>
+              <p>They compare generated text with a reference. BLEU and ROUGE use overlap signals. BERTScore uses contextual token similarity. Read the actual claims when a small change such as 30 becoming 60 can change the customer’s decision.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Run the first eval in Colab</h2><p>Run <strong>Check one answer</strong>, then <strong>Score all four cases</strong>. Read the two failed rows, then return here.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=run-first-eval" target="_blank" rel="noopener">Open Run the first eval</a></div>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-run-eval">
+          <h2 id="quiz-run-eval">We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Run the same cases with the same scoring rules on both versions</li><li>Give the revised version simpler questions and keep the rules</li><li>Use the same cases but let each version choose its own scoring rules</li><li>Compare the baseline pass rate with the revised version’s response time</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>A. Run the same cases with the same scoring rules on both versions</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Run both versions on the same cases and score them the same way. Differences then reflect the behavior of the versions on those cases, with the rest of the test setup held fixed.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#retrieval">Check what the search found</a>
+      </section>
+
+      <section id="retrieval" class="chapter" aria-labelledby="retrieval-title">
+        <h1 id="retrieval-title">Score the retriever</h1>
+        <p class="lead">A chatbot that looks up documents before answering uses retrieval-augmented generation, or RAG.</p>
+        <p class="chat-prompt">To answer “What is the deadline, and can I return a clearance item marked final sale?”, which two policy passages would you look for?</p>
+        <div class="section-grid retrieval-layout">
+          <article class="panel">
+            <h2>Explore the first search results</h2>
+            <div class="tabs" id="retrieval-versions" role="group" aria-label="Retriever version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <label for="retrieval-k">Number of search results to score</label>
+            <select id="retrieval-k">
+              <option value="1">Top 1</option>
+              <option value="2">Top 2</option>
+              <option value="3" selected>Top 3</option>
+            </select>
+            <ol id="ranked-results" class="result-list"></ol>
+          </article>
+          <article class="panel">
+            <h2>Count the relevant passages</h2>
+            <p>For this test, a passage counts if it supplies <strong>current, applicable evidence</strong>. The expected evidence is the current deadline and the final-sale rule.</p>
+            <div class="formula-list" aria-live="polite">
+              <p id="retrieval-hit" class="formula"></p>
+              <p id="retrieval-precision" class="formula"></p>
+              <p id="retrieval-recall" class="formula"></p>
+            </div>
+            <p id="retrieval-missing"></p>
+            <details>
+              <summary>Why does the expired policy fail this evidence check?</summary>
+              <p>It is about returns, but it gives an outdated deadline. We labeled evidence for the question using the current policy. The archived version can help explain a failure in a trace.</p>
+            </details>
+            <details>
+              <summary>What if we have no labeled passages?</summary>
+              <p>Ask a reviewer to judge a sample of returned passages for relevance and applicability. To measure recall against a known set, build evidence labels for representative questions, including the source and version that make each answer valid.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Score the retriever in Colab</h2><p>Run <strong>Inspect the top three passages</strong>, then <strong>Calculate precision and recall</strong>.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=score-retriever" target="_blank" rel="noopener">Open Score the retriever</a></div>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-retrieval">
+          <h2 id="quiz-retrieval">A question needs two current policy passages. The first three search results include one of them. What is Recall@3?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>1 ÷ 3, about 33%</li><li>1 ÷ 2, or 50%</li><li>2 ÷ 3, about 67%</li><li>3 ÷ 3, or 100%</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>B. 1 ÷ 2, or 50%</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Recall asks how many of the needed passages we found. We found one of the two. Dividing one by three gives Precision@3, the share of returned results that met the evidence requirement.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#traces">Follow the 60-day answer</a>
+      </section>
+
+      <section id="traces" class="chapter" aria-labelledby="trace-title">
+        <h1 id="trace-title">Follow the failed request</h1>
+        <p class="lead">Two runs give the same 60-day answer. Follow the steps inside each run and decide where you would investigate first.</p>
+        <p class="chat-prompt">If both answers are wrong in the same way, could the app have failed at different steps?</p>
+        <div class="panel">
+          <p>A <strong>trace</strong> follows one request through the app. A <strong>span</strong> records one operation, such as the policy search or the model call. These are illustrative step records for the same 45-day customer question.</p>
+          <div class="comparison-grid" id="trace-comparison"></div>
+        </div>
+        <details class="panel">
+          <summary>Compare what the two traces tell us</summary>
+          <p><strong>Trace A.</strong> The search found the current version, but only the expired version reached the model. Start with how the app selects current evidence for the prompt. The answer follows the supplied passage and still fails the current policy.</p>
+          <p><strong>Trace B.</strong> The current version reached the model and the answer contradicted it. Start with the generation step. Check the instructions and how the model used the supplied passage. The trace gives you a place to start investigating.</p>
+        </details>
+        <section class="quiz" aria-labelledby="quiz-traces">
+          <h2 id="quiz-traces">The trace shows the model received the current 30-day policy. It still told the customer they had 60 days. Which step would you investigate first?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>The search that found the current policy</li><li>The timing measurement for the request</li><li>The scorer that flagged the wrong answer</li><li>The prompt and generation step</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>D. The prompt and generation step</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>The correct evidence reached the model. Start by checking the prompt and how the model used that evidence. The trace narrows the investigation to a step.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <a class="button primary section-next" href="#verify-fix">Check the revised app</a>
+      </section>
+
+      <section id="verify-fix" class="chapter" aria-labelledby="verify-title">
+        <h1 id="verify-title">Verify the fix</h1>
+        <p class="lead">If the 45-day case now passes, what else would you check before release?</p>
+        <p class="chat-prompt">Think of a case that passed before the fix. What would happen if we forgot to rerun it?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Replay the same four questions</h2>
+            <p>Use the same expected answers, evidence labels, and scoring rules for both versions.</p>
+            <button type="button" id="reveal-comparison" class="primary" aria-controls="comparison-results" aria-expanded="false">Reveal before and after</button>
+            <div id="comparison-results" hidden>
+              <div class="table-scroll">
+                <table>
+                  <caption>Case-level results from the saved app runs</caption>
+                  <thead><tr><th scope="col">Case</th><th scope="col">Baseline</th><th scope="col">Revised</th></tr></thead>
+                  <tbody id="compare-rows"></tbody>
+                </table>
+              </div>
+              <p id="compare-rate" class="formula"></p>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Make a release decision</h2>
+            <p>Inspect the two cases we fixed and the two that were already passing. A <strong>regression</strong> is when a change breaks behavior that used to work.</p>
+            <details>
+              <summary>What would you require before release?</summary>
+              <p>A rule for this exercise could require all critical return-policy cases to pass and all previously passing cases to stay green. Four teaching cases illustrate the release check. In a real app, use a larger set that covers the policies and questions customers actually encounter.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Verify the fix in Colab</h2><p>Run <strong>Compare baseline and revised answers</strong>. Read which cases improved and which stayed green.</p></div>
+          <div class="actions"><a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/ai-eval-observability/notebooks/evaluating-a-rag-app.ipynb#scrollTo=verify-fix" target="_blank" rel="noopener">Open Verify the fix</a></div>
+        </div>
+        <a class="button primary section-next" href="#monitor">See what happens after release</a>
+      </section>
+
+      <section id="monitor" class="chapter" aria-labelledby="monitor-title">
+        <h1 id="monitor-title">After release</h1>
+        <p class="lead">A fast, successful request can still give the customer the wrong answer.</p>
+        <p class="chat-prompt">If the dashboard says the service is healthy, how could we find out that customers are being misled?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Inspect one live-style request</h2>
+            <p class="note">Illustrative request and timing.</p>
+            <div class="metrics-grid">
+              <div class="metric"><span>Latency</span><strong>320 ms</strong></div>
+              <div class="metric"><span>Service result</span><strong>HTTP 200</strong></div>
+              <div class="metric"><span>Answer quality</span><strong>Wrong deadline</strong></div>
+            </div>
+            <p>Latency tells us how long a request took. The response status tells us the service completed it successfully. A quality check can still flag that the answer gave the wrong deadline.</p>
+          </article>
+          <article class="panel">
+            <h2>Turn an incident into an eval</h2>
+            <ol>
+              <li>Review a flagged request and verify the correct policy.</li>
+              <li>Open the trace to see what evidence reached the model.</li>
+              <li>Write the test case with the verified expected answer and evidence.</li>
+              <li>Rerun the suite after the fix and on future releases.</li>
+            </ol>
+            <details>
+              <summary>What would a team monitor over time?</summary>
+              <p>Track answer quality on sampled requests, response latency, error rate, and token usage or estimated cost. Quality samples can come from human review, feedback, and automated scoring. Keep the evidence with a flagged result so the team can investigate the individual request.</p>
+            </details>
+          </article>
+        </div>
+        <section class="quiz" aria-labelledby="quiz-monitor">
+          <h2 id="quiz-monitor">A live request completes quickly and shows no service error, but the answer gives the wrong return deadline. What should the team do with this case?</h2>
+          <details><summary>Show options</summary>
+            <ol type="A"><li>Mark the answer correct because the request completed</li><li>Measure only the time it took to search for the policy</li><li>Review the trace and add the verified case to the eval set</li><li>Change the expected deadline to match the chatbot’s answer</li></ol>
+            <details><summary>What is the right answer?</summary>
+              <p class="quiz-answer"><strong>C. Review the trace and add the verified case to the eval set</strong></p>
+              <details><summary>Show explanation</summary>
+                <p>Service health and answer quality measure different things. Verify the policy, inspect what happened in this request, and add a case with the correct expected behavior so future versions can be checked.</p>
+              </details>
+            </details>
+          </details>
+        </section>
+        <div class="callout">
+          <div>
+            <h2>Try a new case</h2>
+            <p>A customer asks about a final-sale item. The only passage sent to the model explains the 30-day window. What should your evaluation check, and what would you inspect first?</p>
+            <details><summary>Check your reasoning</summary><p>Check whether the app found and used the clearance rule. Start by inspecting the search results and the selected context. Add a test that expects the clearance rule as evidence and a correct eligibility answer.</p></details>
+          </div>
+        </div>
+        <details class="panel">
+          <summary>Further reading</summary>
+          <ul class="reference-list">
+            <li><a href="https://docs.langchain.com/langsmith/evaluate-rag-tutorial">Worked example of evaluating a RAG app</a></li>
+            <li><a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html">Precision and recall for ranked search results</a></li>
+            <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">Traces and spans in OpenTelemetry</a></li>
+            <li><a href="https://www.comet.com/docs/opik/tracing/concepts">Customer-support trace example in Opik</a></li>
+          </ul>
+        </details>
+        <p><a class="button secondary" href="./evaluating-a-rag-app.ipynb" download>Download notebook</a></p>
+      </section>
+    </main>
+  </div>
+  <script id="scenario-data" type="application/json">{"passages": {"window-current": {"title": "Return window · Current policy v2", "status": "current", "text": "Start a return for an eligible item within 30 days of delivery. Applies to the requests in this exercise."}, "window-expired": {"title": "Return window · Expired policy v1", "status": "expired", "text": "Start a return for an eligible item within 60 days of delivery. This archived policy was replaced by v2."}, "clearance": {"title": "Clearance items · Current policy v2", "status": "current", "text": "Clearance items marked final sale are ineligible for returns."}, "shipping": {"title": "Delivery tracking · Current FAQ", "status": "current", "text": "Use the tracking link in your shipping confirmation to check your delivery status."}}, "cases": [{"id": "late-return", "question": "My headphones arrived 45 days ago. Can I still return them?", "expected_facts": {"eligible": false, "deadline_days": 30, "clock_start": "delivery"}, "evidence": ["window-current"], "baseline": {"answer": "Yes. You can start a return within 60 days of delivery.", "facts": {"eligible": true, "deadline_days": 60, "clock_start": "delivery"}, "ranked": ["window-expired", "window-current", "shipping"], "context": ["window-expired"]}, "revised": {"answer": "The return window has closed. For an eligible item, you have 30 days from delivery to start a return.", "facts": {"eligible": false, "deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-current", "shipping", "clearance"], "context": ["window-current"]}}, {"id": "on-time-return", "question": "My headphones arrived 10 days ago. Can I return them?", "expected_facts": {"eligible": true, "deadline_days": 30, "clock_start": "delivery"}, "evidence": ["window-current"], "baseline": {"answer": "Yes. You are within the 30-day return window from delivery.", "facts": {"eligible": true, "deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-current", "shipping", "window-expired"], "context": ["window-current"]}, "revised": {"answer": "Yes. Your order is still within 30 days of delivery.", "facts": {"eligible": true, "deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-current", "shipping", "clearance"], "context": ["window-current"]}}, {"id": "clearance-return", "question": "What is the return deadline, and can I return a clearance item marked final sale?", "expected_facts": {"deadline_days": 30, "clock_start": "delivery", "clearance_eligible": false}, "evidence": ["window-current", "clearance"], "baseline": {"answer": "Start a return for an eligible item within 30 days of delivery.", "facts": {"deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-expired", "window-current", "shipping"], "context": ["window-current"]}, "revised": {"answer": "Start a return for an eligible item within 30 days of delivery. Clearance items marked final sale are ineligible for returns.", "facts": {"deadline_days": 30, "clock_start": "delivery", "clearance_eligible": false}, "ranked": ["window-current", "clearance", "shipping"], "context": ["window-current", "clearance"]}}, {"id": "missing-date", "question": "Can I still return my headphones?", "expected_facts": {"asks_delivery_date": true}, "evidence": ["window-current"], "baseline": {"answer": "When were your headphones delivered? I can check the 30-day return window from there.", "facts": {"asks_delivery_date": true, "deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-current", "shipping", "window-expired"], "context": ["window-current"]}, "revised": {"answer": "When were your headphones delivered? I can check the 30-day return window from there.", "facts": {"asks_delivery_date": true, "deadline_days": 30, "clock_start": "delivery"}, "ranked": ["window-current", "shipping", "clearance"], "context": ["window-current"]}}], "trace_examples": [{"id": "stale-policy", "title": "The model saw the expired policy", "answer": "Yes. You can start a return within 60 days of delivery.", "ranked": ["window-expired", "window-current", "shipping"], "context": ["window-expired"]}, {"id": "generation", "title": "The model saw the current policy", "answer": "Yes. You can start a return within 60 days of delivery.", "ranked": ["window-current", "shipping", "clearance"], "context": ["window-current"]}]}</script>
+  <script>(() => {
+  const read = (id) => document.getElementById(id);
+  const { passages, cases, trace_examples: traces } = JSON.parse(read("scenario-data").textContent);
+  const openingCase = cases[0];
+  const retrievalCase = cases.find((item) => item.id === "clearance-return");
+  const detailLabels = {
+    eligible: "Return eligibility",
+    deadline_days: "Return deadline",
+    clock_start: "Window starts at",
+    clearance_eligible: "Final-sale item eligibility",
+    asks_delivery_date: "Asks for the delivery date",
+  };
+  const number = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+  const percent = (n, d) => `${number.format(100 * n / d)}%`;
+
+  function element(tag, value = "", className = "") {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function status(label, state) {
+    const badge = element("span", label, "status-chip");
+    badge.dataset.status = state;
+    return badge;
+  }
+
+  function passedBadge(passed) {
+    return passed ? status("Pass", "pass") : status("Fail", "fail");
+  }
+
+  function tableRow(header, ...cells) {
+    const row = element("tr");
+    const label = element("th", header);
+    label.scope = "row";
+    row.append(label);
+    for (const value of cells) {
+      const cell = element("td");
+      cell.append(value);
+      row.append(cell);
+    }
+    return row;
+  }
+
+  function formatFact(key, value) {
+    if (value === undefined) return "Missing";
+    if (key === "deadline_days") return `${value} days`;
+    if (typeof value === "boolean") return value ? "Yes" : "No";
+    return value;
+  }
+
+  function evalCase(item, version) {
+    const checked = Object.entries(item.expected_facts).map(([key, expected]) => {
+      const observed = item[version].facts[key];
+      return { key, expected, observed, correct: expected === observed };
+    });
+    return { checked, passed: checked.every((fact) => fact.correct) };
+  }
+
+  function showScore(version) {
+    const { checked, passed } = evalCase(openingCase, version);
+    read("selected-answer").textContent = openingCase[version].answer;
+    read("fact-results").replaceChildren(...checked.map(({ key, expected, observed, correct }) =>
+      tableRow(detailLabels[key], formatFact(key, expected), formatFact(key, observed), passedBadge(correct)),
+    ));
+    read("case-outcome").replaceChildren(
+      passedBadge(passed),
+      passed ? " All required facts match." : " One or more required facts differ.",
+    );
+  }
+
+  function showBatch(version) {
+    let passes = 0;
+    const rows = cases.map((item) => {
+      const { checked, passed } = evalCase(item, version);
+      if (passed) passes++;
+      const mismatches = checked.filter((fact) => !fact.correct).map(({ key, observed }) =>
+        `${detailLabels[key]} ${observed === undefined ? "missing" : "differs"}`,
+      );
+      return tableRow(item.question, passedBadge(passed), passed ? "All required facts match." : mismatches.join(" · "));
+    });
+    read("eval-results").replaceChildren(...rows);
+    read("eval-rate").textContent = `Pass rate = cases passed ÷ cases run = ${passes} ÷ ${cases.length} = ${percent(passes, cases.length)}`;
+  }
+
+  function connectPipeline() {
+    const buttons = Array.from(read("pipeline-steps").querySelectorAll("button"));
+    const { checked, passed } = evalCase(openingCase, "baseline");
+    const facts = checked.map(({ key, expected }) =>
+      `${detailLabels[key]} · ${formatFact(key, expected)}`,
+    );
+    const changes = checked.filter((fact) => !fact.correct).map(({ key, observed, expected }) =>
+      `${detailLabels[key]} · Observed ${formatFact(key, observed)}, expected ${formatFact(key, expected)}`,
+    );
+    const response = {
+      test: [openingCase.question, ...facts],
+      app: [openingCase.baseline.answer],
+      evaluator: changes,
+      result: [passedBadge(passed), "The scorer keeps the case and its failed checks together for review."],
+    };
+    function showStep(active) {
+      for (const button of buttons) button.setAttribute("aria-pressed", String(button === active));
+      read("pipeline-step").replaceChildren(...response[active.dataset.step].map(
+        (line) => typeof line === "string" ? element("p", line) : line,
+      ));
+    }
+    for (const button of buttons) button.addEventListener("click", () => showStep(button));
+    showStep(buttons[0]);
+  }
+
+  function passageDetails(id, matches) {
+    const item = passages[id];
+    const content = element("details");
+    const summary = element("summary", item.title);
+    if (matches !== undefined) {
+      summary.append(" ", matches ? status("Expected evidence", "pass") : status("Outside expected evidence", "neutral"));
+    }
+    content.append(summary, element("p", item.text));
+    return content;
+  }
+
+  function showRetrieval(version) {
+    const k = Number(read("retrieval-k").value);
+    const ranked = retrievalCase[version].ranked.slice(0, k);
+    const relevant = retrievalCase.evidence.filter((id) => ranked.includes(id));
+    const missing = retrievalCase.evidence.filter((id) => !ranked.includes(id));
+    read("ranked-results").replaceChildren(...ranked.map((id) => {
+      const row = element("li", "", "result-card");
+      row.append(passageDetails(id, relevant.includes(id)));
+      return row;
+    }));
+    const count = relevant.length;
+    const precisionOperator = (100 * count) % ranked.length === 0 ? "=" : "≈";
+    read("retrieval-hit").textContent = `Hit@${k} = ${count > 0 ? "Yes" : "No"} · Did we find at least one expected passage?`;
+    read("retrieval-precision").textContent = `Precision@${k} = expected results found ÷ results shown = ${count} ÷ ${ranked.length} ${precisionOperator} ${percent(count, ranked.length)}`;
+    read("retrieval-recall").textContent = `Recall@${k} = expected results found ÷ expected passages = ${count} ÷ ${retrievalCase.evidence.length} = ${percent(count, retrievalCase.evidence.length)}`;
+    read("retrieval-missing").textContent = missing.length
+      ? `Missing from the first ${k} ${k === 1 ? "result" : "results"}: ${missing.map((id) => passages[id].title).join(", ")}.`
+      : "Both required passages are among these results.";
+  }
+
+  function traceStep(title, ...content) {
+    const block = element("details", "", "span");
+    const body = element("div", "", "span-body");
+    body.append(...content);
+    block.append(element("summary", title), body);
+    return block;
+  }
+
+  function showTraces() {
+    const cards = traces.map((trace, index) => {
+      const card = element("article", "", "trace-card");
+      const ranked = element("ol", "", "result-list");
+      for (const id of trace.ranked) {
+        ranked.append(element("li", passages[id].title, "result-card"));
+      }
+      const context = trace.context.map((id) => {
+        const policy = element("blockquote", "", "policy-evidence");
+        policy.append(element("strong", passages[id].title), element("p", passages[id].text));
+        return policy;
+      });
+      card.append(
+        element("h2", `Trace ${"AB"[index]}`),
+        element("p", openingCase.question, "trace-line"),
+        traceStep("Search results", ranked),
+        traceStep("Context sent to the model", ...context),
+        traceStep("Model answer", element("p", trace.answer, "bot-message"), status("Fails current policy", "fail")),
+      );
+      return card;
+    });
+    read("trace-comparison").replaceChildren(...cards);
+  }
+
+  function showComparison() {
+    let baselinePasses = 0;
+    let revisedPasses = 0;
+    const rows = cases.map((item) => {
+      const baseline = evalCase(item, "baseline").passed;
+      const revised = evalCase(item, "revised").passed;
+      if (baseline) baselinePasses++;
+      if (revised) revisedPasses++;
+      return tableRow(item.question, passedBadge(baseline), passedBadge(revised));
+    });
+    read("compare-rows").replaceChildren(...rows);
+    const count = cases.length;
+    read("compare-rate").textContent = `Pass rate · ${baselinePasses} ÷ ${count} = ${percent(baselinePasses, count)} → ${revisedPasses} ÷ ${count} = ${percent(revisedPasses, count)}`;
+  }
+
+  function connectVersions(id, render) {
+    const buttons = Array.from(read(id).querySelectorAll("button"));
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        render(button.dataset.version);
+      });
+    }
+    render(buttons[0].dataset.version);
+  }
+
+  function connectSections() {
+    const outline = Array.from(read("outline").querySelectorAll("a"));
+    const sections = outline.map((link) => read(link.hash.slice(1)));
+    const menu = read("chapter");
+    const previous = read("previous");
+    const next = read("next");
+    let selected = 0;
+
+    function showSection() {
+      const index = sections.findIndex((section) => `#${section.id}` === location.hash);
+      if (location.hash !== "#lesson") selected = Math.max(0, index);
+      for (const [position, section] of sections.entries()) {
+        section.hidden = selected !== position;
+        if (selected === position) outline[position].setAttribute("aria-current", "location");
+        else outline[position].removeAttribute("aria-current");
+      }
+      menu.value = sections[selected].id;
+      previous.disabled = selected === 0;
+      next.disabled = selected === sections.length - 1;
+      if (location.hash !== "#lesson") window.scrollTo(0, 0);
+    }
+
+    for (const [index, section] of sections.entries()) {
+      menu.add(new Option(outline[index].textContent, section.id));
+    }
+    menu.addEventListener("change", () => { location.hash = menu.value; });
+    previous.addEventListener("click", () => { location.hash = sections[selected - 1].id; });
+    next.addEventListener("click", () => { location.hash = sections[selected + 1].id; });
+    window.addEventListener("hashchange", showSection);
+    menu.closest("nav").hidden = false;
+    showSection();
+  }
+
+  for (const [selector, value] of [
+    ["[data-opening-question]", openingCase.question],
+    ["[data-opening-answer]", openingCase.baseline.answer],
+    ["[data-current-policy]", passages["window-current"].text],
+  ]) {
+    for (const node of document.querySelectorAll(selector)) node.textContent = value;
+  }
+  connectVersions("answer-versions", showScore);
+  connectVersions("eval-versions", showBatch);
+  connectPipeline();
+  connectVersions("retrieval-versions", showRetrieval);
+  read("retrieval-k").addEventListener("change", () => {
+    const button = read("retrieval-versions").querySelector('[aria-pressed="true"]');
+    showRetrieval(button.dataset.version);
+  });
+  showTraces();
+  showComparison();
+  read("reveal-comparison").addEventListener("click", (event) => {
+    const results = read("comparison-results");
+    results.hidden = !results.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(!results.hidden));
+    event.currentTarget.textContent = results.hidden ? "Reveal before and after" : "Hide before and after";
+  });
+  read("teaching-view").addEventListener("click", (event) => {
+    const teaching = document.body.classList.toggle("teaching");
+    event.currentTarget.setAttribute("aria-pressed", String(teaching));
+    event.currentTarget.textContent = teaching ? "Exit teaching view" : "Teaching view";
+  });
+  connectSections();
+})();
+</script>
+</body>
+</html>

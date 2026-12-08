@@ -12,6 +12,7 @@ Interactive lessons with worked calculations, annotated examples, quizzes, and r
 - **Decision Trees.** Draw decisions on real email measurements, compare impurity criteria, trace deeper trees, and use squared error for rental-count predictions. [Open the lesson](https://sharanharsoor.github.io/ml-learning-lab/decision-trees/)
 - **Bagging and Random Forests.** Follow a held-out Spambase email through several trees, bootstrap new training samples, explore feature subsampling and variance, then tune and evaluate a forest. [Open the lesson](https://sharanharsoor.github.io/ml-learning-lab/bagging/)
 - **Industry Sessions.** Use past sales to estimate a home’s price, fit a regression line in Python, and follow the model into a production workflow. [Open the session](https://sharanharsoor.github.io/ml-learning-lab/industry-sessions/#linear-regression)
+- **Designing Eval Pipelines for AI Apps and Observability.** Score a return chatbot, measure retrieval precision and recall, and follow two traces for the same wrong answer. [Open the session](https://sharanharsoor.github.io/ml-learning-lab/ai-eval-observability/#intro) · [Presenter notes](labs/ai-eval-observability/PRESENTER_NOTES.md)
 
 Lesson quizzes reveal the question, choices, correct answer, and explanation in stages.
 
@@ -27,6 +28,8 @@ The repository includes the built website in `docs/`. If GitHub Pages is unavail
    ```
 
 3. Open the lesson in your browser and select **Teaching view**. [Open the local Ames lesson](http://127.0.0.1:8000/industry-sessions/#intro) · [Open all local labs](http://127.0.0.1:8000/)
+
+The evals session also runs from the built site. It includes an interactive trace replay and a downloadable notebook with its teaching data embedded. [Open the local evals lesson](http://127.0.0.1:8000/ai-eval-observability/#intro)
 
 Press `Ctrl+C` in Terminal to stop the server. If port 8000 is already in use, try 8001 in both the command and the browser address.
 

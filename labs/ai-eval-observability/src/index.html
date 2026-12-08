@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run a small evaluation, score the retriever, and follow a wrong chatbot answer through two interactive traces.">
+  <title>Designing Eval Pipelines for AI Apps and Observability | ML Learning Lab</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <style>{{STYLES}}</style>
+</head>
+<body>
+  <a class="skip" href="#lesson">Skip to the lesson</a>
+  <header class="top">
+    <div class="frame top-inner">
+      <a class="brand" href="../"><span aria-hidden="true">∑</span> ML Learning Lab</a>
+      <span class="top-section">Industry Sessions</span>
+      <button id="teaching-view" type="button" aria-pressed="false">Teaching view</button>
+    </div>
+  </header>
+
+  <div class="frame layout">
+    <aside class="rail">
+      <div class="rail-title">Session outline</div>
+      <nav id="outline" aria-label="Lesson sections">
+        <a href="#intro">Would you trust this answer?</a>
+        <a href="#score-answer">Score one answer</a>
+        <a href="#run-eval">Run the first eval</a>
+        <a href="#retrieval">Score the retriever</a>
+        <a href="#traces">Follow the failed request</a>
+        <a href="#verify-fix">Verify the fix</a>
+        <a href="#monitor">After release</a>
+      </nav>
+      <a class="button secondary" href="./{{NOTEBOOK}}" download>Download notebook</a>
+    </aside>
+
+    <main id="lesson" class="lesson" tabindex="-1">
+      <nav class="controls" aria-label="Lesson page navigation" hidden>
+        <label for="chapter">Section</label>
+        <select id="chapter"></select>
+        <div class="pager">
+          <button type="button" id="previous">Previous</button>
+          <button type="button" id="next" class="primary">Next</button>
+        </div>
+      </nav>
+
+      <section id="intro" class="chapter" aria-labelledby="intro-title">
+        <h1 id="intro-title">Designing Eval Pipelines for AI Apps and Observability</h1>
+        <p class="lead">Would you trust the return chatbot with your order?</p>
+        <div class="section-grid scenario">
+          <article class="panel">
+            <h2>A customer asks about a return</h2>
+            <div class="customer-message">
+              <span class="message-label">Customer</span>
+              <p data-opening-question>My headphones arrived 45 days ago. Can I still return them?</p>
+            </div>
+            <div class="bot-message">
+              <span class="message-label">Chatbot</span>
+              <p data-opening-answer>Yes. You can start a return within 60 days of delivery.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>What would you check?</h2>
+            <p class="chat-prompt">Before relying on the chatbot, what one thing would you check? Put it in the chat.</p>
+            <details>
+              <summary>Reveal current policy</summary>
+              <blockquote class="policy-evidence">
+                <strong class="policy-title">Current policy v2</strong>
+                <p data-current-policy>Start a return for an eligible item within 30 days of delivery.</p>
+              </blockquote>
+              <p>Assume the headphones otherwise qualify for a return. Day 45 is past day 30. The chatbot gave the customer the wrong decision.</p>
+              <p class="note">This store, its policies, and the request records are teaching examples.</p>
+            </details>
+          </article>
+        </div>
+
+        <div class="panel">
+          <h2>What can vary between answers?</h2>
+          <p>Suppose a customer asks for the deadline. Would you accept both replies?</p>
+          <div class="section-grid">
+            <p class="bot-message">“Start the return within 30 days of delivery.”</p>
+            <p class="bot-message">“You have up to 30 days after it arrives to start a return.”</p>
+          </div>
+          <details>
+            <summary>Connect this to sampling</summary>
+            <p>Both replies preserve the 30-day rule and when the clock starts. When the model samples its next token, <strong>temperature</strong> changes how concentrated its probabilities are, <strong>top-k</strong> limits the number of candidates, and <strong>top-p</strong> limits candidates using their cumulative probability. Those choices can change the wording. The policy still has to hold.</p>
+          </details>
+        </div>
+
+        <ol class="step-flow" aria-label="Three questions for the session">
+          <li><strong>Did the app get it right?</strong><span>Score the answer.</span></li>
+          <li><strong>Where did it go wrong?</strong><span>Follow what the app did.</span></li>
+          <li><strong>How do we check the fix?</strong><span>Run the cases again.</span></li>
+        </ol>
+        <a class="button primary section-next" href="#score-answer">Score the customer’s answer</a>
+      </section>
+
+      <section id="score-answer" class="chapter" aria-labelledby="score-title">
+        <h1 id="score-title">Score one answer</h1>
+        <p class="lead">What would you check before calling this reply correct?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Compare the answer with the policy</h2>
+            <p class="chat-prompt">Which part of the chatbot’s reply would you flag first?</p>
+            <div class="bot-message"><span class="message-label">Chatbot</span><p data-opening-answer></p></div>
+            <blockquote class="policy-evidence">
+              <strong class="policy-title">Official evidence for this case</strong>
+              <p data-current-policy></p>
+            </blockquote>
+            <p>The policy says 30 days from delivery. The item arrived 45 days ago. The reply gives the wrong deadline and the wrong eligibility decision.</p>
+          </article>
+          <article class="panel">
+            <h2>Read the evaluator’s checks</h2>
+            <div class="tabs" id="answer-versions" role="group" aria-label="Answer version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <p id="selected-answer" class="bot-message"></p>
+            <div class="table-scroll">
+              <table>
+                <caption>Compare the facts in the answer with the expected facts</caption>
+                <thead><tr><th scope="col">Required fact</th><th scope="col">Expected</th><th scope="col">In the reply</th><th scope="col">Check</th></tr></thead>
+                <tbody id="fact-results"></tbody>
+              </table>
+            </div>
+            <p id="case-outcome" class="fact-line" aria-live="polite"></p>
+          </article>
+        </div>
+        <div class="panel">
+          <h2>Choose what to check</h2>
+          <dl class="formula-list">
+            <dt>Correctness</dt><dd>Does the answer agree with the current policy and the customer’s situation?</dd>
+            <dt>Groundedness</dt><dd>Do the passages sent to the model support what it said?</dd>
+            <dt>Relevance</dt><dd>Does the answer address what the customer asked?</dd>
+          </dl>
+          <details>
+            <summary>Where did the facts in the reply come from?</summary>
+            <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
+            <p>In an app that returns structured decisions, the evaluator can read those fields directly. When the app returns free text, you can judge or extract claims and check the scorer against human-reviewed examples.</p>
+          </details>
+        </div>
+        {{QUIZ:score-answer}}
+        <a class="button primary section-next" href="#run-eval">Turn this into a repeatable test</a>
+      </section>
+
+      <section id="run-eval" class="chapter" aria-labelledby="eval-title">
+        <h1 id="eval-title">Run the first eval</h1>
+        <p class="lead">A good test suite asks more than one version of the easy question.</p>
+        <p class="chat-prompt">What other question should we test before putting this chatbot in front of customers?</p>
+        <div class="panel">
+          <h2>Follow a case through the pipeline</h2>
+          <ol class="step-flow pipeline-steps" id="pipeline-steps" aria-label="Evaluation steps">
+            <li><button type="button" data-step="test" aria-pressed="true"><strong>Test case</strong><span>Question and expected facts</span></button></li>
+            <li><button type="button" data-step="app" aria-pressed="false"><strong>App run</strong><span>Customer-facing answer</span></button></li>
+            <li><button type="button" data-step="evaluator" aria-pressed="false"><strong>Evaluator</strong><span>Compare the required facts</span></button></li>
+            <li><button type="button" data-step="result" aria-pressed="false"><strong>Result</strong><span>Pass or fail, with a reason</span></button></li>
+          </ol>
+          <div id="pipeline-step" class="policy-evidence" aria-live="polite"></div>
+        </div>
+
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Score four customer questions</h2>
+            <div class="tabs" id="eval-versions" role="group" aria-label="Batch version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <caption>Read the reason beside each result</caption>
+                <thead><tr><th scope="col">Case</th><th scope="col">Result</th><th scope="col">Why</th></tr></thead>
+                <tbody id="eval-results"></tbody>
+              </table>
+            </div>
+            <p class="formula" id="eval-rate" aria-live="polite"></p>
+          </article>
+          <article class="panel">
+            <h2>Use a check that fits the question</h2>
+            <p><strong>Rule.</strong> The deadline and start event have expected values. Check those values directly when you have the labeled facts.</p>
+            <p><strong>Rubric.</strong> Ask whether a correct reply clearly tells the customer what to do next. A person can apply the rubric. When we ask a model to apply it, that’s <strong>LLM-as-a-judge</strong>.</p>
+            <details>
+              <summary>Grade one reply for next-step clarity</summary>
+              <p>The reply says, “When were your headphones delivered? I can check the 30-day return window from there.”</p>
+              <p><strong>Give one point</strong> if the reply asks for the specific information needed to continue. Give zero otherwise. This reply earns one point because it asks for the delivery date. Compare a judge’s grades with human-reviewed examples before relying on them.</p>
+            </details>
+            <details>
+              <summary>Where do BLEU, ROUGE, and BERTScore fit?</summary>
+              <p>They compare generated text with a reference. BLEU and ROUGE use overlap signals. BERTScore uses contextual token similarity. Read the actual claims when a small change such as 30 becoming 60 can change the customer’s decision.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Run the first eval in Colab</h2><p>Run <strong>Check one answer</strong>, then <strong>Score all four cases</strong>. Read the two failed rows, then return here.</p></div>
+          <div class="actions"><a class="button primary" href="{{COLAB}}#scrollTo=run-first-eval" target="_blank" rel="noopener">Open Run the first eval</a></div>
+        </div>
+        {{QUIZ:run-eval}}
+        <a class="button primary section-next" href="#retrieval">Check what the search found</a>
+      </section>
+
+      <section id="retrieval" class="chapter" aria-labelledby="retrieval-title">
+        <h1 id="retrieval-title">Score the retriever</h1>
+        <p class="lead">A chatbot that looks up documents before answering uses retrieval-augmented generation, or RAG.</p>
+        <p class="chat-prompt">To answer “What is the deadline, and can I return a clearance item marked final sale?”, which two policy passages would you look for?</p>
+        <div class="section-grid retrieval-layout">
+          <article class="panel">
+            <h2>Explore the first search results</h2>
+            <div class="tabs" id="retrieval-versions" role="group" aria-label="Retriever version">
+              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+            </div>
+            <label for="retrieval-k">Number of search results to score</label>
+            <select id="retrieval-k">
+              <option value="1">Top 1</option>
+              <option value="2">Top 2</option>
+              <option value="3" selected>Top 3</option>
+            </select>
+            <ol id="ranked-results" class="result-list"></ol>
+          </article>
+          <article class="panel">
+            <h2>Count the relevant passages</h2>
+            <p>For this test, a passage counts if it supplies <strong>current, applicable evidence</strong>. The expected evidence is the current deadline and the final-sale rule.</p>
+            <div class="formula-list" aria-live="polite">
+              <p id="retrieval-hit" class="formula"></p>
+              <p id="retrieval-precision" class="formula"></p>
+              <p id="retrieval-recall" class="formula"></p>
+            </div>
+            <p id="retrieval-missing"></p>
+            <details>
+              <summary>Why does the expired policy fail this evidence check?</summary>
+              <p>It is about returns, but it gives an outdated deadline. We labeled evidence for the question using the current policy. The archived version can help explain a failure in a trace.</p>
+            </details>
+            <details>
+              <summary>What if we have no labeled passages?</summary>
+              <p>Ask a reviewer to judge a sample of returned passages for relevance and applicability. To measure recall against a known set, build evidence labels for representative questions, including the source and version that make each answer valid.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Score the retriever in Colab</h2><p>Run <strong>Inspect the top three passages</strong>, then <strong>Calculate precision and recall</strong>.</p></div>
+          <div class="actions"><a class="button primary" href="{{COLAB}}#scrollTo=score-retriever" target="_blank" rel="noopener">Open Score the retriever</a></div>
+        </div>
+        {{QUIZ:retrieval}}
+        <a class="button primary section-next" href="#traces">Follow the 60-day answer</a>
+      </section>
+
+      <section id="traces" class="chapter" aria-labelledby="trace-title">
+        <h1 id="trace-title">Follow the failed request</h1>
+        <p class="lead">Two runs give the same 60-day answer. Follow the steps inside each run and decide where you would investigate first.</p>
+        <p class="chat-prompt">If both answers are wrong in the same way, could the app have failed at different steps?</p>
+        <div class="panel">
+          <p>A <strong>trace</strong> follows one request through the app. A <strong>span</strong> records one operation, such as the policy search or the model call. These are illustrative step records for the same 45-day customer question.</p>
+          <div class="comparison-grid" id="trace-comparison"></div>
+        </div>
+        <details class="panel">
+          <summary>Compare what the two traces tell us</summary>
+          <p><strong>Trace A.</strong> The search found the current version, but only the expired version reached the model. Start with how the app selects current evidence for the prompt. The answer follows the supplied passage and still fails the current policy.</p>
+          <p><strong>Trace B.</strong> The current version reached the model and the answer contradicted it. Start with the generation step. Check the instructions and how the model used the supplied passage. The trace gives you a place to start investigating.</p>
+        </details>
+        {{QUIZ:traces}}
+        <a class="button primary section-next" href="#verify-fix">Check the revised app</a>
+      </section>
+
+      <section id="verify-fix" class="chapter" aria-labelledby="verify-title">
+        <h1 id="verify-title">Verify the fix</h1>
+        <p class="lead">If the 45-day case now passes, what else would you check before release?</p>
+        <p class="chat-prompt">Think of a case that passed before the fix. What would happen if we forgot to rerun it?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Replay the same four questions</h2>
+            <p>Use the same expected answers, evidence labels, and scoring rules for both versions.</p>
+            <button type="button" id="reveal-comparison" class="primary" aria-controls="comparison-results" aria-expanded="false">Reveal before and after</button>
+            <div id="comparison-results" hidden>
+              <div class="table-scroll">
+                <table>
+                  <caption>Case-level results from the saved app runs</caption>
+                  <thead><tr><th scope="col">Case</th><th scope="col">Baseline</th><th scope="col">Revised</th></tr></thead>
+                  <tbody id="compare-rows"></tbody>
+                </table>
+              </div>
+              <p id="compare-rate" class="formula"></p>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Make a release decision</h2>
+            <p>Inspect the two cases we fixed and the two that were already passing. A <strong>regression</strong> is when a change breaks behavior that used to work.</p>
+            <details>
+              <summary>What would you require before release?</summary>
+              <p>A rule for this exercise could require all critical return-policy cases to pass and all previously passing cases to stay green. Four teaching cases illustrate the release check. In a real app, use a larger set that covers the policies and questions customers actually encounter.</p>
+            </details>
+          </article>
+        </div>
+        <div class="callout">
+          <div><h2>Verify the fix in Colab</h2><p>Run <strong>Compare baseline and revised answers</strong>. Read which cases improved and which stayed green.</p></div>
+          <div class="actions"><a class="button primary" href="{{COLAB}}#scrollTo=verify-fix" target="_blank" rel="noopener">Open Verify the fix</a></div>
+        </div>
+        <a class="button primary section-next" href="#monitor">See what happens after release</a>
+      </section>
+
+      <section id="monitor" class="chapter" aria-labelledby="monitor-title">
+        <h1 id="monitor-title">After release</h1>
+        <p class="lead">A fast, successful request can still give the customer the wrong answer.</p>
+        <p class="chat-prompt">If the dashboard says the service is healthy, how could we find out that customers are being misled?</p>
+        <div class="section-grid">
+          <article class="panel">
+            <h2>Inspect one live-style request</h2>
+            <p class="note">Illustrative request and timing.</p>
+            <div class="metrics-grid">
+              <div class="metric"><span>Latency</span><strong>320 ms</strong></div>
+              <div class="metric"><span>Service result</span><strong>HTTP 200</strong></div>
+              <div class="metric"><span>Answer quality</span><strong>Wrong deadline</strong></div>
+            </div>
+            <p>Latency tells us how long a request took. The response status tells us the service completed it successfully. A quality check can still flag that the answer gave the wrong deadline.</p>
+          </article>
+          <article class="panel">
+            <h2>Turn an incident into an eval</h2>
+            <ol>
+              <li>Review a flagged request and verify the correct policy.</li>
+              <li>Open the trace to see what evidence reached the model.</li>
+              <li>Write the test case with the verified expected answer and evidence.</li>
+              <li>Rerun the suite after the fix and on future releases.</li>
+            </ol>
+            <details>
+              <summary>What would a team monitor over time?</summary>
+              <p>Track answer quality on sampled requests, response latency, error rate, and token usage or estimated cost. Quality samples can come from human review, feedback, and automated scoring. Keep the evidence with a flagged result so the team can investigate the individual request.</p>
+            </details>
+          </article>
+        </div>
+        {{QUIZ:monitor}}
+        <div class="callout">
+          <div>
+            <h2>Try a new case</h2>
+            <p>A customer asks about a final-sale item. The only passage sent to the model explains the 30-day window. What should your evaluation check, and what would you inspect first?</p>
+            <details><summary>Check your reasoning</summary><p>Check whether the app found and used the clearance rule. Start by inspecting the search results and the selected context. Add a test that expects the clearance rule as evidence and a correct eligibility answer.</p></details>
+          </div>
+        </div>
+        <details class="panel">
+          <summary>Further reading</summary>
+          <ul class="reference-list">
+            <li><a href="https://docs.langchain.com/langsmith/evaluate-rag-tutorial">Worked example of evaluating a RAG app</a></li>
+            <li><a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html">Precision and recall for ranked search results</a></li>
+            <li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">Traces and spans in OpenTelemetry</a></li>
+            <li><a href="https://www.comet.com/docs/opik/tracing/concepts">Customer-support trace example in Opik</a></li>
+          </ul>
+        </details>
+        <p><a class="button secondary" href="./{{NOTEBOOK}}" download>Download notebook</a></p>
+      </section>
+    </main>
+  </div>
+  <script id="scenario-data" type="application/json">{{SCENARIOS}}</script>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>

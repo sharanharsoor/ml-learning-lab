@@ -1,0 +1,47 @@
+[
+  {
+    "section": "score-answer",
+    "question": "The policy gives customers 30 days from delivery. Answer A says “within 30 days of delivery.” Answer B says “up to 30 days after it arrives.” Which answers pass the deadline check?",
+    "options": ["Only Answer A", "Only Answer B", "Both answers", "Neither answer"],
+    "answer": 2,
+    "explanation": "Both preserve the same deadline and starting point. A deadline check should accept the two phrasings because they communicate the same policy."
+  },
+  {
+    "section": "run-eval",
+    "question": "We compare the pass rates of two versions of the return chatbot. Which setup makes the comparison fair?",
+    "options": [
+      "Run the same cases with the same scoring rules on both versions",
+      "Give the revised version simpler questions and keep the rules",
+      "Use the same cases but let each version choose its own scoring rules",
+      "Compare the baseline pass rate with the revised version’s response time"
+    ],
+    "answer": 0,
+    "explanation": "Run both versions on the same cases and score them the same way. Differences then reflect the behavior of the versions on those cases, with the rest of the test setup held fixed."
+  },
+  {
+    "section": "retrieval",
+    "question": "A question needs two current policy passages. The first three search results include one of them. What is Recall@3?",
+    "options": ["1 ÷ 3, about 33%", "1 ÷ 2, or 50%", "2 ÷ 3, about 67%", "3 ÷ 3, or 100%"],
+    "answer": 1,
+    "explanation": "Recall asks how many of the needed passages we found. We found one of the two. Dividing one by three gives Precision@3, the share of returned results that met the evidence requirement."
+  },
+  {
+    "section": "traces",
+    "question": "The trace shows the model received the current 30-day policy. It still told the customer they had 60 days. Which step would you investigate first?",
+    "options": ["The search that found the current policy", "The timing measurement for the request", "The scorer that flagged the wrong answer", "The prompt and generation step"],
+    "answer": 3,
+    "explanation": "The correct evidence reached the model. Start by checking the prompt and how the model used that evidence. The trace narrows the investigation to a step."
+  },
+  {
+    "section": "monitor",
+    "question": "A live request completes quickly and shows no service error, but the answer gives the wrong return deadline. What should the team do with this case?",
+    "options": [
+      "Mark the answer correct because the request completed",
+      "Measure only the time it took to search for the policy",
+      "Review the trace and add the verified case to the eval set",
+      "Change the expected deadline to match the chatbot’s answer"
+    ],
+    "answer": 2,
+    "explanation": "Service health and answer quality measure different things. Verify the policy, inspect what happened in this request, and add a case with the correct expected behavior so future versions can be checked."
+  }
+]
