@@ -47,6 +47,15 @@ def render_quizzes(template):
     return template
 
 
+def write_or_check(path, content, check):
+    if check:
+        if not path.is_file() or path.read_bytes() != content:
+            raise SystemExit(f"Generated file is out of date: {path}")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -65,13 +74,10 @@ def main():
     ):
         rendered = rendered.replace(marker, (LAB / "src" / name).read_text(encoding="utf-8"))
 
-    expected = rendered.encode("utf-8")
-    if args.check:
-        if not args.output.is_file() or args.output.read_bytes() != expected:
-            raise SystemExit(f"Generated file is out of date: {args.output}")
-    else:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_bytes(expected)
+    image = Path("assets/ames-prediction-interval.png")
+    rendered = rendered.replace("{{PREDICTION_INTERVAL_IMAGE}}", image.as_posix())
+    write_or_check(args.output, rendered.encode("utf-8"), args.check)
+    write_or_check(args.output.parent / image, (LAB / image).read_bytes(), args.check)
 
 
 if __name__ == "__main__":

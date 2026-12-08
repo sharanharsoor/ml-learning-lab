@@ -139,7 +139,7 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #least-squares-intuition, #prediction-interval, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic, #model-updates, #compute-sizing) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
@@ -259,6 +259,20 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
+.interval-workbench { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.interval-workbench > :last-child { margin-bottom: 0; }
+.interval-workbench .short-control { grid-template-columns: auto auto; justify-content: start; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+.interval-chart { margin: .7rem 0; }
+.interval-track { position: relative; height: 1.2rem; border-radius: .6rem; background: #e3eae2; }
+#interval-bar { position: absolute; inset-block: 0; left: var(--interval-left); width: var(--interval-width); border-radius: inherit; background: var(--fit); transition: left 280ms ease, width 280ms ease; }
+.interval-point { position: absolute; inset-block: -.17rem; left: 53.154%; width: 3px; transform: translateX(-50%); border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+.interval-axis, .interval-bounds { display: flex; justify-content: space-between; gap: .4rem .85rem; }
+.interval-axis { margin-top: .3rem; color: var(--muted); font-size: .88rem; }
+.interval-bounds { flex-wrap: wrap; }
+.interval-bounds strong { color: var(--fit); }
+.interval-figure { margin: .65rem 0; }
+.interval-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .55rem; }
+.interval-figure figcaption { margin-top: .4rem; }
 .r2-summary { align-items: stretch; }
 .r2-summary > div { min-width: 0; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .r2-summary > div:last-child { background: var(--fit-light); border-color: #d7cee3; }

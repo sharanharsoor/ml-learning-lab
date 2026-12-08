@@ -95,12 +95,7 @@ function setFields() {
   }
 }
 
-const chapters = all(".chapter");
-const includedChapter = new URLSearchParams(window.location.search).get("include");
-const sections = chapters.filter((chapter) => !chapter.dataset.optionalChapter
-  || chapter.dataset.optionalChapter === includedChapter);
-const sectionIds = new Set(sections.map((section) => section.id));
-const quizAnchors = new Map();
+const sections = all(".chapter");
 const navigate = {
   previous: byId("previous"),
   next: byId("next"),
@@ -111,19 +106,11 @@ let visitedLine = false;
 
 function showChapter(focus = false) {
   const fragment = window.location.hash.slice(1);
-  const target = byId(fragment) ?? quizAnchors.get(fragment);
+  const target = byId(fragment);
   const targetChapter = target?.closest(".chapter");
-  let index = sections.indexOf(targetChapter);
-  if (targetChapter && index === -1) {
-    index = sections.findIndex((section) => targetChapter.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (index === -1) index = sections.length - 1;
-    window.history.replaceState(null, "", "#" + sections[index].id);
-  } else if (target && target.id !== fragment) {
-    window.history.replaceState(null, "", "#" + target.id);
-  }
-  activeSection = Math.max(0, index);
+  activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
-  chapters.forEach((chapter) => { chapter.hidden = chapter !== current; });
+  sections.forEach((chapter) => { chapter.hidden = chapter !== current; });
   if (current.id !== "optimize") stopGradientRun();
   all("#outline a").forEach((link) => {
     if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
@@ -161,29 +148,7 @@ function goTo(index) {
   if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
 }
 
-function setQuizNumbers() {
-  let number = 0;
-  for (const quiz of all(".lab-quiz")) {
-    const title = quiz.querySelector("h2");
-    if (sectionIds.has(quiz.closest(".chapter").id)) {
-      quizAnchors.set(quiz.id, quiz);
-      quizAnchors.set(title.id, title);
-      quiz.id = "quiz-" + ++number;
-      quiz.querySelector(".quiz-number").textContent = number;
-    } else {
-      quiz.id += "-optional";
-    }
-    title.id = quiz.id + "-title";
-    quiz.setAttribute("aria-labelledby", title.id);
-  }
-}
-
 function setNavigation() {
-  setQuizNumbers();
-  all("#outline a").forEach((link) => { link.hidden = !sectionIds.has(link.hash.slice(1)); });
-  Array.from(navigate.chapter.options).forEach((option) => { option.hidden = !sectionIds.has(option.value); });
-  all("[data-requires-chapter]").forEach((element) => { element.hidden = !sectionIds.has(element.dataset.requiresChapter); });
-  all("[data-unless-chapter]").forEach((element) => { element.hidden = sectionIds.has(element.dataset.unlessChapter); });
   document.querySelector(".skip").addEventListener("click", (event) => {
     event.preventDefault();
     byId("lesson").focus();
@@ -1031,6 +996,35 @@ function setTraining() {
   ).join("");
 }
 
+function setPredictionInterval() {
+  const levels = byId("interval-level");
+  const bar = byId("interval-bar");
+  const scale = 400000;
+  const intervals = {
+    80: { lower: 140201.30, upper: 285030.48, covered: 256 },
+    90: { lower: 119644.48, upper: 305587.30, covered: 269 },
+    95: { lower: 101797.58, upper: 323434.20, covered: 280 },
+    99: { lower: 66859.35, upper: 358372.43, covered: 285 },
+  };
+
+  function updateInterval() {
+    const level = Number(levels.value);
+    const { lower, upper, covered } = intervals[level];
+    byId("interval-low").textContent = dollars(lower);
+    byId("interval-high").textContent = dollars(upper);
+    byId("interval-margin").textContent = dollars((upper - lower) / 2);
+    byId("interval-tails").textContent = (100 - level) / 2 + "%";
+    byId("interval-coverage").textContent = whole(covered) + " of " + whole(split.validation)
+      + " (" + decimal(100 * covered / split.validation) + "%)";
+    byId("interval-summary").textContent = level + "% model-based prediction interval for one sale.";
+    bar.style.setProperty("--interval-left", 100 * lower / scale + "%");
+    bar.style.setProperty("--interval-width", 100 * (upper - lower) / scale + "%");
+  }
+
+  levels.addEventListener("change", updateInterval);
+  updateInterval();
+}
+
 function validationWorkedExample(metric, model) {
   const demoError = anchor.price - predict(model, anchor);
   const { mae, mse, rmse, r2 } = model.metrics.validation;
@@ -1817,6 +1811,7 @@ setNavigation();
 setLineControls();
 setOptimization();
 setTraining();
+setPredictionInterval();
 setEvaluation();
 setRSquared();
 setMeanShift();

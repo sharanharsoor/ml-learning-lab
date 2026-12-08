@@ -147,7 +147,7 @@ details p { margin: .46rem 0 0 1rem; }
 .lab-quiz ol { margin: .43rem 0 0; padding-left: 1.85rem; }
 .lab-quiz li + li { margin-top: .22rem; }
 .quiz-answer { color: var(--green); }
-:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic) { scroll-margin-top: 4.7rem; }
+:is(.lab-quiz, #line-workbench, #line-equation, #line-errors, #cost-curve, #gradient-descent, #gradient-workbench, #line-fit, #least-squares-intuition, #prediction-interval, #r-squared, #more-features, #compare, #rmse-bridge, #diagnostic, #model-updates, #compute-sizing) { scroll-margin-top: 4.7rem; }
 .plot-heading { display: flex; gap: .8rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: .65rem; }
 .plot-heading h2 { margin-bottom: .27rem; }
 #line { padding-top: clamp(1rem, 1.65vw, 1.55rem); }
@@ -267,6 +267,20 @@ pre { white-space: pre-wrap; line-height: 1.65; }
 .ols-toy-table tfoot { background: var(--pale); font-weight: 680; }
 .lesson-figure { margin-block: .75rem; }
 .lesson-figure figcaption { margin: .4rem 0 0; }
+.interval-workbench { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
+.interval-workbench > :last-child { margin-bottom: 0; }
+.interval-workbench .short-control { grid-template-columns: auto auto; justify-content: start; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+.interval-chart { margin: .7rem 0; }
+.interval-track { position: relative; height: 1.2rem; border-radius: .6rem; background: #e3eae2; }
+#interval-bar { position: absolute; inset-block: 0; left: var(--interval-left); width: var(--interval-width); border-radius: inherit; background: var(--fit); transition: left 280ms ease, width 280ms ease; }
+.interval-point { position: absolute; inset-block: -.17rem; left: 53.154%; width: 3px; transform: translateX(-50%); border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+.interval-axis, .interval-bounds { display: flex; justify-content: space-between; gap: .4rem .85rem; }
+.interval-axis { margin-top: .3rem; color: var(--muted); font-size: .88rem; }
+.interval-bounds { flex-wrap: wrap; }
+.interval-bounds strong { color: var(--fit); }
+.interval-figure { margin: .65rem 0; }
+.interval-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .55rem; }
+.interval-figure figcaption { margin-top: .4rem; }
 .r2-summary { align-items: stretch; }
 .r2-summary > div { min-width: 0; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: .55rem; background: #f8faf6; }
 .r2-summary > div:last-child { background: var(--fit-light); border-color: #d7cee3; }
@@ -421,7 +435,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <a href="#optimize">Find the best line</a>
         <a href="#train">Train and predict</a>
         <a href="#more-features">From one feature to three</a>
-        <a href="#improve" hidden>Evaluate and improve</a>
+        <a href="#improve">Evaluate the fit and R²</a>
         <a href="#production">Put a model to work</a>
         <a href="#lifecycle">After the model goes live</a>
         <a href="#interviews">Interview practice</a>
@@ -441,7 +455,7 @@ pre { white-space: pre-wrap; line-height: 1.65; }
           <option value="optimize">Find the best line</option>
           <option value="train">Train and predict</option>
           <option value="more-features">From one feature to three</option>
-          <option value="improve" hidden>Evaluate and improve</option>
+          <option value="improve">Evaluate the fit and R²</option>
           <option value="production">Put a model to work</option>
           <option value="lifecycle">After the model goes live</option>
           <option value="interviews">Interview practice</option>
@@ -759,9 +773,14 @@ pre { white-space: pre-wrap; line-height: 1.65; }
         <div class="panel" id="line-fit">
           <h2>Check against the direct least-squares fit</h2>
           <p><strong>Ordinary least squares (OLS)</strong> finds the line with the lowest total squared error (SSE) on our <span data-train-count></span> training sales. MSE is that total divided by the number of sales. Both scores pick the same line.</p>
-          <section class="callout" id="ols-minimum-intuition" aria-labelledby="ols-minimum-title">
-            <h3 id="ols-minimum-title">Why is the cost curve U-shaped?</h3>
-            <p>Keep the line passing through the point at the average living area and average sale price. As you tilt it, each price residual changes at a steady rate. Squaring those residuals and adding them gives this U-shaped cost curve.</p>
+          <section class="callout" id="ols-minimum-intuition" aria-labelledby="least-squares-intuition">
+            <h3 id="least-squares-intuition">Which slope becomes zero?</h3>
+            <p>Start with any U-shaped quadratic, such as <strong>C(t) = (t − 3)² + 4</strong>. Its derivative <strong>C′(t) = 2(t − 3)</strong> measures the slope of the tangent to the curve at <var>t</var>.</p>
+            <div class="formula-steps">
+              <div>C′(3) = 2 × (3 − 3) = 0 <span class="quiet">(the tangent is flat)</span></div>
+              <div>C(3) = (3 − 3)² + 4 = 4 <span class="quiet">(the curve’s minimum height)</span></div>
+            </div>
+            <p>Now tilt the Ames line through the average area and average sale price. Each price residual changes at a steady rate as <var>m</var> changes. Squaring those residuals and adding them gives the U-shaped cost curve below.</p>
             <div class="lab-plot-pair">
               <figure>
                 <figcaption>Total squared error (SSE)</figcaption>
@@ -769,10 +788,11 @@ pre { white-space: pre-wrap; line-height: 1.65; }
               </figure>
               <ol class="lab-steps">
                 <li><strong>Too shallow.</strong> A steeper line lowers error.</li>
-                <li><strong>Best fit.</strong> The dashed tangent is flat, so the slope of the cost curve (dSSE/dm) is zero. Tilting either way raises the error. Read the house-price slope <var>m</var> below point 2. It’s <strong id="ols-best-slope"></strong> per square foot.</li>
+                <li><strong>Best fit.</strong> The dashed tangent is flat, so the slope of the cost curve (dSSE/dm) is zero. Read the minimum error up the vertical axis and the house-price slope <var>m</var> across the horizontal axis. That fitted line adds <strong id="ols-best-slope"></strong> per square foot.</li>
                 <li><strong>Too steep.</strong> A flatter line lowers error.</li>
               </ol>
             </div>
+            <p>Even the best size-only line can miss sales. If two houses with the same area sell at different prices, the model gives them one shared estimate. <a href="#more-features">Compare two same-size homes</a></p>
           </section>
           <p><strong>Same goal, two methods.</strong> Gradient descent adjusts the slope and intercept in steps to lower MSE. The direct calculation solves for the best line. Open the comparison to see how close your run came.</p>
           <button type="button" id="fit-line" class="primary" aria-expanded="false" aria-controls="fitted-result">Show least-squares fit</button>
@@ -929,6 +949,44 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
             <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-setup" target="_blank" rel="noopener">Open Train and predict in Colab</a>
           </section>
         </div>
+        <section class="panel" id="prediction-interval" aria-labelledby="prediction-interval-title">
+          <h2 id="prediction-interval-title">Can we give the analyst a price range?</h2>
+          <p>The area-only model gives House <span data-house-id></span> an estimate of <strong>$212,615.89</strong> at <strong><span data-house-area></span> ft²</strong>. A <strong>prediction interval</strong> gives the analyst a range for what one house of that size might sell for.</p>
+          <div class="interval-workbench">
+            <label class="short-control" for="interval-level">Coverage target<select id="interval-level"><option value="80">80%</option><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></label>
+            <p id="interval-summary" aria-live="polite">95% model-based prediction interval for one sale.</p>
+            <div class="interval-chart" aria-hidden="true">
+              <div class="interval-track">
+                <span id="interval-bar" style="--interval-left:25.449395%;--interval-width:55.409155%"></span>
+                <span class="interval-point"></span>
+              </div>
+              <div class="interval-axis"><span>$0</span><span>$400,000</span></div>
+            </div>
+            <p class="interval-bounds"><span>Lower bound <strong id="interval-low">$101,797.58</strong></span><span>Upper bound <strong id="interval-high">$323,434.20</strong></span></p>
+            <p class="formula">$212,615.89 ± <span id="interval-margin">$110,818.31</span></p>
+            <p>The purple band shows the range. The white marker stays at the point estimate as the range widens. The selected target leaves <strong id="interval-tails">2.5%</strong> of the area in each tail of the t curve.</p>
+            <p><strong>Observed validation coverage</strong> <span id="interval-coverage">280 of 292 (95.89%)</span>. Each validation house gets its own interval based on its area, then we check whether its actual sale price lands inside.</p>
+          </div>
+          <details><summary>What does 95% mean, and where do the bounds come from?</summary>
+            <p>If we repeated this fitting and prediction procedure for new sales at 1,787 ft², about 95% of the resulting intervals would contain their corresponding sale prices, provided the model assumptions hold. Here those assumptions include a linear average price and independent, normally distributed errors with a similar spread across living areas. The observed validation coverage is a check on the historical Ames sales.</p>
+            <p>Start with the residual standard deviation for the size-only line. The fit estimates two coefficients, so the denominator is 876 − 2.</p>
+            <div class="formula-steps">
+              <div>s = √(SSE ÷ (876 − 2)) ≈ $56,422.99</div>
+              <div>h = 1/n + (house area − mean area)² ÷ Σ(training area − mean area)²</div>
+              <div>Prediction standard error = s × √(1 + h) ≈ $56,462.69</div>
+              <div>95% margin = t cutoff × prediction standard error ≈ $110,818.31</div>
+              <div>Lower and upper bounds = $212,615.89 ± $110,818.31</div>
+            </div>
+            <p>For House <span data-house-id></span>, <var>h</var> is about 0.14%. It captures uncertainty in the estimated average at that area. The extra 1 accounts for sale-to-sale variation, so the interval for a single house is wider than an interval for the average price at that area. The 95% Student’s t cutoff with 874 degrees of freedom is about 1.96. The bounds use full precision.</p>
+            <p class="quiet"><a href="https://www.itl.nist.gov/div898/handbook/pmd/section5/pmd512.htm">NIST guide to prediction intervals</a> · <a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.get_prediction.html">Prediction intervals in statsmodels</a></p>
+          </details>
+          <details id="prediction-interval-graphic"><summary>Compare all four ranges and reveal the actual sale price</summary>
+            <figure class="interval-figure">
+              <img src="assets/ames-prediction-interval.png" width="2160" height="2025" loading="lazy" alt="Prediction intervals widen from 80% to 99% around the same area-only estimate. The chart marks House 1319’s actual sale price and shows 280 of 292 validation sales within their intervals at the 95% target.">
+              <figcaption>The actual sale price is $275,000.00. It falls within the 95% prediction interval of $101,797.58 to $323,434.20.</figcaption>
+            </figure>
+          </details>
+        </section>
         <details><summary>How did learning and predicting differ?</summary><p>During fitting, the model uses the actual prices of training houses to choose its coefficients. During prediction, the fitted coefficients and the new house’s living area are enough to give an estimate. Its actual sale price lets us evaluate that estimate later.</p><p>To see how slope and intercept change the training error, go back to <a href="#cost-curve">Find the best line</a>.</p></details>
         <details><summary>Why do we keep validation and test rows separate?</summary><p>Validation helps us choose features and models. The final test set gives one check on the chosen approach using rows kept out of those choices.</p></details>
         <section class="lab-quiz" id="quiz-5" aria-labelledby="quiz-5-title">
@@ -1023,11 +1081,10 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <p>Run through the <strong>House <span data-house-id></span> · same house, three models</strong> table. Match the three estimates to the demo above, then return here to continue the lesson.</p>
           <a class="button primary" href="https://colab.research.google.com/github/sharanharsoor/ml-learning-lab/blob/main/labs/industry-sessions/notebooks/01-house-price-linear-regression.ipynb#scrollTo=house-multiple" target="_blank" rel="noopener">Open From one feature to three in Colab</a>
         </div>
-        <p class="chapter-bridge" data-requires-chapter="improve" hidden>The extra inputs changed one house’s estimate. Next, score the models across many houses. <a href="#improve">Evaluate and improve</a></p>
-        <p class="chapter-bridge" data-unless-chapter="improve">You’ve seen all three inputs for House <span data-house-id></span>. Next, use the saved three-input model to score that listing in a pricing workflow. <a href="#production">Put a model to work</a></p>
+        <p class="chapter-bridge">The extra inputs changed one house’s estimate. Next, score the models across many houses. <a href="#improve">Evaluate the fit and R²</a></p>
       </section>
 
-      <section id="improve" class="chapter" aria-labelledby="improve-title" data-optional-chapter="evaluation" hidden>
+      <section id="improve" class="chapter" aria-labelledby="improve-title" hidden>
         <p class="eyebrow">Evaluation / Model improvement</p>
         <h1 id="improve-title">Did the model improve?</h1>
         <p class="lead">You’ve seen how adding inputs changes the estimate for House <span data-house-id></span>. Now compare the mean-price rule with the area-only line across the training sales. Then compare the models with extra inputs on houses held aside for validation.</p>
@@ -1063,6 +1120,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
               <p id="r2-bar-label" aria-live="polite"></p>
               <p id="r2-score-meaning"></p>
               <p class="quiet">The full bar is the mean-price rule’s squared error. Green shows the share removed. Both sums use dollars², so the units cancel when we divide.</p>
+              <p class="quiet">Divide both sums by the same house count and the ratio stays the same. SST ÷ n is the variance of these sale prices when averaged over this group. SSE ÷ n is the model’s mean squared error. R² compares those two quantities.</p>
             </div>
           </div>
           <details id="mean-shift"><summary>Why compare with the mean, and why does SST stay fixed?</summary>
@@ -1201,7 +1259,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
       <section id="production" class="chapter" aria-labelledby="production-title">
         <p class="eyebrow">ML engineering / Serving and feedback</p>
         <h1 id="production-title">Put a model to work</h1>
-        <p class="lead">In this demo, <strong>Ames v1</strong> is a saved model that uses area, quality, and year built. <span data-requires-chapter="improve" hidden>We chose it by validation RMSE and checked it on the final test set. </span>Now we’ll use it to estimate a price for the same house.</p>
+        <p class="lead">In this demo, <strong>Ames v1</strong> is a saved model that uses area, quality, and year built. We chose it by validation RMSE and checked it on the final test set. Now we’ll use it to estimate a price for the same house.</p>
         <div class="panel">
           <ol class="process" id="process">
             <li data-process="1"><strong>Receive a listing</strong><span>Read the available features.</span></li>
@@ -1281,6 +1339,29 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
         <details><summary>If every request succeeds, could the estimates still get worse?</summary>
           <p>Yes. A service can return prices quickly while underestimating what homes sell for. If errors rise, check what changed before updating the model. The mix of homes may have shifted, or homes with similar features may be selling for different prices than before.</p>
         </details>
+        <details id="model-updates"><summary>Can we update a saved model with 200,000 new sales?</summary>
+          <p>Suppose we fitted a model on 1 million sales. Two months later, 200,000 more sales have closed and their actual prices are available. The type of estimator and the information we saved determine how we can use those new rows.</p>
+          <ol class="lab-steps">
+            <li><strong>Refit on the combined sales.</strong> Our notebook’s <code>LinearRegression.fit()</code> fits the rows it receives. Give it 1.2 million rows for a pooled fit with equal weight for every sale. Passing just the 200,000 new rows fits a fresh line from those sales.</li>
+            <li><strong>Continue training an incremental model.</strong> Save the fitted <code>SGDRegressor</code> and its preprocessing. Restore them and call <code>partial_fit()</code> on batches of new sales. It updates the existing coefficients. Learning rate and batch order affect those updates, so expect a potentially different line from the pooled least-squares fit.</li>
+            <li><strong>Keep the sums needed for exact ordinary least squares.</strong> For one feature, save the row count and the sums of area, price, area², and area × price. Add the new batch’s counts and sums to the old totals. These are enough to recover the same coefficients as a pooled fit with the same feature and weighting, up to numerical precision.</li>
+          </ol>
+          <h3>Try the same idea with an average</h3>
+          <p>Suppose the first million homes averaged $200,000 each and the new 200,000 averaged $260,000. Multiply each average by its group size to recover that group’s total. Add the totals and divide by the combined count.</p>
+          <p class="formula">(1,000,000 × $200,000 + 200,000 × $260,000) ÷ 1,200,000 = $210,000</p>
+          <p>Counts and totals are enough to recover the pooled average. The least-squares version keeps a few more sums. Before replacing the live model, compare the candidates with it on the same later period held out from training.</p>
+          <p class="quiet"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html">LinearRegression</a> · <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.SGDRegressor.html#sklearn.linear_model.SGDRegressor.partial_fit">SGDRegressor.partial_fit</a> · <a href="https://scikit-learn.org/stable/model_persistence.html">Save and load estimators</a></p>
+        </details>
+        <details id="compute-sizing"><summary>When do we need more RAM or a GPU?</summary>
+          <p>Start with the numeric training matrix after preprocessing. For a dense matrix of 64-bit numbers, each cell needs 8 bytes. With the same 1.2 million sales, the feature count can change the memory requirement dramatically.</p>
+          <ul class="lab-steps">
+            <li><strong>Three numeric features.</strong> 1,200,000 × 3 × 8 bytes = <strong>28.80 MB</strong> for the input matrix.</li>
+            <li><strong>1,000 numeric features.</strong> 1,200,000 × 1,000 × 8 bytes = <strong>9.60 GB</strong> for the input matrix.</li>
+          </ul>
+          <p>Budget extra RAM for sale prices, preprocessing, temporary copies, and the solver. If memory is tight, check whether the estimator supports a sparse matrix or training in batches. The counts above use decimal MB and GB.</p>
+          <p>Start with a CPU benchmark for three features like ours. Measure time and peak memory on representative data. If the data fits and the fit is still too slow, benchmark a GPU-compatible solver and count preprocessing, transfer time, and GPU memory in the comparison.</p>
+          <p class="quiet"><a href="https://scikit-learn.org/stable/computing/scaling_strategies.html">Scaling with scikit-learn</a> · <a href="https://docs.rapids.ai/api/cuml/stable/api/generated/cuml.linear_model.LinearRegression/">GPU linear regression in RAPIDS</a></p>
+        </details>
         <details><summary>Where do tools like MLflow and Datadog fit?</summary>
           <ul class="lifecycle-tools">
             <li><strong>Schedule data and scoring jobs.</strong> Azure Data Factory can prepare data and trigger a batch job that estimates prices for a list of homes. <a href="https://learn.microsoft.com/azure/machine-learning/how-to-use-batch-azure-data-factory">Azure batch workflows</a></li>
@@ -1309,7 +1390,7 @@ opening_prediction = area_model.predict(opening_house[area_columns])[0]</code></
           <details><summary>What do the slope and intercept mean?</summary><p>The slope is the change in the predicted target per unit of the feature. The fitted intercept is the prediction when the inputs are zero. Interpret zero in context.</p></details>
           <details><summary>What does least squares minimize?</summary><p>It minimizes the sum of squared residuals on the training rows. Dividing by the number of rows gives MSE and leaves the best-fitting coefficients the same. The house-price graph shows the price change per unit of area. The cost curve shows how MSE changes as we try different slope values. <a href="#cost-curve">Review the two plots</a></p></details>
           <details><summary>How would you explain MAE to the pricing team?</summary><p>Take the absolute dollar difference between each actual and predicted sale price, and average over the evaluated houses. It is the average size of the miss in dollars.</p></details>
-          <details data-requires-chapter="improve" hidden><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. Open the validation comparison and choose R² to see a worked example. <a href="#compare">Review validation scores</a></p></details>
+          <details><summary>What does a negative R² mean?</summary><p>The model’s squared errors add up to more than the squared deviations from the mean actual price of the group we scored. Open the validation comparison and choose R² to see a worked example. <a href="#compare">Review validation scores</a></p></details>
           <details><summary>When should you worry about overfitting?</summary><p>When a change improves training results but hurts validation performance, the extra flexibility may be fitting noise. Try a simpler model and compare on the same validation data.</p></details>
           <details><summary>What would you check before scoring an unusually large house?</summary><p>Check the input units and the range seen in training. The fitted line will extend beyond that range, where the data offers less evidence about how prices behave. Flag the estimate for review.</p></details>
           <details><summary>How do you get from a trained model to a prediction in a product?</summary><p>Version the fitted model and its input schema. Validate each request or batch, apply the matching features, return an estimate, and monitor errors as actual sales arrive.</p></details>
@@ -1444,12 +1525,7 @@ function setFields() {
   }
 }
 
-const chapters = all(".chapter");
-const includedChapter = new URLSearchParams(window.location.search).get("include");
-const sections = chapters.filter((chapter) => !chapter.dataset.optionalChapter
-  || chapter.dataset.optionalChapter === includedChapter);
-const sectionIds = new Set(sections.map((section) => section.id));
-const quizAnchors = new Map();
+const sections = all(".chapter");
 const navigate = {
   previous: byId("previous"),
   next: byId("next"),
@@ -1460,19 +1536,11 @@ let visitedLine = false;
 
 function showChapter(focus = false) {
   const fragment = window.location.hash.slice(1);
-  const target = byId(fragment) ?? quizAnchors.get(fragment);
+  const target = byId(fragment);
   const targetChapter = target?.closest(".chapter");
-  let index = sections.indexOf(targetChapter);
-  if (targetChapter && index === -1) {
-    index = sections.findIndex((section) => targetChapter.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING);
-    if (index === -1) index = sections.length - 1;
-    window.history.replaceState(null, "", "#" + sections[index].id);
-  } else if (target && target.id !== fragment) {
-    window.history.replaceState(null, "", "#" + target.id);
-  }
-  activeSection = Math.max(0, index);
+  activeSection = Math.max(0, sections.indexOf(targetChapter));
   const current = sections[activeSection];
-  chapters.forEach((chapter) => { chapter.hidden = chapter !== current; });
+  sections.forEach((chapter) => { chapter.hidden = chapter !== current; });
   if (current.id !== "optimize") stopGradientRun();
   all("#outline a").forEach((link) => {
     if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
@@ -1510,29 +1578,7 @@ function goTo(index) {
   if (index >= 0 && index < sections.length) window.location.hash = sections[index].id;
 }
 
-function setQuizNumbers() {
-  let number = 0;
-  for (const quiz of all(".lab-quiz")) {
-    const title = quiz.querySelector("h2");
-    if (sectionIds.has(quiz.closest(".chapter").id)) {
-      quizAnchors.set(quiz.id, quiz);
-      quizAnchors.set(title.id, title);
-      quiz.id = "quiz-" + ++number;
-      quiz.querySelector(".quiz-number").textContent = number;
-    } else {
-      quiz.id += "-optional";
-    }
-    title.id = quiz.id + "-title";
-    quiz.setAttribute("aria-labelledby", title.id);
-  }
-}
-
 function setNavigation() {
-  setQuizNumbers();
-  all("#outline a").forEach((link) => { link.hidden = !sectionIds.has(link.hash.slice(1)); });
-  Array.from(navigate.chapter.options).forEach((option) => { option.hidden = !sectionIds.has(option.value); });
-  all("[data-requires-chapter]").forEach((element) => { element.hidden = !sectionIds.has(element.dataset.requiresChapter); });
-  all("[data-unless-chapter]").forEach((element) => { element.hidden = sectionIds.has(element.dataset.unlessChapter); });
   document.querySelector(".skip").addEventListener("click", (event) => {
     event.preventDefault();
     byId("lesson").focus();
@@ -2380,6 +2426,35 @@ function setTraining() {
   ).join("");
 }
 
+function setPredictionInterval() {
+  const levels = byId("interval-level");
+  const bar = byId("interval-bar");
+  const scale = 400000;
+  const intervals = {
+    80: { lower: 140201.30, upper: 285030.48, covered: 256 },
+    90: { lower: 119644.48, upper: 305587.30, covered: 269 },
+    95: { lower: 101797.58, upper: 323434.20, covered: 280 },
+    99: { lower: 66859.35, upper: 358372.43, covered: 285 },
+  };
+
+  function updateInterval() {
+    const level = Number(levels.value);
+    const { lower, upper, covered } = intervals[level];
+    byId("interval-low").textContent = dollars(lower);
+    byId("interval-high").textContent = dollars(upper);
+    byId("interval-margin").textContent = dollars((upper - lower) / 2);
+    byId("interval-tails").textContent = (100 - level) / 2 + "%";
+    byId("interval-coverage").textContent = whole(covered) + " of " + whole(split.validation)
+      + " (" + decimal(100 * covered / split.validation) + "%)";
+    byId("interval-summary").textContent = level + "% model-based prediction interval for one sale.";
+    bar.style.setProperty("--interval-left", 100 * lower / scale + "%");
+    bar.style.setProperty("--interval-width", 100 * (upper - lower) / scale + "%");
+  }
+
+  levels.addEventListener("change", updateInterval);
+  updateInterval();
+}
+
 function validationWorkedExample(metric, model) {
   const demoError = anchor.price - predict(model, anchor);
   const { mae, mse, rmse, r2 } = model.metrics.validation;
@@ -3166,6 +3241,7 @@ setNavigation();
 setLineControls();
 setOptimization();
 setTraining();
+setPredictionInterval();
 setEvaluation();
 setRSquared();
 setMeanShift();
