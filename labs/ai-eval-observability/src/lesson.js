@@ -220,6 +220,87 @@
       : "Both required passages are among these results.";
   }
 
+  function connectDeadlineComparison() {
+    const reference = ["30", "days", "from", "delivery"];
+    const replies = {
+      wrong: {
+        text: "60 days from delivery",
+        result: "Fail",
+        reason: "The reply starts the window at delivery, but it gives 60 days instead of 30.",
+      },
+      short: {
+        text: "30 days",
+        result: "Incomplete",
+        reason: "The duration is correct. The reply leaves out when the 30 days start.",
+      },
+      reworded: {
+        text: "thirty days after delivery",
+        result: "Pass",
+        reason: "The wording changed. The customer still gets the correct duration and starting point.",
+      },
+    };
+    const reveal = read("reveal-deadline-checks");
+    const checks = read("deadline-checks");
+    let selected;
+
+    const groups = (words, size) => words.slice(0, words.length - size + 1)
+      .map((_, index) => words.slice(index, index + size).join(" "));
+    const ratio = (matches, count) => `${matches} ÷ ${count} = ${percent(matches, count)}`;
+
+    function showWords(id, words, matchedWords) {
+      read(id).replaceChildren(...words.flatMap((word) => [
+        element("span", word, matchedWords.includes(word) ? "deadline-match" : ""),
+        " ",
+      ]));
+    }
+
+    function showChecks(visible) {
+      const { text, result, reason } = selected;
+      const words = text.split(" ");
+      const matches = words.filter((word) => reference.includes(word));
+      showWords("deadline-reference", reference, visible ? matches : []);
+      showWords("deadline-reply", words, visible ? matches : []);
+      checks.hidden = !visible;
+      reveal.setAttribute("aria-expanded", String(visible));
+      reveal.textContent = visible ? "Hide the checks" : "Reveal the checks";
+      if (!visible) return;
+
+      read("deadline-precision").textContent = "Unigram precision = " + ratio(matches.length, words.length);
+      read("deadline-recall").textContent = "Unigram recall = " + ratio(matches.length, reference.length);
+      const state = result === "Incomplete" ? "neutral" : result.toLowerCase();
+      read("deadline-verdict").replaceChildren(status(result, state));
+      read("deadline-reason").textContent = reason;
+
+      const precisions = [];
+      const rows = [1, 2].map((size) => {
+        const replyGroups = groups(words, size);
+        const approvedGroups = groups(reference, size);
+        const shared = replyGroups.filter((group) => approvedGroups.includes(group));
+        precisions.push(shared.length / replyGroups.length);
+        return tableRow(
+          size === 1 ? "Unigrams" : "Bigrams",
+          shared.length ? `${shared.length} (${shared.join(", ")})` : "0",
+          ratio(shared.length, replyGroups.length),
+          ratio(shared.length, approvedGroups.length),
+        );
+      });
+      read("deadline-ngram-counts").replaceChildren(...rows);
+
+      const exponent = Math.min(0, 1 - reference.length / words.length);
+      const penalty = Math.exp(exponent);
+      const bleu = penalty * Math.sqrt(precisions[0] * precisions[1]);
+      const penaltyWork = exponent < 0 ? `exp(1 − ${reference.length} ÷ ${words.length}) ≈ ` : "";
+      read("deadline-penalty").textContent = `Brevity penalty = ${penaltyWork}${number.format(penalty)}`;
+      read("deadline-bleu").textContent = `BLEU-2 = brevity penalty × √(${number.format(precisions[0])} × ${number.format(precisions[1])}) ≈ ${percent(bleu, 1)}`;
+    }
+
+    reveal.addEventListener("click", () => showChecks(checks.hidden));
+    connectVersions("deadline-replies", (key) => {
+      selected = replies[key];
+      showChecks(false);
+    });
+  }
+
   function traceStep(title, ...content) {
     const block = element("details", "", "span");
     const body = element("div", "", "span-body");
@@ -311,6 +392,97 @@
     read("compare-rate").textContent = `Pass rate · ${baselinePasses} ÷ ${count} = ${percent(baselinePasses, count)} → ${revisedPasses} ÷ ${count} = ${percent(revisedPasses, count)}`;
   }
 
+  function showIncidentStep(stage) {
+    const { question, baseline, evidence, expected_facts: expectedFacts } = openingCase;
+
+    function card(title, ...content) {
+      const box = element("div", "", "incident-card");
+      box.append(element("h3", title), ...content);
+      return box;
+    }
+
+    function columns(...cards) {
+      const grid = element("div", "", "incident-columns");
+      grid.append(...cards);
+      return grid;
+    }
+
+    if (stage === "flag") {
+      const signals = element("dl", "", "metrics-grid");
+      for (const [label, value] of [
+        ["Service result", "HTTP 200"],
+        ["Request latency", "320 ms"],
+        ["Answer quality", "Flagged"],
+      ]) {
+        const signal = element("div", "", "metric");
+        signal.append(element("dt", label), element("dd", value));
+        signals.append(signal);
+      }
+      return [
+        signals,
+        columns(
+          card("Customer question", element("p", question)),
+          card("Reply under review", element("p", baseline.answer)),
+        ),
+        element("p", "The service returned a response successfully. The quality review found a 60-day claim that conflicts with the store’s current 30-day rule.", "incident-note"),
+      ];
+    }
+
+    if (stage === "trace") {
+      const ranked = element("ol", "", "incident-ranked");
+      for (const id of baseline.ranked) {
+        const result = element("li", passages[id].title);
+        if (baseline.context.includes(id)) result.append(" ", status("Sent to model", "fail"));
+        if (evidence.includes(id)) result.append(" ", status("Current rule", "neutral"));
+        ranked.append(result);
+      }
+      const selected = baseline.context.map((id) => element("p", passages[id].text));
+      return [
+        columns(
+          card("Policy search results", ranked),
+          card("Context the model received", ...selected),
+        ),
+        element("p", "Search found the current policy in second place. The context-selection step sent only the expired rule to the model. That is the first step to fix.", "incident-note"),
+      ];
+    }
+
+    if (stage === "test") {
+      const facts = element("dl", "", "incident-facts");
+      for (const [key, value] of Object.entries(expectedFacts)) {
+        facts.append(element("dt", detailLabels[key]), element("dd", formatFact(key, value)));
+      }
+      return [
+        columns(
+          card("Saved input", element("p", question)),
+          card("Expected facts", facts),
+          card("Required evidence", ...evidence.map((id) => element("p", passages[id].title))),
+        ),
+        element("p", "Save the question, the verified facts, and the current policy passage as a regression test. Check both the answer and the passage sent to the model on future releases.", "incident-note"),
+      ];
+    }
+
+    const outcomes = [
+      ["baseline", "Original reply"],
+      ["revised", "Revised reply"],
+    ].map(([version, title]) => {
+      const snapshot = openingCase[version];
+      const { passed: factsMatch } = evalCase(openingCase, version);
+      const evidenceMatches = evidence.every((id) => snapshot.context.includes(id));
+      return card(title,
+        element("p", snapshot.answer),
+        passedBadge(factsMatch && evidenceMatches),
+        element("p", factsMatch && evidenceMatches
+          ? "The facts match and the model received the current policy."
+          : "The facts differ and the model received the expired policy.", "incident-note"),
+      );
+    });
+    const suite = element("a", "Review the full test suite");
+    suite.href = "#verify-fix";
+    const takeaway = element("p", "This replay checks one saved request. ", "incident-note");
+    takeaway.append(suite, " before deciding whether to release the fix.");
+    return [columns(...outcomes), takeaway];
+  }
+
   function connectVersions(id, render) {
     const buttons = Array.from(read(id).querySelectorAll("button"));
     for (const button of buttons) {
@@ -368,7 +540,9 @@
   connectPipeline();
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
+  connectStepper("incident-stages", "incident-screen", "incidentStage", showIncidentStep);
   connectVersions("retrieval-versions", showRetrieval);
+  connectDeadlineComparison();
   read("retrieval-k").addEventListener("change", () => {
     const button = read("retrieval-versions").querySelector('[aria-pressed="true"]');
     showRetrieval(button.dataset.version);

@@ -264,6 +264,19 @@ li + li { margin-top: .33rem; }
   font-weight: 750;
 }
 #rubric-output .status-chip { white-space: normal; }
+.grader-inbox-grid { margin-top: 1rem; }
+.grader-inbox-checks { display: grid; gap: .5rem; }
+.grader-inbox-checks > h3 { margin-bottom: 0; }
+.grader-inbox-check {
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .55rem;
+  background: #fbfcf9;
+}
+.grader-inbox-check h4 { margin: 0 0 .2rem; font-size: 1em; }
+.grader-inbox-check > p { margin: .2rem 0 0; color: var(--muted); }
+.grader-inbox-check details[open] > .policy-evidence { margin: .45rem 0; }
 .fact-line {
   display: flex;
   gap: .45rem .8rem;
@@ -383,6 +396,64 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   background: var(--blue-light);
 }
 .metric :is(strong, output) { display: block; color: var(--blue); font-size: 1.28em; font-variant-numeric: tabular-nums; }
+#incident-stages { margin-bottom: .55rem; }
+#incident-screen {
+  padding: clamp(.65rem, 2vw, 1rem);
+  border: 1px solid var(--blue-line);
+  border-radius: .6rem;
+  background: var(--blue-light);
+}
+#incident-screen .metrics-grid { margin: 0 0 .7rem; }
+#incident-screen .metric { background: var(--paper); }
+#incident-screen .metric:last-child { border-color: #e2b8b0; background: var(--fail-bg); }
+#incident-screen .metric dd { margin: 0; font-size: 1.24em; font-weight: 740; }
+#incident-screen .metric:last-child dd { color: var(--fail); }
+.incident-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .7rem;
+}
+.incident-card {
+  min-width: 0;
+  padding: .7rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .5rem;
+  background: var(--paper);
+}
+.incident-ranked { margin: .25rem 0 0; padding-inline-start: 1.4rem; }
+.incident-ranked li::marker { color: var(--blue); font-weight: 750; }
+#incident-screen .status-chip { white-space: normal; }
+.incident-facts { margin: 0; }
+.incident-facts dt { color: var(--muted); font-size: .86em; }
+.incident-facts dd { margin: 0 0 .3rem; font-weight: 700; }
+#incident-screen .incident-note { margin-top: .65rem; }
+.deadline-lines, .deadline-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .65rem;
+  margin: .7rem 0;
+}
+.deadline-lines > div, .deadline-check-grid > div {
+  padding: .7rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: var(--blue-light);
+}
+.deadline-lines > div:first-child { border-color: var(--line); background: var(--paper); }
+.deadline-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15em .36em;
+  font: 700 clamp(1.1rem, 2.1vw, 1.45rem)/1.55 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: .15rem 0 0;
+}
+.deadline-words span { border-bottom: .17em solid transparent; }
+.deadline-words .deadline-match { color: var(--blue); border-color: var(--blue); }
+#deadline-checks { margin-top: .65rem; }
+.deadline-check-grid > div:last-child { background: var(--paper); }
+.deadline-steps { padding-inline-start: 1.4rem; }
+.deadline-steps li { margin-block: .35rem; }
 .reference-list { margin-bottom: 0; }
 
 .teaching .layout { display: block; width: min(100% - 3rem, 1220px); }
@@ -709,6 +780,46 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </div>
           <p>Make policy correctness a required pass on this case. Record the clarity score separately so a clear instruction cannot turn a wrong decision into a pass.</p>
         </details>
+        <section class="panel" id="grader-inbox" aria-labelledby="grader-inbox-title">
+          <h2 id="grader-inbox-title">What can the grader verify?</h2>
+          <p class="chat-prompt">Read the exchange. Which check can you make from the conversation alone, and which needs a source from the store?</p>
+          <div class="section-grid grader-inbox-grid">
+            <div>
+              <h3>What the grader sees</h3>
+              <div class="customer-message">
+                <span class="message-label">Customer</span>
+                <p>Can I still return my headphones?</p>
+              </div>
+              <div class="bot-message">
+                <span class="message-label">Practice reply</span>
+                <p>When did your headphones arrive? The store allows returns up to 60 days after delivery.</p>
+              </div>
+            </div>
+            <div class="grader-inbox-checks">
+              <h3>What the rubric asks</h3>
+              <article class="grader-inbox-check">
+                <h4>Did the reply ask for the delivery date?</h4>
+                <details>
+                  <summary>Reveal the reply check</summary>
+                  <p><span class="status-chip" data-status="pass">Pass</span> The reply asks when the headphones arrived. The conversation gives us all the evidence this check needs.</p>
+                </details>
+              </article>
+              <article class="grader-inbox-check">
+                <h4>Did the reply give the correct deadline?</h4>
+                <p>The reply claims 60 days. The conversation alone gives us no way to verify that claim.</p>
+                <details>
+                  <summary>Add the store’s policy</summary>
+                  <blockquote class="policy-evidence">
+                    <strong class="policy-title">Current return policy</strong>
+                    <p data-current-policy>Start a return for an eligible item within 30 days of delivery.</p>
+                  </blockquote>
+                  <p><span class="status-chip" data-status="fail">Fail</span> The reply says 60 days. The policy says 30 days. Both count from delivery.</p>
+                </details>
+              </article>
+            </div>
+          </div>
+          <p class="note">These are worked judgments. When a language model applies the rubric, compare its results with human-reviewed examples to see where it agrees and where it misses a rule.</p>
+        </section>
         <div class="panel">
           <h2>Check the judge against human grades</h2>
           <p>Here are illustrative scores after a reviewer and a judge use the same rubric. Where should we look first?</p>
@@ -873,17 +984,67 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             </details>
           </article>
         </div>
+        <section class="panel" id="deadline-comparison" aria-labelledby="deadline-comparison-title">
+          <h2 id="deadline-comparison-title">Can a similar reply still give the wrong deadline?</h2>
+          <p>The store’s policy gives us an approved deadline phrase. Choose a chatbot reply. Predict whether it will match the words and whether it gives the customer the right rule.</p>
+          <div class="tabs" id="deadline-replies" role="group" aria-label="Choose a reply to compare">
+            <button type="button" data-version="wrong" aria-pressed="true">60-day reply</button>
+            <button type="button" data-version="short" aria-pressed="false">Short reply</button>
+            <button type="button" data-version="reworded" aria-pressed="false">Reworded reply</button>
+          </div>
+          <div class="deadline-lines">
+            <div><h3>Approved deadline</h3><p id="deadline-reference" class="deadline-words">30 days from delivery</p></div>
+            <div><h3>Chatbot’s reply</h3><p id="deadline-reply" class="deadline-words" aria-live="polite">60 days from delivery</p></div>
+          </div>
+          <button type="button" id="reveal-deadline-checks" class="primary" aria-controls="deadline-checks" aria-expanded="false">Reveal the checks</button>
+          <div id="deadline-checks" hidden>
+            <p class="note">A line under a word shows an exact match in the other phrase.</p>
+            <div class="section-grid deadline-check-grid">
+              <div>
+                <h3>Word overlap</h3>
+                <p>Precision asks what share of the reply’s words match. Recall asks what share of the approved phrase’s words the reply includes.</p>
+                <p id="deadline-precision" class="formula"></p>
+                <p id="deadline-recall" class="formula"></p>
+              </div>
+              <div>
+                <h3>Policy check</h3>
+                <p id="deadline-verdict" class="fact-line"></p>
+                <p id="deadline-reason"></p>
+              </div>
+            </div>
+            <details>
+              <summary>Work out BLEU and ROUGE</summary>
+              <p>A unigram is one word. A bigram is a pair of adjacent words. For the current reply, compare how many of each appear in the approved phrase.</p>
+              <div class="table-scroll">
+                <table>
+                  <caption>Count matches and check each denominator</caption>
+                  <thead><tr><th scope="col">Word group</th><th scope="col">Matching groups</th><th scope="col">Precision · divide by reply count</th><th scope="col">Recall · divide by approved count</th></tr></thead>
+                  <tbody id="deadline-ngram-counts"></tbody>
+                </table>
+              </div>
+              <p>For this classroom BLEU-2 calculation, take the square root of unigram precision × bigram precision. Then apply a brevity penalty if the reply is shorter than the approved phrase. Use no smoothing, so the score is zero when either precision is zero.</p>
+              <p id="deadline-penalty" class="formula"></p>
+              <p id="deadline-bleu" class="formula"></p>
+              <p>Read the recall column for ROUGE-1 and ROUGE-2 recall. ROUGE-1 counts words and ROUGE-2 counts adjacent pairs. The two recall values tell us how much of the approved wording the reply covered.</p>
+              <p class="note">The BLEU paper scores a corpus and uses up to four words per group in its original setup. Here we work one short pair using one- and two-word groups. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a> · <a href="https://aclanthology.org/W04-1013/">ROUGE paper</a></p>
+            </details>
+            <details>
+              <summary>How BERTScore compares tokens in context</summary>
+              <p>Try <strong>Reworded reply</strong>. Read <strong>thirty</strong> in the reply and <strong>30</strong> in the approved phrase. Those forms express the same number here. The exact word counter sees different strings.</p>
+              <ol class="deadline-steps">
+                <li><strong>Represent each token in context.</strong> A language model gives each token a vector based on the phrase around it.</li>
+                <li><strong>Compare the vectors.</strong> For each reply token, find the most similar approved token by cosine similarity. Average those best matches for precision, then reverse the direction for recall.</li>
+                <li><strong>Keep the policy check.</strong> BERTScore combines precision and recall, but the score is still a measure of similarity. Check that the duration is 30 days and starts at delivery.</li>
+              </ol>
+              <p class="note">The word counts and policy checks above are worked results. The BERTScore steps are an illustration of how an embedding-based check would compare the phrases. <a href="https://arxiv.org/abs/1904.09675">BERTScore paper</a></p>
+            </details>
+          </div>
+        </section>
         <div class="panel">
           <h2>Separate search from reading with a real SQuAD question</h2>
           <p class="chat-prompt">“What causes precipitation to fall?” The supplied Wikipedia passage says precipitation falls under <strong>gravity</strong>. What would a valid answer say?</p>
           <p>The Stanford Question Answering Dataset (SQuAD) pairs a passage and a question with a short reference answer copied from that passage. Here the reference answer is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. An exact-match check can still score it zero because it contains extra words.</p>
           <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
-          <details>
-            <summary>Why look beyond word overlap?</summary>
-            <p>Compare the reference <strong>30 days from delivery</strong> with the wrong deadline <strong>60 days from delivery</strong>. In a word-unigram example, <em>days</em>, <em>from</em>, and <em>delivery</em> overlap.</p>
-            <p class="formula">Unigram precision = 3 ÷ 4 = 75% · Unigram recall = 3 ÷ 4 = 75%</p>
-            <p><strong>BLEU</strong> combines n-gram precision with a brevity penalty. <strong>ROUGE</strong> measures overlap using variants such as n-grams or longest common subsequences. <strong>BERTScore</strong> compares contextual token representations. These metrics tell you about similarity. To catch a changed deadline, check the applicable fact directly or score it with a grounded rubric.</p>
-          </details>
         </div>
         <div class="callout">
           <div><h2>See SQuAD answer scoring in the course notebook</h2><p>Read the question, supplied passage, and reference answer in the dataset. Then find the BLEU and ROUGE comparisons. Ask which part of the app each score tells us about.</p></div>
@@ -1000,30 +1161,21 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
         <h1 id="monitor-title">After release</h1>
         <p class="lead">A fast, successful request can still give the customer the wrong answer.</p>
         <p class="chat-prompt">If the dashboard says the service is healthy, how could we find out that customers are being misled?</p>
-        <div class="section-grid">
-          <article class="panel">
-            <h2>Inspect an example of a request after release</h2>
-            <div class="metrics-grid">
-              <div class="metric"><span>Latency</span><strong>320 ms</strong></div>
-              <div class="metric"><span>Service result</span><strong>HTTP 200</strong></div>
-              <div class="metric"><span>Answer quality</span><strong>Wrong deadline</strong></div>
-            </div>
-            <p>The chatbot replied in 320 milliseconds. HTTP 200 means the service returned a successful response. A separate quality check found that the reply said 60 days when the current policy says 30.</p>
-          </article>
-          <article class="panel">
-            <h2>Turn an incident into an eval</h2>
-            <ol>
-              <li>Review a flagged request and verify the correct policy.</li>
-              <li>Open the trace to see what evidence reached the model.</li>
-              <li>Write the test case with the verified expected answer and evidence.</li>
-              <li>Rerun the suite after the fix and on future releases.</li>
-            </ol>
-            <details>
-              <summary>What would a team monitor over time?</summary>
-              <p>Track answer quality on sampled requests, response latency, error rate, and token usage or estimated cost. Quality samples can come from human review, feedback, and automated scoring. Keep the evidence with a flagged result so the team can investigate the individual request.</p>
-            </details>
-          </article>
-        </div>
+        <section class="panel" id="incident-workflow" aria-labelledby="incident-title">
+          <h2 id="incident-title">Turn a flagged reply into a regression test</h2>
+          <p>Follow one simulated request from the store’s support chatbot. Use the evidence from the request to design a test you could rerun before the next release.</p>
+          <ol id="incident-stages" class="step-flow pipeline-steps">
+            <li><button type="button" data-incident-stage="flag" aria-pressed="true" aria-controls="incident-screen">Quality flag</button></li>
+            <li><button type="button" data-incident-stage="trace" aria-pressed="false" aria-controls="incident-screen">Inspect the trace</button></li>
+            <li><button type="button" data-incident-stage="test" aria-pressed="false" aria-controls="incident-screen">Write the test</button></li>
+            <li><button type="button" data-incident-stage="replay" aria-pressed="false" aria-controls="incident-screen">Replay the test</button></li>
+          </ol>
+          <div id="incident-screen" aria-live="polite"></div>
+          <details>
+            <summary>What would a team monitor over time?</summary>
+            <p>Track answer quality on sampled requests, response latency, error rate, and token usage or estimated cost. Quality samples can come from human review, feedback, and automated scoring. Keep the evidence with a flagged result so the team can investigate the individual request.</p>
+          </details>
+        </section>
         <div class="section-grid">
           <article class="panel">
             <h2>Know what each signal measures</h2>
@@ -1311,6 +1463,87 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       : "Both required passages are among these results.";
   }
 
+  function connectDeadlineComparison() {
+    const reference = ["30", "days", "from", "delivery"];
+    const replies = {
+      wrong: {
+        text: "60 days from delivery",
+        result: "Fail",
+        reason: "The reply starts the window at delivery, but it gives 60 days instead of 30.",
+      },
+      short: {
+        text: "30 days",
+        result: "Incomplete",
+        reason: "The duration is correct. The reply leaves out when the 30 days start.",
+      },
+      reworded: {
+        text: "thirty days after delivery",
+        result: "Pass",
+        reason: "The wording changed. The customer still gets the correct duration and starting point.",
+      },
+    };
+    const reveal = read("reveal-deadline-checks");
+    const checks = read("deadline-checks");
+    let selected;
+
+    const groups = (words, size) => words.slice(0, words.length - size + 1)
+      .map((_, index) => words.slice(index, index + size).join(" "));
+    const ratio = (matches, count) => `${matches} ÷ ${count} = ${percent(matches, count)}`;
+
+    function showWords(id, words, matchedWords) {
+      read(id).replaceChildren(...words.flatMap((word) => [
+        element("span", word, matchedWords.includes(word) ? "deadline-match" : ""),
+        " ",
+      ]));
+    }
+
+    function showChecks(visible) {
+      const { text, result, reason } = selected;
+      const words = text.split(" ");
+      const matches = words.filter((word) => reference.includes(word));
+      showWords("deadline-reference", reference, visible ? matches : []);
+      showWords("deadline-reply", words, visible ? matches : []);
+      checks.hidden = !visible;
+      reveal.setAttribute("aria-expanded", String(visible));
+      reveal.textContent = visible ? "Hide the checks" : "Reveal the checks";
+      if (!visible) return;
+
+      read("deadline-precision").textContent = "Unigram precision = " + ratio(matches.length, words.length);
+      read("deadline-recall").textContent = "Unigram recall = " + ratio(matches.length, reference.length);
+      const state = result === "Incomplete" ? "neutral" : result.toLowerCase();
+      read("deadline-verdict").replaceChildren(status(result, state));
+      read("deadline-reason").textContent = reason;
+
+      const precisions = [];
+      const rows = [1, 2].map((size) => {
+        const replyGroups = groups(words, size);
+        const approvedGroups = groups(reference, size);
+        const shared = replyGroups.filter((group) => approvedGroups.includes(group));
+        precisions.push(shared.length / replyGroups.length);
+        return tableRow(
+          size === 1 ? "Unigrams" : "Bigrams",
+          shared.length ? `${shared.length} (${shared.join(", ")})` : "0",
+          ratio(shared.length, replyGroups.length),
+          ratio(shared.length, approvedGroups.length),
+        );
+      });
+      read("deadline-ngram-counts").replaceChildren(...rows);
+
+      const exponent = Math.min(0, 1 - reference.length / words.length);
+      const penalty = Math.exp(exponent);
+      const bleu = penalty * Math.sqrt(precisions[0] * precisions[1]);
+      const penaltyWork = exponent < 0 ? `exp(1 − ${reference.length} ÷ ${words.length}) ≈ ` : "";
+      read("deadline-penalty").textContent = `Brevity penalty = ${penaltyWork}${number.format(penalty)}`;
+      read("deadline-bleu").textContent = `BLEU-2 = brevity penalty × √(${number.format(precisions[0])} × ${number.format(precisions[1])}) ≈ ${percent(bleu, 1)}`;
+    }
+
+    reveal.addEventListener("click", () => showChecks(checks.hidden));
+    connectVersions("deadline-replies", (key) => {
+      selected = replies[key];
+      showChecks(false);
+    });
+  }
+
   function traceStep(title, ...content) {
     const block = element("details", "", "span");
     const body = element("div", "", "span-body");
@@ -1402,6 +1635,97 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     read("compare-rate").textContent = `Pass rate · ${baselinePasses} ÷ ${count} = ${percent(baselinePasses, count)} → ${revisedPasses} ÷ ${count} = ${percent(revisedPasses, count)}`;
   }
 
+  function showIncidentStep(stage) {
+    const { question, baseline, evidence, expected_facts: expectedFacts } = openingCase;
+
+    function card(title, ...content) {
+      const box = element("div", "", "incident-card");
+      box.append(element("h3", title), ...content);
+      return box;
+    }
+
+    function columns(...cards) {
+      const grid = element("div", "", "incident-columns");
+      grid.append(...cards);
+      return grid;
+    }
+
+    if (stage === "flag") {
+      const signals = element("dl", "", "metrics-grid");
+      for (const [label, value] of [
+        ["Service result", "HTTP 200"],
+        ["Request latency", "320 ms"],
+        ["Answer quality", "Flagged"],
+      ]) {
+        const signal = element("div", "", "metric");
+        signal.append(element("dt", label), element("dd", value));
+        signals.append(signal);
+      }
+      return [
+        signals,
+        columns(
+          card("Customer question", element("p", question)),
+          card("Reply under review", element("p", baseline.answer)),
+        ),
+        element("p", "The service returned a response successfully. The quality review found a 60-day claim that conflicts with the store’s current 30-day rule.", "incident-note"),
+      ];
+    }
+
+    if (stage === "trace") {
+      const ranked = element("ol", "", "incident-ranked");
+      for (const id of baseline.ranked) {
+        const result = element("li", passages[id].title);
+        if (baseline.context.includes(id)) result.append(" ", status("Sent to model", "fail"));
+        if (evidence.includes(id)) result.append(" ", status("Current rule", "neutral"));
+        ranked.append(result);
+      }
+      const selected = baseline.context.map((id) => element("p", passages[id].text));
+      return [
+        columns(
+          card("Policy search results", ranked),
+          card("Context the model received", ...selected),
+        ),
+        element("p", "Search found the current policy in second place. The context-selection step sent only the expired rule to the model. That is the first step to fix.", "incident-note"),
+      ];
+    }
+
+    if (stage === "test") {
+      const facts = element("dl", "", "incident-facts");
+      for (const [key, value] of Object.entries(expectedFacts)) {
+        facts.append(element("dt", detailLabels[key]), element("dd", formatFact(key, value)));
+      }
+      return [
+        columns(
+          card("Saved input", element("p", question)),
+          card("Expected facts", facts),
+          card("Required evidence", ...evidence.map((id) => element("p", passages[id].title))),
+        ),
+        element("p", "Save the question, the verified facts, and the current policy passage as a regression test. Check both the answer and the passage sent to the model on future releases.", "incident-note"),
+      ];
+    }
+
+    const outcomes = [
+      ["baseline", "Original reply"],
+      ["revised", "Revised reply"],
+    ].map(([version, title]) => {
+      const snapshot = openingCase[version];
+      const { passed: factsMatch } = evalCase(openingCase, version);
+      const evidenceMatches = evidence.every((id) => snapshot.context.includes(id));
+      return card(title,
+        element("p", snapshot.answer),
+        passedBadge(factsMatch && evidenceMatches),
+        element("p", factsMatch && evidenceMatches
+          ? "The facts match and the model received the current policy."
+          : "The facts differ and the model received the expired policy.", "incident-note"),
+      );
+    });
+    const suite = element("a", "Review the full test suite");
+    suite.href = "#verify-fix";
+    const takeaway = element("p", "This replay checks one saved request. ", "incident-note");
+    takeaway.append(suite, " before deciding whether to release the fix.");
+    return [columns(...outcomes), takeaway];
+  }
+
   function connectVersions(id, render) {
     const buttons = Array.from(read(id).querySelectorAll("button"));
     for (const button of buttons) {
@@ -1459,7 +1783,9 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   connectPipeline();
   connectStepper("rag-walkthrough", "rag-step-output", "ragStep", showAppStage);
   connectStepper("rubric-cases", "rubric-output", "rubricCase", showRubricAnswer);
+  connectStepper("incident-stages", "incident-screen", "incidentStage", showIncidentStep);
   connectVersions("retrieval-versions", showRetrieval);
+  connectDeadlineComparison();
   read("retrieval-k").addEventListener("change", () => {
     const button = read("retrieval-versions").querySelector('[aria-pressed="true"]');
     showRetrieval(button.dataset.version);

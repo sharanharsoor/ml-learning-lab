@@ -256,6 +256,19 @@ li + li { margin-top: .33rem; }
   font-weight: 750;
 }
 #rubric-output .status-chip { white-space: normal; }
+.grader-inbox-grid { margin-top: 1rem; }
+.grader-inbox-checks { display: grid; gap: .5rem; }
+.grader-inbox-checks > h3 { margin-bottom: 0; }
+.grader-inbox-check {
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: .55rem;
+  background: #fbfcf9;
+}
+.grader-inbox-check h4 { margin: 0 0 .2rem; font-size: 1em; }
+.grader-inbox-check > p { margin: .2rem 0 0; color: var(--muted); }
+.grader-inbox-check details[open] > .policy-evidence { margin: .45rem 0; }
 .fact-line {
   display: flex;
   gap: .45rem .8rem;
@@ -375,6 +388,64 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   background: var(--blue-light);
 }
 .metric :is(strong, output) { display: block; color: var(--blue); font-size: 1.28em; font-variant-numeric: tabular-nums; }
+#incident-stages { margin-bottom: .55rem; }
+#incident-screen {
+  padding: clamp(.65rem, 2vw, 1rem);
+  border: 1px solid var(--blue-line);
+  border-radius: .6rem;
+  background: var(--blue-light);
+}
+#incident-screen .metrics-grid { margin: 0 0 .7rem; }
+#incident-screen .metric { background: var(--paper); }
+#incident-screen .metric:last-child { border-color: #e2b8b0; background: var(--fail-bg); }
+#incident-screen .metric dd { margin: 0; font-size: 1.24em; font-weight: 740; }
+#incident-screen .metric:last-child dd { color: var(--fail); }
+.incident-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .7rem;
+}
+.incident-card {
+  min-width: 0;
+  padding: .7rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .5rem;
+  background: var(--paper);
+}
+.incident-ranked { margin: .25rem 0 0; padding-inline-start: 1.4rem; }
+.incident-ranked li::marker { color: var(--blue); font-weight: 750; }
+#incident-screen .status-chip { white-space: normal; }
+.incident-facts { margin: 0; }
+.incident-facts dt { color: var(--muted); font-size: .86em; }
+.incident-facts dd { margin: 0 0 .3rem; font-weight: 700; }
+#incident-screen .incident-note { margin-top: .65rem; }
+.deadline-lines, .deadline-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .65rem;
+  margin: .7rem 0;
+}
+.deadline-lines > div, .deadline-check-grid > div {
+  padding: .7rem .8rem;
+  border: 1px solid var(--blue-line);
+  border-radius: .55rem;
+  background: var(--blue-light);
+}
+.deadline-lines > div:first-child { border-color: var(--line); background: var(--paper); }
+.deadline-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15em .36em;
+  font: 700 clamp(1.1rem, 2.1vw, 1.45rem)/1.55 var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  margin: .15rem 0 0;
+}
+.deadline-words span { border-bottom: .17em solid transparent; }
+.deadline-words .deadline-match { color: var(--blue); border-color: var(--blue); }
+#deadline-checks { margin-top: .65rem; }
+.deadline-check-grid > div:last-child { background: var(--paper); }
+.deadline-steps { padding-inline-start: 1.4rem; }
+.deadline-steps li { margin-block: .35rem; }
 .reference-list { margin-bottom: 0; }
 
 .teaching .layout { display: block; width: min(100% - 3rem, 1220px); }
