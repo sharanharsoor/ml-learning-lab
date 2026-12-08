@@ -135,7 +135,7 @@
           </ul>
           <div class="actions">
             <button type="button" class="primary" id="sampling-quick-demo" aria-controls="sampling-quick-result">Try one comparison</button>
-            <a class="button" href="#intro">Skip to the lesson</a>
+            <a class="button" href="#intro">Skip recap</a>
           </div>
           <div id="sampling-quick-result" role="status"></div>
           <p>Different words can serve the same purpose. What must stay correct in either reply?</p>
@@ -844,7 +844,7 @@
             <li><a href="{{COLAB_SETUP}}" target="_blank" rel="noopener">Environment Setup</a>. Install packages, run the imports, configure credentials in Colab, and run Model Configuration. Stop at <strong>SST-2 Dataset</strong>.</li>
             <li><a href="{{COLAB_SENTIMENT}}" target="_blank" rel="noopener">SST-2 Dataset</a>. Load and preview the evaluation sample. Then run <a href="{{COLAB_SENTIMENT_PROMPT}}" target="_blank" rel="noopener">Prompt Design</a> to see the assembled instruction and review. Stop at <strong>Create Opik Dataset</strong>.</li>
             <li><a href="{{COLAB_SENTIMENT_DATASET}}" target="_blank" rel="noopener">Create Opik Dataset</a>. Register the review and reference label on each row. Continue through the inference helpers and one-review model checks. Stop at <strong>Custom Metrics</strong>.</li>
-            <li><a href="{{COLAB_SENTIMENT_METRICS}}" target="_blank" rel="noopener">Custom Metrics</a>. Define the metrics and evaluation task, then run the sentiment comparison. Read the exact-match result and inspect individual predictions before interpreting the extra metrics. Stop at <strong>SQuAD Dataset</strong>.</li>
+            <li><a href="{{COLAB_SENTIMENT_METRICS}}" target="_blank" rel="noopener">Custom Metrics</a>. Define the metrics and evaluation task, then run the sentiment comparison. Inspect the raw response and success flag before interpreting exact match. The original parser can return <code>negative</code> when it cannot find a valid label. Stop at <strong>Dataset Loading for Text Generation Evaluation (SQuAD)</strong>.</li>
           </ol>
         </details>
         <a class="button primary section-next" href="#retrieval">Check what the search found</a>

@@ -6,7 +6,7 @@ Presenter guide · 150 minutes, including a 10-minute break and Q&A
 
 ## Before class
 
-1. Open the optional **Sampling recap** and select **Teaching view**. Choose **Skip to the lesson** to go straight to the returns assistant.
+1. Open the optional **Sampling recap** and select **Teaching view**. Choose **Skip recap** to go straight to the returns assistant.
 2. Use the single teaching copy in Colab. Rehearse the three short examples on a CPU runtime. Each works with prepared examples using Python’s standard library.
 3. Teach each concept on the site and open its Colab link. Return to the slide at the end-of-example Markdown for a short demo. For a full experiment, follow the named start and stop headings in the slides.
 4. Keep the saved outputs visible for rehearsal. The website’s worked cases and metric playgrounds are also available if the notebook runtime is unavailable.
