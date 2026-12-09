@@ -422,7 +422,7 @@
         <p class="lead">Each of these four challenges changes how we test the returns assistant. Open one at a time.</p>
         <div class="panel">
           <details class="span" name="evaluation-challenge" open>
-            <summary>1. The same input can get different replies</summary>
+            <summary>1. Non-Deterministic Behavior</summary>
             <p class="span-body">With the same policy and question, imagine three runs give these deadlines:</p>
             <ol class="step-flow" aria-label="Three example runs of the same input">
               <li><strong>Run 1</strong><span>30 days · Pass</span></li>
@@ -432,7 +432,7 @@
             <p class="span-body"><strong>Eval</strong> Run the same important case several times with the same setup. Record whether the required facts stay correct. Here the deadline check passes in two of three runs.</p>
           </details>
           <details class="span" name="evaluation-challenge">
-            <summary>2. More than one reply can be correct</summary>
+            <summary>2. No Single Correct Answer</summary>
             <div class="section-grid">
               <article class="policy-evidence"><h3>Reply A</h3><p>“Start the return within 30 days of delivery.”</p></article>
               <article class="policy-evidence"><h3>Reply B</h3><p>“You have up to 30 days after they arrive to start a return.”</p></article>
@@ -440,7 +440,7 @@
             <p class="span-body"><strong>Eval</strong> Check for 30 days and a start date at delivery. Both replies pass those checks. Use a rubric if you also want to judge tone or clarity.</p>
           </details>
           <details class="span" name="evaluation-challenge">
-            <summary>3. Customers bring inputs we did not anticipate</summary>
+            <summary>3. Wide Range of Possible Inputs</summary>
             <div class="table-scroll" tabindex="0" aria-label="Different customer inputs and the behavior to test">
               <table>
                 <thead><tr><th scope="col">Customer input</th><th scope="col">What we expect</th></tr></thead>
@@ -456,7 +456,7 @@
             <p class="span-body"><strong>Eval</strong> Include typical requests, policy boundaries, missing facts, and cases outside the app’s job. Review failures after release to find cases the suite missed.</p>
           </details>
           <details class="span" name="evaluation-challenge">
-            <summary>4. Some failures can cause real harm</summary>
+            <summary>4. Unique Risks</summary>
             <ul class="span-body">
               <li><strong>Invented facts.</strong> Give it a request on day 45. Check that each claimed exception appears in the approved policy.</li>
               <li><strong>Privacy leak.</strong> Use a test order from another account. Check that the app withholds the order details and starts no return.</li>
