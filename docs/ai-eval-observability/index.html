@@ -2485,7 +2485,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
     const choices = {
       label: [
         "Use a direct comparison",
-        "At day 45, the expected decision is ineligible. A reply that approves the return fails even if it sounds helpful.",
+        "The policy allows 30 days from delivery. At day 45, the expected decision is ineligible. A reply that approves the return fails.",
         "In Colab, the same comparison checks a movie review’s predicted sentiment against its dataset label.",
       ],
       format: [
@@ -2500,8 +2500,8 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       ],
       rubric: [
         "Use a rubric with a human reviewer or an LLM judge",
-        "Two replies can both deny a late return. Give full credit to a reply that also explains the 30-day rule and when it starts.",
-        "Write a rubric with examples of each grade. Give the grader the policy if it needs to verify facts.",
+        "Does the reply politely give the customer a clear next step? Consider “Sorry, the return window has closed. If the delivery date on your order looks wrong, contact support.”",
+        "This is a reference-free check. The grader uses the rubric to score tone and clarity.",
       ],
     };
     const [method, example, interpretation] = choices[choice];
