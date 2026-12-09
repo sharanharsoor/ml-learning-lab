@@ -2036,7 +2036,12 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                   </div>
                   <h3>What does the brevity penalty do?</h3>
                   <p>“30 days” gets 100% unigram and bigram precision because every group it contains matches. It leaves out “from delivery.” BLEU accounts for its shorter length by multiplying the geometric mean by a number below 1.</p>
-                  <p>Let <var>c</var> be the reply’s word count and <var>r</var> the reference’s. For a shorter, nonempty reply, the multiplier is exp(1 − <var>r</var> ÷ <var>c</var>). A reply at least as long as the reference gets a multiplier of 1.</p>
+                  <h4>Brevity penalty formula</h4>
+                  <p><var>c</var> is the reply’s word count. <var>r</var> is the reference’s word count.</p>
+                  <div class="deadline-equations">
+                    <div><var>BP</var> = 1 when <var>c</var> ≥ <var>r</var></div>
+                    <div><var>BP</var> = exp(1 − <var>r</var> ÷ <var>c</var>) when 0 &lt; <var>c</var> &lt; <var>r</var></div>
+                  </div>
                   <div class="deadline-equations">
                     <div>Short reply <var>c</var> = 2 words, reference <var>r</var> = 4 words</div>
                     <div>Brevity penalty = exp(1 − 4 ÷ 2) = <var>e</var><sup>−1</sup> ≈ 0.37</div>
