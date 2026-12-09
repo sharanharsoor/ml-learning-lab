@@ -2037,7 +2037,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                 </div>
                 <div>
                   <h3>Substitute this reply’s counts</h3>
-                  <p>The <strong>brevity penalty</strong> (<var>BP</var>) uses the reply word count <var>c</var> and reference word count <var>r</var>.</p>
+                  <p>The <strong>brevity penalty</strong> (<var>BP</var>) uses the reply word count <var>c</var> and reference word count <var>r</var>. The same penalty applies to BLEU-2 and BLEU-3 for this reply.</p>
                   <div class="deadline-equations">
                     <div><var>BP</var> = 1 when <var>c</var> ≥ <var>r</var>, and exp(1 − <var>r</var> ÷ <var>c</var>) when 0 &lt; <var>c</var> &lt; <var>r</var></div>
                     <div id="deadline-penalty"></div>
@@ -2987,7 +2987,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       const groupSizes = order === 2 ? "unigrams and bigrams" : "unigrams through trigrams";
       const meanPercent = percent(mean, 1);
       geometric.textContent = `Geometric mean (${groupSizes}) = ${root}[${terms.join(" × ")}] ≈ ${meanPercent}`;
-      score.textContent = `BLEU-${order} = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
+      score.textContent = `BLEU-${order} = BP × GM = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
     }
 
     function showWords(id, words, matchedWords) {

@@ -647,7 +647,7 @@
       const groupSizes = order === 2 ? "unigrams and bigrams" : "unigrams through trigrams";
       const meanPercent = percent(mean, 1);
       geometric.textContent = `Geometric mean (${groupSizes}) = ${root}[${terms.join(" × ")}] ≈ ${meanPercent}`;
-      score.textContent = `BLEU-${order} = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
+      score.textContent = `BLEU-${order} = BP × GM = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
     }
 
     function showWords(id, words, matchedWords) {
