@@ -188,9 +188,7 @@ Leave the browser on **Score the retriever** and keep the prepared Colab tab ope
 
 **After teaching.** Run **Quiz 7**. Ask how they would catch the same failure again with a written test.
 
-## 2:18–2:30 · Transfer question and Q&A
-
-**Try a new case.** Use the final-sale prompt on the monitoring page. A customer asks about returning an item marked final sale. The model only received the standard 30-day paragraph. Ask what the evaluator should check and where to inspect first. Reveal the explanation after learners name both the expected clearance rule and the search/context boundary.
+## 2:18–2:30 · Wrap-up and Q&A
 
 **Optional real support example.** A 2024 British Columbia tribunal decision documents an Air Canada chatbot that suggested a customer could request a bereavement fare after travel, contrary to the policy. Ask learners to write the policy assertion that could have caught this response. Use the published exchange to discuss an end-to-end check. Diagnosing the technical cause would require the system’s own traces. [Tribunal decision](https://www.thesedonaconference.org/sites/default/files/meeting_paper/Moffet%20v%20AirCanada.pdf#page=3)
 
