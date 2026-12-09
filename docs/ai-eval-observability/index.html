@@ -1799,40 +1799,21 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </ol>
         </details>
 
-        <div class="section-grid">
-          <article class="panel">
-            <h2>Score four customer questions</h2>
-            <div class="tabs" id="eval-versions" role="group" aria-label="Batch version">
-              <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
-              <button type="button" data-version="revised" aria-pressed="false">Revised</button>
-            </div>
-            <div class="table-scroll">
-              <table>
-                <caption>Pass means the chatbot handled the question as expected. It can approve, deny, or ask for missing information.</caption>
-                <thead><tr><th scope="col">Question and reply</th><th scope="col">Eval result</th><th scope="col">Why</th></tr></thead>
-                <tbody id="eval-results"></tbody>
-              </table>
-            </div>
-            <p class="formula" id="eval-rate" aria-live="polite"></p>
-          </article>
-          <article class="panel">
-            <h2>What do we save for each test?</h2>
-            <dl class="formula-list">
-              <dt>Input</dt><dd>The question and customer facts available when the app runs.</dd>
-              <dt>Expected behavior</dt><dd>The facts or actions we expect under the current policy. Here, the chatbot should explain that the headphones are outside the 30-day window that starts at delivery.</dd>
-              <dt>Evidence labels</dt><dd>The policy passages we expect the app to find. Record which version applies so the older 60-day rule won’t count as valid evidence.</dd>
-              <dt>Actual result</dt><dd>After running the test, save the answer the app gave, the passages it sent to the model, and a trace of the request. Use them to investigate if the test fails.</dd>
-            </dl>
-            <details>
-              <summary>Why these four cases?</summary>
-              <p>At 10 days after delivery, the chatbot should say the headphones are still within the return window. At 45 days, it should say the window has closed. A question about a final-sale item checks whether it explains the exception. A question without a delivery date checks whether it asks for the missing information.</p>
-            </details>
-            <details>
-              <summary>How do we make the comparison fair?</summary>
-              <p>Replay the same questions against both app versions, keep the policy snapshot and scorer fixed, and record what changed in the app. If output varies on repeat calls, rerun both versions with a declared sampling plan. Use a separate set of examples for a release decision if you tuned changes on the original cases.</p>
-            </details>
-          </article>
-        </div>
+        <article class="panel">
+          <h2>Score four customer questions</h2>
+          <div class="tabs" id="eval-versions" role="group" aria-label="Batch version">
+            <button type="button" data-version="baseline" aria-pressed="true">Baseline</button>
+            <button type="button" data-version="revised" aria-pressed="false">Revised</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <caption>Pass means the chatbot handled the question as expected. It can approve, deny, or ask for missing information.</caption>
+              <thead><tr><th scope="col">Question and reply</th><th scope="col">Eval result</th><th scope="col">Why</th></tr></thead>
+              <tbody id="eval-results"></tbody>
+            </table>
+          </div>
+          <p class="formula" id="eval-rate" aria-live="polite"></p>
+        </article>
         <div class="panel">
           <h2>Same pipeline, real inputs from SST-2</h2>
           <p>In the Stanford Sentiment Treebank binary task, one movie-review excerpt goes in and a positive or negative label comes out. These source examples show what the reference label means.</p>
