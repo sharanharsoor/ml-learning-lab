@@ -575,7 +575,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   background: var(--teal-light);
 }
 .sampling-rescale > p, .sampling-rescale > .sampling-equations { margin: 0; }
-:is(.sampling-equations, .deadline-equations) {
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) {
   min-width: 0;
   margin: .5rem 0;
   padding: .1rem .65rem;
@@ -583,15 +583,16 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .44rem;
   background: #f8faf6;
 }
-:is(.sampling-equations, .deadline-equations) > div, .sampling-intervals > li > span {
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) > div, .sampling-intervals > li > span {
   color: #194e43;
   font: clamp(1.03rem, 1.45vw, 1.18rem)/1.45 "Cambria Math", "Times New Roman", serif;
   font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
 }
-:is(.sampling-equations, .deadline-equations) > div { padding-block: .28rem; overflow-x: auto; }
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) > div { padding-block: .28rem; overflow-x: auto; }
 :is(.sampling-equations, .deadline-equations) > div + div { border-block-start: 1px solid var(--line); }
-.sampling-equations math, .sampling-intervals math { math-style: normal; vertical-align: middle; }
+.retrieval-equations > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
+:is(.sampling-equations, .sampling-intervals, .retrieval-equations) math { math-style: normal; vertical-align: middle; }
 .sampling-work-label {
   display: block;
   margin-block-end: .1rem;
@@ -1914,13 +1915,34 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           <article class="panel">
             <h2>Count the relevant passages</h2>
             <p>For this test, a passage counts if it supplies <strong>current, applicable evidence</strong>. The expected evidence is the current deadline and the final-sale rule.</p>
-            <div class="formula-list" aria-live="polite">
-              <p id="retrieval-hit" class="formula"></p>
-              <p id="retrieval-precision" class="formula"></p>
-              <p id="retrieval-recall" class="formula"></p>
+            <div aria-live="polite">
+              <h3>Hit@<span data-retrieval-k>3</span></h3>
+              <p>Did at least one required passage appear? A hit scores 1 and a miss scores 0.</p>
+              <div class="retrieval-equations"><div id="retrieval-hit"></div></div>
+
+              <h3>Precision@<span data-retrieval-k>3</span></h3>
+              <p>What share of the results shown were relevant?</p>
+              <div class="retrieval-equations"><div>
+                <math aria-label="Relevant passages found divided by results shown">
+                  <mfrac><mtext>Relevant passages found</mtext><mtext>Results shown</mtext></mfrac>
+                </math>
+                <math id="retrieval-precision">
+                  <mo>=</mo><mfrac><mn></mn><mn></mn></mfrac><mo data-relation></mo><mn></mn><mo>%</mo>
+                </math>
+              </div></div>
+
+              <h3>Recall@<span data-retrieval-k>3</span></h3>
+              <p>What share of the passages we needed did we find?</p>
+              <div class="retrieval-equations"><div>
+                <math aria-label="Relevant passages found divided by passages needed">
+                  <mfrac><mtext>Relevant passages found</mtext><mtext>Passages needed</mtext></mfrac>
+                </math>
+                <math id="retrieval-recall">
+                  <mo>=</mo><mfrac><mn></mn><mn></mn></mfrac><mo data-relation></mo><mn></mn><mo>%</mo>
+                </math>
+              </div></div>
             </div>
             <p id="retrieval-missing"></p>
-            <p><strong>Read the denominators aloud.</strong> Precision divides by the results we saw. Recall divides by the passages we needed. A hit only asks whether at least one required passage appeared.</p>
             <details>
               <summary>What changes when we inspect more search results?</summary>
               <p>Look at the first result, then the first three. Did the search find both rules? Looking further down the list can uncover a missing rule or expose unrelated and expired passages. The app still has to decide which passages to send to the model.</p>
@@ -2878,10 +2900,19 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       return row;
     }));
     const count = relevant.length;
-    const precisionOperator = (100 * count) % ranked.length === 0 ? "=" : "≈";
-    read("retrieval-hit").textContent = `Hit@${k} = ${count > 0 ? "Yes" : "No"} · Did we find at least one expected passage?`;
-    read("retrieval-precision").textContent = `Precision@${k} = expected results found ÷ results shown = ${count} ÷ ${ranked.length} ${precisionOperator} ${percent(count, ranked.length)}`;
-    read("retrieval-recall").textContent = `Recall@${k} = expected results found ÷ expected passages = ${count} ÷ ${retrievalCase.evidence.length} = ${percent(count, retrievalCase.evidence.length)}`;
+    for (const label of document.querySelectorAll("[data-retrieval-k]")) label.textContent = k;
+    read("retrieval-hit").textContent = count > 0 ? `${count} ≥ 1 → 1 (hit)` : "0 < 1 → 0 (miss)";
+    for (const [id, total] of [
+      ["retrieval-precision", ranked.length],
+      ["retrieval-recall", retrievalCase.evidence.length],
+    ]) {
+      const equation = read(id);
+      const [numerator, denominator, result] = equation.querySelectorAll("mn");
+      numerator.textContent = count;
+      denominator.textContent = total;
+      result.textContent = number.format(100 * count / total);
+      equation.querySelector("[data-relation]").textContent = (10000 * count) % total === 0 ? "=" : "≈";
+    }
     read("retrieval-missing").textContent = missing.length
       ? `Missing from the first ${k} ${k === 1 ? "result" : "results"}: ${missing.map((id) => passages[id].title).join(", ")}.`
       : "Both required passages are among these results.";

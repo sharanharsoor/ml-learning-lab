@@ -567,7 +567,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   background: var(--teal-light);
 }
 .sampling-rescale > p, .sampling-rescale > .sampling-equations { margin: 0; }
-:is(.sampling-equations, .deadline-equations) {
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) {
   min-width: 0;
   margin: .5rem 0;
   padding: .1rem .65rem;
@@ -575,15 +575,16 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
   border-radius: .44rem;
   background: #f8faf6;
 }
-:is(.sampling-equations, .deadline-equations) > div, .sampling-intervals > li > span {
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) > div, .sampling-intervals > li > span {
   color: #194e43;
   font: clamp(1.03rem, 1.45vw, 1.18rem)/1.45 "Cambria Math", "Times New Roman", serif;
   font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
 }
-:is(.sampling-equations, .deadline-equations) > div { padding-block: .28rem; overflow-x: auto; }
+:is(.sampling-equations, .deadline-equations, .retrieval-equations) > div { padding-block: .28rem; overflow-x: auto; }
 :is(.sampling-equations, .deadline-equations) > div + div { border-block-start: 1px solid var(--line); }
-.sampling-equations math, .sampling-intervals math { math-style: normal; vertical-align: middle; }
+.retrieval-equations > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
+:is(.sampling-equations, .sampling-intervals, .retrieval-equations) math { math-style: normal; vertical-align: middle; }
 .sampling-work-label {
   display: block;
   margin-block-end: .1rem;

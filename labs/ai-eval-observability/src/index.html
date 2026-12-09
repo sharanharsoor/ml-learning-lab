@@ -851,13 +851,34 @@
           <article class="panel">
             <h2>Count the relevant passages</h2>
             <p>For this test, a passage counts if it supplies <strong>current, applicable evidence</strong>. The expected evidence is the current deadline and the final-sale rule.</p>
-            <div class="formula-list" aria-live="polite">
-              <p id="retrieval-hit" class="formula"></p>
-              <p id="retrieval-precision" class="formula"></p>
-              <p id="retrieval-recall" class="formula"></p>
+            <div aria-live="polite">
+              <h3>Hit@<span data-retrieval-k>3</span></h3>
+              <p>Did at least one required passage appear? A hit scores 1 and a miss scores 0.</p>
+              <div class="retrieval-equations"><div id="retrieval-hit"></div></div>
+
+              <h3>Precision@<span data-retrieval-k>3</span></h3>
+              <p>What share of the results shown were relevant?</p>
+              <div class="retrieval-equations"><div>
+                <math aria-label="Relevant passages found divided by results shown">
+                  <mfrac><mtext>Relevant passages found</mtext><mtext>Results shown</mtext></mfrac>
+                </math>
+                <math id="retrieval-precision">
+                  <mo>=</mo><mfrac><mn></mn><mn></mn></mfrac><mo data-relation></mo><mn></mn><mo>%</mo>
+                </math>
+              </div></div>
+
+              <h3>Recall@<span data-retrieval-k>3</span></h3>
+              <p>What share of the passages we needed did we find?</p>
+              <div class="retrieval-equations"><div>
+                <math aria-label="Relevant passages found divided by passages needed">
+                  <mfrac><mtext>Relevant passages found</mtext><mtext>Passages needed</mtext></mfrac>
+                </math>
+                <math id="retrieval-recall">
+                  <mo>=</mo><mfrac><mn></mn><mn></mn></mfrac><mo data-relation></mo><mn></mn><mo>%</mo>
+                </math>
+              </div></div>
             </div>
             <p id="retrieval-missing"></p>
-            <p><strong>Read the denominators aloud.</strong> Precision divides by the results we saw. Recall divides by the passages we needed. A hit only asks whether at least one required passage appeared.</p>
             <details>
               <summary>What changes when we inspect more search results?</summary>
               <p>Look at the first result, then the first three. Did the search find both rules? Looking further down the list can uncover a missing rule or expose unrelated and expired passages. The app still has to decide which passages to send to the model.</p>

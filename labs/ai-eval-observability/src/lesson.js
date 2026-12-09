@@ -571,10 +571,19 @@
       return row;
     }));
     const count = relevant.length;
-    const precisionOperator = (100 * count) % ranked.length === 0 ? "=" : "≈";
-    read("retrieval-hit").textContent = `Hit@${k} = ${count > 0 ? "Yes" : "No"} · Did we find at least one expected passage?`;
-    read("retrieval-precision").textContent = `Precision@${k} = expected results found ÷ results shown = ${count} ÷ ${ranked.length} ${precisionOperator} ${percent(count, ranked.length)}`;
-    read("retrieval-recall").textContent = `Recall@${k} = expected results found ÷ expected passages = ${count} ÷ ${retrievalCase.evidence.length} = ${percent(count, retrievalCase.evidence.length)}`;
+    for (const label of document.querySelectorAll("[data-retrieval-k]")) label.textContent = k;
+    read("retrieval-hit").textContent = count > 0 ? `${count} ≥ 1 → 1 (hit)` : "0 < 1 → 0 (miss)";
+    for (const [id, total] of [
+      ["retrieval-precision", ranked.length],
+      ["retrieval-recall", retrievalCase.evidence.length],
+    ]) {
+      const equation = read(id);
+      const [numerator, denominator, result] = equation.querySelectorAll("mn");
+      numerator.textContent = count;
+      denominator.textContent = total;
+      result.textContent = number.format(100 * count / total);
+      equation.querySelector("[data-relation]").textContent = (10000 * count) % total === 0 ? "=" : "≈";
+    }
     read("retrieval-missing").textContent = missing.length
       ? `Missing from the first ${k} ${k === 1 ? "result" : "results"}: ${missing.map((id) => passages[id].title).join(", ")}.`
       : "Both required passages are among these results.";
