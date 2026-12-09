@@ -626,29 +626,17 @@
             </ul>
           </article>
         </div>
-        <div class="section-grid">
-          <article class="panel">
-            <h2>Pick the right grader</h2>
-            <p><strong>Check with code.</strong> If the app gives us a deadline field and a field for when the countdown begins, the code checks that the values are <code>30</code> and <code>delivery</code>.</p>
-            <p><strong>Judge with a reference.</strong> Give a language model the customer’s question, the chatbot’s answer, the approved policy or expected facts, and the 0–2 rubric. It can check whether differently worded answers communicate the same rule.</p>
-            <p><strong>Judge without a reference answer.</strong> Give it the question, the answer, and a rubric for a quality it can see directly, such as whether the reply asks for the missing delivery date. Give the grader authoritative evidence for checks that depend on factual accuracy.</p>
-            <p><strong>Human review.</strong> Ask reviewers to grade ambiguous or high-impact cases. Use their grades to spot where the rubric or automated grader needs work.</p>
-          </article>
-          <article class="panel">
-            <h2>Score one answer or compare two</h2>
-            <p><strong>Single-answer grading.</strong> Apply the 0–2 rule to each answer independently. This gives a score tied to a standard you can reuse.</p>
-            <p><strong>Pairwise grading.</strong> Hide the model names, show two answers, and ask which better serves the same customer under the rubric. Include a tie when both meet the criterion equally well.</p>
-            <details>
-              <summary>Compare two replies to the late-return case</summary>
-              <p><strong>A.</strong> “No, the return window has passed.” <strong>B.</strong> “No. It has been 45 days, and the return window is 30 days from delivery.”</p>
-              <p>On the single-answer rubric, A earns one point and B earns two. When comparing the replies directly, choose B because it explains the rule. Also check whether the chosen reply gives the right deadline and decision.</p>
-            </details>
-            <details>
-              <summary>How can the judge get it wrong?</summary>
-              <p>A judge may reward a fluent reply that omits a key fact, pick the first answer more often, or prefer a longer reply. Try swapping A and B, test brief and verbose correct answers, and inspect disagreements with reviewers. Keep the rules and examples in the grader prompt versioned.</p>
-            </details>
-          </article>
-        </div>
+        <article class="panel">
+          <h2>Pick the right grader</h2>
+          <p><strong>Check with code.</strong> If the app gives us a deadline field and a field for when the countdown begins, the code checks that the values are <code>30</code> and <code>delivery</code>.</p>
+          <p><strong>Judge with a reference.</strong> Give a language model the customer’s question, the chatbot’s answer, the approved policy or expected facts, and the 0–2 rubric. It can check whether differently worded answers communicate the same rule.</p>
+          <p><strong>Judge without a reference answer.</strong> Give it the question, the answer, and a rubric for a quality it can see directly, such as whether the reply asks for the missing delivery date. Give the grader authoritative evidence for checks that depend on factual accuracy.</p>
+          <p><strong>Human review.</strong> Ask reviewers to grade ambiguous or high-impact cases. Use their grades to spot where the rubric or automated grader needs work.</p>
+          <details>
+            <summary>Pairwise grading</summary>
+            <p>A human reviewer or an LLM judge compares two replies to the same question and picks the one that better meets the rubric, with a tie if they are equally good.</p>
+          </details>
+        </article>
         <details class="panel">
           <summary>When should the rubric have several criteria?</summary>
           <p>Use a <strong>binary check</strong> for a requirement with two outcomes, such as preserving the 30-day deadline. Use an <strong>anchored scale</strong> like 0–2 when partial credit tells you something useful about the reply. Use a <strong>multi-criteria rubric</strong> when one combined score would hide which quality failed.</p>
