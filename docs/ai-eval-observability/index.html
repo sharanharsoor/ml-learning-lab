@@ -1976,6 +1976,16 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       <section id="text-metrics" class="chapter" aria-labelledby="text-metrics-title">
         <h1 id="text-metrics-title">Compare generated text</h1>
         <p class="lead">After the app has the right passage, the answer still has to get the facts right. Try an answer that uses many of the same words and gives the wrong deadline.</p>
+        <section class="panel" aria-labelledby="text-metrics-purpose">
+          <h2 id="text-metrics-purpose">When do these scores help?</h2>
+          <p>When we have approved reference answers, these metrics let us compare generated replies across many test cases.</p>
+          <ul>
+            <li><strong>BLEU</strong> measures matching word groups and accounts for shorter outputs. It was designed to compare translations. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a></li>
+            <li><strong>ROUGE recall</strong> measures how much of the reference wording appears in the output. It helps check coverage in summaries. <a href="https://aclanthology.org/W04-1013/">ROUGE paper</a></li>
+            <li><strong>BERTScore</strong> measures how similar tokens are in context. It helps when good answers can use different wording. <a href="https://arxiv.org/abs/1904.09675">BERTScore paper</a></li>
+          </ul>
+          <p><strong>In our eval.</strong> Run both chatbot versions on the same questions, with the same references and scoring settings. If an overlap score drops after a change, inspect which words or phrases the new replies leave out. Use the policy check to verify that each reply gives the right deadline and when it starts.</p>
+        </section>
         <section class="panel" id="deadline-comparison" aria-labelledby="deadline-comparison-title">
           <h2 id="deadline-comparison-title">Can a similar reply still give the wrong deadline?</h2>
           <p>The store’s policy gives us an approved deadline phrase. Choose a chatbot reply. Predict whether it will match the words and whether it gives the customer the right rule.</p>
@@ -2024,7 +2034,14 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                     <div><var>GM<sub>N</sub></var> = (<var>p</var>₁ × ⋯ × <var>p<sub>N</sub></var>)<sup>1/<var>N</var></sup></div>
                     <div>BLEU-<var>N</var> = brevity penalty × <var>GM<sub>N</sub></var></div>
                   </div>
-                  <p>The <strong>brevity penalty</strong> lowers the score for a short reply. Let <var>c</var> be the reply’s word count and <var>r</var> the reference’s word count. When <var>c</var> ≥ <var>r</var>, the penalty is 1. When 0 &lt; <var>c</var> &lt; <var>r</var>, it is exp(1 − <var>r</var> ÷ <var>c</var>).</p>
+                  <h3>What does the brevity penalty do?</h3>
+                  <p>“30 days” gets 100% unigram and bigram precision because every group it contains matches. It leaves out “from delivery.” BLEU accounts for its shorter length by multiplying the geometric mean by a number below 1.</p>
+                  <p>Let <var>c</var> be the reply’s word count and <var>r</var> the reference’s. For a shorter, nonempty reply, the multiplier is exp(1 − <var>r</var> ÷ <var>c</var>). A reply at least as long as the reference gets a multiplier of 1.</p>
+                  <div class="deadline-equations">
+                    <div>Short reply <var>c</var> = 2 words, reference <var>r</var> = 4 words</div>
+                    <div>Brevity penalty = exp(1 − 4 ÷ 2) = <var>e</var><sup>−1</sup> ≈ 0.37</div>
+                    <div>BLEU-2 = <var>e</var><sup>−1</sup> × 100% ≈ 36.79%</div>
+                  </div>
                 </div>
                 <div>
                   <h3>Substitute this reply’s counts</h3>
@@ -2035,7 +2052,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
                     <div id="deadline-geometric-3"></div>
                     <div id="deadline-bleu-3"></div>
                   </div>
-                  <p>Try <strong>Short reply</strong>. Every word and pair matches, so both precisions are 100%. The brevity penalty still lowers BLEU-2 because the reply leaves out half the reference.</p>
                 </div>
               </div>
               <p class="note">These are equal-weight classroom calculations for one pair, with no smoothing. A zero precision makes the geometric mean zero. A missing group size is marked as unavailable. The original BLEU setup aggregates counts across a corpus and uses up to four-word groups. Values on screen are rounded. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a></p>
