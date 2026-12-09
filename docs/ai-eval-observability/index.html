@@ -1587,11 +1587,6 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <summary>Can a reply be grounded and still wrong?</summary>
             <p>If the model saw only an expired policy saying 60 days and repeated it, the reply is grounded in the passage it received. The answer is still incorrect under the current 30-day rule. Here, checking correctness tells us the answer failed. Checking groundedness tells us where the 60-day claim came from.</p>
           </details>
-          <details>
-            <summary>Where did the facts in the reply come from?</summary>
-            <p>For this exercise, the answer text and its fact labels are saved together. We wrote the labels after reading each reply. The code compares those labeled facts against the expected ones and marks the case as passing when every required fact matches.</p>
-            <p>If the app outputs fields such as eligibility and deadline, the evaluator can read them directly. For a reply written in plain language, a person or model can assess the claims. Check the automated grader’s scores against examples people have reviewed.</p>
-          </details>
         </div>
         <section class="panel" aria-labelledby="evaluator-choice-title">
           <h2 id="evaluator-choice-title">Match the evaluator to the task</h2>
