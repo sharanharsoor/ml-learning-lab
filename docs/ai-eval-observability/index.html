@@ -1108,11 +1108,25 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <p class="span-body">A customer might ask to return or exchange one item from a multi-item order. The agent can use the lookup result to choose which permitted tool to use next or ask which item the customer meant. <strong>Check</strong> the tool, the order and item IDs, and whether the correct action happened with permission.</p>
             <p class="note">GitHub’s Copilot cloud agent can take an assigned development task, work in a draft pull request, and request a review. <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/delegate-tasks-to-cca#delegate-tasks-to-copilot-cloud-agent" target="_blank" rel="noopener">GitHub’s delegation guide</a></p>
           </details>
-          <details>
-            <summary>When is a fixed workflow enough?</summary>
-            <p>For “Can I return this?”, the app can look up the policy, apply the deadline rule, and explain the result in a fixed sequence. An agent helps when the task calls for choosing among permitted actions based on what it finds. The same product can use both. For example, an agent can call a policy retriever before deciding what to do next.</p>
-          </details>
         </div>
+        <section class="panel" aria-labelledby="returns-workflow-title">
+          <h2 id="returns-workflow-title">Who decides the next step?</h2>
+          <div class="section-grid">
+            <article class="policy-evidence">
+              <h3>Fixed workflow</h3>
+              <p><strong>“My headphones arrived 45 days ago. Can I return them?”</strong></p>
+              <p>The app follows steps set in advance. It finds the current policy, applies the deadline rule, and explains the decision.</p>
+              <p><strong>Test</strong> whether the app found the 30-day policy and correctly explained that the return window had closed.</p>
+            </article>
+            <article class="policy-evidence">
+              <h3>Tool-using agent</h3>
+              <p><strong>“I bought two pairs of headphones. I want to return one and exchange the other.”</strong></p>
+              <p>The agent looks up the order, asks which pair is which if needed, and chooses the next permitted tool based on what it learns.</p>
+              <p><strong>Test</strong> whether it chose the right tool for each item, passed the correct order and item IDs, and got confirmation before changing the order.</p>
+            </article>
+          </div>
+          <p>Both can handle natural language and look up the same policy. A fixed workflow can branch along paths the app defines. In an agent, the model can choose which permitted step to take next as new information comes in.</p>
+        </section>
         <div class="panel">
           <h2>What would each eval tell you?</h2>
           <div class="section-grid">
