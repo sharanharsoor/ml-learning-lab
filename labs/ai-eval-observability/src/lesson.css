@@ -334,6 +334,11 @@ th, td { vertical-align: top; padding: .54rem .62rem; border-bottom: 1px solid v
 thead th { background: var(--blue-light); color: var(--blue); font-weight: 740; }
 tbody tr:nth-child(even) { background: #f7f8f4; }
 tbody th { font-weight: 690; }
+.eval-reply {
+  margin: .55rem 0 0;
+  color: var(--muted);
+  font-weight: 400;
+}
 .tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 .8rem; }
 .result-list { margin: .65rem 0 0; padding-inline-start: 1.8rem; }
 .result-list > li::marker { color: var(--blue); font-variant-numeric: tabular-nums; font-weight: 750; }

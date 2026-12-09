@@ -342,6 +342,11 @@ th, td { vertical-align: top; padding: .54rem .62rem; border-bottom: 1px solid v
 thead th { background: var(--blue-light); color: var(--blue); font-weight: 740; }
 tbody tr:nth-child(even) { background: #f7f8f4; }
 tbody th { font-weight: 690; }
+.eval-reply {
+  margin: .55rem 0 0;
+  color: var(--muted);
+  font-weight: 400;
+}
 .tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 .8rem; }
 .result-list { margin: .65rem 0 0; padding-inline-start: 1.8rem; }
 .result-list > li::marker { color: var(--blue); font-variant-numeric: tabular-nums; font-weight: 750; }
@@ -1804,7 +1809,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <div class="table-scroll">
               <table>
                 <caption>Pass means the chatbot handled the question as expected. It can approve, deny, or ask for missing information.</caption>
-                <thead><tr><th scope="col">Case</th><th scope="col">Eval result</th><th scope="col">Why</th></tr></thead>
+                <thead><tr><th scope="col">Question and reply</th><th scope="col">Eval result</th><th scope="col">Why</th></tr></thead>
                 <tbody id="eval-results"></tbody>
               </table>
             </div>
@@ -2415,7 +2420,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
       const mismatches = checked.filter((fact) => !fact.correct).map(({ key, observed }) =>
         `${detailLabels[key]} ${observed === undefined ? "missing" : "differs"}`,
       );
-      return tableRow(item.question, passedBadge(passed), passed ? item.pass_reason : mismatches.join(" · "));
+      const row = tableRow(item.question, passedBadge(passed), passed ? item.pass_reason : mismatches.join(" · "));
+      const reply = element("p", "", "eval-reply");
+      reply.append(element("span", "Chatbot reply", "message-label"), item[version].answer);
+      row.firstElementChild.append(reply);
+      return row;
     });
     read("eval-results").replaceChildren(...rows);
     read("eval-rate").textContent = `Eval pass rate = cases passed ÷ cases run = ${passes} ÷ ${cases.length} = ${percent(passes, cases.length)}`;
