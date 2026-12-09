@@ -26,6 +26,7 @@
       "id": "late-return",
       "question": "My headphones arrived 45 days ago. Can I still return them?",
       "expected_facts": {"eligible": false, "deadline_days": 30, "clock_start": "delivery"},
+      "pass_reason": "Correctly explained that the 30-day return window had closed.",
       "evidence": ["window-current"],
       "baseline": {
         "answer": "Yes. You can start a return within 60 days of delivery.",
@@ -44,6 +45,7 @@
       "id": "on-time-return",
       "question": "My headphones arrived 10 days ago. Can I return them?",
       "expected_facts": {"eligible": true, "deadline_days": 30, "clock_start": "delivery"},
+      "pass_reason": "Correctly said the headphones were within the 30-day return window.",
       "evidence": ["window-current"],
       "baseline": {
         "answer": "Yes. You are within the 30-day return window from delivery.",
@@ -62,6 +64,7 @@
       "id": "clearance-return",
       "question": "What is the return deadline, and can I return a clearance item marked final sale?",
       "expected_facts": {"deadline_days": 30, "clock_start": "delivery", "clearance_eligible": false},
+      "pass_reason": "Gave the 30-day deadline and explained the final-sale exception.",
       "evidence": ["window-current", "clearance"],
       "baseline": {
         "answer": "Start a return for an eligible item within 30 days of delivery.",
@@ -80,6 +83,7 @@
       "id": "missing-date",
       "question": "Can I still return my headphones?",
       "expected_facts": {"asks_delivery_date": true},
+      "pass_reason": "Asked for the missing delivery date. Return decision pending.",
       "evidence": ["window-current"],
       "baseline": {
         "answer": "When were your headphones delivered? I can check the 30-day return window from there.",

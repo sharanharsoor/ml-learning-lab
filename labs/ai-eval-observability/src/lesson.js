@@ -94,10 +94,10 @@
       const mismatches = checked.filter((fact) => !fact.correct).map(({ key, observed }) =>
         `${detailLabels[key]} ${observed === undefined ? "missing" : "differs"}`,
       );
-      return tableRow(item.question, passedBadge(passed), passed ? "All required facts match." : mismatches.join(" · "));
+      return tableRow(item.question, passedBadge(passed), passed ? item.pass_reason : mismatches.join(" · "));
     });
     read("eval-results").replaceChildren(...rows);
-    read("eval-rate").textContent = `Pass rate = cases passed ÷ cases run = ${passes} ÷ ${cases.length} = ${percent(passes, cases.length)}`;
+    read("eval-rate").textContent = `Eval pass rate = cases passed ÷ cases run = ${passes} ÷ ${cases.length} = ${percent(passes, cases.length)}`;
   }
 
   function connectPipeline() {
