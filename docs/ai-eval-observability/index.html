@@ -2096,10 +2096,15 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
           </div>
         </section>
         <div class="panel">
-          <h2>Separate search from reading with a real SQuAD question</h2>
-          <p class="chat-prompt">“What causes precipitation to fall?” The supplied Wikipedia passage says precipitation falls under <strong>gravity</strong>. What would a valid answer say?</p>
-          <p>The Stanford Question Answering Dataset (SQuAD) pairs a passage and a question with a short reference answer copied from that passage. Here the reference answer is <strong>gravity</strong>. “Precipitation falls because of gravity” communicates the same fact. An exact-match check can still score it zero because it contains extra words.</p>
-          <p>When the correct passage is already supplied, this exercise measures how the answer uses context. To measure retrieval, run search and compare the returned passages with labeled evidence first. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
+          <h2>From the store example to a real dataset</h2>
+          <p>We just compared a chatbot reply with an approved policy phrase. In Colab, we’ll do the same kind of comparison using the <strong>Stanford Question Answering Dataset (SQuAD)</strong>. Each example has a Wikipedia passage, a question about it, and a short reference answer taken from the passage.</p>
+          <dl class="formula-list">
+            <dt>What the passage says</dt><dd>Precipitation falls under gravity.</dd>
+            <dt>Question</dt><dd>What causes precipitation to fall?</dd>
+            <dt>Reference answer</dt><dd><strong>gravity</strong></dd>
+          </dl>
+          <p>“Precipitation falls because of gravity” gives the right fact. An exact-match check scores it zero because it expects just “gravity.” The short Colab demo uses the longer wording as a reference for BLEU and ROUGE.</p>
+          <p>The passage is already supplied, so this exercise checks how the model answers from that passage. <a href="https://nlp.stanford.edu/pubs/rajpurkar2016squad.pdf#page=1">Original SQuAD example</a></p>
         </div>
         <section class="panel" aria-labelledby="deadline-notebook-title">
           <h2 id="deadline-notebook-title">Colab stops · Use context and compare answers</h2>
