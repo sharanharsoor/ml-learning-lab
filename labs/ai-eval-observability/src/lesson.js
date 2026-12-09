@@ -591,6 +591,7 @@
 
   function connectDeadlineComparison() {
     const reference = ["30", "days", "from", "delivery"];
+    read("deadline-ngram-reference").textContent = reference.join(" ");
     const replies = {
       wrong: {
         text: "60 days from delivery",

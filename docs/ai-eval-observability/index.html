@@ -2007,11 +2007,11 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
             <details>
               <summary>Work out BLEU and ROUGE</summary>
               <p>The chatbot’s reply is the <strong>candidate</strong>. The approved phrase is the <strong>reference</strong>. A unigram is one word, a bigram is two adjacent words, and a trigram is three. Slide the group one word at a time. In the reference, <em>30 days from</em> and <em>days from delivery</em> are the two trigrams.</p>
-              <p><strong>Count each match only as often as it appears in the reference.</strong> In “30 days days from delivery,” only one of the two copies of <em>days</em> counts. The clipped unigram match count is 4, so modified unigram precision is 4 ÷ 5 = 80%.</p>
-              <div class="deadline-equations"><div>Modified precision <var>p</var>ₙ = clipped matches for size <var>n</var> ÷ all reply groups of size <var>n</var></div></div>
+              <p>A word or phrase can count as a match only as many times as it appears in the reference.</p>
+              <div class="deadline-equations"><div>Modified precision <var>p</var>ₙ = counted matches for size <var>n</var> ÷ all reply groups of size <var>n</var></div></div>
               <div class="table-scroll">
                 <table>
-                  <caption>Count the groups in the selected reply. A check mark means the group counts as a match.</caption>
+                  <caption>Compare the reply groups with the approved reference <strong>“<span id="deadline-ngram-reference"></span>”</strong>. A check mark shows a match.</caption>
                   <thead><tr><th scope="col">Size</th><th scope="col">Groups in the reply</th><th scope="col">Modified precision<br>Matches ÷ reply count</th><th scope="col">ROUGE-N recall<br>Matches ÷ reference count</th></tr></thead>
                   <tbody id="deadline-ngram-counts"></tbody>
                 </table>
@@ -2920,6 +2920,7 @@ details > :is(p, ul, ol) { margin-top: .48rem; }
 
   function connectDeadlineComparison() {
     const reference = ["30", "days", "from", "delivery"];
+    read("deadline-ngram-reference").textContent = reference.join(" ");
     const replies = {
       wrong: {
         text: "60 days from delivery",
