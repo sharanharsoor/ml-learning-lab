@@ -953,34 +953,24 @@
               <div class="section-grid deadline-metrics">
                 <div>
                   <h3>BLEU combines the precisions</h3>
-                  <p><strong>BLEU</strong> (Bilingual Evaluation Understudy) uses a geometric mean. Multiply the precisions, then take the root for the number of orders used. Two orders give a square root. Three give a cube root.</p>
+                  <p><strong>BLEU-2</strong> takes the geometric mean of unigram and bigram precision. <strong>BLEU-3</strong> includes trigram precision too. Multiply the precisions and take the square root for two group sizes or the cube root for three.</p>
                   <div class="deadline-equations">
                     <div><var>GM<sub>N</sub></var> = (<var>p</var>₁ × ⋯ × <var>p<sub>N</sub></var>)<sup>1/<var>N</var></sup></div>
-                    <div>BLEU-<var>N</var> = brevity penalty × <var>GM<sub>N</sub></var></div>
-                  </div>
-                  <h3>What does the brevity penalty do?</h3>
-                  <p>“30 days” gets 100% unigram and bigram precision because every group it contains matches. It leaves out “from delivery.” BLEU accounts for its shorter length by multiplying the geometric mean by a number below 1.</p>
-                  <h4>Brevity penalty formula</h4>
-                  <p><var>c</var> is the reply’s word count. <var>r</var> is the reference’s word count.</p>
-                  <div class="deadline-equations">
-                    <div><var>BP</var> = 1 when <var>c</var> ≥ <var>r</var></div>
-                    <div><var>BP</var> = exp(1 − <var>r</var> ÷ <var>c</var>) when 0 &lt; <var>c</var> &lt; <var>r</var></div>
-                  </div>
-                  <div class="deadline-equations">
-                    <div>Short reply <var>c</var> = 2 words, reference <var>r</var> = 4 words</div>
-                    <div>Brevity penalty = exp(1 − 4 ÷ 2) = <var>e</var><sup>−1</sup> ≈ 0.37</div>
-                    <div>BLEU-2 = <var>e</var><sup>−1</sup> × 100% ≈ 36.79%</div>
+                    <div>BLEU-<var>N</var> = <var>BP</var> × <var>GM<sub>N</sub></var></div>
                   </div>
                 </div>
                 <div>
                   <h3>Substitute this reply’s counts</h3>
+                  <p>The <strong>brevity penalty</strong> (<var>BP</var>) uses the reply word count <var>c</var> and reference word count <var>r</var>.</p>
                   <div class="deadline-equations">
+                    <div><var>BP</var> = 1 when <var>c</var> ≥ <var>r</var>, and exp(1 − <var>r</var> ÷ <var>c</var>) when 0 &lt; <var>c</var> &lt; <var>r</var></div>
                     <div id="deadline-penalty"></div>
                     <div id="deadline-geometric-2"></div>
                     <div id="deadline-bleu"></div>
                     <div id="deadline-geometric-3"></div>
                     <div id="deadline-bleu-3"></div>
                   </div>
+                  <p id="deadline-bleu-explanation"></p>
                 </div>
               </div>
               <p class="note">These are equal-weight classroom calculations for one pair, with no smoothing. A zero precision makes the geometric mean zero. A missing group size is marked as unavailable. The original BLEU setup aggregates counts across a corpus and uses up to four-word groups. Values on screen are rounded. <a href="https://aclanthology.org/P02-1040/">BLEU paper</a></p>

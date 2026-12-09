@@ -644,8 +644,9 @@
       const product = scores.reduce((value, { matches, replyGroups }) => value * matches.length / replyGroups.length, 1);
       const mean = order === 2 ? Math.sqrt(product) : Math.cbrt(product);
       const root = order === 2 ? "√" : "∛";
+      const groupSizes = order === 2 ? "unigrams and bigrams" : "unigrams through trigrams";
       const meanPercent = percent(mean, 1);
-      geometric.textContent = `Geometric mean (${order} orders) = ${root}[${terms.join(" × ")}] ≈ ${meanPercent}`;
+      geometric.textContent = `Geometric mean (${groupSizes}) = ${root}[${terms.join(" × ")}] ≈ ${meanPercent}`;
       score.textContent = `BLEU-${order} = ${penaltyFactor} × ${meanPercent} ≈ ${percent(penalty * mean, 1)}`;
     }
 
@@ -695,11 +696,15 @@
       const exponent = Math.min(0, 1 - reference.length / words.length);
       const penalty = Math.exp(exponent);
       const penaltyFactor = exponent < 0 ? `exp(1 − ${reference.length} ÷ ${words.length})` : "1";
+      const lengths = `c = ${words.length}, r = ${reference.length}`;
       read("deadline-penalty").textContent = exponent < 0
-        ? `Brevity penalty = ${penaltyFactor} ≈ ${number.format(penalty)}`
-        : `Brevity penalty = 1 because ${words.length} ≥ ${reference.length}`;
+        ? `BP = ${penaltyFactor} ≈ ${number.format(penalty)} (${lengths})`
+        : `BP = 1 (${lengths})`;
       showBleu(2, statistics, penalty, penaltyFactor);
       showBleu(3, statistics, penalty, penaltyFactor);
+      read("deadline-bleu-explanation").textContent = selected === replies.short
+        ? "“30 days” leaves out “from delivery.” Both precisions are 100%, so their geometric mean is 1 and BLEU-2 equals the penalty expressed as a percentage."
+        : "The Short reply example shows how “30 days” gets a multiplier below 1.";
       for (const order of [1, 2]) {
         const { matches, referenceCount } = statistics[order - 1];
         read("deadline-rouge-" + order).textContent = `ROUGE-${order} recall = ${ratio(matches.length, referenceCount)}`;
