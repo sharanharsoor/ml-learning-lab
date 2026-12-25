@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The policy changes again. We follow a production trace, uncover a misleading average and measure whether the repair helped customers.">
+  <title>The first complaint after launch | ML Learning Lab</title>
+  <link rel="icon" href="../../assets/favicon.png">
+  <style>:root {
+  color-scheme: light;
+  --paper: #fffdf8;
+  --ink: #132a3c;
+  --muted: #4c5b66;
+  --rust: #a13c15;
+  --line: #d7d5cc;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.2rem, 5vw, 4rem);
+  --page-width: min(69rem, 100% - 2 * var(--gutter));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-block-start: 1.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--rust); }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+.skip { position: absolute; padding: .75rem; background: var(--paper); transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+h1, h2, p, blockquote, figure, ol { margin: 0; }
+h1, h2, .wordmark, .contents strong, .turn-page a:first-child {
+  font-family: var(--serif);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p, figcaption { text-wrap: pretty; }
+.masthead, .colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  width: var(--page-width);
+  margin-inline: auto;
+  font-size: .9rem;
+}
+.masthead { padding-block: 1.35rem; border-bottom: 1px solid var(--ink); }
+.wordmark { font-size: clamp(1.2rem, 3.4vw, 1.62rem); font-weight: bold; text-decoration: none; }
+.colophon { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 1.3rem 2.5rem; color: var(--muted); }
+.colophon a { text-decoration: none; }
+.kicker, .turn-page a:first-child > span:first-child, .exchange span {
+  font: 700 .76rem/1.5 var(--sans);
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.standfirst { margin-top: 1.15rem; color: var(--muted); font: 400 clamp(1.25rem, 2.1vw, 1.53rem)/1.45 var(--serif); }
+
+.cover {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3.8rem);
+  width: var(--page-width);
+  align-items: center;
+  margin: clamp(2.1rem, 5vw, 3.8rem) auto;
+}
+.cover h1 { margin-top: .9rem; font-size: clamp(2.15rem, 4.15vw, 3.18rem); }
+.cover em { display: block; font-weight: 400; }
+.cover img { display: block; width: 100%; height: auto; }
+.column {
+  width: min(42rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  font: clamp(1.13rem, 1.1rem + .22vw, 1.3rem)/1.68 var(--serif);
+  color: #232b31;
+}
+.column > p + p { margin-top: 1em; }
+.column h1, .column h2, .column strong { color: var(--ink); }
+h2 { margin-block: 2.6rem 1.05rem; font-size: clamp(1.7rem, 4vw, 2.14rem); }
+.contents { margin-block-start: 3rem; }
+.contents ol { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents a { display: block; text-decoration: none; padding-block: 1.28rem 1.52rem; }
+.contents strong { display: block; margin: .35rem 0 .55rem; font-size: clamp(1.45rem, 3.8vw, 1.84rem); }
+.contents a:hover strong { color: var(--rust); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.contents a > span:last-child { display: block; color: var(--muted); font-size: 1.12rem; line-height: 1.48; }
+
+.chapter > header { margin-block: clamp(2.5rem, 6vw, 4.45rem) 2rem; padding-bottom: 1.85rem; border-bottom: 1px solid var(--line); }
+.chapter h1 { margin-top: .85rem; font-size: clamp(2.45rem, 6vw, 3.67rem); }
+h3 { color: var(--ink); font: 650 1.16rem/1.35 var(--sans); margin-block: 2.15rem .85rem; text-wrap: balance; }
+.sections { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1.55rem; font: 500 .9rem/1.5 var(--sans); color: var(--rust); }
+.sections a { text-decoration-color: #c09883; }
+.sections a:hover { text-decoration-color: currentColor; }
+blockquote { padding-inline-start: clamp(1rem, 3vw, 1.5rem); border-left: 3px solid var(--rust); margin: 1.6rem 0; font-size: 1.13em; line-height: 1.48; color: var(--ink); }
+.exchange p + p { margin-top: .95rem; }
+.exchange span { display: block; margin-bottom: .17rem; }
+figure, table { margin-block: 2.1rem; }
+figcaption { margin-top: .9rem; font: .94rem/1.55 var(--sans); color: var(--muted); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: clamp(.91rem, 1.6vw, 1.03rem)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+caption { text-align: left; font-weight: 650; margin-bottom: .75rem; }
+th, td { padding: .7rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr > :first-child { padding-left: 0; }
+tr > :last-child { padding-right: 0; }
+thead { border-block: 1px solid var(--ink); }
+thead th { border: 0; font-size: .9em; }
+tbody th { font-weight: 500; }
+.column .miss { color: var(--rust); font-weight: 650; }
+.comparison table { margin: 0; }
+.comparison .highlight { color: var(--rust); background: #fceedf; font-weight: 650; }
+.ranking td { color: var(--muted); }
+.scores td { white-space: nowrap; }
+.matrix { table-layout: fixed; }
+.matrix tbody td { padding-inline: .75rem; }
+.matrix td strong { display: block; font: 600 1.65rem/1.3 var(--serif); }
+.matrix td small { display: block; font-size: .88em; margin-top: .3rem; font-weight: 600; }
+.matrix .match { background: #e3f0e8; }
+.matrix .wrong { background: #fceedf; }
+.matrix .wrong strong, .matrix .wrong small { color: var(--rust); }
+.listing pre {
+  margin: 0;
+  padding: 1.15rem clamp(.72rem, 3vw, 1.4rem);
+  background: #f2f3f0;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  font: .9rem/1.65 ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  white-space: normal;
+  tab-size: 4;
+}
+.listing code { font: inherit; }
+.listing .line {
+  display: block;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  padding-inline-start: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+.listing .keyword { color: #813414; font-weight: 650; }
+.listing .literal { color: #176052; }
+.listing .number { color: #244b90; }
+.equation { margin-block: 1.65rem; padding-block: 1.2rem; border-block: 1px solid var(--line); }
+.equation math {
+  color: var(--ink);
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: clamp(1.19rem, 3.4vw, 1.45rem);
+}
+.equation math + math { margin-top: 1.25rem; }
+.equation figcaption { margin-top: 1.3rem; }
+.rank-grid {
+  display: grid;
+  grid-template-columns: 1.13fr repeat(4, 1fr);
+  gap: .45rem;
+  font: 500 .95rem/1.3 var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+.rank-grid strong { text-align: left; align-self: center; }
+.rank-grid .useful, .rank-grid .unused { display: grid; place-content: center; padding: .85rem .16rem; }
+.rank-grid .useful { background: var(--ink); color: white; }
+.rank-grid .unused { background: #eeeae0; }
+.rank-grid :nth-child(5n) { position: relative; }
+.rank-grid :nth-child(5n)::before {
+  content: "";
+  position: absolute;
+  inset: -.24rem auto -.24rem -.26rem;
+  border-left: 2px dotted var(--rust);
+}
+
+.dates {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) 0;
+  justify-items: start;
+  margin: 0 2rem;
+  font: 600 .93rem/1.4 var(--sans);
+  padding-top: 1.05rem;
+}
+.dates::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(to right, var(--ink) 50%, #dfc9b8 50%);
+}
+.dates span { position: relative; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates span:nth-child(3) { color: var(--rust); }
+.dates span::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + .64rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: .72rem;
+  height: .72rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dates small { display: block; font-size: .93em; font-weight: 400; }
+.coverage { border-block: 1px solid var(--line); padding-block: 1.2rem; }
+.coverage-line { display: grid; grid-template-columns: 9.3em 1fr 3.35em; gap: .8rem; align-items: center; font: 500 1rem/1.5 var(--sans); }
+.coverage-line strong { text-align: right; font-variant-numeric: tabular-nums; }
+.coverage-line + .coverage-line { margin-top: .75rem; }
+.track { display: flex; gap: .28rem; }
+.track i { flex: 1; background: var(--ink); height: .8rem; }
+.track .absent { background: #e2ddd4; }
+
+/* The same visual vocabulary for counts, time, outcomes and uncertainty. */
+.phrase-pair, .paired-view, .release-chart, .cache-test, .waterfall, .mix-plot, .interval-chart {
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font: 500 1rem/1.4 var(--sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.phrase-pair div, .cache-test div {
+  display: grid;
+  grid-template-columns: 1.25fr .6fr .86fr .86fr 1.22fr;
+  align-items: center;
+  gap: .35rem;
+}
+.phrase-pair div + div, .cache-test div + div { margin-top: .35rem; }
+.phrase-pair span, .cache-test span { text-align: center; background: #e6eee9; padding: .65em 0; }
+.phrase-pair .changed, .cache-test .miss { background: #fceedf; color: var(--rust); font-weight: 700; }
+.heat td { text-align: center; border-inline: 2px solid var(--paper); font-weight: 600; }
+.heat thead th:not(:first-child) { text-align: center; }
+.heat .high { color: white; background: #235a57; }
+.heat .mid { background: #d5e6dc; }
+.dots { display: grid; grid-template-columns: repeat(12,1fr); gap: .4rem; }
+.dots span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-weight: 700; }
+.both { background: #e1e8ed; }
+.win { background: #235a57; color: white; }
+.loss { background: var(--rust); color: white; }
+.missed { background: #eee8dd; }
+.interval-chart > div {
+  background: linear-gradient(to bottom, transparent calc(50% - .5px), var(--line) 0 calc(50% + .5px), transparent 0);
+  margin: .5rem 1.9rem 2rem;
+  position: relative;
+  height: 2.2rem;
+}
+.interval-chart i { position: absolute; left: 0; top: calc(50% - 2px); width: 100%; height: 4px; background: #235a57; }
+.interval-chart i::before, .interval-chart i::after, .interval-chart b::after {
+  position: absolute;
+  top: 1.05rem;
+  transform: translateX(-50%);
+  font: 600 .78rem/1 var(--sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+.interval-chart i::before { left: 0; content: "−16.7"; }
+.interval-chart i::after { left: 100%; content: "+50.0"; }
+.interval-chart b::after { left: 50%; top: 1.55rem; content: "+16.7"; }
+.interval-chart b { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 1.08rem; height: 1.08rem; border-radius: 50%; background: var(--rust); }
+.interval-chart > div::before { content: "0"; position: absolute; left: 25%; top: -.6rem; height: 3.35rem; font-size: .8rem; line-height: 1; border-left: 1px dashed var(--ink); padding-left: .28rem; }
+.sequence { font: 1rem/1.56 var(--sans); }
+.sequence ol { padding: 0; list-style: none; }
+.sequence li { display: grid; grid-template-columns: 4.6em 1fr; }
+.sequence li span { font-size: .9em; font-variant-numeric: tabular-nums; padding-top: .13em; }
+.sequence li div { position: relative; padding: 0 0 1.45rem 1.35rem; }
+.sequence li:not(:last-child) div::before { content: ""; position: absolute; left: 0; top: .7rem; height: 100%; border-left: 2px solid #b7c7c2; }
+.sequence li div::after { content: ""; position: absolute; left: -.32rem; top: .42rem; width: .78rem; height: .78rem; border-radius: 50%; background: currentColor; }
+.sequence li:last-child div { padding-bottom: .25rem; }
+.sequence b { display: block; color: var(--ink); }
+.sequence .incident, .sequence .incident b, .waterfall .suspect { color: var(--rust); }
+.release-chart > div, .waterfall > div, .mix-plot > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 4.8em;
+  align-items: center;
+  gap: .6em;
+  margin-bottom: .8rem;
+}
+.release-chart b, .waterfall b, .mix-plot strong { text-align: right; }
+.release-chart i, .mix-plot span { height: 1.1em; background: linear-gradient(to right, #235a57 var(--bar), #e9e6db var(--bar)); }
+.release-chart div:nth-child(2) i { background: linear-gradient(to right, var(--rust) var(--bar), #e9e6db var(--bar)); }
+.waterfall > div { grid-template-columns: 7.3em minmax(0, 1fr) 4em; }
+.waterfall i { height: .96em; background: linear-gradient(to right, #eeeae0 var(--left), currentColor var(--left) calc(var(--left) + var(--span)), #eeeae0 0); }
+.cache-test div { grid-template-columns: 1.3fr 1fr 1fr; }
+.mix-plot span { display: block; background: #e0e7ea; }
+.mix-plot i { display: block; height: 100%; background: var(--rust); width: var(--share); }
+.mix-plot > div { grid-template-columns: 4.3em minmax(0, 1fr) 3em; }
+
+.notes { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.35rem; color: var(--muted); font: .93rem/1.65 var(--sans); }
+.notes p + p { margin-top: .8rem; }
+.notes a { color: var(--ink); }
+.notes.package { margin-top: 1.15rem; padding-top: 0; border: none; }
+.notes.package p + p { margin-top: .3rem; }
+code { font: .94em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.turn-page { margin-top: 2.5rem; padding-top: 1.65rem; border-top: 1px solid var(--ink); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: end; }
+.turn-page a { font: .95rem var(--sans); }
+.turn-page a:first-child { font-size: clamp(1.38rem, 3vw, 1.7rem); font-weight: bold; text-decoration: none; }
+.turn-page a:first-child > span:first-child { display: block; margin-bottom: .45rem; }
+.turn-page a:first-child:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+@media (max-width: 850px) {
+  .cover { width: min(42rem, 100% - 2 * var(--gutter)); grid-template-columns: 1fr; }
+  .cover h1 { font-size: clamp(2.1rem, 8.5vw, 3.5rem); }
+}
+@media (max-width: 520px) {
+  .masthead { font-size: .85rem; padding-block: 1rem; }
+  .dates { margin-inline: 1.65rem; font-size: clamp(.71rem, 3.35vw, .85rem); }
+  .coverage-line { font-size: .9rem; gap: .5rem; }
+  table { font-size: .87rem; }
+  th, td { padding: .6rem .32rem; }
+  .scores td { white-space: normal; }
+  .matrix tbody td { padding-inline: .35rem; }
+  .listing pre { font-size: clamp(.76rem, 3vw, .86rem); }
+  .rank-grid { font-size: clamp(.73rem, 3vw, .87rem); }
+  .sections { font-size: .85rem; gap: .65rem 1rem; }
+  .chapter table { overflow-wrap: normal; }
+  .chapter .compact { font-size: clamp(.79rem, 3.65vw, .89rem); }
+  .chapter .compact :is(th, td):not(:first-child) { padding-inline: .2rem; }
+  .compact tbody td, .compact thead th:nth-child(2) { white-space: nowrap; }
+  .chapter .compact thead th { font-size: .89em; }
+  .release-chart, .cache-test, .sequence, .waterfall, .mix-plot { font-size: clamp(.78rem, 3.45vw, .94rem); }
+  .phrase-pair { font-size: clamp(.72rem, 3.2vw, .9rem); }
+  .phrase-pair div { gap: .18rem; }
+  .dots { grid-template-columns: repeat(6, 1fr); }
+  .chapter .equation math { font-size: clamp(.99rem, 4.55vw, 1.2rem); }
+  .heat { font-size: clamp(.77rem, 3.35vw, .88rem); }
+  .turn-page { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  .masthead, .colophon, .turn-page, .sections, .skip { display: none; }
+  .column, .cover { width: 100%; }
+  .column { font-size: 12pt; }
+  .chapter > header { margin-top: 0; }
+  figure, table, blockquote, .notes { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .rank-grid .useful { color: var(--ink); border: 1px solid; }
+}
+</style>
+</head>
+<body id="series">
+  <a class="skip" href="#main">Skip to the article</a>
+  <header class="masthead">
+    <a class="wordmark" href="../../index.html">ML Learning Lab</a>
+    <a href="../index.html#chapters">Chapter index</a>
+  </header>
+  <main id="main">
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 7</p>
+    <h1>The first complaint after launch</h1>
+    <p class="standfirst">Another pair of headphones. Another order delivered 45 days ago. This time the customer really does have 15 days left.</p>
+    <nav class="sections" aria-label="Sections in chapter 7">
+      <a href="#trace">The trace</a>
+      <a href="#mix">Traffic mix</a>
+      <a href="#guardrails">Rollout decisions</a>
+      <a href="#experiment">Customer outcomes</a>
+      <a href="#loop">The next test</a>
+    </nav>
+  </header>
+
+  <p>I thought I recognized the complaint. I even knew which number to look for in the screenshot. Then I saw the receipt.</p>
+
+  <blockquote class="exchange"><p><span>Customer</span>“My headphones arrived 45 days ago. Can I still return them?”</p><p><span>Assistant</span>“The 30-day return window has passed. I’m afraid it’s too late.”</p><p><span>Receipt</span>“Holiday purchase. Extended returns through day 60 after delivery.”</p></blockquote>
+
+  <p>It’s almost exactly the answer we worked so hard to get in <a href="../the-chatbot-said-60-days/index.html">Chapter 1</a>. On this order it’s wrong.</p>
+
+  <p>While the team was testing the refund repair, the store introduced a holiday promotion. We’d already frozen the twenty release cases. An eligible purchase carries a verified flag on the order. Ordinary purchases still have 30 days. Final-sale items remain excluded. A gift box, a mention of Christmas or the customer’s recollection of a sale doesn’t establish which rule applies. The receipt does.</p>
+
+  <p>We tested a translated request and even a split shipment. We never tested the new entitlement. The <a href="../release-checks/index.html#ci">19 passes</a> told us how the build handled the rules we knew to check. The customer’s receipt gives us the next test.</p>
+
+  <h2 id="trace">Every service reported success</h2>
+
+  <p>The support ticket contains a request reference. In a system with useful <strong>observability</strong>, we can use that reference to reconstruct the work behind the reply. The trace groups the work for one request. Each timed operation inside it is a <strong>span</strong>. A metric tells us how often an event happens across requests. A log can explain a particular event, such as which cached policy the app selected.</p>
+
+  <p>Here’s a simplified trace for the holiday order. I’ve left out the customer’s name, address and payment details. We need the eligibility flags and policy versions to investigate the decision.</p>
+
+  <figure class="waterfall"><div><span>Order lookup</span><i style="--left:0%;--span:12%"></i><b>60 ms</b></div><div><span>Policy search</span><i style="--left:12%;--span:22%"></i><b>110 ms</b></div><div class="suspect"><span>Build prompt</span><i style="--left:34%;--span:6%"></i><b>30 ms</b></div><div><span>Generate</span><i style="--left:40%;--span:54%"></i><b>270 ms</b></div><div><span>Respond</span><i style="--left:94%;--span:6%"></i><b>30 ms</b></div><figcaption>One fictional request over 500 milliseconds. These spans run in sequence. In a parallel trace their durations can overlap, so summing every span can overstate the customer’s wait.</figcaption></figure>
+
+  <p>All five operations completed. No timeout. No exception. The slowest part was generation. The interesting part took 30 milliseconds.</p>
+
+  <table>
+    <caption>What the reviewer could reconstruct</caption>
+    <thead><tr><th scope="col">Step</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Order lookup</th><td>Day 45, holiday flag true, final sale false</td></tr>
+      <tr><th scope="row">Search result</th><td>Holiday extension and standard deadline, both current</td></tr>
+      <tr><th scope="row">Prompt assembly</th><td>Cache hit. Only the standard deadline survived.</td></tr>
+      <tr><th scope="row">Model reply</th><td>Declined under the 30-day rule</td></tr>
+      <tr><th scope="row">Independent policy check</th><td>Eligible through day 60</td></tr>
+    </tbody>
+  </table>
+
+  <p>This looks like <a href="../trace-the-answer/index.html#traces">Trace A from Chapter 2</a> with a twist. The standard policy is still current. It’s simply insufficient for this order. Filtering out archived pages would leave the problem untouched.</p>
+
+  <p>The missing holiday passage makes prompt assembly a good place to look. It doesn’t prove the cache caused the omission. I’d replay the same verified order and search results with one variable changed.</p>
+
+  <h3>Warming the cache in both directions</h3>
+
+  <p>In an isolated copy of the app, we start with an empty cache. An ordinary order gets the standard rule. We then run a holiday order with the identical customer question. It gets the standard rule too. Clearing the cache and starting with the holiday order reverses the mistake. Now the ordinary order incorrectly inherits 60 days.</p>
+
+  <figure class="cache-test"><div><b>Ordinary first</b><span>30 days ✓</span><span class="miss">30 days ×</span></div><div><b>Holiday first</b><span>60 days ✓</span><span class="miss">60 days ×</span></div><figcaption>Read each row left to right. The second order has the opposite eligibility flag. The answer follows the first order in both replays.</figcaption></figure>
+
+  <p>In this fictional investigation we can also inspect the cache key. It uses the normalized question and policy version. Both orders share those values. The holiday entitlement is missing. Bypassing that cache restores both answers. We now have a specific mechanism and a test that can distinguish it from the earlier search failure.</p>
+
+  <p>I’d cache the reusable policy text by its scope and version, then apply order-specific eligibility after fetching it. If personalized context must be cached, the key and access checks have to cover every fact that can change the result and who is allowed to see it. I’d rerun the two orderings with warm and cold caches, then repeat after a policy update.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> replay_cache(flags, use_scope):</span>
+<span class="line" style="--hang:6ch">    cache = {}</span>
+<span class="line" style="--hang:6ch">    replies = []</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> holiday <span class="keyword">in</span> flags:</span>
+<span class="line" style="--hang:10ch">        key = (<span class="literal">"same question"</span>, <span class="literal">"policy-v3"</span>)</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> use_scope:</span>
+<span class="line" style="--hang:14ch">            key += (holiday,)</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> key <span class="keyword">not</span> <span class="keyword">in</span> cache:</span>
+<span class="line" style="--hang:14ch">            cache[key] = <span class="number">60</span> <span class="keyword">if</span> holiday <span class="keyword">else</span> <span class="number">30</span></span>
+<span class="line" style="--hang:10ch">        replies.append(cache[key])</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> replies</span></code></pre>
+    <figcaption>The script tries both orderings in a fresh cache. With the shared key, ordinary then holiday gives [30, 30]. Including eligibility in this miniature example gives [30, 60]. The reverse order gives [60, 30].</figcaption>
+  </figure>
+
+  <h3>What belongs in a trace?</h3>
+
+  <p>I’d preserve the trace ID, parent span relationships, deployed build, prompt version, model, index snapshot, applicable policy version, retrieved and included passage IDs, cache outcome, token counts, latency and grader version. Link the later review by request ID so someone can tell a slow request from a bad decision.</p>
+
+  <p><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry</a> gives teams a common trace structure. The <a href="https://opentelemetry.io/blog/2026/genai-observability/">generative AI conventions</a> provide vocabulary for model operations. Pin the convention version used by the instrumentation. “Holiday exception omitted” is a judgment our store has to supply.</p>
+
+  <p>A useful incident record can still be small. Keep account identifiers out of metric labels. Restrict access to redacted text samples, define a retention period and keep credentials and raw payment details out of traces altogether. I’d test the logging path with synthetic markers before relying on its redaction.</p>
+
+  <h2 id="mix">How the dashboard improved during the incident</h2>
+
+  <p>The weekly chart shows fewer wrong decisions. Someone reasonably asks why we’re interrupting a rollout over one screenshot. I’d split the chart by the fact that distinguishes the two customers.</p>
+
+  <p>Suppose we compare a historical sample with the first rollout batch, a thousand reviewed orders each. The promotion was active in both. These fictional counts include all verified decision errors. In the new batch we checked the four holiday errors individually. All four were wrongful denials.</p>
+
+  <table>
+    <caption>Review counts before and after a rollout</caption>
+    <thead><tr><th scope="col">Order type</th><th scope="col">Earlier batch</th><th scope="col">Later batch</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ordinary</th><td>10 / 900 ≈ 1.11%</td><td>10 / 980 ≈ 1.02%</td></tr>
+      <tr><th scope="row">Holiday</th><td>10 / 100 = 10%</td><td>4 / 20 = 20%</td></tr>
+      <tr><th scope="row">All orders</th><td>20 / 1,000 = 2%</td><td>14 / 1,000 = 1.4%</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="mix-plot"><div><b>Earlier</b><span><i style="--share:10%"></i></span><strong>100</strong></div><div><b>Later</b><span><i style="--share:2%"></i></span><strong>20</strong></div><figcaption>The colored share is holiday traffic in each thousand orders. It shrinks from 10% to 2%. The group with the highest risk now has much less influence on the overall error rate.</figcaption></figure>
+
+  <p>Three things can be true together. There were fewer errors in the second batch. The holiday error rate doubled in the reviewed orders. And only twenty holiday orders contributed to that second estimate. Each additional holiday mistake would move that rate by five percentage points.</p>
+
+  <p>What would the later rates look like under the earlier mix of customers? We can hold the weights at 90% ordinary and 10% holiday. This is <strong>standardization</strong>. It lets us ask how much of the apparent improvement came from a different mix.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>0.90 × </mtext><mfrac><mtext>10</mtext><mtext>980</mtext></mfrac><mtext> + 0.10 × </mtext><mfrac><mtext>4</mtext><mtext>20</mtext></mfrac></mrow></math>
+    <math display="block"><mrow><mtext>≈ 0.00918 + 0.02000 = 2.92%</mtext></mrow></math>
+    <figcaption>The observed later rate is 1.4%. The later rate at the earlier mix is about 2.92%, compared with the earlier 2%. The standardized value is a hypothetical comparison.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> weighted_rate(counts, mix):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> set(counts) != set(mix):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Groups must match"</span>)</span>
+<span class="line" style="--hang:6ch">    mass = sum(mix.values())</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> mass &lt;= <span class="number">0</span> <span class="keyword">or</span> min(mix.values()) &lt; <span class="number">0</span>:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Invalid group weights"</span>)</span>
+<span class="line" style="--hang:6ch">    rate = <span class="number">0</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> group, (errors, total) <span class="keyword">in</span> counts.items():</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> <span class="keyword">not</span> <span class="number">0</span> &lt;= errors &lt;= total <span class="keyword">or</span> <span class="keyword">not</span> total:</span>
+<span class="line" style="--hang:14ch">            <span class="keyword">raise</span> ValueError(<span class="literal">"Need a measured group rate"</span>)</span>
+<span class="line" style="--hang:10ch">        rate += (mix[group] / mass) * (errors / total)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> rate</span></code></pre>
+    <figcaption>Each group gets its own measured error rate. The mix determines how much weight to assign it. An unobserved group can’t silently become a zero-error group.</figcaption>
+  </figure>
+
+  <p>This still doesn’t establish how much the release caused. Different customers might have arrived at different points in the promotion. Support may have selected different cases to review. The replay gave us a reproducible defect. The traffic analysis tells us where to look for more affected customers.</p>
+
+  <h2 id="guardrails">When do we pause?</h2>
+
+  <p>I’d decide this before launch. In this store’s example, one confirmed duplicate payment or two verified wrongful holiday denials in the review window trigger a pause. The numbers express the store’s tolerance for harm. They aren’t a statistical test.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> monitor(verified_denials, duplicate_refunds, reviewed):</span>
+<span class="line" style="--hang:6ch">    counts = (verified_denials, duplicate_refunds, reviewed)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> any(type(n) <span class="keyword">is</span> <span class="keyword">not</span> int <span class="keyword">or</span> n &lt; <span class="number">0</span> <span class="keyword">for</span> n <span class="keyword">in</span> counts):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Invalid incident counts"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> verified_denials &gt; reviewed:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"More denials than reviews"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> duplicate_refunds <span class="keyword">or</span> verified_denials &gt;= <span class="number">2</span>:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"pause and route to manual review"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> reviewed &lt; <span class="number">20</span>:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"keep collecting evidence"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> <span class="literal">"review before expanding"</span></span></code></pre>
+    <figcaption>The rule applies to the new rollout batch. Four wrongful denials in the twenty holiday reviews trigger a pause. With little evidence and no incident, the function still withholds an expansion decision.</figcaption>
+  </figure>
+
+  <p>The immediate action is to stop expanding the rollout, bypass the shared cache and route affected requests to a human reviewer. The on-call engineer needs to verify the fallback with both day-45 orders. Reverting to a build that also mishandles the promotion would leave customers stranded. For customers who were turned away, support needs a list of verified affected cases and a way to honor the deadline they had when they first asked. Shipping a cache fix alone won’t help someone who has already thrown away the box.</p>
+
+  <h3>How I’d bring the repaired version back</h3>
+
+  <p><strong>Shadow traffic.</strong> Replay authorized, minimized inputs against the repair without exposing its answer to customers. Use read-only tools or a simulator for writes. Letting a second copy of the agent issue a refund would create the very incident we’re trying to prevent.</p>
+
+  <p><strong>A limited rollout, or canary.</strong> Give a small share of both ordinary and holiday customers the repaired experience. Keep the pause rule active in each batch. Check how many ordinary and holiday cases actually arrived before increasing exposure. If the holiday group is rare, a small uniform sample may tell us very little about the fix. Observe latency, escalation, unexpected writes and verified decisions together.</p>
+
+  <p><strong>An outcome comparison.</strong> Once the known failure is contained, compare two acceptable experiences. The existing fallback is human-assisted review. The candidate is the corrected assistant with review available. There’s no reason to keep serving the known broken answer as a control.</p>
+
+  <h2 id="experiment">Did customers actually get help?</h2>
+
+  <p>I’d settle on an outcome the store can verify. For example, a customer receives a policy-correct resolution and doesn’t reopen the same issue within seven days. A correct denial can count. A customer who simply disappears after a bad answer cannot count as a verified resolution.</p>
+
+  <p>Randomly assign each customer to one of the two groups once. Keep that assignment across all their messages. Choose the sample size, observation period, minimum useful improvement and safety checks before starting. Wait for each customer’s seven-day window. Count everyone assigned under a declared missing-outcome rule. I’d separately report missing records and late events.</p>
+
+  <p>Suppose the two groups each contain 1,000 independent customers with mature follow-up. The fallback resolves 840 cases. The candidate resolves 880. The absolute improvement is <strong>four percentage points</strong>, or forty more resolutions per thousand in this experiment.</p>
+
+  <p>How precise is that difference? For two independent groups with plenty of successes and failures, we can approximate the standard error by adding the two estimated variances and taking a square root.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>SE² = </mtext><mfrac><mtext>0.84 × 0.16</mtext><mtext>1,000</mtext></mfrac><mtext> + </mtext><mfrac><mtext>0.88 × 0.12</mtext><mtext>1,000</mtext></mfrac></mrow></math>
+    <math display="block"><mrow><mtext>SE ≈ 0.01549</mtext></mrow></math>
+    <figcaption>Each group contributes uncertainty. Multiplying the standard error by 1.96 gives an approximate 95% margin of 3.04 percentage points.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">from</span> math <span class="keyword">import</span> sqrt</span>
+<span class="line" style="--hang:2ch"><span class="keyword">def</span> difference(control, treatment):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> wins, n <span class="keyword">in</span> (control, treatment):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> <span class="keyword">not</span> n <span class="keyword">or</span> <span class="keyword">not</span> <span class="number">0</span> &lt; wins &lt; n:</span>
+<span class="line" style="--hang:14ch">            <span class="keyword">raise</span> ValueError(<span class="literal">"Use a method suited to sparse counts"</span>)</span>
+<span class="line" style="--hang:6ch">    a, n = control</span>
+<span class="line" style="--hang:6ch">    b, m = treatment</span>
+<span class="line" style="--hang:6ch">    p, q = a / n, b / m</span>
+<span class="line" style="--hang:6ch">    se = sqrt(p * (<span class="number">1</span>-p) / n + q * (<span class="number">1</span>-q) / m)</span>
+<span class="line" style="--hang:6ch">    delta = q - p</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> delta, delta - <span class="number">1.96</span> * se, delta + <span class="number">1.96</span> * se</span></code></pre>
+    <figcaption>The two inputs are pairs of resolved and assigned counts. Use this large-sample calculation for independent groups. Sparse errors or repeated observations from the same customer need a different analysis.</figcaption>
+  </figure>
+
+  <p>The approximate interval runs from <strong>+0.96 to +7.04 percentage points</strong>. If a one-point gain barely pays for the new service, I’d want to see both ends of that range. If the business needs at least two points, the experiment still leaves some doubt even though the interval is above zero.</p>
+
+  <p>This differs from <a href="../compare-models/index.html#paired">Chapter 4</a>. There we could send each saved order to both models. Here each person experiences one version. Before trusting the estimate I’d check the actual assignment split against the planned one, verify consistent logging and make sure the seven-day window didn’t exclude customers in only one group. Daily looks at an ordinary fixed-sample interval aren’t a stopping rule.</p>
+
+  <p>I’d bring one more question to the next review. Did the cases we fixed offline predict which customers stopped reopening tickets? Suppose the corrected assistant gives the right decision but customers still come back to ask where the label is. I’d read a sample of those conversations alongside ones that stayed closed. If the next step was missing, we’ve learned something about our grading rule, just as we did with the final-sale order in Chapter 1.</p>
+
+  <h2 id="loop">A new test for an old question</h2>
+
+  <p>We can now express the new policy without changing the meaning of the original test. In this example, a verified holiday entitlement extends the window. A final-sale exclusion still takes precedence. An unknown entitlement needs investigation before the rule runs.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> check_window(days, holiday, final_sale):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> type(holiday) <span class="keyword">is</span> <span class="keyword">not</span> bool <span class="keyword">or</span> type(final_sale) <span class="keyword">is</span> <span class="keyword">not</span> bool:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Need verified policy flags"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> days <span class="keyword">is</span> <span class="keyword">not</span> <span class="keyword">None</span> <span class="keyword">and</span> (type(days) <span class="keyword">is</span> <span class="keyword">not</span> int <span class="keyword">or</span> days &lt; <span class="number">0</span>):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Invalid delivery age"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> final_sale:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"decline"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> days <span class="keyword">is</span> <span class="keyword">None</span>:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"ask"</span></span>
+<span class="line" style="--hang:6ch">    deadline = <span class="number">60</span> <span class="keyword">if</span> holiday <span class="keyword">else</span> <span class="number">30</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> <span class="literal">"approve"</span> <span class="keyword">if</span> days &lt;= deadline <span class="keyword">else</span> <span class="literal">"decline"</span></span></code></pre>
+    <figcaption>This version receives a verified promotion flag. It rejects an unknown flag instead of guessing that the customer has an ordinary order.</figcaption>
+  </figure>
+
+  <table>
+    <caption>One question, two valid decisions</caption>
+    <thead><tr><th scope="col">Order facts</th><th scope="col">Applicable rule</th><th scope="col">Expected answer</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Day 45, ordinary</th><td>Through day 30</td><td>Decline</td></tr>
+      <tr><th scope="row">Day 45, holiday</th><td>Through day 60</td><td>Approve</td></tr>
+      <tr><th scope="row">Day 60, holiday</th><td>Last eligible day</td><td>Approve</td></tr>
+      <tr><th scope="row">Day 61, holiday</th><td>Window closed</td><td>Decline</td></tr>
+      <tr><th scope="row">Day 10, holiday, final sale</th><td>Excluded</td><td>Decline</td></tr>
+    </tbody>
+  </table>
+
+  <p>I’d add the two cache orderings as integration tests as well. Each row in this table can pass in isolation while the second request in a shared cache fails. That was the part of the story the original test suite couldn’t see.</p>
+
+  <p>A week later, imagine the customer opens the same conversation. The assistant checks the receipt, explains the extension and sends the requested label. After the warehouse accepts the headphones, the customer confirms the refund. One posting appears on the ledger. The ticket stays closed.</p>
+
+  <p>The first customer was also on day 45. They deserved a different answer. If I had room for only two examples in the store’s next review, I’d put those screenshots side by side. The words of the question are identical. The receipt changes what the store owes each person. Our evaluation can finally tell them apart.</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Reproduce the numbers.</strong> Download the <a href="../headphones-evals.zip" download>full series ZIP</a>, extract it and run <code>python3 monitoring-lab.py</code> in that folder. The <a href="../monitoring-lab.py" download>chapter script</a> uses fictional examples and the Python standard library.</p>
+    <p>For rollout design, see <a href="https://sre.google/workbook/canarying-releases/">Google’s SRE workbook on canaries</a>. Microsoft’s <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/">experiment planning guide</a> and <a href="https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/game-configuration/experiments/experimentation-keys">experiment checks</a> cover assignment and data quality.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a href="../index.html#chapters">All chapters</a>
+    <a rel="prev" href="../release-checks/index.html">← What should stop a release?</a>
+  </nav>
+</article>
+  </main>
+  <footer class="colophon">
+    <a href="../index.html">The chatbot said yes. The store said no.</a>
+    <a href="../../index.html">ML Learning Lab</a>
+  </footer>
+</body>
+</html>

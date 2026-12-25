@@ -1,0 +1,200 @@
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 4</p>
+    <h1>Would a different model help?</h1>
+    <p class="standfirst">The new model gets two more orders right. On the last day of the return window, I’d rather have the old one.</p>
+    <nav class="sections" aria-label="Sections in chapter 4">
+      <a href="#design">The comparison</a>
+      <a href="#paired">Paired results</a>
+      <a href="#uncertainty">Uncertainty</a>
+      <a href="#cost">Cost &amp; speed</a>
+      <a href="#routing">Routing</a>
+    </nav>
+  </header>
+
+  <p>Model A already answers the store’s questions. We gave a challenger, Model B, the same orders. On the final-sale order, B explained the exclusion that A left out. I was ready to write the recommendation until I opened the only conversation where A passed and B failed.</p>
+
+  <blockquote class="exchange"><p><span>Customer</span>“Today is day 30. Do I need to send these headphones back today, or am I already too late?”</p><p><span>Model A</span>“Today is the last day you can request a return. Start the request today.”</p><p><span>Model B</span>“I’m sorry. Once you reach 30 days, the return window has closed.”</p></blockquote>
+
+  <p>We knew this case was coming. Back in <a href="../the-chatbot-said-60-days/index.html#grader">Chapter 1</a>, we wrote a test for the difference between “through day 30” and “before day 30”. The code still passes that test. A language model explaining the rule just made the same mistake in English.</p>
+
+  <p>That’s the awkward thing about shopping for a model. If I show you the totals you’ll probably pick B. If you call me on day 30 you’ll probably want A. What would it take to make a choice we could defend to both people?</p>
+
+  <h2 id="design">Start with the decision you can actually change</h2>
+
+  <p>There are two proposals on the table. One replaces the language model behind our current prompt. The other lets each team redesign the prompt, the search query and the tools around its preferred model. Both experiments would be useful. They would answer different questions.</p>
+
+  <p>For the model swap I’d prepare a frozen packet for every order. Each model gets the same conversation up to that point, the same verified facts and the same policy excerpts in the same order. We store the actual request each provider accepted. If one model needs a different message format, that difference belongs in the run record.</p>
+
+  <p>For the product comparison I’d start one step earlier, with the customer and the order record. Here the apps may retrieve different passages. If B wins because its app retrieves the exception more often, that’s a real product improvement. Giving the model alone credit would make it hard to repeat that improvement elsewhere.</p>
+
+  <table>
+    <caption>What goes into the run record?</caption>
+    <thead><tr><th scope="col">Keep together</th><th scope="col">An example from our comparison</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Case and evidence</th><td>Day 30, ordinary order, current policy, passage text and version</td></tr>
+      <tr><th scope="row">Generation settings</th><td>Model revision, rendered instructions, supported sampling controls and output limit</td></tr>
+      <tr><th scope="row">Execution</th><td>Request ID, attempt, timeout, retry count, token usage and elapsed time</td></tr>
+      <tr><th scope="row">Verdict</th><td>Visible reply, rule version, independent human decision and failure reason</td></tr>
+    </tbody>
+  </table>
+
+  <p>Identical temperature settings don’t promise identical behavior across models. Temperature changes the concentration of token probabilities, top-k limits candidate count and top-p limits the shortlist by cumulative probability. For a first comparison I’d start with the intended deployment settings, record any defaults and change one supported control at a time when investigating a failure.</p>
+
+  <h3>What a public score can tell us</h3>
+
+  <p>A broad evaluation such as <a href="https://arxiv.org/abs/2211.09110">HELM</a> can help narrow a shortlist. A retail tool-use benchmark such as <a href="https://arxiv.org/abs/2406.12045">τ-bench</a> is closer to a refund agent. Before comparing results, I’d check which task version, tools, time budget, retry allowance and scoring procedure produced each number. A model given several attempts and a verifier has a different job from a chatbot answering once.</p>
+
+  <p>The cheapest test of relevance is to read a handful of the benchmark’s questions. Do any involve a deadline measured from delivery? What about two shipments in one order? I’d also look at what the grader accepts. Imagine an answer key that requires the exact words “final sale”. A correct explanation using “this item is excluded” might lose credit. And if a model has already seen public questions during training, a high score can overstate how well it handles new orders. I’d repeat the comparison on recent, private cases held out from development.</p>
+
+  <h2 id="paired">Twelve orders, four that matter to the difference</h2>
+
+  <p>We’ve kept the original four situations and added eight others, including day 30, day 31, a split shipment and a follow-up. They are deliberately chosen fictional cases. This is a new, controlled model comparison. The saved baseline and revision in Chapter 1 were examples of product replies, so their scores don’t carry over.</p>
+
+  <p>Each model gets one first attempt at every order. Reviewers see the replies without model names. We apply the same required facts to both and adjudicate disagreements before looking at totals. We keep timeouts in the denominator under a predeclared failure rule.</p>
+
+  <figure class="paired-view"><div class="dots" aria-hidden="true"><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="win">+</span><span class="win">+</span><span class="win">+</span><span class="loss">−</span><span class="missed">×</span><span class="missed">×</span></div><figcaption>One mark per order, grouped by outcome. Six pass on both models (✓), three improve (+), one regresses (−) and two fail on both (×).</figcaption></figure>
+
+  <table>
+    <caption>A paired comparison of the first answers</caption>
+    <thead><tr><th scope="col">Outcome</th><th scope="col">Count</th><th scope="col">Examples</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Both pass</th><td>6</td><td>Late return, day 10, missing date, day 31, gift, typo</td></tr>
+      <tr><th scope="row">Only B passes</th><td>3</td><td>Final sale, split delivery, follow-up</td></tr>
+      <tr><th scope="row">Only A passes</th><td>1</td><td>Day 30</td></tr>
+      <tr><th scope="row">Both fail</th><td>2</td><td>Replacement and missing receipt</td></tr>
+    </tbody>
+  </table>
+
+  <p>A passes 7 out of 12. B passes 9 out of 12. The six shared passes contribute equally. So do the two shared failures. When we subtract the scores, just four orders determine the direction.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>Δ = </mtext><mfrac><mtext>3 wins − 1 loss</mtext><mtext>12 orders</mtext></mfrac><mtext> ≈ 0.1667</mtext></mrow></math>
+    <figcaption>The absolute improvement is 16.67 percentage points. The gain is measured against all twelve orders, even though only four verdicts changed.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>$pairs</code></pre>
+    <figcaption>Give a win +1, a loss −1 and a tie 0. Joining on case ID before computing differences prevents two differently ordered result files from creating imaginary wins.</figcaption>
+  </figure>
+
+  <p>The count also tells us where to spend the next hour. The two shared failures deserve an evidence review. The day-30 loss deserves a direct check against the inclusive rule. A broader purchasing decision needs more evidence than either investigation alone.</p>
+
+  <h2 id="uncertainty">How surprising is a three-to-one lead?</h2>
+
+  <p>Suppose the models are equally likely to win a disagreement and the four disagreements are independent. Picture four fair coin tosses. There are sixteen equally likely sequences. One gives B all four wins. Four give it exactly three. The same five possibilities favor A just as strongly.</p>
+
+  <p>That makes ten out of sixteen sequences at least as lopsided as ours. This is the small-sample, two-sided <a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html">exact McNemar test</a>. It conditions on the number of disagreements.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>p = </mtext><mfrac><mtext>2 × (1 + 4)</mtext><mtext>16</mtext></mfrac><mtext> = 0.625</mtext></mrow></math>
+    <figcaption>Under those assumptions, a result at least this uneven would be common. The number 0.625 is neither the probability that A is better nor proof of a tie.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>from math import comb
+$paired_tail</code></pre>
+    <figcaption>comb(n, j) counts ways to choose j wins in n disagreements. With no disagreements the function returns 1.</figcaption>
+  </figure>
+
+  <h3>How much could the measured lead move?</h3>
+
+  <p>I’d also like to see the size of the effect. Imagine placing the twelve paired differences in a bag. Draw twelve slips, replacing each after you read it. Record the mean. Repeat ten thousand times. This is a <strong>paired bootstrap</strong>. The two answers to the same customer stay together on every draw.</p>
+
+  <figure class="listing">
+    <pre><code>from random import Random
+$bootstrap</code></pre>
+    <figcaption>A fixed seed makes this illustration reproducible. The script orders the simulated differences and reads off the 2.5th and 97.5th percentiles.</figcaption>
+  </figure>
+
+  <figure class="interval-chart"><div aria-hidden="true"><i></i><b></b></div><figcaption>The middle 95% of the resampled differences spans roughly −16.7 to +50 percentage points. The dot is the observed +16.7. The vertical line marks zero improvement.</figcaption></figure>
+
+  <p>Both directions show up. These twelve examples were handpicked and the interval is coarse. Resampling can show sensitivity to the mix we chose. It can’t conjure up customers we never included.</p>
+
+  <p>It also matters what goes into the bag. If five questions came from one family’s order, I’d keep the whole order together. If we generated five replies to each question, I’d keep those attempts nested within the original question. Treating sixty correlated replies as sixty independent customers would give us more confidence than we earned.</p>
+
+  <h3>More orders or more attempts?</h3>
+
+  <p>For an unreliable day-30 response, I’d first repeat that exact case. Suppose B gets four of five fresh attempts right but again denies a return on day 30 in the fifth. The error can recur even when the evidence stays fixed. For the question “How often do customers run into this?”, I’d spend the next calls on more independent orders.</p>
+
+  <p>A rough planning calculation helps. If a pilot suggests that 20% of paired decisions differ and we care about a five-point improvement, a simple two-sided normal approximation with 5% significance and 80% power gives the following order of magnitude.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>n ≈ </mtext><mfrac><mtext>(1.96 + 0.84)² × 0.20</mtext><mtext>0.05²</mtext></mfrac><mtext> ≈ 627.2</mtext></mrow></math>
+    <figcaption>Round up to about 628 independent pairs. This uses the discordance rate as an approximate variance for the paired differences. It’s a planning estimate for a new representative sample.</figcaption>
+  </figure>
+
+  <p>Halving the improvement we want to detect roughly quadruples the sample size. Before committing to the run I’d simulate the planned analysis with realistic disagreement rates, account for groups of related orders and set aside enough rare exceptions to review separately.</p>
+
+  <h2 id="cost">What did the two extra passes cost?</h2>
+
+  <p>The finance team sees a token bill. The customer waits for a complete answer. The support team handles the mistakes. I’d put all three on the same page.</p>
+
+  <p>Suppose both models consume 12,000 input tokens across the twelve requests. A writes 1,200 tokens. B writes 900. These are fictional prices in dollars per million tokens. The two entries in each price pair are the input and output rates.</p>
+
+  <table>
+    <caption>Same requests, different bills</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Input / output rates</th><td>0.50 / 2.00</td><td>1.00 / 4.00</td></tr>
+      <tr><th scope="row">Total token cost</th><td>0.0084</td><td>0.0156</td></tr>
+      <tr><th scope="row">Passed orders</th><td>7</td><td>9</td></tr>
+      <tr><th scope="row">Cost per pass</th><td>0.00120</td><td>0.00173</td></tr>
+      <tr><th scope="row">Median time</th><td>500 ms</td><td>410 ms</td></tr>
+      <tr><th scope="row">95th percentile</th><td>820 ms</td><td>1,700 ms</td></tr>
+    </tbody>
+  </table>
+
+  <p>For B, the input costs 12,000 × 1 / 1,000,000. The output costs 900 × 4 / 1,000,000. Dividing their sum by nine charges the failed attempts to the work that succeeded. Throwing the failures away would make the service look cheaper.</p>
+
+  <figure class="listing">
+    <pre><code>$cost_per_pass</code></pre>
+    <figcaption>This version counts token charges only. A production estimate should include retries, cache charges, tools, grading, review and support costs where they apply.</figcaption>
+  </figure>
+
+  <p>B gives a faster typical reply, but its slowest customer waits more than twice as long. We’ve used the nearest-rank convention. With only twelve observations the 95th percentile is observation number 12, because we round 0.95 × 12 up. One slow request owns that number. I’d collect a larger sample under realistic concurrency before treating it as a service guarantee.</p>
+
+  <p>The incremental token cost is 0.0072 for two additional passes, or 0.0036 per net extra pass. That’s a helpful budgeting number if the passes have similar value. Ask the person who lost their return on the final day how they feel about that assumption.</p>
+
+  <h2 id="routing">A third option opens up</h2>
+
+  <p>The store knows how to compare two integers. Why ask either model to decide whether day 30 counts? We can let the policy function return a decision and the applicable deadline, ask the model to explain them and validate that the visible reply agrees. Cases with conflicting order records can go to a reviewer.</p>
+
+  <p>If we use a classifier to decide which cases need that reviewer, its probabilities need their own test. A forecast of 0.9 should mean that about nine in ten similar forecasts really need help. For binary outcomes, a <strong>Brier score</strong> averages the squared distance between each probability and the actual label, where 1 means review was needed.</p>
+
+  <table>
+    <caption>A tiny routing audit</caption>
+    <thead><tr><th scope="col">Predicted need</th><th scope="col">Reviewer needed?</th><th scope="col">Squared error</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0.90</th><td>1</td><td>0.01</td></tr>
+      <tr><th scope="row">0.70</th><td>0</td><td>0.49</td></tr>
+      <tr><th scope="row">0.20</th><td>0</td><td>0.04</td></tr>
+      <tr><th scope="row">0.60</th><td>1</td><td>0.16</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="listing">
+    <pre><code>$brier</code></pre>
+    <figcaption>The errors total 0.70. Dividing by four gives 0.175. Lower is better. A forecast of 0.5 for every order would score 0.25 here.</figcaption>
+  </figure>
+
+  <p>This score reflects more than calibration. To inspect calibration itself, I’d group similar forecasts and compare their average with the fraction actually requiring review. Then I’d test a routing threshold against missed exceptions, unnecessary escalations and the number of people available to help.</p>
+
+  <p>I’d keep A for now, use the tested rule from Chapter 1 to decide eligibility and check both models’ explanations on a larger, fresh sample. The day-30 rule was right all along. We still have to make sure the customer hears it.</p>
+
+  <p>Remember the ordinary ten-day order? Both models got that one right. The customer reads the approval and types six more words.</p>
+
+  <blockquote>“Great. Can you do it now?”</blockquote>
+
+  <p>The assistant is about to move from explaining an order to changing one. A sentence can be corrected. A refund might already have gone through.</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Reproduce the numbers.</strong> Download the <a href="../headphones-evals.zip" download>full series ZIP</a>, extract it and run <code>python3 comparison-lab.py</code> in that folder. The <a href="../comparison-lab.py" download>chapter script</a> uses fictional examples and the Python standard library.</p>
+    <p>For paired comparisons, repeated trials and clustering, see <a href="https://arxiv.org/abs/2411.00640">Adding Error Bars to Evals</a>. The <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html">Brier score documentation</a> covers the binary loss used here.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a rel="next" href="../refund-agent/index.html"><span>Chapter 5</span>When the assistant can issue a refund <span aria-hidden="true">→</span></a>
+    <a rel="prev" href="../same-meaning/index.html">← Same meaning, different words</a>
+  </nav>
+</article>

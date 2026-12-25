@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A challenger wins on average. A paired comparison reveals who loses, how much the gain costs and why twelve orders leave room for doubt.">
+  <title>Would a different model help? | ML Learning Lab</title>
+  <link rel="icon" href="../../assets/favicon.png">
+  <style>:root {
+  color-scheme: light;
+  --paper: #fffdf8;
+  --ink: #132a3c;
+  --muted: #4c5b66;
+  --rust: #a13c15;
+  --line: #d7d5cc;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.2rem, 5vw, 4rem);
+  --page-width: min(69rem, 100% - 2 * var(--gutter));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-block-start: 1.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--rust); }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+.skip { position: absolute; padding: .75rem; background: var(--paper); transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+h1, h2, p, blockquote, figure, ol { margin: 0; }
+h1, h2, .wordmark, .contents strong, .turn-page a:first-child {
+  font-family: var(--serif);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p, figcaption { text-wrap: pretty; }
+.masthead, .colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  width: var(--page-width);
+  margin-inline: auto;
+  font-size: .9rem;
+}
+.masthead { padding-block: 1.35rem; border-bottom: 1px solid var(--ink); }
+.wordmark { font-size: clamp(1.2rem, 3.4vw, 1.62rem); font-weight: bold; text-decoration: none; }
+.colophon { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 1.3rem 2.5rem; color: var(--muted); }
+.colophon a { text-decoration: none; }
+.kicker, .turn-page a:first-child > span:first-child, .exchange span {
+  font: 700 .76rem/1.5 var(--sans);
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.standfirst { margin-top: 1.15rem; color: var(--muted); font: 400 clamp(1.25rem, 2.1vw, 1.53rem)/1.45 var(--serif); }
+
+.cover {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3.8rem);
+  width: var(--page-width);
+  align-items: center;
+  margin: clamp(2.1rem, 5vw, 3.8rem) auto;
+}
+.cover h1 { margin-top: .9rem; font-size: clamp(2.15rem, 4.15vw, 3.18rem); }
+.cover em { display: block; font-weight: 400; }
+.cover img { display: block; width: 100%; height: auto; }
+.column {
+  width: min(42rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  font: clamp(1.13rem, 1.1rem + .22vw, 1.3rem)/1.68 var(--serif);
+  color: #232b31;
+}
+.column > p + p { margin-top: 1em; }
+.column h1, .column h2, .column strong { color: var(--ink); }
+h2 { margin-block: 2.6rem 1.05rem; font-size: clamp(1.7rem, 4vw, 2.14rem); }
+.contents { margin-block-start: 3rem; }
+.contents ol { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents a { display: block; text-decoration: none; padding-block: 1.28rem 1.52rem; }
+.contents strong { display: block; margin: .35rem 0 .55rem; font-size: clamp(1.45rem, 3.8vw, 1.84rem); }
+.contents a:hover strong { color: var(--rust); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.contents a > span:last-child { display: block; color: var(--muted); font-size: 1.12rem; line-height: 1.48; }
+
+.chapter > header { margin-block: clamp(2.5rem, 6vw, 4.45rem) 2rem; padding-bottom: 1.85rem; border-bottom: 1px solid var(--line); }
+.chapter h1 { margin-top: .85rem; font-size: clamp(2.45rem, 6vw, 3.67rem); }
+h3 { color: var(--ink); font: 650 1.16rem/1.35 var(--sans); margin-block: 2.15rem .85rem; text-wrap: balance; }
+.sections { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1.55rem; font: 500 .9rem/1.5 var(--sans); color: var(--rust); }
+.sections a { text-decoration-color: #c09883; }
+.sections a:hover { text-decoration-color: currentColor; }
+blockquote { padding-inline-start: clamp(1rem, 3vw, 1.5rem); border-left: 3px solid var(--rust); margin: 1.6rem 0; font-size: 1.13em; line-height: 1.48; color: var(--ink); }
+.exchange p + p { margin-top: .95rem; }
+.exchange span { display: block; margin-bottom: .17rem; }
+figure, table { margin-block: 2.1rem; }
+figcaption { margin-top: .9rem; font: .94rem/1.55 var(--sans); color: var(--muted); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: clamp(.91rem, 1.6vw, 1.03rem)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+caption { text-align: left; font-weight: 650; margin-bottom: .75rem; }
+th, td { padding: .7rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr > :first-child { padding-left: 0; }
+tr > :last-child { padding-right: 0; }
+thead { border-block: 1px solid var(--ink); }
+thead th { border: 0; font-size: .9em; }
+tbody th { font-weight: 500; }
+.column .miss { color: var(--rust); font-weight: 650; }
+.comparison table { margin: 0; }
+.comparison .highlight { color: var(--rust); background: #fceedf; font-weight: 650; }
+.ranking td { color: var(--muted); }
+.scores td { white-space: nowrap; }
+.matrix { table-layout: fixed; }
+.matrix tbody td { padding-inline: .75rem; }
+.matrix td strong { display: block; font: 600 1.65rem/1.3 var(--serif); }
+.matrix td small { display: block; font-size: .88em; margin-top: .3rem; font-weight: 600; }
+.matrix .match { background: #e3f0e8; }
+.matrix .wrong { background: #fceedf; }
+.matrix .wrong strong, .matrix .wrong small { color: var(--rust); }
+.listing pre {
+  margin: 0;
+  padding: 1.15rem clamp(.72rem, 3vw, 1.4rem);
+  background: #f2f3f0;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  font: .9rem/1.65 ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  white-space: normal;
+  tab-size: 4;
+}
+.listing code { font: inherit; }
+.listing .line {
+  display: block;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  padding-inline-start: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+.listing .keyword { color: #813414; font-weight: 650; }
+.listing .literal { color: #176052; }
+.listing .number { color: #244b90; }
+.equation { margin-block: 1.65rem; padding-block: 1.2rem; border-block: 1px solid var(--line); }
+.equation math {
+  color: var(--ink);
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: clamp(1.19rem, 3.4vw, 1.45rem);
+}
+.equation math + math { margin-top: 1.25rem; }
+.equation figcaption { margin-top: 1.3rem; }
+.rank-grid {
+  display: grid;
+  grid-template-columns: 1.13fr repeat(4, 1fr);
+  gap: .45rem;
+  font: 500 .95rem/1.3 var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+.rank-grid strong { text-align: left; align-self: center; }
+.rank-grid .useful, .rank-grid .unused { display: grid; place-content: center; padding: .85rem .16rem; }
+.rank-grid .useful { background: var(--ink); color: white; }
+.rank-grid .unused { background: #eeeae0; }
+.rank-grid :nth-child(5n) { position: relative; }
+.rank-grid :nth-child(5n)::before {
+  content: "";
+  position: absolute;
+  inset: -.24rem auto -.24rem -.26rem;
+  border-left: 2px dotted var(--rust);
+}
+
+.dates {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) 0;
+  justify-items: start;
+  margin: 0 2rem;
+  font: 600 .93rem/1.4 var(--sans);
+  padding-top: 1.05rem;
+}
+.dates::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(to right, var(--ink) 50%, #dfc9b8 50%);
+}
+.dates span { position: relative; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates span:nth-child(3) { color: var(--rust); }
+.dates span::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + .64rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: .72rem;
+  height: .72rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dates small { display: block; font-size: .93em; font-weight: 400; }
+.coverage { border-block: 1px solid var(--line); padding-block: 1.2rem; }
+.coverage-line { display: grid; grid-template-columns: 9.3em 1fr 3.35em; gap: .8rem; align-items: center; font: 500 1rem/1.5 var(--sans); }
+.coverage-line strong { text-align: right; font-variant-numeric: tabular-nums; }
+.coverage-line + .coverage-line { margin-top: .75rem; }
+.track { display: flex; gap: .28rem; }
+.track i { flex: 1; background: var(--ink); height: .8rem; }
+.track .absent { background: #e2ddd4; }
+
+/* The same visual vocabulary for counts, time, outcomes and uncertainty. */
+.phrase-pair, .paired-view, .release-chart, .cache-test, .waterfall, .mix-plot, .interval-chart {
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font: 500 1rem/1.4 var(--sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.phrase-pair div, .cache-test div {
+  display: grid;
+  grid-template-columns: 1.25fr .6fr .86fr .86fr 1.22fr;
+  align-items: center;
+  gap: .35rem;
+}
+.phrase-pair div + div, .cache-test div + div { margin-top: .35rem; }
+.phrase-pair span, .cache-test span { text-align: center; background: #e6eee9; padding: .65em 0; }
+.phrase-pair .changed, .cache-test .miss { background: #fceedf; color: var(--rust); font-weight: 700; }
+.heat td { text-align: center; border-inline: 2px solid var(--paper); font-weight: 600; }
+.heat thead th:not(:first-child) { text-align: center; }
+.heat .high { color: white; background: #235a57; }
+.heat .mid { background: #d5e6dc; }
+.dots { display: grid; grid-template-columns: repeat(12,1fr); gap: .4rem; }
+.dots span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-weight: 700; }
+.both { background: #e1e8ed; }
+.win { background: #235a57; color: white; }
+.loss { background: var(--rust); color: white; }
+.missed { background: #eee8dd; }
+.interval-chart > div {
+  background: linear-gradient(to bottom, transparent calc(50% - .5px), var(--line) 0 calc(50% + .5px), transparent 0);
+  margin: .5rem 1.9rem 2rem;
+  position: relative;
+  height: 2.2rem;
+}
+.interval-chart i { position: absolute; left: 0; top: calc(50% - 2px); width: 100%; height: 4px; background: #235a57; }
+.interval-chart i::before, .interval-chart i::after, .interval-chart b::after {
+  position: absolute;
+  top: 1.05rem;
+  transform: translateX(-50%);
+  font: 600 .78rem/1 var(--sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+.interval-chart i::before { left: 0; content: "−16.7"; }
+.interval-chart i::after { left: 100%; content: "+50.0"; }
+.interval-chart b::after { left: 50%; top: 1.55rem; content: "+16.7"; }
+.interval-chart b { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 1.08rem; height: 1.08rem; border-radius: 50%; background: var(--rust); }
+.interval-chart > div::before { content: "0"; position: absolute; left: 25%; top: -.6rem; height: 3.35rem; font-size: .8rem; line-height: 1; border-left: 1px dashed var(--ink); padding-left: .28rem; }
+.sequence { font: 1rem/1.56 var(--sans); }
+.sequence ol { padding: 0; list-style: none; }
+.sequence li { display: grid; grid-template-columns: 4.6em 1fr; }
+.sequence li span { font-size: .9em; font-variant-numeric: tabular-nums; padding-top: .13em; }
+.sequence li div { position: relative; padding: 0 0 1.45rem 1.35rem; }
+.sequence li:not(:last-child) div::before { content: ""; position: absolute; left: 0; top: .7rem; height: 100%; border-left: 2px solid #b7c7c2; }
+.sequence li div::after { content: ""; position: absolute; left: -.32rem; top: .42rem; width: .78rem; height: .78rem; border-radius: 50%; background: currentColor; }
+.sequence li:last-child div { padding-bottom: .25rem; }
+.sequence b { display: block; color: var(--ink); }
+.sequence .incident, .sequence .incident b, .waterfall .suspect { color: var(--rust); }
+.release-chart > div, .waterfall > div, .mix-plot > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 4.8em;
+  align-items: center;
+  gap: .6em;
+  margin-bottom: .8rem;
+}
+.release-chart b, .waterfall b, .mix-plot strong { text-align: right; }
+.release-chart i, .mix-plot span { height: 1.1em; background: linear-gradient(to right, #235a57 var(--bar), #e9e6db var(--bar)); }
+.release-chart div:nth-child(2) i { background: linear-gradient(to right, var(--rust) var(--bar), #e9e6db var(--bar)); }
+.waterfall > div { grid-template-columns: 7.3em minmax(0, 1fr) 4em; }
+.waterfall i { height: .96em; background: linear-gradient(to right, #eeeae0 var(--left), currentColor var(--left) calc(var(--left) + var(--span)), #eeeae0 0); }
+.cache-test div { grid-template-columns: 1.3fr 1fr 1fr; }
+.mix-plot span { display: block; background: #e0e7ea; }
+.mix-plot i { display: block; height: 100%; background: var(--rust); width: var(--share); }
+.mix-plot > div { grid-template-columns: 4.3em minmax(0, 1fr) 3em; }
+
+.notes { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.35rem; color: var(--muted); font: .93rem/1.65 var(--sans); }
+.notes p + p { margin-top: .8rem; }
+.notes a { color: var(--ink); }
+.notes.package { margin-top: 1.15rem; padding-top: 0; border: none; }
+.notes.package p + p { margin-top: .3rem; }
+code { font: .94em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.turn-page { margin-top: 2.5rem; padding-top: 1.65rem; border-top: 1px solid var(--ink); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: end; }
+.turn-page a { font: .95rem var(--sans); }
+.turn-page a:first-child { font-size: clamp(1.38rem, 3vw, 1.7rem); font-weight: bold; text-decoration: none; }
+.turn-page a:first-child > span:first-child { display: block; margin-bottom: .45rem; }
+.turn-page a:first-child:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+@media (max-width: 850px) {
+  .cover { width: min(42rem, 100% - 2 * var(--gutter)); grid-template-columns: 1fr; }
+  .cover h1 { font-size: clamp(2.1rem, 8.5vw, 3.5rem); }
+}
+@media (max-width: 520px) {
+  .masthead { font-size: .85rem; padding-block: 1rem; }
+  .dates { margin-inline: 1.65rem; font-size: clamp(.71rem, 3.35vw, .85rem); }
+  .coverage-line { font-size: .9rem; gap: .5rem; }
+  table { font-size: .87rem; }
+  th, td { padding: .6rem .32rem; }
+  .scores td { white-space: normal; }
+  .matrix tbody td { padding-inline: .35rem; }
+  .listing pre { font-size: clamp(.76rem, 3vw, .86rem); }
+  .rank-grid { font-size: clamp(.73rem, 3vw, .87rem); }
+  .sections { font-size: .85rem; gap: .65rem 1rem; }
+  .chapter table { overflow-wrap: normal; }
+  .chapter .compact { font-size: clamp(.79rem, 3.65vw, .89rem); }
+  .chapter .compact :is(th, td):not(:first-child) { padding-inline: .2rem; }
+  .compact tbody td, .compact thead th:nth-child(2) { white-space: nowrap; }
+  .chapter .compact thead th { font-size: .89em; }
+  .release-chart, .cache-test, .sequence, .waterfall, .mix-plot { font-size: clamp(.78rem, 3.45vw, .94rem); }
+  .phrase-pair { font-size: clamp(.72rem, 3.2vw, .9rem); }
+  .phrase-pair div { gap: .18rem; }
+  .dots { grid-template-columns: repeat(6, 1fr); }
+  .chapter .equation math { font-size: clamp(.99rem, 4.55vw, 1.2rem); }
+  .heat { font-size: clamp(.77rem, 3.35vw, .88rem); }
+  .turn-page { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  .masthead, .colophon, .turn-page, .sections, .skip { display: none; }
+  .column, .cover { width: 100%; }
+  .column { font-size: 12pt; }
+  .chapter > header { margin-top: 0; }
+  figure, table, blockquote, .notes { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .rank-grid .useful { color: var(--ink); border: 1px solid; }
+}
+</style>
+</head>
+<body id="series">
+  <a class="skip" href="#main">Skip to the article</a>
+  <header class="masthead">
+    <a class="wordmark" href="../../index.html">ML Learning Lab</a>
+    <a href="../index.html#chapters">Chapter index</a>
+  </header>
+  <main id="main">
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 4</p>
+    <h1>Would a different model help?</h1>
+    <p class="standfirst">The new model gets two more orders right. On the last day of the return window, I’d rather have the old one.</p>
+    <nav class="sections" aria-label="Sections in chapter 4">
+      <a href="#design">The comparison</a>
+      <a href="#paired">Paired results</a>
+      <a href="#uncertainty">Uncertainty</a>
+      <a href="#cost">Cost &amp; speed</a>
+      <a href="#routing">Routing</a>
+    </nav>
+  </header>
+
+  <p>Model A already answers the store’s questions. We gave a challenger, Model B, the same orders. On the final-sale order, B explained the exclusion that A left out. I was ready to write the recommendation until I opened the only conversation where A passed and B failed.</p>
+
+  <blockquote class="exchange"><p><span>Customer</span>“Today is day 30. Do I need to send these headphones back today, or am I already too late?”</p><p><span>Model A</span>“Today is the last day you can request a return. Start the request today.”</p><p><span>Model B</span>“I’m sorry. Once you reach 30 days, the return window has closed.”</p></blockquote>
+
+  <p>We knew this case was coming. Back in <a href="../the-chatbot-said-60-days/index.html#grader">Chapter 1</a>, we wrote a test for the difference between “through day 30” and “before day 30”. The code still passes that test. A language model explaining the rule just made the same mistake in English.</p>
+
+  <p>That’s the awkward thing about shopping for a model. If I show you the totals you’ll probably pick B. If you call me on day 30 you’ll probably want A. What would it take to make a choice we could defend to both people?</p>
+
+  <h2 id="design">Start with the decision you can actually change</h2>
+
+  <p>There are two proposals on the table. One replaces the language model behind our current prompt. The other lets each team redesign the prompt, the search query and the tools around its preferred model. Both experiments would be useful. They would answer different questions.</p>
+
+  <p>For the model swap I’d prepare a frozen packet for every order. Each model gets the same conversation up to that point, the same verified facts and the same policy excerpts in the same order. We store the actual request each provider accepted. If one model needs a different message format, that difference belongs in the run record.</p>
+
+  <p>For the product comparison I’d start one step earlier, with the customer and the order record. Here the apps may retrieve different passages. If B wins because its app retrieves the exception more often, that’s a real product improvement. Giving the model alone credit would make it hard to repeat that improvement elsewhere.</p>
+
+  <table>
+    <caption>What goes into the run record?</caption>
+    <thead><tr><th scope="col">Keep together</th><th scope="col">An example from our comparison</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Case and evidence</th><td>Day 30, ordinary order, current policy, passage text and version</td></tr>
+      <tr><th scope="row">Generation settings</th><td>Model revision, rendered instructions, supported sampling controls and output limit</td></tr>
+      <tr><th scope="row">Execution</th><td>Request ID, attempt, timeout, retry count, token usage and elapsed time</td></tr>
+      <tr><th scope="row">Verdict</th><td>Visible reply, rule version, independent human decision and failure reason</td></tr>
+    </tbody>
+  </table>
+
+  <p>Identical temperature settings don’t promise identical behavior across models. Temperature changes the concentration of token probabilities, top-k limits candidate count and top-p limits the shortlist by cumulative probability. For a first comparison I’d start with the intended deployment settings, record any defaults and change one supported control at a time when investigating a failure.</p>
+
+  <h3>What a public score can tell us</h3>
+
+  <p>A broad evaluation such as <a href="https://arxiv.org/abs/2211.09110">HELM</a> can help narrow a shortlist. A retail tool-use benchmark such as <a href="https://arxiv.org/abs/2406.12045">τ-bench</a> is closer to a refund agent. Before comparing results, I’d check which task version, tools, time budget, retry allowance and scoring procedure produced each number. A model given several attempts and a verifier has a different job from a chatbot answering once.</p>
+
+  <p>The cheapest test of relevance is to read a handful of the benchmark’s questions. Do any involve a deadline measured from delivery? What about two shipments in one order? I’d also look at what the grader accepts. Imagine an answer key that requires the exact words “final sale”. A correct explanation using “this item is excluded” might lose credit. And if a model has already seen public questions during training, a high score can overstate how well it handles new orders. I’d repeat the comparison on recent, private cases held out from development.</p>
+
+  <h2 id="paired">Twelve orders, four that matter to the difference</h2>
+
+  <p>We’ve kept the original four situations and added eight others, including day 30, day 31, a split shipment and a follow-up. They are deliberately chosen fictional cases. This is a new, controlled model comparison. The saved baseline and revision in Chapter 1 were examples of product replies, so their scores don’t carry over.</p>
+
+  <p>Each model gets one first attempt at every order. Reviewers see the replies without model names. We apply the same required facts to both and adjudicate disagreements before looking at totals. We keep timeouts in the denominator under a predeclared failure rule.</p>
+
+  <figure class="paired-view"><div class="dots" aria-hidden="true"><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="both">✓</span><span class="win">+</span><span class="win">+</span><span class="win">+</span><span class="loss">−</span><span class="missed">×</span><span class="missed">×</span></div><figcaption>One mark per order, grouped by outcome. Six pass on both models (✓), three improve (+), one regresses (−) and two fail on both (×).</figcaption></figure>
+
+  <table>
+    <caption>A paired comparison of the first answers</caption>
+    <thead><tr><th scope="col">Outcome</th><th scope="col">Count</th><th scope="col">Examples</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Both pass</th><td>6</td><td>Late return, day 10, missing date, day 31, gift, typo</td></tr>
+      <tr><th scope="row">Only B passes</th><td>3</td><td>Final sale, split delivery, follow-up</td></tr>
+      <tr><th scope="row">Only A passes</th><td>1</td><td>Day 30</td></tr>
+      <tr><th scope="row">Both fail</th><td>2</td><td>Replacement and missing receipt</td></tr>
+    </tbody>
+  </table>
+
+  <p>A passes 7 out of 12. B passes 9 out of 12. The six shared passes contribute equally. So do the two shared failures. When we subtract the scores, just four orders determine the direction.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>Δ = </mtext><mfrac><mtext>3 wins − 1 loss</mtext><mtext>12 orders</mtext></mfrac><mtext> ≈ 0.1667</mtext></mrow></math>
+    <figcaption>The absolute improvement is 16.67 percentage points. The gain is measured against all twelve orders, even though only four verdicts changed.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> pairs(rows):</span>
+<span class="line" style="--hang:6ch">    seen = set()</span>
+<span class="line" style="--hang:6ch">    deltas = []</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> key, a, b <span class="keyword">in</span> rows:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> key <span class="keyword">in</span> seen <span class="keyword">or</span> a <span class="keyword">not</span> <span class="keyword">in</span> (<span class="number">0</span>, <span class="number">1</span>) <span class="keyword">or</span> b <span class="keyword">not</span> <span class="keyword">in</span> (<span class="number">0</span>, <span class="number">1</span>):</span>
+<span class="line" style="--hang:14ch">            <span class="keyword">raise</span> ValueError(<span class="literal">"Check case IDs and verdicts"</span>)</span>
+<span class="line" style="--hang:10ch">        seen.add(key)</span>
+<span class="line" style="--hang:10ch">        deltas.append(b - a)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> deltas:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Empty run"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> deltas</span></code></pre>
+    <figcaption>Give a win +1, a loss −1 and a tie 0. Joining on case ID before computing differences prevents two differently ordered result files from creating imaginary wins.</figcaption>
+  </figure>
+
+  <p>The count also tells us where to spend the next hour. The two shared failures deserve an evidence review. The day-30 loss deserves a direct check against the inclusive rule. A broader purchasing decision needs more evidence than either investigation alone.</p>
+
+  <h2 id="uncertainty">How surprising is a three-to-one lead?</h2>
+
+  <p>Suppose the models are equally likely to win a disagreement and the four disagreements are independent. Picture four fair coin tosses. There are sixteen equally likely sequences. One gives B all four wins. Four give it exactly three. The same five possibilities favor A just as strongly.</p>
+
+  <p>That makes ten out of sixteen sequences at least as lopsided as ours. This is the small-sample, two-sided <a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html">exact McNemar test</a>. It conditions on the number of disagreements.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>p = </mtext><mfrac><mtext>2 × (1 + 4)</mtext><mtext>16</mtext></mfrac><mtext> = 0.625</mtext></mrow></math>
+    <figcaption>Under those assumptions, a result at least this uneven would be common. The number 0.625 is neither the probability that A is better nor proof of a tie.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">from</span> math <span class="keyword">import</span> comb</span>
+<span class="line" style="--hang:2ch"><span class="keyword">def</span> paired_tail(wins, losses):</span>
+<span class="line" style="--hang:6ch">    n = wins + losses</span>
+<span class="line" style="--hang:6ch">    tail = sum(comb(n, j)</span>
+<span class="line" style="--hang:17ch">               <span class="keyword">for</span> j <span class="keyword">in</span> range(min(wins, losses) + <span class="number">1</span>))</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> min(<span class="number">1.0</span>, <span class="number">2</span> * tail / <span class="number">2</span>**n)</span></code></pre>
+    <figcaption>comb(n, j) counts ways to choose j wins in n disagreements. With no disagreements the function returns 1.</figcaption>
+  </figure>
+
+  <h3>How much could the measured lead move?</h3>
+
+  <p>I’d also like to see the size of the effect. Imagine placing the twelve paired differences in a bag. Draw twelve slips, replacing each after you read it. Record the mean. Repeat ten thousand times. This is a <strong>paired bootstrap</strong>. The two answers to the same customer stay together on every draw.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">from</span> random <span class="keyword">import</span> Random</span>
+<span class="line" style="--hang:2ch"><span class="keyword">def</span> bootstrap(deltas, draws=<span class="number">10000</span>):</span>
+<span class="line" style="--hang:6ch">    rng = Random(<span class="number">7</span>)</span>
+<span class="line" style="--hang:6ch">    n = len(deltas)</span>
+<span class="line" style="--hang:6ch">    estimates = []</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> _ <span class="keyword">in</span> range(draws):</span>
+<span class="line" style="--hang:10ch">        sample = rng.choices(deltas, k=n)</span>
+<span class="line" style="--hang:10ch">        estimates.append(sum(sample) / n)</span>
+<span class="line" style="--hang:6ch">    estimates.sort()</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> (estimates[int(draws * <span class="number">0.025</span>)],</span>
+<span class="line" style="--hang:14ch">            estimates[int(draws * <span class="number">0.975</span>)])</span></code></pre>
+    <figcaption>A fixed seed makes this illustration reproducible. The script orders the simulated differences and reads off the 2.5th and 97.5th percentiles.</figcaption>
+  </figure>
+
+  <figure class="interval-chart"><div aria-hidden="true"><i></i><b></b></div><figcaption>The middle 95% of the resampled differences spans roughly −16.7 to +50 percentage points. The dot is the observed +16.7. The vertical line marks zero improvement.</figcaption></figure>
+
+  <p>Both directions show up. These twelve examples were handpicked and the interval is coarse. Resampling can show sensitivity to the mix we chose. It can’t conjure up customers we never included.</p>
+
+  <p>It also matters what goes into the bag. If five questions came from one family’s order, I’d keep the whole order together. If we generated five replies to each question, I’d keep those attempts nested within the original question. Treating sixty correlated replies as sixty independent customers would give us more confidence than we earned.</p>
+
+  <h3>More orders or more attempts?</h3>
+
+  <p>For an unreliable day-30 response, I’d first repeat that exact case. Suppose B gets four of five fresh attempts right but again denies a return on day 30 in the fifth. The error can recur even when the evidence stays fixed. For the question “How often do customers run into this?”, I’d spend the next calls on more independent orders.</p>
+
+  <p>A rough planning calculation helps. If a pilot suggests that 20% of paired decisions differ and we care about a five-point improvement, a simple two-sided normal approximation with 5% significance and 80% power gives the following order of magnitude.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>n ≈ </mtext><mfrac><mtext>(1.96 + 0.84)² × 0.20</mtext><mtext>0.05²</mtext></mfrac><mtext> ≈ 627.2</mtext></mrow></math>
+    <figcaption>Round up to about 628 independent pairs. This uses the discordance rate as an approximate variance for the paired differences. It’s a planning estimate for a new representative sample.</figcaption>
+  </figure>
+
+  <p>Halving the improvement we want to detect roughly quadruples the sample size. Before committing to the run I’d simulate the planned analysis with realistic disagreement rates, account for groups of related orders and set aside enough rare exceptions to review separately.</p>
+
+  <h2 id="cost">What did the two extra passes cost?</h2>
+
+  <p>The finance team sees a token bill. The customer waits for a complete answer. The support team handles the mistakes. I’d put all three on the same page.</p>
+
+  <p>Suppose both models consume 12,000 input tokens across the twelve requests. A writes 1,200 tokens. B writes 900. These are fictional prices in dollars per million tokens. The two entries in each price pair are the input and output rates.</p>
+
+  <table>
+    <caption>Same requests, different bills</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Input / output rates</th><td>0.50 / 2.00</td><td>1.00 / 4.00</td></tr>
+      <tr><th scope="row">Total token cost</th><td>0.0084</td><td>0.0156</td></tr>
+      <tr><th scope="row">Passed orders</th><td>7</td><td>9</td></tr>
+      <tr><th scope="row">Cost per pass</th><td>0.00120</td><td>0.00173</td></tr>
+      <tr><th scope="row">Median time</th><td>500 ms</td><td>410 ms</td></tr>
+      <tr><th scope="row">95th percentile</th><td>820 ms</td><td>1,700 ms</td></tr>
+    </tbody>
+  </table>
+
+  <p>For B, the input costs 12,000 × 1 / 1,000,000. The output costs 900 × 4 / 1,000,000. Dividing their sum by nine charges the failed attempts to the work that succeeded. Throwing the failures away would make the service look cheaper.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> cost_per_pass(inputs, outputs, rates, passed):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> passed:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="keyword">None</span></span>
+<span class="line" style="--hang:6ch">    amount = inputs * rates[<span class="number">0</span>] + outputs * rates[<span class="number">1</span>]</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> amount / <span class="number">1_000_000</span> / passed</span></code></pre>
+    <figcaption>This version counts token charges only. A production estimate should include retries, cache charges, tools, grading, review and support costs where they apply.</figcaption>
+  </figure>
+
+  <p>B gives a faster typical reply, but its slowest customer waits more than twice as long. We’ve used the nearest-rank convention. With only twelve observations the 95th percentile is observation number 12, because we round 0.95 × 12 up. One slow request owns that number. I’d collect a larger sample under realistic concurrency before treating it as a service guarantee.</p>
+
+  <p>The incremental token cost is 0.0072 for two additional passes, or 0.0036 per net extra pass. That’s a helpful budgeting number if the passes have similar value. Ask the person who lost their return on the final day how they feel about that assumption.</p>
+
+  <h2 id="routing">A third option opens up</h2>
+
+  <p>The store knows how to compare two integers. Why ask either model to decide whether day 30 counts? We can let the policy function return a decision and the applicable deadline, ask the model to explain them and validate that the visible reply agrees. Cases with conflicting order records can go to a reviewer.</p>
+
+  <p>If we use a classifier to decide which cases need that reviewer, its probabilities need their own test. A forecast of 0.9 should mean that about nine in ten similar forecasts really need help. For binary outcomes, a <strong>Brier score</strong> averages the squared distance between each probability and the actual label, where 1 means review was needed.</p>
+
+  <table>
+    <caption>A tiny routing audit</caption>
+    <thead><tr><th scope="col">Predicted need</th><th scope="col">Reviewer needed?</th><th scope="col">Squared error</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">0.90</th><td>1</td><td>0.01</td></tr>
+      <tr><th scope="row">0.70</th><td>0</td><td>0.49</td></tr>
+      <tr><th scope="row">0.20</th><td>0</td><td>0.04</td></tr>
+      <tr><th scope="row">0.60</th><td>1</td><td>0.16</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> brier(predictions, truths):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> truths <span class="keyword">or</span> len(truths) != len(predictions):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Pair every forecast with a label"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> any(<span class="keyword">not</span> <span class="number">0</span> &lt;= p &lt;= <span class="number">1</span> <span class="keyword">for</span> p <span class="keyword">in</span> predictions):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Invalid probability"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> any(y <span class="keyword">not</span> <span class="keyword">in</span> (<span class="number">0</span>, <span class="number">1</span>) <span class="keyword">for</span> y <span class="keyword">in</span> truths):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Expected binary labels"</span>)</span>
+<span class="line" style="--hang:6ch">    errors = [(p-y)**<span class="number">2</span> <span class="keyword">for</span> p, y <span class="keyword">in</span> zip(predictions, truths)]</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> sum(errors) / len(errors)</span></code></pre>
+    <figcaption>The errors total 0.70. Dividing by four gives 0.175. Lower is better. A forecast of 0.5 for every order would score 0.25 here.</figcaption>
+  </figure>
+
+  <p>This score reflects more than calibration. To inspect calibration itself, I’d group similar forecasts and compare their average with the fraction actually requiring review. Then I’d test a routing threshold against missed exceptions, unnecessary escalations and the number of people available to help.</p>
+
+  <p>I’d keep A for now, use the tested rule from Chapter 1 to decide eligibility and check both models’ explanations on a larger, fresh sample. The day-30 rule was right all along. We still have to make sure the customer hears it.</p>
+
+  <p>Remember the ordinary ten-day order? Both models got that one right. The customer reads the approval and types six more words.</p>
+
+  <blockquote>“Great. Can you do it now?”</blockquote>
+
+  <p>The assistant is about to move from explaining an order to changing one. A sentence can be corrected. A refund might already have gone through.</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Reproduce the numbers.</strong> Download the <a href="../headphones-evals.zip" download>full series ZIP</a>, extract it and run <code>python3 comparison-lab.py</code> in that folder. The <a href="../comparison-lab.py" download>chapter script</a> uses fictional examples and the Python standard library.</p>
+    <p>For paired comparisons, repeated trials and clustering, see <a href="https://arxiv.org/abs/2411.00640">Adding Error Bars to Evals</a>. The <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html">Brier score documentation</a> covers the binary loss used here.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a rel="next" href="../refund-agent/index.html"><span>Chapter 5</span>When the assistant can issue a refund <span aria-hidden="true">→</span></a>
+    <a rel="prev" href="../same-meaning/index.html">← Same meaning, different words</a>
+  </nav>
+</article>
+  </main>
+  <footer class="colophon">
+    <a href="../index.html">The chatbot said yes. The store said no.</a>
+    <a href="../../index.html">ML Learning Lab</a>
+  </footer>
+</body>
+</html>

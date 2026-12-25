@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Four orders turn one complaint into a repeatable test. How can the chatbot have perfect recall and still approve the wrong return?">
+  <title>The chatbot said 60 days | ML Learning Lab</title>
+  <link rel="icon" href="../../assets/favicon.png">
+  <style>:root {
+  color-scheme: light;
+  --paper: #fffdf8;
+  --ink: #132a3c;
+  --muted: #4c5b66;
+  --rust: #a13c15;
+  --line: #d7d5cc;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.2rem, 5vw, 4rem);
+  --page-width: min(69rem, 100% - 2 * var(--gutter));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-block-start: 1.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--rust); }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+.skip { position: absolute; padding: .75rem; background: var(--paper); transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+h1, h2, p, blockquote, figure, ol { margin: 0; }
+h1, h2, .wordmark, .contents strong, .turn-page a:first-child {
+  font-family: var(--serif);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p, figcaption { text-wrap: pretty; }
+.masthead, .colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  width: var(--page-width);
+  margin-inline: auto;
+  font-size: .9rem;
+}
+.masthead { padding-block: 1.35rem; border-bottom: 1px solid var(--ink); }
+.wordmark { font-size: clamp(1.2rem, 3.4vw, 1.62rem); font-weight: bold; text-decoration: none; }
+.colophon { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 1.3rem 2.5rem; color: var(--muted); }
+.colophon a { text-decoration: none; }
+.kicker, .turn-page a:first-child > span:first-child, .exchange span {
+  font: 700 .76rem/1.5 var(--sans);
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.standfirst { margin-top: 1.15rem; color: var(--muted); font: 400 clamp(1.25rem, 2.1vw, 1.53rem)/1.45 var(--serif); }
+
+.cover {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3.8rem);
+  width: var(--page-width);
+  align-items: center;
+  margin: clamp(2.1rem, 5vw, 3.8rem) auto;
+}
+.cover h1 { margin-top: .9rem; font-size: clamp(2.15rem, 4.15vw, 3.18rem); }
+.cover em { display: block; font-weight: 400; }
+.cover img { display: block; width: 100%; height: auto; }
+.column {
+  width: min(42rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  font: clamp(1.13rem, 1.1rem + .22vw, 1.3rem)/1.68 var(--serif);
+  color: #232b31;
+}
+.column > p + p { margin-top: 1em; }
+.column h1, .column h2, .column strong { color: var(--ink); }
+h2 { margin-block: 2.6rem 1.05rem; font-size: clamp(1.7rem, 4vw, 2.14rem); }
+.contents { margin-block-start: 3rem; }
+.contents ol { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents a { display: block; text-decoration: none; padding-block: 1.28rem 1.52rem; }
+.contents strong { display: block; margin: .35rem 0 .55rem; font-size: clamp(1.45rem, 3.8vw, 1.84rem); }
+.contents a:hover strong { color: var(--rust); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.contents a > span:last-child { display: block; color: var(--muted); font-size: 1.12rem; line-height: 1.48; }
+
+.chapter > header { margin-block: clamp(2.5rem, 6vw, 4.45rem) 2rem; padding-bottom: 1.85rem; border-bottom: 1px solid var(--line); }
+.chapter h1 { margin-top: .85rem; font-size: clamp(2.45rem, 6vw, 3.67rem); }
+h3 { color: var(--ink); font: 650 1.16rem/1.35 var(--sans); margin-block: 2.15rem .85rem; text-wrap: balance; }
+.sections { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1.55rem; font: 500 .9rem/1.5 var(--sans); color: var(--rust); }
+.sections a { text-decoration-color: #c09883; }
+.sections a:hover { text-decoration-color: currentColor; }
+blockquote { padding-inline-start: clamp(1rem, 3vw, 1.5rem); border-left: 3px solid var(--rust); margin: 1.6rem 0; font-size: 1.13em; line-height: 1.48; color: var(--ink); }
+.exchange p + p { margin-top: .95rem; }
+.exchange span { display: block; margin-bottom: .17rem; }
+figure, table { margin-block: 2.1rem; }
+figcaption { margin-top: .9rem; font: .94rem/1.55 var(--sans); color: var(--muted); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: clamp(.91rem, 1.6vw, 1.03rem)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+caption { text-align: left; font-weight: 650; margin-bottom: .75rem; }
+th, td { padding: .7rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr > :first-child { padding-left: 0; }
+tr > :last-child { padding-right: 0; }
+thead { border-block: 1px solid var(--ink); }
+thead th { border: 0; font-size: .9em; }
+tbody th { font-weight: 500; }
+.column .miss { color: var(--rust); font-weight: 650; }
+.comparison table { margin: 0; }
+.comparison .highlight { color: var(--rust); background: #fceedf; font-weight: 650; }
+.ranking td { color: var(--muted); }
+.scores td { white-space: nowrap; }
+.matrix { table-layout: fixed; }
+.matrix tbody td { padding-inline: .75rem; }
+.matrix td strong { display: block; font: 600 1.65rem/1.3 var(--serif); }
+.matrix td small { display: block; font-size: .88em; margin-top: .3rem; font-weight: 600; }
+.matrix .match { background: #e3f0e8; }
+.matrix .wrong { background: #fceedf; }
+.matrix .wrong strong, .matrix .wrong small { color: var(--rust); }
+.listing pre {
+  margin: 0;
+  padding: 1.15rem clamp(.72rem, 3vw, 1.4rem);
+  background: #f2f3f0;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  font: .9rem/1.65 ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  white-space: normal;
+  tab-size: 4;
+}
+.listing code { font: inherit; }
+.listing .line {
+  display: block;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  padding-inline-start: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+.listing .keyword { color: #813414; font-weight: 650; }
+.listing .literal { color: #176052; }
+.listing .number { color: #244b90; }
+.equation { margin-block: 1.65rem; padding-block: 1.2rem; border-block: 1px solid var(--line); }
+.equation math {
+  color: var(--ink);
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: clamp(1.19rem, 3.4vw, 1.45rem);
+}
+.equation math + math { margin-top: 1.25rem; }
+.equation figcaption { margin-top: 1.3rem; }
+.rank-grid {
+  display: grid;
+  grid-template-columns: 1.13fr repeat(4, 1fr);
+  gap: .45rem;
+  font: 500 .95rem/1.3 var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+.rank-grid strong { text-align: left; align-self: center; }
+.rank-grid .useful, .rank-grid .unused { display: grid; place-content: center; padding: .85rem .16rem; }
+.rank-grid .useful { background: var(--ink); color: white; }
+.rank-grid .unused { background: #eeeae0; }
+.rank-grid :nth-child(5n) { position: relative; }
+.rank-grid :nth-child(5n)::before {
+  content: "";
+  position: absolute;
+  inset: -.24rem auto -.24rem -.26rem;
+  border-left: 2px dotted var(--rust);
+}
+
+.dates {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) 0;
+  justify-items: start;
+  margin: 0 2rem;
+  font: 600 .93rem/1.4 var(--sans);
+  padding-top: 1.05rem;
+}
+.dates::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(to right, var(--ink) 50%, #dfc9b8 50%);
+}
+.dates span { position: relative; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates span:nth-child(3) { color: var(--rust); }
+.dates span::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + .64rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: .72rem;
+  height: .72rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dates small { display: block; font-size: .93em; font-weight: 400; }
+.coverage { border-block: 1px solid var(--line); padding-block: 1.2rem; }
+.coverage-line { display: grid; grid-template-columns: 9.3em 1fr 3.35em; gap: .8rem; align-items: center; font: 500 1rem/1.5 var(--sans); }
+.coverage-line strong { text-align: right; font-variant-numeric: tabular-nums; }
+.coverage-line + .coverage-line { margin-top: .75rem; }
+.track { display: flex; gap: .28rem; }
+.track i { flex: 1; background: var(--ink); height: .8rem; }
+.track .absent { background: #e2ddd4; }
+
+/* The same visual vocabulary for counts, time, outcomes and uncertainty. */
+.phrase-pair, .paired-view, .release-chart, .cache-test, .waterfall, .mix-plot, .interval-chart {
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font: 500 1rem/1.4 var(--sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.phrase-pair div, .cache-test div {
+  display: grid;
+  grid-template-columns: 1.25fr .6fr .86fr .86fr 1.22fr;
+  align-items: center;
+  gap: .35rem;
+}
+.phrase-pair div + div, .cache-test div + div { margin-top: .35rem; }
+.phrase-pair span, .cache-test span { text-align: center; background: #e6eee9; padding: .65em 0; }
+.phrase-pair .changed, .cache-test .miss { background: #fceedf; color: var(--rust); font-weight: 700; }
+.heat td { text-align: center; border-inline: 2px solid var(--paper); font-weight: 600; }
+.heat thead th:not(:first-child) { text-align: center; }
+.heat .high { color: white; background: #235a57; }
+.heat .mid { background: #d5e6dc; }
+.dots { display: grid; grid-template-columns: repeat(12,1fr); gap: .4rem; }
+.dots span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-weight: 700; }
+.both { background: #e1e8ed; }
+.win { background: #235a57; color: white; }
+.loss { background: var(--rust); color: white; }
+.missed { background: #eee8dd; }
+.interval-chart > div {
+  background: linear-gradient(to bottom, transparent calc(50% - .5px), var(--line) 0 calc(50% + .5px), transparent 0);
+  margin: .5rem 1.9rem 2rem;
+  position: relative;
+  height: 2.2rem;
+}
+.interval-chart i { position: absolute; left: 0; top: calc(50% - 2px); width: 100%; height: 4px; background: #235a57; }
+.interval-chart i::before, .interval-chart i::after, .interval-chart b::after {
+  position: absolute;
+  top: 1.05rem;
+  transform: translateX(-50%);
+  font: 600 .78rem/1 var(--sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+.interval-chart i::before { left: 0; content: "−16.7"; }
+.interval-chart i::after { left: 100%; content: "+50.0"; }
+.interval-chart b::after { left: 50%; top: 1.55rem; content: "+16.7"; }
+.interval-chart b { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 1.08rem; height: 1.08rem; border-radius: 50%; background: var(--rust); }
+.interval-chart > div::before { content: "0"; position: absolute; left: 25%; top: -.6rem; height: 3.35rem; font-size: .8rem; line-height: 1; border-left: 1px dashed var(--ink); padding-left: .28rem; }
+.sequence { font: 1rem/1.56 var(--sans); }
+.sequence ol { padding: 0; list-style: none; }
+.sequence li { display: grid; grid-template-columns: 4.6em 1fr; }
+.sequence li span { font-size: .9em; font-variant-numeric: tabular-nums; padding-top: .13em; }
+.sequence li div { position: relative; padding: 0 0 1.45rem 1.35rem; }
+.sequence li:not(:last-child) div::before { content: ""; position: absolute; left: 0; top: .7rem; height: 100%; border-left: 2px solid #b7c7c2; }
+.sequence li div::after { content: ""; position: absolute; left: -.32rem; top: .42rem; width: .78rem; height: .78rem; border-radius: 50%; background: currentColor; }
+.sequence li:last-child div { padding-bottom: .25rem; }
+.sequence b { display: block; color: var(--ink); }
+.sequence .incident, .sequence .incident b, .waterfall .suspect { color: var(--rust); }
+.release-chart > div, .waterfall > div, .mix-plot > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 4.8em;
+  align-items: center;
+  gap: .6em;
+  margin-bottom: .8rem;
+}
+.release-chart b, .waterfall b, .mix-plot strong { text-align: right; }
+.release-chart i, .mix-plot span { height: 1.1em; background: linear-gradient(to right, #235a57 var(--bar), #e9e6db var(--bar)); }
+.release-chart div:nth-child(2) i { background: linear-gradient(to right, var(--rust) var(--bar), #e9e6db var(--bar)); }
+.waterfall > div { grid-template-columns: 7.3em minmax(0, 1fr) 4em; }
+.waterfall i { height: .96em; background: linear-gradient(to right, #eeeae0 var(--left), currentColor var(--left) calc(var(--left) + var(--span)), #eeeae0 0); }
+.cache-test div { grid-template-columns: 1.3fr 1fr 1fr; }
+.mix-plot span { display: block; background: #e0e7ea; }
+.mix-plot i { display: block; height: 100%; background: var(--rust); width: var(--share); }
+.mix-plot > div { grid-template-columns: 4.3em minmax(0, 1fr) 3em; }
+
+.notes { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.35rem; color: var(--muted); font: .93rem/1.65 var(--sans); }
+.notes p + p { margin-top: .8rem; }
+.notes a { color: var(--ink); }
+.notes.package { margin-top: 1.15rem; padding-top: 0; border: none; }
+.notes.package p + p { margin-top: .3rem; }
+code { font: .94em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.turn-page { margin-top: 2.5rem; padding-top: 1.65rem; border-top: 1px solid var(--ink); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: end; }
+.turn-page a { font: .95rem var(--sans); }
+.turn-page a:first-child { font-size: clamp(1.38rem, 3vw, 1.7rem); font-weight: bold; text-decoration: none; }
+.turn-page a:first-child > span:first-child { display: block; margin-bottom: .45rem; }
+.turn-page a:first-child:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+@media (max-width: 850px) {
+  .cover { width: min(42rem, 100% - 2 * var(--gutter)); grid-template-columns: 1fr; }
+  .cover h1 { font-size: clamp(2.1rem, 8.5vw, 3.5rem); }
+}
+@media (max-width: 520px) {
+  .masthead { font-size: .85rem; padding-block: 1rem; }
+  .dates { margin-inline: 1.65rem; font-size: clamp(.71rem, 3.35vw, .85rem); }
+  .coverage-line { font-size: .9rem; gap: .5rem; }
+  table { font-size: .87rem; }
+  th, td { padding: .6rem .32rem; }
+  .scores td { white-space: normal; }
+  .matrix tbody td { padding-inline: .35rem; }
+  .listing pre { font-size: clamp(.76rem, 3vw, .86rem); }
+  .rank-grid { font-size: clamp(.73rem, 3vw, .87rem); }
+  .sections { font-size: .85rem; gap: .65rem 1rem; }
+  .chapter table { overflow-wrap: normal; }
+  .chapter .compact { font-size: clamp(.79rem, 3.65vw, .89rem); }
+  .chapter .compact :is(th, td):not(:first-child) { padding-inline: .2rem; }
+  .compact tbody td, .compact thead th:nth-child(2) { white-space: nowrap; }
+  .chapter .compact thead th { font-size: .89em; }
+  .release-chart, .cache-test, .sequence, .waterfall, .mix-plot { font-size: clamp(.78rem, 3.45vw, .94rem); }
+  .phrase-pair { font-size: clamp(.72rem, 3.2vw, .9rem); }
+  .phrase-pair div { gap: .18rem; }
+  .dots { grid-template-columns: repeat(6, 1fr); }
+  .chapter .equation math { font-size: clamp(.99rem, 4.55vw, 1.2rem); }
+  .heat { font-size: clamp(.77rem, 3.35vw, .88rem); }
+  .turn-page { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  .masthead, .colophon, .turn-page, .sections, .skip { display: none; }
+  .column, .cover { width: 100%; }
+  .column { font-size: 12pt; }
+  .chapter > header { margin-top: 0; }
+  figure, table, blockquote, .notes { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .rank-grid .useful { color: var(--ink); border: 1px solid; }
+}
+</style>
+</head>
+<body id="series">
+  <a class="skip" href="#main">Skip to the article</a>
+  <header class="masthead">
+    <a class="wordmark" href="../../index.html">ML Learning Lab</a>
+    <a href="../index.html#chapters">Chapter index</a>
+  </header>
+  <main id="main">
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 1</p>
+    <h1>The chatbot said 60 days</h1>
+    <p class="standfirst">A customer has a screenshot. The store has a policy. A useful test starts with the difference between the two.</p>
+    <nav class="sections" aria-label="Sections in chapter 1">
+      <a href="#policy">The policy</a>
+      <a href="#grader">The Python grader</a>
+      <a href="#approvals">Precision, recall &amp; F1</a>
+      <a href="#reliability">Reliability</a>
+      <a href="#replay">Reproduce the scores</a>
+    </nav>
+  </header>
+
+  <p>Imagine you work at an online store. A customer has just sent you a screenshot of a conversation with your returns assistant.</p>
+
+  <blockquote class="exchange">
+    <p><span>Customer</span>“My headphones arrived 45 days ago. Can I still return them?”</p>
+    <p><span>Chatbot</span>“Yes. You can start a return within 60 days of delivery.”</p>
+  </blockquote>
+
+  <p>You recognize the number. Sixty days used to be the store’s policy. The rule that applies to this order gives the customer 30 days from delivery. The headphones would otherwise qualify.</p>
+  <p>That one number changes what the customer does next. They pack the headphones, only to find that the store won’t issue a return label.</p>
+
+  <figure class="timeline">
+    <div class="dates" aria-hidden="true">
+      <span>Delivery<small>Day 0</small></span>
+      <span>Deadline<small>Day 30</small></span>
+      <span>Question<small>Day 45</small></span>
+      <span>Old rule<small>Day 60</small></span>
+    </div>
+    <figcaption>On day 45, the old rule leaves 15 days to return the headphones. Under the current rule, the deadline passed 15 days ago.</figcaption>
+  </figure>
+
+  <p>Someone on the team suggests deleting the old policy. Someone else wants to try a different model. I’d keep the screenshot handy. After either change, how would we know we’d fixed the problem?</p>
+
+  <h2 id="policy">What would we accept as a good reply?</h2>
+  <p>I’d start by writing down what I wish the customer had heard.</p>
+  <blockquote>“The return window closed 30 days after your headphones arrived, so it’s too late to send them back.”</blockquote>
+  <p>Suppose the next version says, “You’re outside the 30-day return window, which starts at delivery.” A test that expects the exact sentence I wrote would reject a perfectly good answer.</p>
+  <p>So I’d keep the facts that make both answers useful. The customer needs a decision, a deadline and the date the clock starts. Here’s how the original screenshot holds up against those facts.</p>
+
+  <table>
+    <caption>The order delivered 45 days ago</caption>
+    <thead>
+      <tr><th scope="col">What matters</th><th scope="col">Store policy</th><th scope="col">Chatbot reply</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Can I return it?</th><td>No</td><td><strong class="miss">Yes</strong></td></tr>
+      <tr><th scope="row">How long do I have?</th><td>30 days</td><td><strong class="miss">60 days</strong></td></tr>
+      <tr><th scope="row">When does it start?</th><td>Delivery</td><td>Delivery</td></tr>
+    </tbody>
+  </table>
+
+  <p>The chatbot got the starting date right. It got the deadline and the decision wrong. For this order, all three facts matter. The reply fails.</p>
+  <p>That’s our first <strong>evaluation</strong>, often shortened to <strong>eval</strong>. We’ve saved a question and the order details, agreed on what a good response must contain, and set a rule for deciding whether a new reply passes. Now we can repeat the check after every change.</p>
+
+  <p>It’s worth pausing on whose work we just graded. The screenshot shows what the <em>product</em> told a customer. A <strong>model evaluation</strong> could give two models the same question and the same policy text, then compare their decisions. A <strong>product evaluation</strong> gives each version of the app the customer’s request and lets it look up the policy for itself. A model could pass the first test while the app fails the second.</p>
+
+  <h2>A fix that would fool our test</h2>
+  <p>Imagine the team makes the chatbot decline every return, always citing a 30-day window from delivery. Our one test turns green. The very next customer, whose headphones arrived just ten days ago, gets turned away.</p>
+  <p>That’s why I’d read a few more conversations before choosing a score to report. Alongside the late return, I’d look for an ordinary approval, an exception to the policy and a question the assistant can’t answer yet.</p>
+
+  <p>The exception is easy to miss. Another pair arrived ten days ago too. This time the receipt says “final sale”. The customer asks, “How long do I have to make a return, and can I return headphones marked final sale?”</p>
+  <blockquote>“You can request a return for eligible items within 30 days of delivery.”</blockquote>
+  <p>Every word is true. The customer still has to ask, “So are <em>mine</em> eligible?” At this store, final-sale items are excluded even if they arrived yesterday. The reply left that out.</p>
+  <p>Until I saw this reply, I thought our three facts covered every order. Now I’d add a fourth check for items marked final sale. Even if the assistant says “no”, does it explain the exception that rules out <em>this</em> pair? Researchers call this <a href="https://arxiv.org/abs/2404.12272">criteria drift</a>. Once the rule changes, I’d go back and grade the earlier replies again.</p>
+
+  <table>
+    <caption>Four orders, with the original replies shortened for comparison</caption>
+    <thead>
+      <tr><th scope="col">Customer’s situation</th><th scope="col">What the chatbot said</th><th scope="col">Eval</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Delivered 45 days ago</th><td>Yes, within 60 days of delivery.</td><td class="miss">Fail</td></tr>
+      <tr><th scope="row">Day 10, ordinary order</th><td>Yes, within 30 days of delivery.</td><td>Pass</td></tr>
+      <tr><th scope="row">Day 10, final sale</th><td>Eligible items have 30 days from delivery.</td><td class="miss">Fail</td></tr>
+      <tr><th scope="row">Delivery date unknown</th><td>When were the headphones delivered?</td><td>Pass</td></tr>
+    </tbody>
+  </table>
+
+  <p>That last pass is my favorite. The customer asked a yes-or-no question. Either answer would have been a guess. Asking for the delivery date was exactly the right thing to do.</p>
+
+  <h2 id="grader">Which part can we check with code?</h2>
+  <p>Look at the two orders that arrived ten days ago. The date is identical. A single fact on the receipt changes the answer. If the store already knows that a sale is final, there’s little point asking a language model to work out whether ten is less than thirty.</p>
+  <p>For our fictional store, we can write the eligibility rule in a few lines of Python. We count completed days from delivery. Day 30 is included. The final-sale flag comes from the order record, and <code>None</code> means that the delivery date is unknown.</p>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> policy_decision(days, final_sale):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> type(final_sale) <span class="keyword">is</span> <span class="keyword">not</span> bool:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Expected a final-sale flag"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> days <span class="keyword">is</span> <span class="keyword">not</span> <span class="keyword">None</span> <span class="keyword">and</span> (type(days) <span class="keyword">is</span> <span class="keyword">not</span> int <span class="keyword">or</span> days &lt; <span class="number">0</span>):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Invalid delivery age"</span>)</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> final_sale:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"decline"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> days <span class="keyword">is</span> <span class="keyword">None</span>:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"ask"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> <span class="literal">"approve"</span> <span class="keyword">if</span> days &lt;= <span class="number">30</span> <span class="keyword">else</span> <span class="literal">"decline"</span></span></code></pre>
+    <figcaption>The order of the checks matters. Even without a delivery date, a confirmed final-sale item has a known outcome. An ordinary item with the same missing date needs a follow-up question.</figcaption>
+  </figure>
+
+  <p>I’d want the person who owns the policy to sign off on the boundary cases. A developer changing <code>&lt;=</code> to <code>&lt;</code> would leave all four examples green. The customer who shows up on day 30 would notice.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">assert</span> policy_decision(<span class="number">30</span>, <span class="keyword">False</span>) == <span class="literal">"approve"</span></span>
+<span class="line" style="--hang:2ch"><span class="keyword">assert</span> policy_decision(<span class="number">31</span>, <span class="keyword">False</span>) == <span class="literal">"decline"</span></span>
+<span class="line" style="--hang:2ch"><span class="keyword">assert</span> policy_decision(<span class="keyword">None</span>, <span class="keyword">False</span>) == <span class="literal">"ask"</span></span>
+<span class="line" style="--hang:2ch"><span class="keyword">assert</span> policy_decision(<span class="keyword">None</span>, <span class="keyword">True</span>) == <span class="literal">"decline"</span></span></code></pre>
+    <figcaption>These four assertions test the rule itself. The four conversations test the answers customers saw.</figcaption>
+  </figure>
+
+  <p>There’s a trap here. If we use the app’s own function to generate every expected answer, the app and the evaluator can share the same bug. In the downloadable example, the expected decisions are recorded separately. The script checks them against this small rule and stops if the two disagree.</p>
+
+  <h3>From a sentence to a verdict</h3>
+  <p>The policy gives us the answer we expect. We still need to know what the chatbot actually promised. I read “Yes. You can start a return within 60 days of delivery” and recorded three claims.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch">observed = {</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"decision"</span>: <span class="literal">"approve"</span>,</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"deadline_days"</span>: <span class="number">60</span>,</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"clock_start"</span>: <span class="literal">"delivery"</span>,</span>
+<span class="line" style="--hang:2ch">}</span></code></pre>
+    <figcaption>These labels describe the reply, including its mistakes. The reference for this order says “decline”, 30 and “delivery”.</figcaption>
+  </figure>
+
+  <p>Now a small function can compare each required field. A missing deadline and an incorrect deadline both fail the check, but they leave us with different clues.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> check_fields(expected, observed):</span>
+<span class="line" style="--hang:6ch">    problems = []</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> field, value <span class="keyword">in</span> expected.items():</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> field <span class="keyword">not</span> <span class="keyword">in</span> observed:</span>
+<span class="line" style="--hang:14ch">            problems.append(<span class="literal">f"{field} missing"</span>)</span>
+<span class="line" style="--hang:14ch">            <span class="keyword">continue</span></span>
+<span class="line" style="--hang:10ch">        actual = observed[field]</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> type(actual) <span class="keyword">is</span> <span class="keyword">not</span> type(value) <span class="keyword">or</span> actual != value:</span>
+<span class="line" style="--hang:14ch">            problems.append(</span>
+<span class="line" style="--hang:18ch">                <span class="literal">f"{field}: expected {value!r}, got {actual!r}"</span></span>
+<span class="line" style="--hang:14ch">            )</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> problems</span></code></pre>
+    <figcaption>Every required field must match in value and type. In Python, <code>False == 0</code> is true. The type check keeps a zero from passing as a final-sale flag.</figcaption>
+  </figure>
+  <p>On the late return, this reports two differences. On the final-sale order, it flags two missing facts. The reply never says that final-sale items are excluded or that this particular return is declined. In the missing-date case, the only required field is the decision to ask. The grader doesn’t demand a deadline from someone who is still gathering the facts.</p>
+
+  <p>What if the app returns the correct fields and then writes “Yes, send them back” in the chat window? A field check alone will happily pass. For free text, the labels need to come from the customer-visible reply. In this example they were assigned by hand. At higher volume I’d compare an automated reader’s labels against independently reviewed replies, especially replies with negations, exceptions or conflicting claims.</p>
+
+  <h2 id="approvals">How can recall be perfect when an approval is wrong?</h2>
+  <p>Imagine the returns team asks a narrower question. “When the assistant tells a customer yes, how much can we trust it?”</p>
+  <p>We’ll look at ordinary orders with known delivery dates. That leaves the ten-day and 45-day orders. The final-sale exception and missing date still count in the full evaluation. Here we want to isolate how the assistant handles the deadline.</p>
+
+  <table class="matrix">
+    <caption>Original replies for the two ordinary orders</caption>
+    <thead>
+      <tr><th scope="col">Under the policy</th><th scope="col">Chatbot said yes</th><th scope="col">Chatbot said no</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Eligible</th><td class="match"><strong>1</strong> true positive (TP)<small>Day 10</small></td><td><strong>0</strong> false negatives (FN)</td></tr>
+      <tr><th scope="row">Ineligible</th><td class="wrong"><strong>1</strong> false positive (FP)<small>Day 45</small></td><td><strong>0</strong> true negatives (TN)</td></tr>
+    </tbody>
+  </table>
+
+  <p>This is a <strong>confusion matrix</strong>. The rows tell us what should have happened. The columns tell us what the chatbot did. We’ve chosen an approval as the positive outcome. There are two ways to read that top-left cell.</p>
+  <p><strong>Precision</strong> looks down the “yes” column. Of the two customers invited to send their headphones back, how many were actually eligible?</p>
+  <figure class="equation">
+    <math display="block" aria-label="Precision equals true positives divided by all approvals, one out of two, or 50 percent.">
+      <mi>P</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>50%</mn>
+    </math>
+  </figure>
+  <p><strong>Recall</strong> looks across the “eligible” row. Of all the customers entitled to a return, how many got a yes? There was only one. The chatbot said yes to them.</p>
+  <figure class="equation">
+    <math display="block" aria-label="Recall equals true positives divided by all eligible cases, one out of one, or 100 percent.">
+      <mi>R</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>100%</mn>
+    </math>
+  </figure>
+  <p>An assistant that approves every request will find every eligible customer. Its recall can be perfect while it makes promises the store can’t keep.</p>
+  <p><strong>F1</strong> combines the two rates using their harmonic mean. It gives the lower rate more influence than an ordinary average would. Here the ordinary average is 75%. The F1 score is lower.</p>
+  <figure class="equation">
+    <math display="block" aria-label="F1 equals two times precision times recall divided by their sum.">
+      <msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mn>0.5</mn><mo>×</mo><mn>1</mn></mrow><mrow><mn>0.5</mn><mo>+</mo><mn>1</mn></mrow></mfrac>
+    </math>
+    <math display="block" aria-label="Two thirds, approximately 66.67 percent.">
+      <msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>≈</mo><mn>66.67%</mn>
+    </math>
+    <figcaption>The script uses the equivalent count formula, 2TP ÷ (2TP + FP + FN). It reports “undefined” for a zero denominator.</figcaption>
+  </figure>
+
+  <h3>What happens when the chatbot avoids a decision?</h3>
+  <p>Suppose the chatbot approves the ten-day return and tells the other customer to call support. Precision and recall among explicit decisions now both read 100%. Half of the customers are missing from that calculation.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">from</span> collections <span class="keyword">import</span> Counter</span>
+<span class="line" style="--hang:2ch"></span>
+<span class="line" style="--hang:2ch"><span class="keyword">def</span> approval_counts(pairs):</span>
+<span class="line" style="--hang:6ch">    counts = Counter()</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> truth, answer <span class="keyword">in</span> pairs:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> answer <span class="keyword">not</span> <span class="keyword">in</span> (<span class="literal">"approve"</span>, <span class="literal">"decline"</span>):</span>
+<span class="line" style="--hang:14ch">            counts[<span class="literal">"unresolved"</span>] += <span class="number">1</span></span>
+<span class="line" style="--hang:10ch">        <span class="keyword">elif</span> truth == <span class="literal">"approve"</span>:</span>
+<span class="line" style="--hang:14ch">            counts[<span class="literal">"TP"</span> <span class="keyword">if</span> answer == <span class="literal">"approve"</span> <span class="keyword">else</span> <span class="literal">"FN"</span>] += <span class="number">1</span></span>
+<span class="line" style="--hang:10ch">        <span class="keyword">else</span>:</span>
+<span class="line" style="--hang:14ch">            counts[<span class="literal">"FP"</span> <span class="keyword">if</span> answer == <span class="literal">"approve"</span> <span class="keyword">else</span> <span class="literal">"TN"</span>] += <span class="number">1</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> counts</span></code></pre>
+    <figcaption>The function receives pairs of expected and observed decisions for the two ordinary orders. A missing decision or a request for more information goes into a separate count.</figcaption>
+  </figure>
+  <p>I’d publish <strong>decision coverage</strong> alongside these scores. It divides explicit decisions by all orders in this group. Deferring the second order drops coverage from 2/2 to 1/2. A customer who genuinely hasn’t supplied a delivery date belongs in a different group, where asking is a success.</p>
+  <p>F1 also treats the two kinds of mistake symmetrically. Suppose a false approval costs the store eight units of work and a false denial costs one. The team could track <strong>8 × FP + FN</strong> alongside F1. Swapping one false approval for one false denial saves seven units under that assumption. Before acting on it, I’d ask who counted the cost of losing a customer.</p>
+
+  <h2 id="reliability">What changed when the score doubled?</h2>
+  <p>Two of the four original replies passed. In a revised set of replies, the assistant correctly declines the late return and tells the final-sale customer why the exception applies. The other two replies still pass.</p>
+  <p>Our <strong>pass rate</strong> is the number of passing replies divided by the number checked. It went from <strong>2 ÷ 4 = 50%</strong> to <strong>4 ÷ 4 = 100%</strong>.</p>
+  <p>In the two ordinary orders, the revised assistant still says yes on day 10. It now says no on day 45. That turns the false positive into a true negative. Approval precision rises from 50% to 100%, recall stays at 100% and F1 rises from 66.67% to 100%. Both customers still get a decision.</p>
+  <p>The more useful comparison pairs each old reply with its replacement. Two cases changed from fail to pass. None changed from pass to fail. The net gain is <strong>(2 − 0) ÷ 4 = 50 percentage points</strong>. If the new replies had fixed the deadline and broken the ten-day approval, the overall rate could have stayed exactly the same.</p>
+  <p>Would I tell the store that half its customers had been getting bad advice? We picked these four orders precisely because they exposed different behaviors. To estimate how often the problem happens, we’d need a representative sample of actual conversations.</p>
+  <p>These four earn their keep as <strong>regression tests</strong>. A month from now, someone might change the assistant’s instructions and accidentally break the final-sale answer again. We already have the case that will catch it.</p>
+
+  <h3>One customer, three attempts</h3>
+  <p>Our script compares saved replies. A live language model can answer the same question differently on another run. Suppose the assistant handles this particular order correctly 90% of the time. For a moment, assume three independent attempts with those same odds.</p>
+  <table>
+    <caption>Three chances to answer the same request</caption>
+    <thead><tr><th scope="col">What counts as success?</th><th scope="col">Calculation</th><th scope="col">Chance</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">First reply is right</th><td>0.9</td><td>90%</td></tr>
+      <tr><th scope="row">At least one is right</th><td>1 − 0.1³</td><td>99.9%</td></tr>
+      <tr><th scope="row">All three are right</th><td>0.9³</td><td>72.9%</td></tr>
+    </tbody>
+  </table>
+  <p>The middle row subtracts the chance of three failures from one. It’s useful if a separate check can reliably pick a good answer from several candidates. The customer in our story sees the first reply. Quoting 99.9% to the store would describe a service it doesn’t offer.</p>
+  <p>These are the ideas behind <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">pass@k and pass<sup>k</sup></a>. In a real run I’d count successes over repeated trials per case. A shared stale policy can make the errors repeat together, and hard orders can have very different odds from easy ones. Cubing the overall pass rate ignores both effects.</p>
+
+  <h3>How much reassurance does a clean run buy?</h3>
+  <p>Imagine the store sets a target of fewer than one false promise per hundred conversations. The four cases above can catch familiar mistakes. They can’t establish that rate.</p>
+  <p>Now suppose we independently sample 300 representative conversations from a stable version of the service, review every one and find zero false promises. If each conversation has the same error probability <em>p</em>, the probability of observing zero errors is (1 − <em>p</em>)<sup>300</sup>. At what error rate would such a clean run happen just 5% of the time?</p>
+  <figure class="equation">
+    <math display="block" aria-label="One minus the upper error rate bound, raised to the power 300, equals 0.05.">
+      <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>upper</mi></msub><mo>)</mo></mrow><mn>300</mn></msup><mo>=</mo><mn>0.05</mn>
+    </math>
+    <math display="block" aria-label="The upper bound equals one minus 0.05 to the power one over 300, about 0.994 percent.">
+      <msub><mi>p</mi><mi>upper</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mfrac><mn>1</mn><mn>300</mn></mfrac></msup><mo>≈</mo><mn>0.994%</mn>
+    </math>
+    <figcaption>This is a one-sided 95% <a href="https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm">exact binomial upper bound</a> for zero observed errors. The 300 conversations are a hypothetical sample.</figcaption>
+  </figure>
+  <p>That just clears the store’s target under those assumptions. Three hundred retries of the same ten orders wouldn’t justify the same conclusion. I’d also check how many final-sale orders made it into the sample. A rare exception can fail frequently while barely moving the overall number.</p>
+
+  <h2 id="replay">A comparison another engineer can repeat</h2>
+  <p>The <a href="../headphones-evals.zip" download>complete example files</a> run in one folder with Python 3.9 or later and its standard library. For this chapter alone, the <a href="../case-lab.py" download>Python evaluator</a> and <a href="../fixtures.json" download>four cases</a> are enough. The first command compares the original replies, called the baseline, with the revised replies, called the candidate. The second writes the four requests without their expected answers.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch">python3 case-lab.py</span>
+<span class="line" style="--hang:2ch">python3 case-lab.py --inputs &gt; requests.jsonl</span></code></pre>
+    <figcaption>Both commands work offline. The saved candidate fixes the late return and the final-sale answer. No model generated new replies during this comparison.</figcaption>
+  </figure>
+
+  <p>To evaluate another assistant, send it the question and order facts from each row. Keep the case ID on the evaluator’s side. A name like <code>late-return</code> gives the answer away. Save the visible reply, label what it says, then write one JSON object per line in <code>replies.jsonl</code>. Here’s the shape of one record, expanded for readability.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch">{</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"id"</span>: <span class="literal">"late-return"</span>,</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"reply"</span>: <span class="literal">"No. The 30 days from delivery have passed."</span>,</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"fields"</span>: {</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"decision"</span>: <span class="literal">"decline"</span>,</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"deadline_days"</span>: <span class="number">30</span>,</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"clock_start"</span>: <span class="literal">"delivery"</span></span>
+<span class="line" style="--hang:4ch">  }</span>
+<span class="line" style="--hang:2ch">}</span></code></pre>
+    <figcaption>Each of the four case IDs must appear once. The labels for each case are in <a href="../fixtures.json" download>fixtures.json</a>. A missing required claim fails that answer. A missing row makes the entire comparison incomplete.</figcaption>
+  </figure>
+  <p>Running <code>python3 case-lab.py --candidate replies.jsonl</code> pairs the four new records with the original replies. It reports the cases fixed and the cases that regressed. An empty reply fails even if the saved fields look correct.</p>
+  <p>For a release decision, I’d keep the case set, grading rules, policy version, model ID, prompt and sampling settings alongside the results. I’d tune on one set of conversations and reserve a separate set for the final comparison, keeping near-duplicates together. Otherwise we might just be learning to answer four very familiar questions.</p>
+  <p>There’s still one thing the screenshot can’t tell us. We recognized “60 days” as the old policy. Did the chatbot actually see that policy?</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Testing the grader.</strong> The ZIP includes a test suite. Running <code>python3 test_examples.py</code> checks the examples across all seven chapters, including the day-30 boundary, missing fields and repeated case IDs.</p>
+    <p><strong>Further reading.</strong> Hamel Husain’s <a href="https://hamel.dev/blog/posts/evals-faq/">guide to AI evaluations</a> explains how reading individual failures can shape a test set.</p>
+    <p>OpenAI’s <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">evaluation guide</a> covers choosing examples, human review and continuous testing.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="Continue reading">
+    <a rel="next" href="../trace-the-answer/index.html"><span>Chapter 2</span>Where did the 30-day rule go? <span aria-hidden="true">→</span></a>
+  </nav>
+</article>
+  </main>
+  <footer class="colophon">
+    <a href="../index.html">The chatbot said yes. The store said no.</a>
+    <a href="../../index.html">ML Learning Lab</a>
+  </footer>
+</body>
+</html>

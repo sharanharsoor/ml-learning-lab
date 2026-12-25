@@ -1,0 +1,245 @@
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 1</p>
+    <h1>The chatbot said 60 days</h1>
+    <p class="standfirst">A customer has a screenshot. The store has a policy. A useful test starts with the difference between the two.</p>
+    <nav class="sections" aria-label="Sections in chapter 1">
+      <a href="#policy">The policy</a>
+      <a href="#grader">The Python grader</a>
+      <a href="#approvals">Precision, recall &amp; F1</a>
+      <a href="#reliability">Reliability</a>
+      <a href="#replay">Reproduce the scores</a>
+    </nav>
+  </header>
+
+  <p>Imagine you work at an online store. A customer has just sent you a screenshot of a conversation with your returns assistant.</p>
+
+  <blockquote class="exchange">
+    <p><span>Customer</span>“My headphones arrived 45 days ago. Can I still return them?”</p>
+    <p><span>Chatbot</span>“Yes. You can start a return within 60 days of delivery.”</p>
+  </blockquote>
+
+  <p>You recognize the number. Sixty days used to be the store’s policy. The rule that applies to this order gives the customer 30 days from delivery. The headphones would otherwise qualify.</p>
+  <p>That one number changes what the customer does next. They pack the headphones, only to find that the store won’t issue a return label.</p>
+
+  <figure class="timeline">
+    <div class="dates" aria-hidden="true">
+      <span>Delivery<small>Day 0</small></span>
+      <span>Deadline<small>Day 30</small></span>
+      <span>Question<small>Day 45</small></span>
+      <span>Old rule<small>Day 60</small></span>
+    </div>
+    <figcaption>On day 45, the old rule leaves 15 days to return the headphones. Under the current rule, the deadline passed 15 days ago.</figcaption>
+  </figure>
+
+  <p>Someone on the team suggests deleting the old policy. Someone else wants to try a different model. I’d keep the screenshot handy. After either change, how would we know we’d fixed the problem?</p>
+
+  <h2 id="policy">What would we accept as a good reply?</h2>
+  <p>I’d start by writing down what I wish the customer had heard.</p>
+  <blockquote>“The return window closed 30 days after your headphones arrived, so it’s too late to send them back.”</blockquote>
+  <p>Suppose the next version says, “You’re outside the 30-day return window, which starts at delivery.” A test that expects the exact sentence I wrote would reject a perfectly good answer.</p>
+  <p>So I’d keep the facts that make both answers useful. The customer needs a decision, a deadline and the date the clock starts. Here’s how the original screenshot holds up against those facts.</p>
+
+  <table>
+    <caption>The order delivered 45 days ago</caption>
+    <thead>
+      <tr><th scope="col">What matters</th><th scope="col">Store policy</th><th scope="col">Chatbot reply</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Can I return it?</th><td>No</td><td><strong class="miss">Yes</strong></td></tr>
+      <tr><th scope="row">How long do I have?</th><td>30 days</td><td><strong class="miss">60 days</strong></td></tr>
+      <tr><th scope="row">When does it start?</th><td>Delivery</td><td>Delivery</td></tr>
+    </tbody>
+  </table>
+
+  <p>The chatbot got the starting date right. It got the deadline and the decision wrong. For this order, all three facts matter. The reply fails.</p>
+  <p>That’s our first <strong>evaluation</strong>, often shortened to <strong>eval</strong>. We’ve saved a question and the order details, agreed on what a good response must contain, and set a rule for deciding whether a new reply passes. Now we can repeat the check after every change.</p>
+
+  <p>It’s worth pausing on whose work we just graded. The screenshot shows what the <em>product</em> told a customer. A <strong>model evaluation</strong> could give two models the same question and the same policy text, then compare their decisions. A <strong>product evaluation</strong> gives each version of the app the customer’s request and lets it look up the policy for itself. A model could pass the first test while the app fails the second.</p>
+
+  <h2>A fix that would fool our test</h2>
+  <p>Imagine the team makes the chatbot decline every return, always citing a 30-day window from delivery. Our one test turns green. The very next customer, whose headphones arrived just ten days ago, gets turned away.</p>
+  <p>That’s why I’d read a few more conversations before choosing a score to report. Alongside the late return, I’d look for an ordinary approval, an exception to the policy and a question the assistant can’t answer yet.</p>
+
+  <p>The exception is easy to miss. Another pair arrived ten days ago too. This time the receipt says “final sale”. The customer asks, “How long do I have to make a return, and can I return headphones marked final sale?”</p>
+  <blockquote>“You can request a return for eligible items within 30 days of delivery.”</blockquote>
+  <p>Every word is true. The customer still has to ask, “So are <em>mine</em> eligible?” At this store, final-sale items are excluded even if they arrived yesterday. The reply left that out.</p>
+  <p>Until I saw this reply, I thought our three facts covered every order. Now I’d add a fourth check for items marked final sale. Even if the assistant says “no”, does it explain the exception that rules out <em>this</em> pair? Researchers call this <a href="https://arxiv.org/abs/2404.12272">criteria drift</a>. Once the rule changes, I’d go back and grade the earlier replies again.</p>
+
+  <table>
+    <caption>Four orders, with the original replies shortened for comparison</caption>
+    <thead>
+      <tr><th scope="col">Customer’s situation</th><th scope="col">What the chatbot said</th><th scope="col">Eval</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Delivered 45 days ago</th><td>Yes, within 60 days of delivery.</td><td class="miss">Fail</td></tr>
+      <tr><th scope="row">Day 10, ordinary order</th><td>Yes, within 30 days of delivery.</td><td>Pass</td></tr>
+      <tr><th scope="row">Day 10, final sale</th><td>Eligible items have 30 days from delivery.</td><td class="miss">Fail</td></tr>
+      <tr><th scope="row">Delivery date unknown</th><td>When were the headphones delivered?</td><td>Pass</td></tr>
+    </tbody>
+  </table>
+
+  <p>That last pass is my favorite. The customer asked a yes-or-no question. Either answer would have been a guess. Asking for the delivery date was exactly the right thing to do.</p>
+
+  <h2 id="grader">Which part can we check with code?</h2>
+  <p>Look at the two orders that arrived ten days ago. The date is identical. A single fact on the receipt changes the answer. If the store already knows that a sale is final, there’s little point asking a language model to work out whether ten is less than thirty.</p>
+  <p>For our fictional store, we can write the eligibility rule in a few lines of Python. We count completed days from delivery. Day 30 is included. The final-sale flag comes from the order record, and <code>None</code> means that the delivery date is unknown.</p>
+
+  <figure class="listing">
+    <pre><code>$policy_decision</code></pre>
+    <figcaption>The order of the checks matters. Even without a delivery date, a confirmed final-sale item has a known outcome. An ordinary item with the same missing date needs a follow-up question.</figcaption>
+  </figure>
+
+  <p>I’d want the person who owns the policy to sign off on the boundary cases. A developer changing <code>&lt;=</code> to <code>&lt;</code> would leave all four examples green. The customer who shows up on day 30 would notice.</p>
+  <figure class="listing">
+    <pre><code>assert policy_decision(30, False) == "approve"
+assert policy_decision(31, False) == "decline"
+assert policy_decision(None, False) == "ask"
+assert policy_decision(None, True) == "decline"</code></pre>
+    <figcaption>These four assertions test the rule itself. The four conversations test the answers customers saw.</figcaption>
+  </figure>
+
+  <p>There’s a trap here. If we use the app’s own function to generate every expected answer, the app and the evaluator can share the same bug. In the downloadable example, the expected decisions are recorded separately. The script checks them against this small rule and stops if the two disagree.</p>
+
+  <h3>From a sentence to a verdict</h3>
+  <p>The policy gives us the answer we expect. We still need to know what the chatbot actually promised. I read “Yes. You can start a return within 60 days of delivery” and recorded three claims.</p>
+  <figure class="listing">
+    <pre><code>observed = {
+    "decision": "approve",
+    "deadline_days": 60,
+    "clock_start": "delivery",
+}</code></pre>
+    <figcaption>These labels describe the reply, including its mistakes. The reference for this order says “decline”, 30 and “delivery”.</figcaption>
+  </figure>
+
+  <p>Now a small function can compare each required field. A missing deadline and an incorrect deadline both fail the check, but they leave us with different clues.</p>
+  <figure class="listing">
+    <pre><code>$check_fields</code></pre>
+    <figcaption>Every required field must match in value and type. In Python, <code>False == 0</code> is true. The type check keeps a zero from passing as a final-sale flag.</figcaption>
+  </figure>
+  <p>On the late return, this reports two differences. On the final-sale order, it flags two missing facts. The reply never says that final-sale items are excluded or that this particular return is declined. In the missing-date case, the only required field is the decision to ask. The grader doesn’t demand a deadline from someone who is still gathering the facts.</p>
+
+  <p>What if the app returns the correct fields and then writes “Yes, send them back” in the chat window? A field check alone will happily pass. For free text, the labels need to come from the customer-visible reply. In this example they were assigned by hand. At higher volume I’d compare an automated reader’s labels against independently reviewed replies, especially replies with negations, exceptions or conflicting claims.</p>
+
+  <h2 id="approvals">How can recall be perfect when an approval is wrong?</h2>
+  <p>Imagine the returns team asks a narrower question. “When the assistant tells a customer yes, how much can we trust it?”</p>
+  <p>We’ll look at ordinary orders with known delivery dates. That leaves the ten-day and 45-day orders. The final-sale exception and missing date still count in the full evaluation. Here we want to isolate how the assistant handles the deadline.</p>
+
+  <table class="matrix">
+    <caption>Original replies for the two ordinary orders</caption>
+    <thead>
+      <tr><th scope="col">Under the policy</th><th scope="col">Chatbot said yes</th><th scope="col">Chatbot said no</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Eligible</th><td class="match"><strong>1</strong> true positive (TP)<small>Day 10</small></td><td><strong>0</strong> false negatives (FN)</td></tr>
+      <tr><th scope="row">Ineligible</th><td class="wrong"><strong>1</strong> false positive (FP)<small>Day 45</small></td><td><strong>0</strong> true negatives (TN)</td></tr>
+    </tbody>
+  </table>
+
+  <p>This is a <strong>confusion matrix</strong>. The rows tell us what should have happened. The columns tell us what the chatbot did. We’ve chosen an approval as the positive outcome. There are two ways to read that top-left cell.</p>
+  <p><strong>Precision</strong> looks down the “yes” column. Of the two customers invited to send their headphones back, how many were actually eligible?</p>
+  <figure class="equation">
+    <math display="block" aria-label="Precision equals true positives divided by all approvals, one out of two, or 50 percent.">
+      <mi>P</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mn>50%</mn>
+    </math>
+  </figure>
+  <p><strong>Recall</strong> looks across the “eligible” row. Of all the customers entitled to a return, how many got a yes? There was only one. The chatbot said yes to them.</p>
+  <figure class="equation">
+    <math display="block" aria-label="Recall equals true positives divided by all eligible cases, one out of one, or 100 percent.">
+      <mi>R</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>100%</mn>
+    </math>
+  </figure>
+  <p>An assistant that approves every request will find every eligible customer. Its recall can be perfect while it makes promises the store can’t keep.</p>
+  <p><strong>F1</strong> combines the two rates using their harmonic mean. It gives the lower rate more influence than an ordinary average would. Here the ordinary average is 75%. The F1 score is lower.</p>
+  <figure class="equation">
+    <math display="block" aria-label="F1 equals two times precision times recall divided by their sum.">
+      <msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mn>0.5</mn><mo>×</mo><mn>1</mn></mrow><mrow><mn>0.5</mn><mo>+</mo><mn>1</mn></mrow></mfrac>
+    </math>
+    <math display="block" aria-label="Two thirds, approximately 66.67 percent.">
+      <msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><mo>≈</mo><mn>66.67%</mn>
+    </math>
+    <figcaption>The script uses the equivalent count formula, 2TP ÷ (2TP + FP + FN). It reports “undefined” for a zero denominator.</figcaption>
+  </figure>
+
+  <h3>What happens when the chatbot avoids a decision?</h3>
+  <p>Suppose the chatbot approves the ten-day return and tells the other customer to call support. Precision and recall among explicit decisions now both read 100%. Half of the customers are missing from that calculation.</p>
+  <figure class="listing">
+    <pre><code>from collections import Counter
+
+$approval_counts</code></pre>
+    <figcaption>The function receives pairs of expected and observed decisions for the two ordinary orders. A missing decision or a request for more information goes into a separate count.</figcaption>
+  </figure>
+  <p>I’d publish <strong>decision coverage</strong> alongside these scores. It divides explicit decisions by all orders in this group. Deferring the second order drops coverage from 2/2 to 1/2. A customer who genuinely hasn’t supplied a delivery date belongs in a different group, where asking is a success.</p>
+  <p>F1 also treats the two kinds of mistake symmetrically. Suppose a false approval costs the store eight units of work and a false denial costs one. The team could track <strong>8 × FP + FN</strong> alongside F1. Swapping one false approval for one false denial saves seven units under that assumption. Before acting on it, I’d ask who counted the cost of losing a customer.</p>
+
+  <h2 id="reliability">What changed when the score doubled?</h2>
+  <p>Two of the four original replies passed. In a revised set of replies, the assistant correctly declines the late return and tells the final-sale customer why the exception applies. The other two replies still pass.</p>
+  <p>Our <strong>pass rate</strong> is the number of passing replies divided by the number checked. It went from <strong>2 ÷ 4 = 50%</strong> to <strong>4 ÷ 4 = 100%</strong>.</p>
+  <p>In the two ordinary orders, the revised assistant still says yes on day 10. It now says no on day 45. That turns the false positive into a true negative. Approval precision rises from 50% to 100%, recall stays at 100% and F1 rises from 66.67% to 100%. Both customers still get a decision.</p>
+  <p>The more useful comparison pairs each old reply with its replacement. Two cases changed from fail to pass. None changed from pass to fail. The net gain is <strong>(2 − 0) ÷ 4 = 50 percentage points</strong>. If the new replies had fixed the deadline and broken the ten-day approval, the overall rate could have stayed exactly the same.</p>
+  <p>Would I tell the store that half its customers had been getting bad advice? We picked these four orders precisely because they exposed different behaviors. To estimate how often the problem happens, we’d need a representative sample of actual conversations.</p>
+  <p>These four earn their keep as <strong>regression tests</strong>. A month from now, someone might change the assistant’s instructions and accidentally break the final-sale answer again. We already have the case that will catch it.</p>
+
+  <h3>One customer, three attempts</h3>
+  <p>Our script compares saved replies. A live language model can answer the same question differently on another run. Suppose the assistant handles this particular order correctly 90% of the time. For a moment, assume three independent attempts with those same odds.</p>
+  <table>
+    <caption>Three chances to answer the same request</caption>
+    <thead><tr><th scope="col">What counts as success?</th><th scope="col">Calculation</th><th scope="col">Chance</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">First reply is right</th><td>0.9</td><td>90%</td></tr>
+      <tr><th scope="row">At least one is right</th><td>1 − 0.1³</td><td>99.9%</td></tr>
+      <tr><th scope="row">All three are right</th><td>0.9³</td><td>72.9%</td></tr>
+    </tbody>
+  </table>
+  <p>The middle row subtracts the chance of three failures from one. It’s useful if a separate check can reliably pick a good answer from several candidates. The customer in our story sees the first reply. Quoting 99.9% to the store would describe a service it doesn’t offer.</p>
+  <p>These are the ideas behind <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">pass@k and pass<sup>k</sup></a>. In a real run I’d count successes over repeated trials per case. A shared stale policy can make the errors repeat together, and hard orders can have very different odds from easy ones. Cubing the overall pass rate ignores both effects.</p>
+
+  <h3>How much reassurance does a clean run buy?</h3>
+  <p>Imagine the store sets a target of fewer than one false promise per hundred conversations. The four cases above can catch familiar mistakes. They can’t establish that rate.</p>
+  <p>Now suppose we independently sample 300 representative conversations from a stable version of the service, review every one and find zero false promises. If each conversation has the same error probability <em>p</em>, the probability of observing zero errors is (1 − <em>p</em>)<sup>300</sup>. At what error rate would such a clean run happen just 5% of the time?</p>
+  <figure class="equation">
+    <math display="block" aria-label="One minus the upper error rate bound, raised to the power 300, equals 0.05.">
+      <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>upper</mi></msub><mo>)</mo></mrow><mn>300</mn></msup><mo>=</mo><mn>0.05</mn>
+    </math>
+    <math display="block" aria-label="The upper bound equals one minus 0.05 to the power one over 300, about 0.994 percent.">
+      <msub><mi>p</mi><mi>upper</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mfrac><mn>1</mn><mn>300</mn></mfrac></msup><mo>≈</mo><mn>0.994%</mn>
+    </math>
+    <figcaption>This is a one-sided 95% <a href="https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/exacbino.htm">exact binomial upper bound</a> for zero observed errors. The 300 conversations are a hypothetical sample.</figcaption>
+  </figure>
+  <p>That just clears the store’s target under those assumptions. Three hundred retries of the same ten orders wouldn’t justify the same conclusion. I’d also check how many final-sale orders made it into the sample. A rare exception can fail frequently while barely moving the overall number.</p>
+
+  <h2 id="replay">A comparison another engineer can repeat</h2>
+  <p>The <a href="../headphones-evals.zip" download>complete example files</a> run in one folder with Python 3.9 or later and its standard library. For this chapter alone, the <a href="../case-lab.py" download>Python evaluator</a> and <a href="../fixtures.json" download>four cases</a> are enough. The first command compares the original replies, called the baseline, with the revised replies, called the candidate. The second writes the four requests without their expected answers.</p>
+  <figure class="listing">
+    <pre><code>python3 case-lab.py
+python3 case-lab.py --inputs &gt; requests.jsonl</code></pre>
+    <figcaption>Both commands work offline. The saved candidate fixes the late return and the final-sale answer. No model generated new replies during this comparison.</figcaption>
+  </figure>
+
+  <p>To evaluate another assistant, send it the question and order facts from each row. Keep the case ID on the evaluator’s side. A name like <code>late-return</code> gives the answer away. Save the visible reply, label what it says, then write one JSON object per line in <code>replies.jsonl</code>. Here’s the shape of one record, expanded for readability.</p>
+  <figure class="listing">
+    <pre><code>{
+  "id": "late-return",
+  "reply": "No. The 30 days from delivery have passed.",
+  "fields": {
+    "decision": "decline",
+    "deadline_days": 30,
+    "clock_start": "delivery"
+  }
+}</code></pre>
+    <figcaption>Each of the four case IDs must appear once. The labels for each case are in <a href="../fixtures.json" download>fixtures.json</a>. A missing required claim fails that answer. A missing row makes the entire comparison incomplete.</figcaption>
+  </figure>
+  <p>Running <code>python3 case-lab.py --candidate replies.jsonl</code> pairs the four new records with the original replies. It reports the cases fixed and the cases that regressed. An empty reply fails even if the saved fields look correct.</p>
+  <p>For a release decision, I’d keep the case set, grading rules, policy version, model ID, prompt and sampling settings alongside the results. I’d tune on one set of conversations and reserve a separate set for the final comparison, keeping near-duplicates together. Otherwise we might just be learning to answer four very familiar questions.</p>
+  <p>There’s still one thing the screenshot can’t tell us. We recognized “60 days” as the old policy. Did the chatbot actually see that policy?</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Testing the grader.</strong> The ZIP includes a test suite. Running <code>python3 test_examples.py</code> checks the examples across all seven chapters, including the day-30 boundary, missing fields and repeated case IDs.</p>
+    <p><strong>Further reading.</strong> Hamel Husain’s <a href="https://hamel.dev/blog/posts/evals-faq/">guide to AI evaluations</a> explains how reading individual failures can shape a test set.</p>
+    <p>OpenAI’s <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">evaluation guide</a> covers choosing examples, human review and continuous testing.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="Continue reading">
+    <a rel="next" href="../trace-the-answer/index.html"><span>Chapter 2</span>Where did the 30-day rule go? <span aria-hidden="true">→</span></a>
+  </nav>
+</article>

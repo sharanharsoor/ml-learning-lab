@@ -1,0 +1,192 @@
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 7</p>
+    <h1>The first complaint after launch</h1>
+    <p class="standfirst">Another pair of headphones. Another order delivered 45 days ago. This time the customer really does have 15 days left.</p>
+    <nav class="sections" aria-label="Sections in chapter 7">
+      <a href="#trace">The trace</a>
+      <a href="#mix">Traffic mix</a>
+      <a href="#guardrails">Rollout decisions</a>
+      <a href="#experiment">Customer outcomes</a>
+      <a href="#loop">The next test</a>
+    </nav>
+  </header>
+
+  <p>I thought I recognized the complaint. I even knew which number to look for in the screenshot. Then I saw the receipt.</p>
+
+  <blockquote class="exchange"><p><span>Customer</span>“My headphones arrived 45 days ago. Can I still return them?”</p><p><span>Assistant</span>“The 30-day return window has passed. I’m afraid it’s too late.”</p><p><span>Receipt</span>“Holiday purchase. Extended returns through day 60 after delivery.”</p></blockquote>
+
+  <p>It’s almost exactly the answer we worked so hard to get in <a href="../the-chatbot-said-60-days/index.html">Chapter 1</a>. On this order it’s wrong.</p>
+
+  <p>While the team was testing the refund repair, the store introduced a holiday promotion. We’d already frozen the twenty release cases. An eligible purchase carries a verified flag on the order. Ordinary purchases still have 30 days. Final-sale items remain excluded. A gift box, a mention of Christmas or the customer’s recollection of a sale doesn’t establish which rule applies. The receipt does.</p>
+
+  <p>We tested a translated request and even a split shipment. We never tested the new entitlement. The <a href="../release-checks/index.html#ci">19 passes</a> told us how the build handled the rules we knew to check. The customer’s receipt gives us the next test.</p>
+
+  <h2 id="trace">Every service reported success</h2>
+
+  <p>The support ticket contains a request reference. In a system with useful <strong>observability</strong>, we can use that reference to reconstruct the work behind the reply. The trace groups the work for one request. Each timed operation inside it is a <strong>span</strong>. A metric tells us how often an event happens across requests. A log can explain a particular event, such as which cached policy the app selected.</p>
+
+  <p>Here’s a simplified trace for the holiday order. I’ve left out the customer’s name, address and payment details. We need the eligibility flags and policy versions to investigate the decision.</p>
+
+  <figure class="waterfall"><div><span>Order lookup</span><i style="--left:0%;--span:12%"></i><b>60 ms</b></div><div><span>Policy search</span><i style="--left:12%;--span:22%"></i><b>110 ms</b></div><div class="suspect"><span>Build prompt</span><i style="--left:34%;--span:6%"></i><b>30 ms</b></div><div><span>Generate</span><i style="--left:40%;--span:54%"></i><b>270 ms</b></div><div><span>Respond</span><i style="--left:94%;--span:6%"></i><b>30 ms</b></div><figcaption>One fictional request over 500 milliseconds. These spans run in sequence. In a parallel trace their durations can overlap, so summing every span can overstate the customer’s wait.</figcaption></figure>
+
+  <p>All five operations completed. No timeout. No exception. The slowest part was generation. The interesting part took 30 milliseconds.</p>
+
+  <table>
+    <caption>What the reviewer could reconstruct</caption>
+    <thead><tr><th scope="col">Step</th><th scope="col">Evidence</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Order lookup</th><td>Day 45, holiday flag true, final sale false</td></tr>
+      <tr><th scope="row">Search result</th><td>Holiday extension and standard deadline, both current</td></tr>
+      <tr><th scope="row">Prompt assembly</th><td>Cache hit. Only the standard deadline survived.</td></tr>
+      <tr><th scope="row">Model reply</th><td>Declined under the 30-day rule</td></tr>
+      <tr><th scope="row">Independent policy check</th><td>Eligible through day 60</td></tr>
+    </tbody>
+  </table>
+
+  <p>This looks like <a href="../trace-the-answer/index.html#traces">Trace A from Chapter 2</a> with a twist. The standard policy is still current. It’s simply insufficient for this order. Filtering out archived pages would leave the problem untouched.</p>
+
+  <p>The missing holiday passage makes prompt assembly a good place to look. It doesn’t prove the cache caused the omission. I’d replay the same verified order and search results with one variable changed.</p>
+
+  <h3>Warming the cache in both directions</h3>
+
+  <p>In an isolated copy of the app, we start with an empty cache. An ordinary order gets the standard rule. We then run a holiday order with the identical customer question. It gets the standard rule too. Clearing the cache and starting with the holiday order reverses the mistake. Now the ordinary order incorrectly inherits 60 days.</p>
+
+  <figure class="cache-test"><div><b>Ordinary first</b><span>30 days ✓</span><span class="miss">30 days ×</span></div><div><b>Holiday first</b><span>60 days ✓</span><span class="miss">60 days ×</span></div><figcaption>Read each row left to right. The second order has the opposite eligibility flag. The answer follows the first order in both replays.</figcaption></figure>
+
+  <p>In this fictional investigation we can also inspect the cache key. It uses the normalized question and policy version. Both orders share those values. The holiday entitlement is missing. Bypassing that cache restores both answers. We now have a specific mechanism and a test that can distinguish it from the earlier search failure.</p>
+
+  <p>I’d cache the reusable policy text by its scope and version, then apply order-specific eligibility after fetching it. If personalized context must be cached, the key and access checks have to cover every fact that can change the result and who is allowed to see it. I’d rerun the two orderings with warm and cold caches, then repeat after a policy update.</p>
+
+  <figure class="listing">
+    <pre><code>$replay_cache</code></pre>
+    <figcaption>The script tries both orderings in a fresh cache. With the shared key, ordinary then holiday gives [30, 30]. Including eligibility in this miniature example gives [30, 60]. The reverse order gives [60, 30].</figcaption>
+  </figure>
+
+  <h3>What belongs in a trace?</h3>
+
+  <p>I’d preserve the trace ID, parent span relationships, deployed build, prompt version, model, index snapshot, applicable policy version, retrieved and included passage IDs, cache outcome, token counts, latency and grader version. Link the later review by request ID so someone can tell a slow request from a bad decision.</p>
+
+  <p><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry</a> gives teams a common trace structure. The <a href="https://opentelemetry.io/blog/2026/genai-observability/">generative AI conventions</a> provide vocabulary for model operations. Pin the convention version used by the instrumentation. “Holiday exception omitted” is a judgment our store has to supply.</p>
+
+  <p>A useful incident record can still be small. Keep account identifiers out of metric labels. Restrict access to redacted text samples, define a retention period and keep credentials and raw payment details out of traces altogether. I’d test the logging path with synthetic markers before relying on its redaction.</p>
+
+  <h2 id="mix">How the dashboard improved during the incident</h2>
+
+  <p>The weekly chart shows fewer wrong decisions. Someone reasonably asks why we’re interrupting a rollout over one screenshot. I’d split the chart by the fact that distinguishes the two customers.</p>
+
+  <p>Suppose we compare a historical sample with the first rollout batch, a thousand reviewed orders each. The promotion was active in both. These fictional counts include all verified decision errors. In the new batch we checked the four holiday errors individually. All four were wrongful denials.</p>
+
+  <table>
+    <caption>Review counts before and after a rollout</caption>
+    <thead><tr><th scope="col">Order type</th><th scope="col">Earlier batch</th><th scope="col">Later batch</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Ordinary</th><td>10 / 900 ≈ 1.11%</td><td>10 / 980 ≈ 1.02%</td></tr>
+      <tr><th scope="row">Holiday</th><td>10 / 100 = 10%</td><td>4 / 20 = 20%</td></tr>
+      <tr><th scope="row">All orders</th><td>20 / 1,000 = 2%</td><td>14 / 1,000 = 1.4%</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="mix-plot"><div><b>Earlier</b><span><i style="--share:10%"></i></span><strong>100</strong></div><div><b>Later</b><span><i style="--share:2%"></i></span><strong>20</strong></div><figcaption>The colored share is holiday traffic in each thousand orders. It shrinks from 10% to 2%. The group with the highest risk now has much less influence on the overall error rate.</figcaption></figure>
+
+  <p>Three things can be true together. There were fewer errors in the second batch. The holiday error rate doubled in the reviewed orders. And only twenty holiday orders contributed to that second estimate. Each additional holiday mistake would move that rate by five percentage points.</p>
+
+  <p>What would the later rates look like under the earlier mix of customers? We can hold the weights at 90% ordinary and 10% holiday. This is <strong>standardization</strong>. It lets us ask how much of the apparent improvement came from a different mix.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>0.90 × </mtext><mfrac><mtext>10</mtext><mtext>980</mtext></mfrac><mtext> + 0.10 × </mtext><mfrac><mtext>4</mtext><mtext>20</mtext></mfrac></mrow></math>
+    <math display="block"><mrow><mtext>≈ 0.00918 + 0.02000 = 2.92%</mtext></mrow></math>
+    <figcaption>The observed later rate is 1.4%. The later rate at the earlier mix is about 2.92%, compared with the earlier 2%. The standardized value is a hypothetical comparison.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>$weighted_rate</code></pre>
+    <figcaption>Each group gets its own measured error rate. The mix determines how much weight to assign it. An unobserved group can’t silently become a zero-error group.</figcaption>
+  </figure>
+
+  <p>This still doesn’t establish how much the release caused. Different customers might have arrived at different points in the promotion. Support may have selected different cases to review. The replay gave us a reproducible defect. The traffic analysis tells us where to look for more affected customers.</p>
+
+  <h2 id="guardrails">When do we pause?</h2>
+
+  <p>I’d decide this before launch. In this store’s example, one confirmed duplicate payment or two verified wrongful holiday denials in the review window trigger a pause. The numbers express the store’s tolerance for harm. They aren’t a statistical test.</p>
+
+  <figure class="listing">
+    <pre><code>$monitor</code></pre>
+    <figcaption>The rule applies to the new rollout batch. Four wrongful denials in the twenty holiday reviews trigger a pause. With little evidence and no incident, the function still withholds an expansion decision.</figcaption>
+  </figure>
+
+  <p>The immediate action is to stop expanding the rollout, bypass the shared cache and route affected requests to a human reviewer. The on-call engineer needs to verify the fallback with both day-45 orders. Reverting to a build that also mishandles the promotion would leave customers stranded. For customers who were turned away, support needs a list of verified affected cases and a way to honor the deadline they had when they first asked. Shipping a cache fix alone won’t help someone who has already thrown away the box.</p>
+
+  <h3>How I’d bring the repaired version back</h3>
+
+  <p><strong>Shadow traffic.</strong> Replay authorized, minimized inputs against the repair without exposing its answer to customers. Use read-only tools or a simulator for writes. Letting a second copy of the agent issue a refund would create the very incident we’re trying to prevent.</p>
+
+  <p><strong>A limited rollout, or canary.</strong> Give a small share of both ordinary and holiday customers the repaired experience. Keep the pause rule active in each batch. Check how many ordinary and holiday cases actually arrived before increasing exposure. If the holiday group is rare, a small uniform sample may tell us very little about the fix. Observe latency, escalation, unexpected writes and verified decisions together.</p>
+
+  <p><strong>An outcome comparison.</strong> Once the known failure is contained, compare two acceptable experiences. The existing fallback is human-assisted review. The candidate is the corrected assistant with review available. There’s no reason to keep serving the known broken answer as a control.</p>
+
+  <h2 id="experiment">Did customers actually get help?</h2>
+
+  <p>I’d settle on an outcome the store can verify. For example, a customer receives a policy-correct resolution and doesn’t reopen the same issue within seven days. A correct denial can count. A customer who simply disappears after a bad answer cannot count as a verified resolution.</p>
+
+  <p>Randomly assign each customer to one of the two groups once. Keep that assignment across all their messages. Choose the sample size, observation period, minimum useful improvement and safety checks before starting. Wait for each customer’s seven-day window. Count everyone assigned under a declared missing-outcome rule. I’d separately report missing records and late events.</p>
+
+  <p>Suppose the two groups each contain 1,000 independent customers with mature follow-up. The fallback resolves 840 cases. The candidate resolves 880. The absolute improvement is <strong>four percentage points</strong>, or forty more resolutions per thousand in this experiment.</p>
+
+  <p>How precise is that difference? For two independent groups with plenty of successes and failures, we can approximate the standard error by adding the two estimated variances and taking a square root.</p>
+
+  <figure class="equation">
+    <math display="block"><mrow><mtext>SE² = </mtext><mfrac><mtext>0.84 × 0.16</mtext><mtext>1,000</mtext></mfrac><mtext> + </mtext><mfrac><mtext>0.88 × 0.12</mtext><mtext>1,000</mtext></mfrac></mrow></math>
+    <math display="block"><mrow><mtext>SE ≈ 0.01549</mtext></mrow></math>
+    <figcaption>Each group contributes uncertainty. Multiplying the standard error by 1.96 gives an approximate 95% margin of 3.04 percentage points.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>from math import sqrt
+$difference</code></pre>
+    <figcaption>The two inputs are pairs of resolved and assigned counts. Use this large-sample calculation for independent groups. Sparse errors or repeated observations from the same customer need a different analysis.</figcaption>
+  </figure>
+
+  <p>The approximate interval runs from <strong>+0.96 to +7.04 percentage points</strong>. If a one-point gain barely pays for the new service, I’d want to see both ends of that range. If the business needs at least two points, the experiment still leaves some doubt even though the interval is above zero.</p>
+
+  <p>This differs from <a href="../compare-models/index.html#paired">Chapter 4</a>. There we could send each saved order to both models. Here each person experiences one version. Before trusting the estimate I’d check the actual assignment split against the planned one, verify consistent logging and make sure the seven-day window didn’t exclude customers in only one group. Daily looks at an ordinary fixed-sample interval aren’t a stopping rule.</p>
+
+  <p>I’d bring one more question to the next review. Did the cases we fixed offline predict which customers stopped reopening tickets? Suppose the corrected assistant gives the right decision but customers still come back to ask where the label is. I’d read a sample of those conversations alongside ones that stayed closed. If the next step was missing, we’ve learned something about our grading rule, just as we did with the final-sale order in Chapter 1.</p>
+
+  <h2 id="loop">A new test for an old question</h2>
+
+  <p>We can now express the new policy without changing the meaning of the original test. In this example, a verified holiday entitlement extends the window. A final-sale exclusion still takes precedence. An unknown entitlement needs investigation before the rule runs.</p>
+
+  <figure class="listing">
+    <pre><code>$check_window</code></pre>
+    <figcaption>This version receives a verified promotion flag. It rejects an unknown flag instead of guessing that the customer has an ordinary order.</figcaption>
+  </figure>
+
+  <table>
+    <caption>One question, two valid decisions</caption>
+    <thead><tr><th scope="col">Order facts</th><th scope="col">Applicable rule</th><th scope="col">Expected answer</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Day 45, ordinary</th><td>Through day 30</td><td>Decline</td></tr>
+      <tr><th scope="row">Day 45, holiday</th><td>Through day 60</td><td>Approve</td></tr>
+      <tr><th scope="row">Day 60, holiday</th><td>Last eligible day</td><td>Approve</td></tr>
+      <tr><th scope="row">Day 61, holiday</th><td>Window closed</td><td>Decline</td></tr>
+      <tr><th scope="row">Day 10, holiday, final sale</th><td>Excluded</td><td>Decline</td></tr>
+    </tbody>
+  </table>
+
+  <p>I’d add the two cache orderings as integration tests as well. Each row in this table can pass in isolation while the second request in a shared cache fails. That was the part of the story the original test suite couldn’t see.</p>
+
+  <p>A week later, imagine the customer opens the same conversation. The assistant checks the receipt, explains the extension and sends the requested label. After the warehouse accepts the headphones, the customer confirms the refund. One posting appears on the ledger. The ticket stays closed.</p>
+
+  <p>The first customer was also on day 45. They deserved a different answer. If I had room for only two examples in the store’s next review, I’d put those screenshots side by side. The words of the question are identical. The receipt changes what the store owes each person. Our evaluation can finally tell them apart.</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Reproduce the numbers.</strong> Download the <a href="../headphones-evals.zip" download>full series ZIP</a>, extract it and run <code>python3 monitoring-lab.py</code> in that folder. The <a href="../monitoring-lab.py" download>chapter script</a> uses fictional examples and the Python standard library.</p>
+    <p>For rollout design, see <a href="https://sre.google/workbook/canarying-releases/">Google’s SRE workbook on canaries</a>. Microsoft’s <a href="https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/">experiment planning guide</a> and <a href="https://learn.microsoft.com/en-us/xbox/playfab/live-service-management/game-configuration/experiments/experimentation-keys">experiment checks</a> cover assignment and data quality.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a href="../index.html#chapters">All chapters</a>
+    <a rel="prev" href="../release-checks/index.html">← What should stop a release?</a>
+  </nav>
+</article>

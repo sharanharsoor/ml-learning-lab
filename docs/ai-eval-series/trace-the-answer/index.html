@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Two identical answers hide different failures. We trace the policy through search, ranking and the prompt to see which change would help.">
+  <title>Where did the 30-day rule go? | ML Learning Lab</title>
+  <link rel="icon" href="../../assets/favicon.png">
+  <style>:root {
+  color-scheme: light;
+  --paper: #fffdf8;
+  --ink: #132a3c;
+  --muted: #4c5b66;
+  --rust: #a13c15;
+  --line: #d7d5cc;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.2rem, 5vw, 4rem);
+  --page-width: min(69rem, 100% - 2 * var(--gutter));
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-block-start: 1.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+a:hover { color: var(--rust); }
+:focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+.skip { position: absolute; padding: .75rem; background: var(--paper); transform: translateY(-120%); }
+.skip:focus { transform: translateY(0); }
+h1, h2, p, blockquote, figure, ol { margin: 0; }
+h1, h2, .wordmark, .contents strong, .turn-page a:first-child {
+  font-family: var(--serif);
+  letter-spacing: -.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+p, figcaption { text-wrap: pretty; }
+.masthead, .colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  width: var(--page-width);
+  margin-inline: auto;
+  font-size: .9rem;
+}
+.masthead { padding-block: 1.35rem; border-bottom: 1px solid var(--ink); }
+.wordmark { font-size: clamp(1.2rem, 3.4vw, 1.62rem); font-weight: bold; text-decoration: none; }
+.colophon { margin-top: 4rem; border-top: 1px solid var(--line); padding-block: 1.3rem 2.5rem; color: var(--muted); }
+.colophon a { text-decoration: none; }
+.kicker, .turn-page a:first-child > span:first-child, .exchange span {
+  font: 700 .76rem/1.5 var(--sans);
+  letter-spacing: .115em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.standfirst { margin-top: 1.15rem; color: var(--muted); font: 400 clamp(1.25rem, 2.1vw, 1.53rem)/1.45 var(--serif); }
+
+.cover {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 3.8rem);
+  width: var(--page-width);
+  align-items: center;
+  margin: clamp(2.1rem, 5vw, 3.8rem) auto;
+}
+.cover h1 { margin-top: .9rem; font-size: clamp(2.15rem, 4.15vw, 3.18rem); }
+.cover em { display: block; font-weight: 400; }
+.cover img { display: block; width: 100%; height: auto; }
+.column {
+  width: min(42rem, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+  font: clamp(1.13rem, 1.1rem + .22vw, 1.3rem)/1.68 var(--serif);
+  color: #232b31;
+}
+.column > p + p { margin-top: 1em; }
+.column h1, .column h2, .column strong { color: var(--ink); }
+h2 { margin-block: 2.6rem 1.05rem; font-size: clamp(1.7rem, 4vw, 2.14rem); }
+.contents { margin-block-start: 3rem; }
+.contents ol { padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.contents li { border-bottom: 1px solid var(--line); }
+.contents a { display: block; text-decoration: none; padding-block: 1.28rem 1.52rem; }
+.contents strong { display: block; margin: .35rem 0 .55rem; font-size: clamp(1.45rem, 3.8vw, 1.84rem); }
+.contents a:hover strong { color: var(--rust); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.contents a > span:last-child { display: block; color: var(--muted); font-size: 1.12rem; line-height: 1.48; }
+
+.chapter > header { margin-block: clamp(2.5rem, 6vw, 4.45rem) 2rem; padding-bottom: 1.85rem; border-bottom: 1px solid var(--line); }
+.chapter h1 { margin-top: .85rem; font-size: clamp(2.45rem, 6vw, 3.67rem); }
+h3 { color: var(--ink); font: 650 1.16rem/1.35 var(--sans); margin-block: 2.15rem .85rem; text-wrap: balance; }
+.sections { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1.55rem; font: 500 .9rem/1.5 var(--sans); color: var(--rust); }
+.sections a { text-decoration-color: #c09883; }
+.sections a:hover { text-decoration-color: currentColor; }
+blockquote { padding-inline-start: clamp(1rem, 3vw, 1.5rem); border-left: 3px solid var(--rust); margin: 1.6rem 0; font-size: 1.13em; line-height: 1.48; color: var(--ink); }
+.exchange p + p { margin-top: .95rem; }
+.exchange span { display: block; margin-bottom: .17rem; }
+figure, table { margin-block: 2.1rem; }
+figcaption { margin-top: .9rem; font: .94rem/1.55 var(--sans); color: var(--muted); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: clamp(.91rem, 1.6vw, 1.03rem)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+caption { text-align: left; font-weight: 650; margin-bottom: .75rem; }
+th, td { padding: .7rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr > :first-child { padding-left: 0; }
+tr > :last-child { padding-right: 0; }
+thead { border-block: 1px solid var(--ink); }
+thead th { border: 0; font-size: .9em; }
+tbody th { font-weight: 500; }
+.column .miss { color: var(--rust); font-weight: 650; }
+.comparison table { margin: 0; }
+.comparison .highlight { color: var(--rust); background: #fceedf; font-weight: 650; }
+.ranking td { color: var(--muted); }
+.scores td { white-space: nowrap; }
+.matrix { table-layout: fixed; }
+.matrix tbody td { padding-inline: .75rem; }
+.matrix td strong { display: block; font: 600 1.65rem/1.3 var(--serif); }
+.matrix td small { display: block; font-size: .88em; margin-top: .3rem; font-weight: 600; }
+.matrix .match { background: #e3f0e8; }
+.matrix .wrong { background: #fceedf; }
+.matrix .wrong strong, .matrix .wrong small { color: var(--rust); }
+.listing pre {
+  margin: 0;
+  padding: 1.15rem clamp(.72rem, 3vw, 1.4rem);
+  background: #f2f3f0;
+  color: var(--ink);
+  border-block: 1px solid var(--line);
+  font: .9rem/1.65 ui-monospace, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  white-space: normal;
+  tab-size: 4;
+}
+.listing code { font: inherit; }
+.listing .line {
+  display: block;
+  min-height: 1.65em;
+  white-space: pre-wrap;
+  padding-inline-start: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+.listing .keyword { color: #813414; font-weight: 650; }
+.listing .literal { color: #176052; }
+.listing .number { color: #244b90; }
+.equation { margin-block: 1.65rem; padding-block: 1.2rem; border-block: 1px solid var(--line); }
+.equation math {
+  color: var(--ink);
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math;
+  font-size: clamp(1.19rem, 3.4vw, 1.45rem);
+}
+.equation math + math { margin-top: 1.25rem; }
+.equation figcaption { margin-top: 1.3rem; }
+.rank-grid {
+  display: grid;
+  grid-template-columns: 1.13fr repeat(4, 1fr);
+  gap: .45rem;
+  font: 500 .95rem/1.3 var(--sans);
+  color: var(--muted);
+  text-align: center;
+}
+.rank-grid strong { text-align: left; align-self: center; }
+.rank-grid .useful, .rank-grid .unused { display: grid; place-content: center; padding: .85rem .16rem; }
+.rank-grid .useful { background: var(--ink); color: white; }
+.rank-grid .unused { background: #eeeae0; }
+.rank-grid :nth-child(5n) { position: relative; }
+.rank-grid :nth-child(5n)::before {
+  content: "";
+  position: absolute;
+  inset: -.24rem auto -.24rem -.26rem;
+  border-left: 2px dotted var(--rust);
+}
+
+.dates {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) 0;
+  justify-items: start;
+  margin: 0 2rem;
+  font: 600 .93rem/1.4 var(--sans);
+  padding-top: 1.05rem;
+}
+.dates::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(to right, var(--ink) 50%, #dfc9b8 50%);
+}
+.dates span { position: relative; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates span:nth-child(3) { color: var(--rust); }
+.dates span::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + .64rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: .72rem;
+  height: .72rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dates small { display: block; font-size: .93em; font-weight: 400; }
+.coverage { border-block: 1px solid var(--line); padding-block: 1.2rem; }
+.coverage-line { display: grid; grid-template-columns: 9.3em 1fr 3.35em; gap: .8rem; align-items: center; font: 500 1rem/1.5 var(--sans); }
+.coverage-line strong { text-align: right; font-variant-numeric: tabular-nums; }
+.coverage-line + .coverage-line { margin-top: .75rem; }
+.track { display: flex; gap: .28rem; }
+.track i { flex: 1; background: var(--ink); height: .8rem; }
+.track .absent { background: #e2ddd4; }
+
+/* The same visual vocabulary for counts, time, outcomes and uncertainty. */
+.phrase-pair, .paired-view, .release-chart, .cache-test, .waterfall, .mix-plot, .interval-chart {
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font: 500 1rem/1.4 var(--sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.phrase-pair div, .cache-test div {
+  display: grid;
+  grid-template-columns: 1.25fr .6fr .86fr .86fr 1.22fr;
+  align-items: center;
+  gap: .35rem;
+}
+.phrase-pair div + div, .cache-test div + div { margin-top: .35rem; }
+.phrase-pair span, .cache-test span { text-align: center; background: #e6eee9; padding: .65em 0; }
+.phrase-pair .changed, .cache-test .miss { background: #fceedf; color: var(--rust); font-weight: 700; }
+.heat td { text-align: center; border-inline: 2px solid var(--paper); font-weight: 600; }
+.heat thead th:not(:first-child) { text-align: center; }
+.heat .high { color: white; background: #235a57; }
+.heat .mid { background: #d5e6dc; }
+.dots { display: grid; grid-template-columns: repeat(12,1fr); gap: .4rem; }
+.dots span { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font-weight: 700; }
+.both { background: #e1e8ed; }
+.win { background: #235a57; color: white; }
+.loss { background: var(--rust); color: white; }
+.missed { background: #eee8dd; }
+.interval-chart > div {
+  background: linear-gradient(to bottom, transparent calc(50% - .5px), var(--line) 0 calc(50% + .5px), transparent 0);
+  margin: .5rem 1.9rem 2rem;
+  position: relative;
+  height: 2.2rem;
+}
+.interval-chart i { position: absolute; left: 0; top: calc(50% - 2px); width: 100%; height: 4px; background: #235a57; }
+.interval-chart i::before, .interval-chart i::after, .interval-chart b::after {
+  position: absolute;
+  top: 1.05rem;
+  transform: translateX(-50%);
+  font: 600 .78rem/1 var(--sans);
+  font-style: normal;
+  white-space: nowrap;
+}
+.interval-chart i::before { left: 0; content: "−16.7"; }
+.interval-chart i::after { left: 100%; content: "+50.0"; }
+.interval-chart b::after { left: 50%; top: 1.55rem; content: "+16.7"; }
+.interval-chart b { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 1.08rem; height: 1.08rem; border-radius: 50%; background: var(--rust); }
+.interval-chart > div::before { content: "0"; position: absolute; left: 25%; top: -.6rem; height: 3.35rem; font-size: .8rem; line-height: 1; border-left: 1px dashed var(--ink); padding-left: .28rem; }
+.sequence { font: 1rem/1.56 var(--sans); }
+.sequence ol { padding: 0; list-style: none; }
+.sequence li { display: grid; grid-template-columns: 4.6em 1fr; }
+.sequence li span { font-size: .9em; font-variant-numeric: tabular-nums; padding-top: .13em; }
+.sequence li div { position: relative; padding: 0 0 1.45rem 1.35rem; }
+.sequence li:not(:last-child) div::before { content: ""; position: absolute; left: 0; top: .7rem; height: 100%; border-left: 2px solid #b7c7c2; }
+.sequence li div::after { content: ""; position: absolute; left: -.32rem; top: .42rem; width: .78rem; height: .78rem; border-radius: 50%; background: currentColor; }
+.sequence li:last-child div { padding-bottom: .25rem; }
+.sequence b { display: block; color: var(--ink); }
+.sequence .incident, .sequence .incident b, .waterfall .suspect { color: var(--rust); }
+.release-chart > div, .waterfall > div, .mix-plot > div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr) 4.8em;
+  align-items: center;
+  gap: .6em;
+  margin-bottom: .8rem;
+}
+.release-chart b, .waterfall b, .mix-plot strong { text-align: right; }
+.release-chart i, .mix-plot span { height: 1.1em; background: linear-gradient(to right, #235a57 var(--bar), #e9e6db var(--bar)); }
+.release-chart div:nth-child(2) i { background: linear-gradient(to right, var(--rust) var(--bar), #e9e6db var(--bar)); }
+.waterfall > div { grid-template-columns: 7.3em minmax(0, 1fr) 4em; }
+.waterfall i { height: .96em; background: linear-gradient(to right, #eeeae0 var(--left), currentColor var(--left) calc(var(--left) + var(--span)), #eeeae0 0); }
+.cache-test div { grid-template-columns: 1.3fr 1fr 1fr; }
+.mix-plot span { display: block; background: #e0e7ea; }
+.mix-plot i { display: block; height: 100%; background: var(--rust); width: var(--share); }
+.mix-plot > div { grid-template-columns: 4.3em minmax(0, 1fr) 3em; }
+
+.notes { border-top: 1px solid var(--line); margin-top: 2.5rem; padding-top: 1.35rem; color: var(--muted); font: .93rem/1.65 var(--sans); }
+.notes p + p { margin-top: .8rem; }
+.notes a { color: var(--ink); }
+.notes.package { margin-top: 1.15rem; padding-top: 0; border: none; }
+.notes.package p + p { margin-top: .3rem; }
+code { font: .94em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.turn-page { margin-top: 2.5rem; padding-top: 1.65rem; border-top: 1px solid var(--ink); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: end; }
+.turn-page a { font: .95rem var(--sans); }
+.turn-page a:first-child { font-size: clamp(1.38rem, 3vw, 1.7rem); font-weight: bold; text-decoration: none; }
+.turn-page a:first-child > span:first-child { display: block; margin-bottom: .45rem; }
+.turn-page a:first-child:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+
+@media (max-width: 850px) {
+  .cover { width: min(42rem, 100% - 2 * var(--gutter)); grid-template-columns: 1fr; }
+  .cover h1 { font-size: clamp(2.1rem, 8.5vw, 3.5rem); }
+}
+@media (max-width: 520px) {
+  .masthead { font-size: .85rem; padding-block: 1rem; }
+  .dates { margin-inline: 1.65rem; font-size: clamp(.71rem, 3.35vw, .85rem); }
+  .coverage-line { font-size: .9rem; gap: .5rem; }
+  table { font-size: .87rem; }
+  th, td { padding: .6rem .32rem; }
+  .scores td { white-space: normal; }
+  .matrix tbody td { padding-inline: .35rem; }
+  .listing pre { font-size: clamp(.76rem, 3vw, .86rem); }
+  .rank-grid { font-size: clamp(.73rem, 3vw, .87rem); }
+  .sections { font-size: .85rem; gap: .65rem 1rem; }
+  .chapter table { overflow-wrap: normal; }
+  .chapter .compact { font-size: clamp(.79rem, 3.65vw, .89rem); }
+  .chapter .compact :is(th, td):not(:first-child) { padding-inline: .2rem; }
+  .compact tbody td, .compact thead th:nth-child(2) { white-space: nowrap; }
+  .chapter .compact thead th { font-size: .89em; }
+  .release-chart, .cache-test, .sequence, .waterfall, .mix-plot { font-size: clamp(.78rem, 3.45vw, .94rem); }
+  .phrase-pair { font-size: clamp(.72rem, 3.2vw, .9rem); }
+  .phrase-pair div { gap: .18rem; }
+  .dots { grid-template-columns: repeat(6, 1fr); }
+  .chapter .equation math { font-size: clamp(.99rem, 4.55vw, 1.2rem); }
+  .heat { font-size: clamp(.77rem, 3.35vw, .88rem); }
+  .turn-page { flex-direction: column; align-items: flex-start; }
+}
+@media print {
+  .masthead, .colophon, .turn-page, .sections, .skip { display: none; }
+  .column, .cover { width: 100%; }
+  .column { font-size: 12pt; }
+  .chapter > header { margin-top: 0; }
+  figure, table, blockquote, .notes { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .rank-grid .useful { color: var(--ink); border: 1px solid; }
+}
+</style>
+</head>
+<body id="series">
+  <a class="skip" href="#main">Skip to the article</a>
+  <header class="masthead">
+    <a class="wordmark" href="../../index.html">ML Learning Lab</a>
+    <a href="../index.html#chapters">Chapter index</a>
+  </header>
+  <main id="main">
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 2</p>
+    <h1>Where did the 30-day rule go?</h1>
+    <p class="standfirst">The assistant gave the same bad advice twice. The second time, it had the right policy in front of it.</p>
+    <nav class="sections" aria-label="Sections in chapter 2">
+      <a href="#traces">Two traces</a>
+      <a href="#retrieval">Retrieval scores</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#context">Context coverage</a>
+      <a href="#diagnosis">Diagnose a failure</a>
+    </nav>
+  </header>
+
+  <p>We left a customer with a pair of headphones, a rejected return and a screenshot that seemed to give away the cause. The chatbot had quoted the store’s old 60-day deadline. Surely it had looked up the wrong policy.</p>
+  <p>There’s a way to check that hunch. Imagine the store kept a record of the documents its search turned up, the excerpts it handed to the language model and the answer that came back. Engineers call this record a <strong>trace</strong>.</p>
+  <p>It’s a little like being able to see both the stack of books a librarian pulled off the shelf and the page they handed to a reader. The distinction matters because the reader may never see the other pages.</p>
+  <p>That’s how this store’s assistant works. The app searches its documents, chooses a few passages and includes them with the customer’s question in the message it sends to the model. That message is the <strong>prompt</strong>. Using retrieved material to help a model write a reply is called <strong>retrieval-augmented generation</strong>, or <strong>RAG</strong>.</p>
+
+  <h2 id="traces">Two ways to get the same answer</h2>
+  <p>Here are two possible histories for the 45-day order. In each, the store’s search finds both policies. The app has room for one passage and takes the first result.</p>
+
+  <figure class="comparison">
+    <table>
+      <caption>The same order in two saved traces</caption>
+      <thead>
+        <tr><th scope="col">What happened</th><th scope="col">Trace A</th><th scope="col">Trace B</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Search found</th><td>60 days, then 30</td><td>30 days, then 60</td></tr>
+        <tr><th scope="row">Model received</th><td class="highlight">Old rule, 60 days</td><td>Current rule, 30 days</td></tr>
+        <tr><th scope="row">Customer heard</th><td>Yes, 60 days</td><td class="highlight">Yes, 60 days</td></tr>
+      </tbody>
+    </table>
+    <figcaption>In A, the current rule drops out before the model sees it. In B, the model receives the current rule and contradicts it.</figcaption>
+  </figure>
+
+  <p>In <strong>Trace A</strong>, I’d look at how the store chooses a passage. The archived policy ranked first, and nobody checked whether it applied to this order. Giving each passage a version and an effective date would let the app select the right rule before asking the model to answer.</p>
+  <p>In <strong>Trace B</strong>, I’d keep the 30-day passage fixed and read the rest of the prompt. Does one of the examples still promise 60 days? If we repeat the request with the same evidence, how often does the answer change? The trace tells us where to start looking. Finding the cause takes another check.</p>
+  <p>The first answer was <strong>grounded</strong> in the passage the model received. That passage really did say 60 days. The customer still got the wrong advice. A team that checked only whether answers followed the supplied documents would have counted that answer as a success.</p>
+
+  <h3>What the screenshot leaves out</h3>
+  <p>Start with a small engineering decision. Give each version of a passage its own identifier. If both documents are called “Returns policy” and yesterday’s text gets overwritten, a reviewer opening last month’s trace might see today’s rule. The record would appear to show a mistake the model never made.</p>
+  <p>For the first trace, the useful part of the record might look like this.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch">{</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"retrieved_passage_ids"</span>: [</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"archived-window"</span>,</span>
+<span class="line" style="--hang:6ch">    <span class="literal">"current-window"</span></span>
+<span class="line" style="--hang:4ch">  ],</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"context_passage_ids"</span>: [<span class="literal">"archived-window"</span>],</span>
+<span class="line" style="--hang:4ch">  <span class="literal">"stated_deadline_days"</span>: <span class="number">60</span></span>
+<span class="line" style="--hang:2ch">}</span></code></pre>
+    <figcaption>Three fields from Trace A. Search and prompt assembly supply the first two. A reviewer labels the deadline stated in the visible reply.</figcaption>
+  </figure>
+  <p>I’d also keep a request ID, policy effective dates, the search query, index snapshot, ranker version and a record of what text survived the final prompt assembly. A passage ID alone can hide a cut-off sentence. The useful record is the minimum we can safely retain that lets a reviewer reconstruct this decision without exposing the customer’s details.</p>
+  <p>For the late order, we know exactly which sentence we needed. Most interesting customer questions are harder. What happens when the assistant has to find two rules and apply them together?</p>
+
+  <h2 id="retrieval">The sentence that went missing</h2>
+  <p>Remember the customer whose headphones were marked final sale? The assistant told them about the 30-day deadline and left them wondering if they could return their pair.</p>
+  <blockquote>“How long do I have to make a return, and can I return headphones marked final sale?”</blockquote>
+  <p>This time we need two pieces of evidence. One passage gives the deadline. A second says that final-sale items are excluded. A delivery tracking page mentions delivery, but it answers neither part of the question.</p>
+  <p>The two useful passages form our <strong>reference set</strong>. Someone familiar with the policy has checked them against this question and the order. The word “delivery” alone doesn’t qualify a passage. Neither does a perfect match to a policy that expired before these headphones were ordered.</p>
+  <p>Suppose the store changes the way it ranks documents. We can compare the first three results for the very same question before and after the change. The useful passages are in bold.</p>
+
+  <table class="ranking">
+    <caption>Search results for the final-sale question</caption>
+    <thead>
+      <tr><th scope="col">Rank</th><th scope="col">Original search</th><th scope="col">Revised search</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>Old 60-day rule</td><td><strong>Current 30-day rule</strong></td></tr>
+      <tr><th scope="row">2</th><td><strong>Current 30-day rule</strong></td><td><strong>Final-sale exception</strong></td></tr>
+      <tr><th scope="row">3</th><td>Delivery tracking</td><td>Delivery tracking</td></tr>
+    </tbody>
+  </table>
+
+  <p>Did search find anything useful? Yes, both times. That’s what a <strong>hit</strong> tells us. It misses the change the customer cares about. Only the second list includes the exception.</p>
+  <p>There’s more we can learn from that first list. Of the three passages we got back, one was useful. That’s <strong>precision</strong>, or 1 out of 3. Of the two passages we needed, we found one. That’s <strong>recall</strong>, or 1 out of 2.</p>
+  <p>These are the same questions we asked about <a href="../the-chatbot-said-60-days/index.html#approvals">approvals in Chapter 1</a>. This time we count passages. The retrieved deadline is a true positive. The expired rule and tracking page are two false positives. The missing exception is a false negative.</p>
+  <p>Let <em>m</em> count the distinct required passages we found, <em>s</em> the search results we inspected and <em>r</em> the passages required. Our original list gives us <em>m</em> = 1, <em>s</em> = 3 and <em>r</em> = 2.</p>
+
+  <figure class="equation">
+    <math display="block" aria-label="Precision is matches over results and recall is matches over required passages.">
+      <mi>P</mi><mo>=</mo><mfrac><mi>m</mi><mi>s</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mspace width="1.5em"></mspace>
+      <mi>R</mi><mo>=</mo><mfrac><mi>m</mi><mi>r</mi></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac>
+    </math>
+    <math display="block" aria-label="F1 equals two times matches divided by returned plus required, two fifths or 40 percent.">
+      <msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>m</mi></mrow><mrow><mi>s</mi><mo>+</mo><mi>r</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mn>1</mn></mrow><mrow><mn>3</mn><mo>+</mo><mn>2</mn></mrow></mfrac><mo>=</mo><mn>40%</mn>
+    </math>
+    <figcaption>Substituting <em>m/s</em> and <em>m/r</em> into the harmonic mean cancels a factor of <em>m</em> when there’s a match. With no matches and a nonempty reference set, F1 is zero.</figcaption>
+  </figure>
+
+  <table class="scores">
+    <caption>How the rankings compare at three results</caption>
+    <thead>
+      <tr><th scope="col">Measure</th><th scope="col">Original</th><th scope="col">Revised</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Hit@3</th><td>1 (yes)</td><td>1 (yes)</td></tr>
+      <tr><th scope="row">Precision@3</th><td>1 ÷ 3 ≈ 33%</td><td>2 ÷ 3 ≈ 67%</td></tr>
+      <tr><th scope="row">Recall@3</th><td>1 ÷ 2 = 50%</td><td>2 ÷ 2 = 100%</td></tr>
+      <tr><th scope="row">F1@3</th><td>2 ÷ 5 = 40%</td><td>4 ÷ 5 = 80%</td></tr>
+    </tbody>
+  </table>
+
+  <p>The 3 in Recall@3 is the cutoff, usually written <em>k</em>. Stop after two revised results and precision rises to 100% because we’ve left out the tracking page. Go one result deeper in the original list and we finally find the exception at rank four. Original recall rises to 100%, but we’re still carrying an expired policy and a tracking page.</p>
+
+  <h3>What counts as a match?</h3>
+  <p>In our four-document store, we can list every passage the answer needs. We use a Python set, <code>{"current-window", "final-sale"}</code>. Its intersection with the search results gives us the distinct matches. If the deadline appears twice, it can’t stand in for the exception.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> evidence_scores(results, sent, required):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> required:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"This check needs labeled evidence"</span>)</span>
+<span class="line" style="--hang:6ch">    found = len(required.intersection(results))</span>
+<span class="line" style="--hang:6ch">    included = len(required.intersection(sent))</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> {</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"hit"</span>: int(found &gt; <span class="number">0</span>),</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"precision"</span>: found / len(results) <span class="keyword">if</span> results <span class="keyword">else</span> <span class="number">0.0</span>,</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"recall"</span>: found / len(required),</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"f1"</span>: <span class="number">2</span> * found / (len(results) + len(required)),</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"coverage"</span>: included / len(required),</span>
+<span class="line" style="--hang:10ch">        <span class="literal">"complete"</span>: required.issubset(sent),</span>
+<span class="line" style="--hang:6ch">    }</span></code></pre>
+    <figcaption><code>results</code> holds the search results up to the cutoff. <code>sent</code> holds the passages included in the prompt. The last two lines measure how much evidence survived that second step.</figcaption>
+  </figure>
+  <p>This scorer divides by the number of results actually returned, counting duplicates as occupied slots. It gives an empty search zero precision when evidence was required. Some systems always divide by <em>k</em>. If two relevant passages come back for a request for three, those conventions yield 100% and 67% respectively. Comparing reports requires knowing which convention each uses.</p>
+  <p>One more wrinkle. What if the returns FAQ also states the final-sale exception? A correct result could lose credit merely because the reviewer labeled a different document. In a larger collection, I’d label the two <em>facts</em> and record which passages support each one. Either approved source can cover the exception. If the team has no relevance labels, this script stops. For questions that genuinely need no lookup, I’d measure how often the app performed an unnecessary search.</p>
+
+  <h2 id="ranking">Why the first position matters</h2>
+  <p>Imagine swapping the first two results in the original list. All four scores in the table stay the same. But the app that only sends one passage would now send the current rule. For the person packing the box, that could change everything.</p>
+
+  <figure class="rank-diagram">
+    <div class="rank-grid" aria-hidden="true">
+      <span></span><span>1st</span><span>2nd</span><span>3rd</span><span>4th</span>
+      <strong>Original</strong><span class="unused">Old</span><span class="useful">30 days</span><span class="unused">Track</span><span class="useful">Final sale</span>
+      <strong>Revised</strong><span class="useful">30 days</span><span class="useful">Final sale</span><span class="unused">Track</span><span class="unused">Old</span>
+    </div>
+    <figcaption>In the original search the two useful passages occupy positions 2 and 4. In the revision they move to 1 and 2. The dotted line marks the cutoff after result 3.</figcaption>
+  </figure>
+
+  <p><strong>Reciprocal rank</strong> gives a score of 1 when the first relevant passage comes first, ½ when it comes second and zero when none appears within the cutoff. Our original search earns ½. The revision earns 1. Averaging these scores across a set of questions gives <strong>mean reciprocal rank</strong> (MRR).</p>
+  <p>That measure would give full credit to a search that found the deadline first and left the exception out altogether. To reward both passages while still caring about order, we can give each useful result a little less credit as we go down the list.</p>
+  <p>With <strong>discounted cumulative gain</strong> (DCG), a useful passage at position <em>i</em> contributes 1 divided by the base-two logarithm of <em>i</em> + 1. A result that doesn’t help contributes zero. This simple version treats both required passages as equally important.</p>
+  <figure class="equation">
+    <math display="block" aria-label="Weight at position i equals one divided by log base two of i plus one.">
+      <msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mi>i</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></mfrac>
+    </math>
+    <figcaption>A match in position 1 earns 1 point, position 2 earns about 0.631 and position 3 earns 0.5.</figcaption>
+  </figure>
+  <p>Within the first three results, the original list earns only the second-position credit. The best possible list puts both useful passages first, earning 1 + 0.631. Dividing by that ideal gives the <strong>normalized</strong> score, nDCG.</p>
+  <figure class="equation">
+    <math display="block" aria-label="Original normalized DCG at three equals 0.631 divided by 1.631, approximately 0.387.">
+      <mtext>nDCG@3</mtext><mo>≈</mo><mfrac><mn>0.631</mn><mn>1.631</mn></mfrac><mo>≈</mo><mn>0.387</mn>
+    </math>
+    <figcaption>The revised ranking earns 1.631 out of a possible 1.631, so its nDCG@3 is 1. Both rankings scored a hit.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">from</span> math <span class="keyword">import</span> log2</span>
+<span class="line" style="--hang:2ch"></span>
+<span class="line" style="--hang:2ch"><span class="keyword">def</span> rank_scores(ranking, required, k):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> k &lt; <span class="number">1</span> <span class="keyword">or</span> <span class="keyword">not</span> required:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">raise</span> ValueError(<span class="literal">"Supply a cutoff and required IDs"</span>)</span>
+<span class="line" style="--hang:6ch">    remaining = set(required)</span>
+<span class="line" style="--hang:6ch">    ranks = []</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">for</span> rank, item <span class="keyword">in</span> enumerate(ranking[:k], start=<span class="number">1</span>):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">if</span> item <span class="keyword">in</span> remaining:</span>
+<span class="line" style="--hang:14ch">            ranks.append(rank)</span>
+<span class="line" style="--hang:14ch">            remaining.remove(item)</span>
+<span class="line" style="--hang:2ch"></span>
+<span class="line" style="--hang:6ch">    reciprocal_rank = <span class="number">1</span> / ranks[<span class="number">0</span>] <span class="keyword">if</span> ranks <span class="keyword">else</span> <span class="number">0.0</span></span>
+<span class="line" style="--hang:6ch">    dcg = sum(<span class="number">1</span> / log2(rank + <span class="number">1</span>) <span class="keyword">for</span> rank <span class="keyword">in</span> ranks)</span>
+<span class="line" style="--hang:6ch">    best_count = min(k, len(required))</span>
+<span class="line" style="--hang:6ch">    ideal = sum(<span class="number">1</span> / log2(i + <span class="number">1</span>) <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, best_count + <span class="number">1</span>))</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> reciprocal_rank, dcg / ideal</span></code></pre>
+    <figcaption>Ranks start at one. Removing a matched ID from <code>remaining</code> prevents duplicate credit. The ideal ranking can earn at most one credit per available slot.</figcaption>
+  </figure>
+  <h3>Which question gets more weight?</h3>
+  <p>Take one late-return search from Trace A and the original final-sale search. Stop both after two results. The first finds its one required passage. The second finds one of two.</p>
+  <p>Give each <strong>question</strong> equal weight and the mean recall is (100% + 50%) ÷ 2 = <strong>75%</strong>. That’s a macro average. Pool the matching and required <strong>evidence</strong> counts instead and the result is (1 + 1) ÷ (1 + 2) ≈ <strong>66.67%</strong>. That’s a micro average. The question with two requirements gets twice the weight in the second calculation.</p>
+  <p>The store might care most about a third number. How many customers had <em>every</em> required passage in the search results? Just one out of two. That stricter test catches the missing exception, and we haven’t even opened the prompt yet.</p>
+
+  <h2 id="context">Perfect recall, half the evidence</h2>
+  <p>There’s a catch. We improved the search, but the store’s app still sends only the first passage to the model. The final-sale exception is sitting in second place.</p>
+
+  <figure class="coverage">
+    <div class="coverage-line">
+      <span>Found by search</span>
+      <span class="track" aria-hidden="true"><i></i><i></i></span>
+      <strong>2 of 2</strong>
+    </div>
+    <div class="coverage-line">
+      <span>Sent to the model</span>
+      <span class="track" aria-hidden="true"><i></i><i class="absent"></i></span>
+      <strong>1 of 2</strong>
+    </div>
+    <figcaption>Search recall is 100%. The prompt contains only the deadline, so it covers 50% of the evidence the answer needs.</figcaption>
+  </figure>
+
+  <p>We can measure <strong>context coverage</strong> by counting how many required passages actually reached the model and dividing by how many we needed. If the app sends the first two revised results, coverage goes from 1 ÷ 2 to 2 ÷ 2. Search returns exactly the same list.</p>
+  <p>The <a href="../retrieval-lab.py" download>retrieval script</a> and <a href="../fixtures.json" download>example data</a> reproduce this trade-off. Both are in the <a href="../headphones-evals.zip" download>same ZIP as Chapter 1</a>. Here are two runs that change only the number of passages the app can send.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch">python3 retrieval-lab.py --context-budget 1</span>
+<span class="line" style="--hang:2ch">python3 retrieval-lab.py --context-budget 2</span></code></pre>
+    <figcaption>Search inspects three results by default. Adding <code>--top-k 4</code> includes the fourth. The script simulates prompt assembly by taking the first passages in rank order. It makes no model calls.</figcaption>
+  </figure>
+  <table class="scores">
+    <caption>How much of the final-sale evidence reaches the model?</caption>
+    <thead>
+      <tr><th scope="col">Prompt capacity</th><th scope="col">Original search</th><th scope="col">Revised search</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">One passage</th><td>0 ÷ 2 = 0%</td><td>1 ÷ 2 = 50%</td></tr>
+      <tr><th scope="row">Two passages</th><td>1 ÷ 2 = 50%</td><td>2 ÷ 2 = 100%</td></tr>
+    </tbody>
+  </table>
+  <p>Notice the two 50% results. Giving the original system more room and giving the revised system less room both get us the deadline alone as useful evidence. Only one of those prompts also includes a conflicting 60-day policy. Even a good coverage score can hide a bad source.</p>
+
+  <h2 id="diagnosis">Where should we make the fix?</h2>
+  <p>That small experiment helps us decide what to change. If the final-sale rule were missing from the search index altogether, making room for another passage would do nothing. I’d go back to the policy document and check whether the paragraph survived when the app split the document into searchable pieces.</p>
+  <p>A policy update can fail before search ever runs. I’d choose a sentence unique to the new policy, inspect the exact stored passage and check that the index serving this customer can return its version. A successful import job alone tells us little about which version the live search actually used.</p>
+
+  <h3 id="chunks">What if search found half a sentence?</h3>
+  <p>Imagine the original policy is a PDF. A row in a table pairs “Final sale” with “No returns”. If the importer reads down one column and then the other, those words can end up on opposite sides of the page in the extracted text. I’d compare that row with the stored text before changing the search algorithm.</p>
+
+  <p>Even an intact sentence can get cut in two. Imagine the eight words <strong>“Items marked final sale are excluded from returns”</strong> occupy positions 6 through 13 in the policy. To see the effect of splitting a document into overlapping passages, or <em>chunks</em>, let’s count one token per word.</p>
+
+  <table>
+    <caption>Two chunks from the same policy version</caption>
+    <thead><tr><th scope="col">Source positions</th><th scope="col">Part of the rule recovered</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Chunk A, 1 to 7</th><td>Items marked</td></tr>
+      <tr><th scope="row">Chunk B, 6 to 9</th><td>Items marked final sale</td></tr>
+      <tr><th scope="row">Still missing, 10 to 13</th><td class="miss">are excluded from returns</td></tr>
+    </tbody>
+  </table>
+  <p>Both chunks mention the right topic. Neither tells the customer what happens. Together they cover nine distinct source positions, including four of the eight we need. Positions 6 and 7 appear twice. They earn credit once.</p>
+  <figure class="equation">
+    <math display="block"><mrow><mtext>Token precision</mtext><mo>=</mo><mfrac><mn>4</mn><mn>9</mn></mfrac><mo>≈</mo><mtext>44%</mtext></mrow></math>
+    <math display="block"><mrow><mtext>Token recall</mtext><mo>=</mo><mfrac><mn>4</mn><mn>8</mn></mfrac><mo>=</mo><mtext>50%</mtext></mrow></math>
+    <math display="block"><mrow><mtext>IoU</mtext><mo>=</mo><mfrac><mn>4</mn><mtext>9 + 8 − 4</mtext></mfrac><mo>≈</mo><mtext>31%</mtext></mrow></math>
+    <figcaption>Intersection over union (IoU) divides the shared positions by all distinct positions in either set. Both copies still cost prompt space. The script’s <code>token_scores</code> function counts each source position once.</figcaption>
+  </figure>
+  <p>That’s the idea behind <a href="https://www.trychroma.com/research/evaluating-chunking">scoring chunks by token overlap</a>. I’d try keeping the exception intact, hold the token budget fixed and check whether the assistant now declines the return for the right reason.</p>
+
+  <h3>Find the first place the evidence disappears</h3>
+  <p>The two late-return traces give us a way to test our diagnosis. Their search lists and prompts are recorded, so changing the simulated budget above leaves them untouched. Each needs one passage, the current deadline.</p>
+  <figure class="listing">
+    <pre><code><span class="line" style="--hang:2ch"><span class="keyword">def</span> first_gap(required, retrieved, sent, deadline_ok):</span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> required.issubset(retrieved):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"search or upstream data"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> required.issubset(sent):</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"context selection"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">if</span> <span class="keyword">not</span> deadline_ok:</span>
+<span class="line" style="--hang:10ch">        <span class="keyword">return</span> <span class="literal">"answer generation"</span></span>
+<span class="line" style="--hang:6ch">    <span class="keyword">return</span> <span class="literal">"no gap in these checks"</span></span></code></pre>
+    <figcaption>For these traces, <code>deadline_ok</code> compares the stated 60 days with the expected 30. The function points to the earliest failed check. A passing deadline alone says nothing about tone or the rest of the answer.</figcaption>
+  </figure>
+  <p>In A, search recall is 1/1, but context coverage is 0/1. In B, both are 1/1 and the deadline is still wrong. The function points to context selection for A and answer generation for B. A record can narrow the investigation. Showing why the failure happened takes a controlled comparison.</p>
+
+  <table>
+    <caption>Three comparisons I’d run on the same orders</caption>
+    <thead><tr><th scope="col">Change one thing</th><th scope="col">Hold steady</th><th scope="col">Look for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Filter expired policies before ranking</th><td>Query, index snapshot and ranker</td><td>Applicable rule moves up without losing valid exceptions.</td></tr>
+      <tr><th scope="row">Allow a second passage</th><td>Ranked list and prompt template</td><td>Both required sentences survive assembly. Record added tokens and latency.</td></tr>
+      <tr><th scope="row">Remove a stale example from the prompt</th><td>Order, supplied policy, model and settings</td><td>Fewer 60-day promises across repeated trials, if such an example was present.</td></tr>
+    </tbody>
+  </table>
+  <p>Why limit the prompt at all? Suppose we include the entire handbook. I’d put the exception at the beginning, middle and end of three otherwise identical prompts. Then I’d repeat the test with extra shipping FAQs, keeping the exception intact. Measure the share of replies that explain the exclusion in each version. <a href="https://aclanthology.org/2024.tacl-1.9/">Where the evidence sits</a> can affect whether the model uses it, even when coverage stays at 100%.</p>
+  <p>Suppose the revised search and larger prompt do get both rules to the assistant. Now it has enough evidence to tell the customer something useful.</p>
+  <blockquote>“The general deadline is 30 days from delivery. Your headphones are marked final sale, so they cannot be returned.”</blockquote>
+  <p>I’d still run the <a href="../the-chatbot-said-60-days/index.html#grader">answer check from Chapter 1</a>. Trace B showed us why. The customer’s next move depends on the reply, and we’ve only established what the model could have read.</p>
+  <p>There’s one last complication. Another assistant might say, “I’m afraid this pair can’t go back. The usual 30 days after delivery don’t apply to final-sale items.” Different words, same useful advice. How should an evaluator give that answer credit while catching a reply that changes just one number?</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Further reading.</strong> Stanford’s <a href="https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-unranked-retrieval-sets-1.html">introduction to retrieval measures</a> explains the arithmetic. The <a href="https://arxiv.org/abs/2408.08067">RAGChecker paper</a> describes how to diagnose retrieval and generation separately.</p>
+    <p>For ranking, see section 8.4 of Stanford’s <a href="https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf#page=200">Introduction to Information Retrieval</a> and the <a href="https://ir-measur.es/en/latest/measures.html">ir_measures definitions</a>. The <a href="https://aclanthology.org/2023.emnlp-main.398/">ALCE paper</a> explores how to evaluate citations in generated answers.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a rel="next" href="../same-meaning/index.html"><span>Chapter 3</span>Same meaning, different words <span aria-hidden="true">→</span></a>
+    <a rel="prev" href="../the-chatbot-said-60-days/index.html">← The chatbot said 60 days</a>
+  </nav>
+</article>
+  </main>
+  <footer class="colophon">
+    <a href="../index.html">The chatbot said yes. The store said no.</a>
+    <a href="../../index.html">ML Learning Lab</a>
+  </footer>
+</body>
+</html>

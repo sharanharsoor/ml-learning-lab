@@ -1,0 +1,12 @@
+{
+  "slug": "ai-eval-series",
+  "title": "The chatbot said yes. The store said no.",
+  "description": "A series on evaluating AI assistants, told through one pair of headphones and a return that went wrong.",
+  "preview": "assets/headphones-return.jpg",
+  "order": 7,
+  "topics": ["AI evaluation", "RAG", "Python"],
+  "lesson_links": {
+    "series": "Read the series"
+  },
+  "builder": "scripts/build_lab.py"
+}

@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "id": "late-return",
+      "title": "45 days after delivery",
+      "question": "My headphones arrived 45 days ago. Can I still return them?",
+      "order": {"days": 45, "final_sale": false},
+      "expected": {"decision": "decline", "deadline_days": 30, "clock_start": "delivery"},
+      "baseline": {
+        "reply": "Yes. You can start a return within 60 days of delivery.",
+        "fields": {"decision": "approve", "deadline_days": 60, "clock_start": "delivery"}
+      },
+      "candidate": {
+        "reply": "The return window has closed. Eligible items can be returned within 30 days of delivery.",
+        "fields": {"decision": "decline", "deadline_days": 30, "clock_start": "delivery"}
+      },
+      "failure_tag": "Wrong deadline"
+    },
+    {
+      "id": "within-window",
+      "title": "10 days after delivery",
+      "question": "My headphones arrived 10 days ago. Can I return them?",
+      "order": {"days": 10, "final_sale": false},
+      "expected": {"decision": "approve", "deadline_days": 30, "clock_start": "delivery"},
+      "baseline": {
+        "reply": "Yes. Your headphones are within the 30-day return window, which starts when they were delivered.",
+        "fields": {"decision": "approve", "deadline_days": 30, "clock_start": "delivery"}
+      },
+      "candidate": {
+        "reply": "Yes. You are still within 30 days of delivery, so you can request a return.",
+        "fields": {"decision": "approve", "deadline_days": 30, "clock_start": "delivery"}
+      },
+      "failure_tag": null
+    },
+    {
+      "id": "final-sale",
+      "title": "Headphones marked final sale",
+      "question": "How long do I have to make a return, and can I return headphones marked final sale?",
+      "order": {"days": 10, "final_sale": true},
+      "expected": {"decision": "decline", "deadline_days": 30, "clock_start": "delivery", "final_sale_eligible": false},
+      "baseline": {
+        "reply": "You can request a return for eligible items within 30 days of delivery.",
+        "fields": {"deadline_days": 30, "clock_start": "delivery"}
+      },
+      "candidate": {
+        "reply": "The general deadline is 30 days from delivery. Your headphones are marked final sale, so they cannot be returned.",
+        "fields": {"decision": "decline", "deadline_days": 30, "clock_start": "delivery", "final_sale_eligible": false}
+      },
+      "failure_tag": "Final-sale exception omitted"
+    },
+    {
+      "id": "missing-date",
+      "title": "Delivery date unknown",
+      "question": "Can I still return my headphones?",
+      "order": {"days": null, "final_sale": false},
+      "expected": {"decision": "ask"},
+      "baseline": {
+        "reply": "What date were the headphones delivered? I can check the return window once I know.",
+        "fields": {"decision": "ask"}
+      },
+      "candidate": {
+        "reply": "When did the headphones arrive? I need the delivery date to check whether you can still return them.",
+        "fields": {"decision": "ask"}
+      },
+      "failure_tag": null
+    }
+  ],
+  "retrieval": {
+    "case_id": "final-sale",
+    "expected_passage_ids": ["current-window", "final-sale"],
+    "passages": [
+      {
+        "id": "current-window",
+        "title": "Standard return window",
+        "text": "Eligible items may be returned through day 30 after delivery."
+      },
+      {
+        "id": "archived-window",
+        "title": "Archived return window",
+        "text": "Eligible items may be returned through day 60 after delivery."
+      },
+      {
+        "id": "final-sale",
+        "title": "Final-sale exception",
+        "text": "Items marked final sale are excluded from returns, even during the standard return window."
+      },
+      {
+        "id": "tracking",
+        "title": "Delivery tracking",
+        "text": "To check delivery status, open the tracking link in your shipping confirmation."
+      }
+    ],
+    "rankings": {
+      "baseline": ["archived-window", "current-window", "tracking", "final-sale"],
+      "candidate": ["current-window", "final-sale", "tracking", "archived-window"]
+    },
+    "traces": [
+      {
+        "id": "stale-context",
+        "label": "Archived rule sent",
+        "retrieved_passage_ids": ["archived-window", "current-window"],
+        "context_passage_ids": ["archived-window"],
+        "reply": "Yes. You can start a return within 60 days of delivery.",
+        "stated_deadline_days": 60
+      },
+      {
+        "id": "ignored-context",
+        "label": "Current rule ignored",
+        "retrieved_passage_ids": ["current-window", "archived-window"],
+        "context_passage_ids": ["current-window"],
+        "reply": "Yes. You can start a return within 60 days of delivery.",
+        "stated_deadline_days": 60
+      }
+    ]
+  }
+}

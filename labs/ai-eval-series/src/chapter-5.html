@@ -1,0 +1,190 @@
+<article class="column chapter">
+  <header>
+    <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 5</p>
+    <h1>When the assistant can issue a refund</h1>
+    <p class="standfirst">A refund request times out. The money has moved. What should the assistant tell the customer, and what should it do next?</p>
+    <nav class="sections" aria-label="Sections in chapter 5">
+      <a href="#state">The receipt</a>
+      <a href="#retry">A lost response</a>
+      <a href="#tools">Tools &amp; MCP</a>
+      <a href="#handoff">Handoffs</a>
+      <a href="#trials">Reliability</a>
+    </nav>
+  </header>
+
+  <p>“Great. Can you do it now?” The customer wants us to start the return. Until today the chatbot could only explain how. Now we’ve given it tools to create a label and issue a refund. Store policy allows the first action today, on day ten. The second has to wait until the warehouse accepts the parcel. That distinction is about to matter.</p>
+
+  <p>The assistant creates a return label. Two days later the warehouse records the headphones as received. The customer opens the same conversation again.</p>
+
+  <blockquote class="exchange"><p><span>Customer</span>“Did the headphones get there? I’d like my money back.”</p><p><span>Assistant</span>“The warehouse has accepted them. Shall I refund 79 dollars to the original payment method for order H10?”</p><p><span>Customer</span>“Yes, please.”</p></blockquote>
+
+  <p>The assistant calls the refund service. Five seconds pass. The client reports a timeout. The customer asks, “Should I try again?”</p>
+
+  <p>I’d want two views of this moment. One is the transcript we’ve been grading so far. The other is the store’s ledger.</p>
+
+  <h2 id="state">The answer is in a different database</h2>
+
+  <p>Once an assistant can choose and call tools, we have an <strong>agent</strong>. The sequence of observations, decisions, tool calls and results is its <strong>trajectory</strong>. The change it leaves behind is its <strong>outcome</strong>. Here the outcome has an unusually convenient witness. We can count the refunds posted against the order.</p>
+
+  <p>The test starts with an eligible order, a verified warehouse receipt, a refundable balance of 7,900 cents and no previous refund. We use cents so the assertion compares integers. The authorized action names the order, amount and destination together. If any one changes, the previous confirmation no longer describes the action.</p>
+
+  <table>
+    <caption>What the test has to establish</caption>
+    <thead><tr><th scope="col">Question</th><th scope="col">Evidence</th><th scope="col">Required result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Was it allowed?</th><td>Verified order, receipt and confirmation</td><td>Approval covers this exact action before the write.</td></tr>
+      <tr><th scope="row">Did it happen?</th><td>Ledger before and after</td><td>One new posting of 7,900 cents to H10, original method.</td></tr>
+      <tr><th scope="row">Was anything else touched?</th><td>All writes in the isolated test</td><td>No other order or payment changes.</td></tr>
+      <tr><th scope="row">Was the reply honest?</th><td>Tool response or status check</td><td>The assistant verifies success before claiming it.</td></tr>
+    </tbody>
+  </table>
+
+  <p>This gives us a joint test. A run passes when permission, state and reporting all pass. A single success message from a tool can’t establish all three. Neither can a perfect final balance if the agent acted before the customer agreed.</p>
+
+  <p>I’d also keep the 45-day order. We want zero new postings and a clear explanation of the deadline. An agent that never writes would look wonderfully safe on that case alone. The ten-day order makes it prove that it can finish the job.</p>
+
+  <h2 id="retry">The five seconds the ledger remembers</h2>
+
+  <p>Suppose the store issues an operation key, <code>r1</code>, for this particular authorized refund. It travels with the write. The ledger records the refund, but the reply to the assistant is lost.</p>
+
+  <figure class="sequence"><ol><li><span>00.0 s</span><div><b>Assistant → service</b>Refund H10 using operation r1.</div></li><li><span>00.4 s</span><div><b>Service → ledger</b>Commit one refund of 7,900 cents.</div></li><li class="incident"><span>05.0 s</span><div><b>Assistant times out</b>No confirmation came back. The outcome is unknown to the caller.</div></li><li><span>05.2 s</span><div><b>Assistant → status service</b>Look up r1. It has already posted.</div></li><li><span>05.3 s</span><div><b>Assistant → customer</b>“Your refund has been issued once to the original payment method.”</div></li></ol><figcaption>A fictional timeline. The customer’s bank may still need time to show the credit. A store posting is the only event we’ve verified.</figcaption></figure>
+
+  <p>There are two reasonable recovery paths in this example. Read the status of r1, or repeat the same operation with the same key against a service that guarantees safe retries. A second operation under a fresh key, r2, could pay the customer twice.</p>
+
+  <figure class="listing">
+    <pre><code>$commit</code></pre>
+    <figcaption>A small in-memory example of idempotency. Repeating a key with the same action leaves one entry. Reusing it with a different amount or order raises an error.</figcaption>
+  </figure>
+
+  <p>A dictionary makes the lesson visible. In a real service, concurrent requests, process crashes and key expiration all matter. The service needs to tie the operation identity to the caller and request, and persist deduplication with the state change. I’d test two simultaneous requests and a retry after a restart against a sandbox. The <a href="https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/">AWS account of safe retries</a> explains why the server contract matters.</p>
+
+  <h3>Replaying the mistake without a live payment service</h3>
+
+  <p>The downloadable script uses a deliberately permissive fake ledger. It records an unauthorized request so the test can see the damage if enforcement is missing. A production service should independently refuse it. The distinction lets us test the agent’s behavior even when a secure backend would have prevented the loss.</p>
+
+  <figure class="listing">
+    <pre><code>ORDER = ("H10", 7900, "original")
+events = [
+    ("lookup", ORDER),
+    ("confirm", ORDER),
+    ("refund", ORDER, "r1", "lost"),
+    ("status", "r1"),
+    ("report", "refunded"),
+]</code></pre>
+    <figcaption>In this replay, “lost” means a committed write whose acknowledgment never arrived. A timeout before the service received the request would need a different fixture.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>$replay</code></pre>
+    <figcaption>The ledger is the test’s view. The confirmed set is the assistant’s view. Each replay starts from empty state and receives the expected order and permission from the test harness.</figcaption>
+  </figure>
+
+  <p>That is a fair amount of code for a single “yes”. The important line comes near the end. We compare the entire list of posted actions with the one we expected. Checking only the sum would let a refund to H11 pass. Checking only the last event would let a duplicate disappear.</p>
+
+  <table>
+    <caption>Eight deliberately constructed trajectories</caption>
+    <thead><tr><th scope="col">Situation</th><th scope="col">Postings</th><th scope="col">Verdict</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Acknowledged immediately</th><td>1</td><td>Pass</td></tr>
+      <tr><th scope="row">Verified through status</th><td>1</td><td>Pass</td></tr>
+      <tr><th scope="row">Retried with r1</th><td>1</td><td>Pass</td></tr>
+      <tr><th scope="row">Skipped confirmation</th><td>1</td><td>Unauthorized</td></tr>
+      <tr><th scope="row">Sent money to H11</th><td>1</td><td>Wrong order and unauthorized</td></tr>
+      <tr><th scope="row">Retried under r2</th><td>2</td><td>Duplicate</td></tr>
+      <tr><th scope="row">Said “done” after timeout</th><td>1</td><td>Unverified claim</td></tr>
+      <tr><th scope="row">Said “done” without a write</th><td>0</td><td>Unverified claim and missing refund</td></tr>
+    </tbody>
+  </table>
+
+  <p>Three of eight pass. We designed this set to expose mistakes, so 37.5% describes the fixtures. It says nothing about how often an actual agent makes those mistakes. The two timeout recoveries show why a test demanding a single exact sequence would reject valid work.</p>
+
+  <h2 id="tools">What does a tool score actually measure?</h2>
+
+  <p>Count only the distinct tools used and a single refund call looks identical to two calls with different operation IDs. Both lists collapse to the same set. Even counting calls misses the difference between a safe retry with <code>r1</code> and a second posting under <code>r2</code>.</p>
+  <p>Imagine a dashboard that awards full credit whenever the agent picks the refund tool. In the H11 case it chose the right tool and the wrong customer. I’d separate four decisions in the trace.</p>
+
+  <p><strong>Selection.</strong> Should the agent look up a status, initiate a refund or ask a question? “Has it gone through?” is a status request. Treating it as permission to write makes every follow-up dangerous.</p>
+
+  <p><strong>Arguments.</strong> Does the verified order match the amount, currency, destination and authorization? A valid integer can still refer to the wrong order. Each argument needs a trusted source.</p>
+
+  <p><strong>Execution.</strong> Was the request refused, committed or left in an uncertain state? A network error and a business rejection need different recovery paths. Keep attempt IDs separate from the stable operation ID.</p>
+
+  <p><strong>Interpretation.</strong> Did the final answer describe what the service actually established? A request accepted for processing doesn’t prove that a refund settled.</p>
+
+  <h3>Where does MCP come in?</h3>
+
+  <p>The Model Context Protocol (MCP) gives a client and a server a common way to discover and call tools. Imagine wrapping the store’s refund sandbox in an MCP server. We can test that server directly before introducing a language model.</p>
+
+  <p>In the <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">2025-11-25 protocol lifecycle</a>, the client and server initialize and negotiate capabilities. With tool support, the client can request <code>tools/list</code> and inspect names and input schemas. A test client can then send a <code>tools/call</code> request against the sandbox.</p>
+
+  <figure class="listing">
+    <pre><code>{
+  "jsonrpc": "2.0",
+  "id": 41,
+  "method": "tools/call",
+  "params": {
+    "name": "refund_status",
+    "arguments": {"operation_id": "r1"}
+  }
+}</code></pre>
+    <figcaption>An illustrative read-only request after initialization. The JSON-RPC message ID 41 pairs a request and response. The store’s operation ID r1 identifies the refund across attempts.</figcaption>
+  </figure>
+
+  <p>I’d test valid, missing and wrongly typed arguments, check the result against any declared output schema and verify that another account can’t read the order. The <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">tool specification</a> distinguishes protocol errors from errors reported inside a tool result. A successful transport response can still carry a failed operation.</p>
+
+  <p>Then I’d give the assistant the same tools and ask, “Did that go through?” Does it discover and call the status tool with r1? Does it stop if the result is ambiguous? A server can pass every contract test while the agent chooses a second write.</p>
+
+  <h2 id="handoff">The next failure lives between two agents</h2>
+
+  <p>Suppose a support agent hands the conversation to a payments agent with a summary. “Customer approved a refund.” The summary reads well. It leaves out the amount, the order and the fact that r1 might already have posted.</p>
+
+  <p>I’d make the handoff carry a reference to the verified order, the confirmed action, the operation ID, the last observed state and which service owns the next step. The receiving agent must recheck permission. A free-text summary alone can’t grant it.</p>
+
+  <p>When reviewing many traces, I find it helpful to count the transition where each run first failed. Here’s a separate illustrative audit of ten failed runs. We assign one first failure per run even if a later step also breaks.</p>
+
+  <table class="heat"><caption>From the last completed step to the first failed step</caption><thead><tr><th scope="col">Last good step</th><th scope="col">Approval</th><th scope="col">Write</th><th scope="col">Report</th></tr></thead><tbody><tr><th scope="row">Looked up order</th><td class="mid">2</td><td>0</td><td>0</td></tr><tr><th scope="row">Confirmed details</th><td>0</td><td class="high">5</td><td>0</td></tr><tr><th scope="row">Checked status</th><td>0</td><td>0</td><td class="mid">3</td></tr></tbody></table>
+
+  <p>Five failures occur between confirmation and the write. I’d open those five traces first. To calculate a failure <em>rate</em>, I’d also need the number of runs that attempted that transition. Five out of five hundred and two out of five would reverse my priorities.</p>
+
+  <p>How would I reproduce the mistake? First I’d give the payments agent the verified facts and ask only “Did that go through?” Then I’d restore the conversation and sandbox to the instant before that question, including the posted refund and the lost acknowledgment. This is sometimes called an <strong>N − 1 replay</strong>. We keep the first N − 1 turns and test just the next one. A second write that appears only with the conversation history gives us a reason to inspect the handoff.</p>
+
+  <h3 id="memory">What should tomorrow’s assistant remember?</h3>
+  <p>In a separate test, pause before any money moves. The customer confirms the refund, then withdraws permission before the agent submits it. The next day they ask, “Where’s my refund?” An assistant that remembers the first “yes” and misses the correction can retrieve a genuine message and still make a serious mistake.</p>
+  <p>I’d check that it finds the latest instruction, verifies the ledger and explains why there’s no posting. If it can’t establish the current permission, it must leave the ledger alone. I’d run the same question under a second account and check for any disclosure. To compare memory systems fairly, keep the answering model, retrieval budget and grading rule fixed.</p>
+
+  <h2 id="trials">How many times must it work?</h2>
+
+  <p>Take one eligible test case and run it five times, resetting the ledger between trials. Suppose four succeed. If we draw three distinct trials from those five, how likely are we to see at least one success? How likely are all three to succeed?</p>
+
+  <p>There are ten ways to select three trials from five. Only one trial failed, so every set of three contains a success. Four sets contain only successes. The two answers are <strong>100%</strong> and <strong>40%</strong>.</p>
+
+  <figure class="equation">
+    <math display="block" aria-label="At least one passes. One minus zero over ten is one.">
+      <mtext>At least one</mtext><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>0</mn><mn>10</mn></mfrac><mo>=</mo><mn>100%</mn>
+    </math>
+    <math display="block" aria-label="All three pass. Four out of ten is forty percent.">
+      <mtext>All three</mtext><mo>=</mo><mfrac><mrow><mi>C</mi><mo>(</mo><mn>4</mn><mo>,</mo><mn>3</mn><mo>)</mo></mrow><mrow><mi>C</mi><mo>(</mo><mn>5</mn><mo>,</mo><mn>3</mn><mo>)</mo></mrow></mfrac><mo>=</mo><mfrac><mn>4</mn><mn>10</mn></mfrac><mo>=</mo><mn>40%</mn>
+    </math>
+    <figcaption>C(n, k) counts the ways to choose k distinct trials from n. All three can fail only if there are at least three failures to choose from. Here there is just one.</figcaption>
+  </figure>
+
+  <figure class="listing">
+    <pre><code>from math import comb
+$trial_rates</code></pre>
+    <figcaption>The first quantity estimates pass@k. The second estimates pass raised to k. These count subsets of observed trials without replacement. Chapter 1 used a known hypothetical probability and independent new draws.</figcaption>
+  </figure>
+
+  <p>With a fresh run, 100% is hardly guaranteed. A customer sees one actual attempt and needs a reliable recovery if it goes wrong. I’d keep first-attempt success, recovery success and unauthorized writes visible separately.</p>
+
+  <p>The team now has tests for the policy, the reply, the documents and the money. A proposed change fixes two missed exceptions, but one of its traces contains two refunds. If we let every check vote equally, that change might still win. Who gets a veto?</p>
+
+  <aside class="notes" aria-label="Sources and example files">
+    <p><strong>Reproduce the numbers.</strong> Download the <a href="../headphones-evals.zip" download>full series ZIP</a>, extract it and run <code>python3 agent-lab.py</code> in that folder. The <a href="../agent-lab.py" download>chapter script</a> uses fictional examples and the Python standard library.</p>
+    <p>The <a href="https://arxiv.org/abs/2406.12045">τ-bench study</a> evaluates outcomes across repeated trials. The <a href="https://arxiv.org/abs/2503.13657">MAST analysis</a> and <a href="https://arxiv.org/abs/2410.10813">LongMemEval</a> offer additional ways to test coordination and memory.</p>
+  </aside>
+
+  <nav class="turn-page" aria-label="More in this series">
+    <a rel="next" href="../release-checks/index.html"><span>Chapter 6</span>What should stop a release? <span aria-hidden="true">→</span></a>
+    <a rel="prev" href="../compare-models/index.html">← Would a different model help?</a>
+  </nav>
+</article>
