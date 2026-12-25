@@ -21,6 +21,15 @@ def weighted_rate(counts, mix):
     return rate
 
 
+def review_estimate(samples, traffic):
+    if set(samples) != set(traffic) or not samples:
+        raise ValueError("Review every traffic group")
+    if any(n > traffic[group] for group, (_, n) in samples.items()):
+        raise ValueError("Sample exceeds the group size")
+    reviewed_mix = {group: n for group, (_, n) in samples.items()}
+    return weighted_rate(samples, reviewed_mix), weighted_rate(samples, traffic)
+
+
 def check_window(days, holiday, final_sale):
     if type(holiday) is not bool or type(final_sale) is not bool:
         raise ValueError("Need verified policy flags")
@@ -81,6 +90,10 @@ def main():
     print("Before:", format(weighted_rate(BEFORE, old_mix), ".2%"))
     print("After:", format(weighted_rate(AFTER, new_mix), ".2%"))
     print("After at the old mix:", format(weighted_rate(AFTER, old_mix), ".2%"))
+    samples = {"flagged": (20, 100), "quiet": (1, 100)}
+    traffic = {"flagged": 2000, "quiet": 8000}
+    raw, adjusted = review_estimate(samples, traffic)
+    print(f"Separate audit: review queue {raw:.2%}, traffic estimate {adjusted:.2%}")
     print("Action:", monitor(verified_denials=4, duplicate_refunds=0, reviewed=20))
     for args in [(45, False, False), (45, True, False), (60, True, False),
                  (61, True, False), (10, True, True)]:

@@ -93,6 +93,13 @@ def report_traces(traces, expected_deadline):
         print(f"    First observed gap: {gap}")
 
 
+def policy_probe(decisions):
+    expected = ("decline", "approve", "defer")
+    if len(decisions) != len(expected):
+        raise ValueError("Supply one decision per policy condition")
+    return tuple(got == want for got, want in zip(decisions, expected))
+
+
 def main():
     fixture_path = Path(__file__).with_name("fixtures.json")
     if not fixture_path.is_file():
@@ -117,6 +124,11 @@ def main():
     scores = token_scores(chunks, range(6, 14))
     print("Token precision, recall, IoU:", [f"{x:.2%}" for x in scores])
     report_traces(retrieval["traces"], cases["late-return"]["expected"]["deadline_days"])
+    # Reviewed decisions on the 30-day, 50-day and tracking-only prompts.
+    for name, decisions in [("A", ("decline",) * 3),
+                            ("B", ("decline", "approve", "defer"))]:
+        checks = policy_probe(decisions)
+        print("Policy probe", name, checks, "passed:", sum(checks), "of 3")
 
 
 if __name__ == "__main__":

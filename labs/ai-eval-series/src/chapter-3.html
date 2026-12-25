@@ -9,6 +9,7 @@
       <a href="#tokens">BERTScore</a>
       <a href="#claims">Fact checks</a>
       <a href="#judge">Checking the judge</a>
+      <a href="#judge-order">A ranking reversal</a>
     </nav>
   </header>
 
@@ -209,7 +210,23 @@ $bleu2</code></pre>
     <figcaption>The estimated human pass rate runs from roughly 72% to 88%. The interval describes uncertainty in a population rate. A specific refund still needs its own decision.</figcaption>
   </figure>
   <p>About 78% of the estimated variance comes from the human audit. At the same observed rates, increasing automatic grades tenfold brings the standard error from 4.10 to 3.67 percentage points. Doubling the audit alone brings it down to 3.20. I’d spend the next review hour on fresh human labels.</p>
-  <p>There’s a catch when we change models. Suppose the replacement writes longer explanations and the judge rewards length. I’d audit each model’s replies separately before using the same correction for both.</p>
+  <h3 id="judge-order">Can a better score pick the worse assistant?</h3>
+  <p>Imagine a challenger that writes much warmer replies. “I’m happy to help. You still have time to send those back.” A reviewer checks the date and fails it. Our judge gives the friendly reply a pass. What if that happens more often for the challenger?</p>
+  <table>
+    <caption>Two hypothetical audits using the same rubric</caption>
+    <thead><tr><th scope="col">Measure</th><th scope="col">Original</th><th scope="col">Challenger</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Judge pass rate in traffic</th><td>76%</td><td><strong>80%</strong></td></tr>
+      <tr><th scope="row">Judge passes among human passes</th><td>90%</td><td>90%</td></tr>
+      <tr><th scope="row">Judge passes among human failures</th><td>20%</td><td class="miss">50%</td></tr>
+      <tr><th scope="row">Estimated human pass rate</th><td><strong>80%</strong></td><td>75%</td></tr>
+    </tbody>
+  </table>
+  <figure class="equation">
+    <math display="block"><mrow><mtext>Challenger = </mtext><mfrac><mtext>0.80 − 0.50</mtext><mtext>0.90 − 0.50</mtext></mfrac><mtext> = 75%</mtext></mrow></math>
+    <figcaption>The dashboard shows a four-point gain. After a separate calibration for each assistant, the point estimates suggest a five-point loss.</figcaption>
+  </figure>
+  <p>The ranking flips because this judge lets half the challenger’s bad replies through. We’d need uncertainty estimates and fresh, paired human reviews to declare a winner. <a href="https://arxiv.org/abs/2512.11150">Causal Judge Evaluation</a> studies how to check whether a judge’s calibration still holds when the system changes. This example uses the simpler binary correction above.</p>
 
   <p>That brings us back to the suggestion someone made when the first screenshot arrived. Would switching models have helped? We asked reviewers to compare both models on the same orders. The challenger won more often, but one customer had a particularly good reason to object.</p>
 

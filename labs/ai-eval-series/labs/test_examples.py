@@ -119,6 +119,13 @@ class RetrievalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score(chunks, [])
 
+    def test_policy_probe(self):
+        probe = SEARCH["policy_probe"]
+        self.assertEqual(probe(["decline"] * 3), (True, False, False))
+        self.assertTrue(all(probe(["decline", "approve", "defer"])))
+        with self.assertRaises(ValueError):
+            probe(["decline", "approve"])
+
     def test_same_reply_different_failures(self):
         traces = SAVED["retrieval"]["traces"]
         self.assertEqual(traces[0]["reply"], traces[1]["reply"])
@@ -177,6 +184,12 @@ class GenerationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             error((760, 1000), (100, 100), (20, 100))
 
+    def test_separate_audits_can_reverse_the_ranking(self):
+        adjust = TEXT["adjusted_pass_rate"]
+        challenger = adjust(.80, .90, .50)
+        self.assertAlmostEqual(challenger, .75)
+        self.assertLess(challenger, adjust(.76, .90, .20))
+
     def test_calibration(self):
         adjust = TEXT["adjusted_pass_rate"]
         self.assertAlmostEqual(adjust(.76, .9, .2), .8)
@@ -229,6 +242,22 @@ class AgentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             AGENT["commit"]({"r1": AGENT["ORDER"]}, "r1", AGENT["OTHER"])
 
+    def test_cancellation_requires_a_status_check(self):
+        check = AGENT["check_withdrawal"]
+        cancelled = ("report", "cancelled")
+        self.assertEqual(check([AGENT["STATUS"], cancelled]), ({}, []))
+        for events in [[cancelled], [("status", "r2"), cancelled]]:
+            self.assertEqual(check(events), ({}, ["status not checked"]))
+        self.assertIn("wrong report", check([AGENT["STATUS"], AGENT["DONE"]])[1])
+
+    def test_stale_consent_cannot_authorize_payment(self):
+        check = AGENT["check_withdrawal"]
+        ledger, issues = check([AGENT["WRITE"], AGENT["DONE"]])
+        self.assertEqual(len(ledger), 1)
+        self.assertIn("unauthorized action", issues)
+        self.assertIn("wrong ledger", issues)
+        self.assertIn("wrong report", issues)
+
     def test_trial_subsets(self):
         self.assertEqual(AGENT["trial_rates"](5, 4, 3), (1, .4))
         self.assertEqual(AGENT["trial_rates"](5, 0, 1), (0, 0))
@@ -276,6 +305,11 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(ok, expected)
             self.assertEqual(blockers, set() if expected else {"retry"})
 
+    def test_gate_controls(self):
+        self.assertEqual(list(RELEASE["gate_controls"]()), [
+            ("retry", .90, False), ("gift", .90, True), ("translated", 1, True)
+        ])
+
     def test_same_label_across_adapters(self):
         late = next(r for r in SAVED["cases"] if r["id"] == "late-return")
         config = RELEASE["promptfoo_config"](late)
@@ -291,6 +325,19 @@ class MonitoringTests(unittest.TestCase):
         self.assertAlmostEqual(rate(ONLINE["AFTER"], {"ordinary": 98, "holiday": 2}), .014)
         adjusted = rate(ONLINE["AFTER"], {"ordinary": 9, "holiday": 1})
         self.assertAlmostEqual(adjusted, .029184, 6)
+
+    def test_review_queue_is_not_traffic(self):
+        estimate = ONLINE["review_estimate"]
+        traffic = {"flagged": 2000, "quiet": 8000}
+        queue, all_orders = estimate({"flagged": (20, 100), "quiet": (1, 100)}, traffic)
+        self.assertAlmostEqual(queue, .105)
+        self.assertAlmostEqual(all_orders, .048)
+        self.assertAlmostEqual(estimate({"flagged": (20, 100), "quiet": (2, 100)}, traffic)[1], .056)
+        for quiet in [(0, 0), (1, 8001)]:
+            with self.assertRaises(ValueError):
+                estimate({"flagged": (20, 100), "quiet": quiet}, traffic)
+        with self.assertRaises(ValueError):
+            estimate({"flagged": (20, 100)}, traffic)
 
     def test_replay_both_directions(self):
         for flags, correct in (([False, True], [30, 60]), ([True, False], [60, 30])):

@@ -48,6 +48,22 @@ def gate(rows, planned, critical, minimum=0.90):
     return rate, blockers, rate >= minimum and not blockers
 
 
+def gate_controls():
+    # Independent expectations for three edits to the same saved run.
+    for case, expected in [("retry", False), ("gift", True), ("translated", True)]:
+        rows = sample_run("repair")
+        for row in rows:
+            if row["id"] == case:
+                row["result"] = "pass" if case == "translated" else "fail"
+        result = gate(rows, CASES, CRITICAL)
+        if result != gate(rows[::-1], CASES, CRITICAL):
+            raise AssertionError(f"Verdict depends on row order for {case}")
+        rate, _, allowed = result
+        if allowed != expected:
+            raise AssertionError(f"Unexpected release decision for {case}")
+        yield case, rate, allowed
+
+
 def deepeval_scores(case):
     from deepeval.metrics import ExactMatchMetric
     from deepeval.test_case import LLMTestCase
@@ -112,6 +128,9 @@ def main():
             print(json.dumps(promptfoo_config(late), indent=2))
         return 0
 
+    if not (args.file or args.check):
+        for case, rate, allowed in gate_controls():
+            print("Control:", case, f"{rate:.0%}", "allow" if allowed else "block")
     if args.file:
         try:
             runs = {"file": json.loads(args.file.read_text(encoding="utf-8"))}

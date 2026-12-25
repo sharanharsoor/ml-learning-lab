@@ -95,6 +95,8 @@ def main():
     print("Illustrative token P, R, F1:", [f"{x:.2%}" for x in alignment(matrix)])
     estimate = adjusted_pass_rate(760/1000, 90/100, 20/100)
     print(f"Estimated human pass rate under stable judge errors: {estimate:.2%}")
+    challenger = adjusted_pass_rate(800/1000, 90/100, 50/100)
+    print(f"Challenger adjusted with its own audit: {challenger:.2%}")
     se, share = judge_uncertainty((760, 1000), (90, 100), (20, 100))
     print(f"Approximate 95% interval: {estimate - 1.96*se:.2%} to "
           f"{estimate + 1.96*se:.2%}. Audit share of variance: {share:.2%}")

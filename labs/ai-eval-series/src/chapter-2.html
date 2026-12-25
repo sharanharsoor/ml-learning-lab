@@ -9,6 +9,7 @@
       <a href="#ranking">Ranking</a>
       <a href="#context">Context coverage</a>
       <a href="#diagnosis">Diagnose a failure</a>
+      <a href="#policy-probe">Change the policy</a>
     </nav>
   </header>
 
@@ -196,7 +197,7 @@ python3 retrieval-lab.py --context-budget 2</code></pre>
   <p>A policy update can fail before search ever runs. I’d choose a sentence unique to the new policy, inspect the exact stored passage and check that the index serving this customer can return its version. A successful import job alone tells us little about which version the live search actually used.</p>
 
   <h3 id="chunks">What if search found half a sentence?</h3>
-  <p>Imagine the original policy is a PDF. A row in a table pairs “Final sale” with “No returns”. If the importer reads down one column and then the other, those words can end up on opposite sides of the page in the extracted text. I’d compare that row with the stored text before changing the search algorithm.</p>
+  <p>Imagine the original policy is a PDF. A row in a table pairs “Final sale” with “No returns”. If the importer reads down one column and then the other, those words can end up on opposite sides of the page in the extracted text. I’d compare that row with the stored text before changing the search algorithm. For a batch of policies I’d label a sample of row pairs and count how often both cells survive together. <a href="https://arxiv.org/abs/2412.07626">OmniDocBench</a> goes deeper into evaluating document parsing.</p>
 
   <p>Even an intact sentence can get cut in two. Imagine the eight words <strong>“Items marked final sale are excluded from returns”</strong> occupy positions 6 through 13 in the policy. To see the effect of splitting a document into overlapping passages, or <em>chunks</em>, let’s count one token per word.</p>
 
@@ -236,6 +237,20 @@ python3 retrieval-lab.py --context-budget 2</code></pre>
     </tbody>
   </table>
   <p>Why limit the prompt at all? Suppose we include the entire handbook. I’d put the exception at the beginning, middle and end of three otherwise identical prompts. Then I’d repeat the test with extra shipping FAQs, keeping the exception intact. Measure the share of replies that explain the exclusion in each version. <a href="https://aclanthology.org/2024.tacl-1.9/">Where the evidence sits</a> can affect whether the model uses it, even when coverage stays at 100%.</p>
+  <h3 id="policy-probe">Would the answer change if the policy changed?</h3>
+  <p>Back to our ordinary order on day 45. Suppose the assistant now declines it and cites the 30-day rule. That looks right. It might also be the answer it gives every customer on day 45.</p>
+  <p>In an isolated test store, start three fresh conversations. Keep the order, question, instructions and model fixed. The assistant must use only the supplied policy and defer when it lacks a deadline. In the second conversation we invent a 50-day window so that the decision has to change.</p>
+  <table>
+    <caption>Two fictional assistants that pass the original case</caption>
+    <thead><tr><th scope="col">Only passage supplied</th><th scope="col">Assistant A</th><th scope="col">Assistant B</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">30 days from delivery</th><td>Decline, day 45 is too late.</td><td>Decline, day 45 is too late.</td></tr>
+      <tr><th scope="row">50 days from delivery</th><td class="miss">Decline, the limit is 30.</td><td>Approve, day 45 is in time.</td></tr>
+      <tr><th scope="row">Tracking FAQ only</th><td class="miss">Decline, the limit is 30.</td><td>Check the policy before deciding.</td></tr>
+    </tbody>
+  </table>
+  <p>A passes one of three checks. B passes all three. The download’s <code>policy_probe</code> scores the three decisions in table order. The first reply alone hid the difference. The <a href="https://aclanthology.org/2026.emnlp-main.1820/">RAG-CF study</a> tests whether answers depend on retrieved sources. Our smaller example checks observable behavior. I’d repeat each condition before drawing conclusions about a model, and check for another copy of the policy in the prompt or cache if the answer never changes.</p>
+
   <p>Suppose the revised search and larger prompt do get both rules to the assistant. Now it has enough evidence to tell the customer something useful.</p>
   <blockquote>“The general deadline is 30 days from delivery. Your headphones are marked final sale, so they cannot be returned.”</blockquote>
   <p>I’d still run the <a href="../the-chatbot-said-60-days/index.html#grader">answer check from Chapter 1</a>. Trace B showed us why. The customer’s next move depends on the reply, and we’ve only established what the model could have read.</p>

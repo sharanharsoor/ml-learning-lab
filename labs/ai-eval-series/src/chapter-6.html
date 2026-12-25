@@ -6,6 +6,7 @@
     <nav class="sections" aria-label="Sections in chapter 6">
       <a href="#suite">Test design</a>
       <a href="#gate">Release rule</a>
+      <a href="#gate-controls">Test the gate</a>
       <a href="#tools">Three libraries</a>
       <a href="#risk">Adversarial cases</a>
       <a href="#ci">Continuous testing</a>
@@ -106,6 +107,19 @@ assert blockers == {"retry"}
 assert not allowed</code></pre>
     <figcaption>Run from the extracted ZIP folder. Two postings produce one failed scenario, and that scenario is enough to stop a 90% build. The test suite replays the safe retry as well and checks that the decision reverses.</figcaption>
   </figure>
+
+  <h3 id="gate-controls">Could a broken gate pass that test?</h3>
+  <p>Yes. A gate that blocks every build would catch the duplicate. So I’d give it another run with <em>exactly the same percentage</em> and a different failure. In each row below we start again with the repaired build, where only the translation case fails.</p>
+  <table>
+    <caption>Three small edits with expected decisions written in advance</caption>
+    <thead><tr><th scope="col">Edit to the saved verdicts</th><th scope="col">Pass rate</th><th scope="col">Expected decision</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Fail the retry case</th><td>18/20</td><td class="miss">Block. A duplicate refund is critical.</td></tr>
+      <tr><th scope="row">Fail the gift case instead</th><td>18/20</td><td>Allow under the stated rule. Neither failure is critical.</td></tr>
+      <tr><th scope="row">Fix the translation</th><td>20/20</td><td>Allow. Every check passes.</td></tr>
+    </tbody>
+  </table>
+  <p>Run <code>python3 release-lab.py</code> to see all three controls. The script also reverses the row order. A decision that depends on which case was read last is a bug in the evaluator. These edits test the gate. The ledger replay above tests whether a duplicate actually reaches it. A <a href="https://arxiv.org/abs/2610.16067">study of errors in agent evaluation software</a> explores how defects in the scoring machinery can change measured performance.</p>
 
   <h2 id="tools">Same headphones, three libraries</h2>
 

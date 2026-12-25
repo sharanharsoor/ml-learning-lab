@@ -37,7 +37,9 @@ Both options take whole numbers from 1 to 4. The revised search finds
 both required passages at rank 3 or earlier. Giving the prompt a second
 slot raises evidence coverage from 50% to 100%. The two recorded traces
 at the end of the report stay fixed. The overlapping chunks use word
-positions within one policy and give token IoU of 4/13.
+positions within one policy and give token IoU of 4/13. The separate
+day-45 probe scores three saved decisions against a 30-day window,
+a fictional 50-day window and a tracking FAQ with no return policy.
 
 Chapter 3. Compare answers and audit a judge
 
@@ -47,7 +49,8 @@ The wrong deadline gets 70.71% BLEU-2 and the short answer gets 36.79%.
 The BERTScore-style alignment uses an illustrative matrix. The judge
 audit uses hypothetical counts. The corrected estimate is 80%, with
 an approximate 95% interval of 72% to 88% under the chapter's stated
-assumptions. Neither example requires loading a model.
+assumptions. In a second audit, the challenger gets 80% raw and 75%
+adjusted. Neither example requires loading a model.
 
 Chapter 4. Compare models on matched orders
 
@@ -62,12 +65,15 @@ Chapter 5. Check the actual outcome of an agent run
 
 The sandbox replays eight constructed traces in memory. Three should
 pass all checks. The remaining five illustrate different failures.
+A separate set of three follow-ups tests a withdrawal before payment.
+Only the verified cancellation passes.
 
 Chapter 6. Check a release
 
     python3 release-lab.py
 
-The default command displays all three illustrative reports and exits
+The default command tests the gate with three controlled edits in
+both row orders, displays all three illustrative reports and exits
 normally. Run these separately for exit codes suitable for automation.
 
     python3 release-lab.py --check candidate
@@ -106,7 +112,8 @@ Chapter 7. Investigate the rollout
     python3 monitoring-lab.py
 
 The two cache orderings expose a missing eligibility flag. The adjusted
-error rate is 2.92%. The independent customer comparison uses different
+error rate is 2.92%. A separate audit finds 10.5% errors in the review
+queue and estimates 4.8% in traffic. The customer comparison uses different
 data and a separate outcome, with a four-point improvement in resolution.
 
 A first week with your own assistant

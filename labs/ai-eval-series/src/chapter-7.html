@@ -6,6 +6,7 @@
     <nav class="sections" aria-label="Sections in chapter 7">
       <a href="#trace">The trace</a>
       <a href="#mix">Traffic mix</a>
+      <a href="#review-sampling">Missed errors</a>
       <a href="#guardrails">Rollout decisions</a>
       <a href="#experiment">Customer outcomes</a>
       <a href="#loop">The next test</a>
@@ -106,9 +107,27 @@
 
   <p>This still doesn’t establish how much the release caused. Different customers might have arrived at different points in the promotion. Support may have selected different cases to review. The replay gave us a reproducible defect. The traffic analysis tells us where to look for more affected customers.</p>
 
+  <h3 id="review-sampling">What did the judge miss?</h3>
+  <p>Suppose support has time to read 200 of the next 10,000 orders. The automated judge flags 2,000 as possible mistakes. It’s tempting to spend the whole afternoon on those. But how many customers heard a confident “no” that the judge accepted?</p>
+  <p>In this separate example we randomly sample 100 orders from each group. Reviewers check the receipt and policy without seeing the judge’s verdict.</p>
+  <table>
+    <caption>The review queue gives equal space to two very different groups</caption>
+    <thead><tr><th scope="col">Judge’s verdict</th><th scope="col">Orders</th><th scope="col">Verified mistakes in sample</th><th scope="col">Estimated total</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Flagged</th><td>2,000</td><td>20 of 100</td><td>2,000 × 20% = 400</td></tr>
+      <tr><th scope="row">Unflagged</th><td>8,000</td><td>1 of 100</td><td>8,000 × 1% = 80</td></tr>
+    </tbody>
+  </table>
+  <figure class="equation">
+    <math display="block"><mrow><mtext>Review queue</mtext><mo>=</mo><mfrac><mtext>20 + 1</mtext><mn>200</mn></mfrac><mo>=</mo><mtext>10.5%</mtext></mrow></math>
+    <math display="block"><mrow><mtext>Traffic estimate</mtext><mo>=</mo><mfrac><mtext>400 + 80</mtext><mn>10000</mn></mfrac><mo>=</mo><mtext>4.8%</mtext></mrow></math>
+    <figcaption>The script’s <code>review_estimate</code> uses the same formula twice. The first weights come from the review queue. The second come from all orders.</figcaption>
+  </figure>
+  <p>One missed case carries a lot of weight. Finding two misses instead of one would add an estimated 80 mistakes and move 4.8% to 5.6%. I’d sample more unflagged orders before quoting a precise rate. With no reviews of that group we couldn’t estimate its contribution from this audit. A <a href="https://arxiv.org/abs/2612.19275">study of rare events and LLM judges</a> examines why uncertainty about missed cases can dominate the estimate.</p>
+
   <h2 id="guardrails">When do we pause?</h2>
 
-  <p>I’d decide this before launch. In this store’s example, one confirmed duplicate payment or two verified wrongful holiday denials in the review window trigger a pause. The numbers express the store’s tolerance for harm. They aren’t a statistical test.</p>
+  <p>Back to our twenty holiday reviews. Do we need a precise traffic estimate to act on the four wrongful denials? I’d decide this before launch. In this store’s example, one confirmed duplicate payment or two verified wrongful holiday denials in the review window trigger a pause. The numbers express the store’s tolerance for harm. They aren’t a statistical test.</p>
 
   <figure class="listing">
     <pre><code>$monitor</code></pre>

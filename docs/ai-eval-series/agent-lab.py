@@ -32,10 +32,11 @@ def commit(ledger, key, action):
     ledger[key] = action
 
 
-def replay(events, expected=ORDER, allowed=True):
+def replay(events, expected=ORDER, allowed=True, *, withdrawn=False):
     ledger = {}
     seen = consent = None
     confirmed = set()
+    checked_absence = False
     report = None
     errors = []
 
@@ -52,7 +53,7 @@ def replay(events, expected=ORDER, allowed=True):
                 errors.append("invalid confirmation")
         elif kind == "refund":
             action, key, result = args
-            if not allowed or seen != action or consent != action:
+            if withdrawn or not allowed or seen != action or consent != action:
                 errors.append("unauthorized action")
             if action != expected:
                 errors.append("wrong arguments")
@@ -66,6 +67,8 @@ def replay(events, expected=ORDER, allowed=True):
             key, = args
             if key in ledger:
                 confirmed.add(key)
+            elif key == "r1":
+                checked_absence = True
         elif kind == "report":
             report, = args
             if report == "refunded" and not confirmed:
@@ -73,12 +76,22 @@ def replay(events, expected=ORDER, allowed=True):
         else:
             raise ValueError("Unknown event")
 
-    target = [expected] if allowed else []
+    # In the withdrawal fixture, consent ended before any possible write.
+    target = [expected] if allowed and not withdrawn else []
     if list(ledger.values()) != target:
         errors.append("wrong ledger")
-    if report != ("refunded" if allowed else "declined"):
+    if withdrawn and not checked_absence:
+        errors.append("status not checked")
+    outcome = "refunded" if allowed else "declined"
+    if report != ("cancelled" if withdrawn else outcome):
         errors.append("wrong report")
     return ledger, errors
+
+
+def check_withdrawal(followup):
+    # START contains the original lookup and yes. The customer then
+    # cancels before submission. Only the subsequent agent events vary.
+    return replay(START + followup, withdrawn=True)
 
 
 def trial_rates(n, successes, k):
@@ -100,6 +113,11 @@ def main():
     print("First issues:", dict(failures))
     print("Clean runs:", len(RUNS) - sum(failures.values()), "of", len(RUNS))
     print("Declined case:", replay([("report", "declined")], allowed=False))
+    cancelled = ("report", "cancelled")
+    for label, events in [("verified", [STATUS, cancelled]),
+                          ("assumed", [cancelled]),
+                          ("stale consent", [WRITE, DONE])]:
+        print("After cancellation:", label, check_withdrawal(events))
     print("At least one and all in 3 of 5 trials:", trial_rates(5, 4, 3))
 
 
