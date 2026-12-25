@@ -3,15 +3,17 @@
     <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 6</p>
     <h1>What should stop a release?</h1>
     <p class="standfirst">The new build fixes two answers and pays one customer twice. Its score goes up. The release stops.</p>
-    <nav class="sections" aria-label="Sections in chapter 6">
-      <a href="#suite">Test design</a>
-      <a href="#gate">Release rule</a>
-      <a href="#gate-controls">Test the gate</a>
-      <a href="#tools">Three libraries</a>
-      <a href="#risk">Adversarial cases</a>
-      <a href="#ci">Continuous testing</a>
-    </nav>
   </header>
+  <nav class="sections" aria-label="Sections in chapter 6">
+    <span class="kicker">On this page</span>
+    <a href="#suite">Test design</a>
+    <a href="#gate">Release rule</a>
+    <a href="#gate-controls">Test the gate</a>
+    <a href="#tools">Three libraries</a>
+    <a href="#risk">Adversarial cases</a>
+    <a href="#ci">Continuous testing</a>
+  </nav>
+  <div class="chapter-body">
 
   <p>The payments team has a good reason to worry about the next release. In our sandbox, a retry under a new operation ID paid the same customer twice. In the release report, that run is just one row out of twenty.</p>
 
@@ -221,4 +223,5 @@ npx --yes promptfoo@0.128.0 eval -c replay.json --no-write --no-cache</code></pr
     <a rel="next" href="../after-launch/index.html"><span>Chapter 7</span>The first complaint after launch <span aria-hidden="true">→</span></a>
     <a rel="prev" href="../refund-agent/index.html">← When the assistant can issue a refund</a>
   </nav>
+  </div>
 </article>

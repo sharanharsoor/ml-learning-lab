@@ -3,15 +3,17 @@
     <p class="kicker"><a href="../index.html">AI evaluation</a> &nbsp;/&nbsp; Chapter 2</p>
     <h1>Where did the 30-day rule go?</h1>
     <p class="standfirst">The assistant gave the same bad advice twice. The second time, it had the right policy in front of it.</p>
-    <nav class="sections" aria-label="Sections in chapter 2">
-      <a href="#traces">Two traces</a>
-      <a href="#retrieval">Retrieval scores</a>
-      <a href="#ranking">Ranking</a>
-      <a href="#context">Context coverage</a>
-      <a href="#diagnosis">Diagnose a failure</a>
-      <a href="#policy-probe">Change the policy</a>
-    </nav>
   </header>
+  <nav class="sections" aria-label="Sections in chapter 2">
+    <span class="kicker">On this page</span>
+    <a href="#traces">Two traces</a>
+    <a href="#retrieval">Retrieval scores</a>
+    <a href="#ranking">Ranking</a>
+    <a href="#context">Context coverage</a>
+    <a href="#diagnosis">Diagnose a failure</a>
+    <a href="#policy-probe">Change the policy</a>
+  </nav>
+  <div class="chapter-body">
 
   <p>We left a customer with a pair of headphones, a rejected return and a screenshot that seemed to give away the cause. The chatbot had quoted the store’s old 60-day deadline. Surely it had looked up the wrong policy.</p>
   <p>There’s a way to check that hunch. Imagine the store kept a record of the documents its search turned up, the excerpts it handed to the language model and the answer that came back. Engineers call this record a <strong>trace</strong>.</p>
@@ -265,4 +267,5 @@ python3 retrieval-lab.py --context-budget 2</code></pre>
     <a rel="next" href="../same-meaning/index.html"><span>Chapter 3</span>Same meaning, different words <span aria-hidden="true">→</span></a>
     <a rel="prev" href="../the-chatbot-said-60-days/index.html">← The chatbot said 60 days</a>
   </nav>
+  </div>
 </article>

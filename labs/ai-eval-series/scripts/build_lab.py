@@ -90,6 +90,25 @@ CHAPTERS = [
 ]
 
 
+def chapter_navigation(current):
+    """Keep the reader's chapter list in the same order as the series index."""
+    items = []
+    for number, (slug, _, title, _) in enumerate(CHAPTERS, 1):
+        active = ' aria-current="page"' if current == number else ""
+        items.append(
+            f'<li><a href="../{slug}/index.html"{active}>'
+            f'<span>{number:02}</span> {escape(title)}</a></li>'
+        )
+    return (
+        '<nav class="series-nav" aria-label="Series chapters">\n'
+        '      <p class="kicker">In this series</p>\n'
+        '      <ol>\n        ' + "\n        ".join(items) + '\n      </ol>\n'
+        '      <a class="examples" href="../headphones-evals.zip" download>'
+        '<span aria-hidden="true">↓</span> Python examples <span>ZIP</span></a>\n'
+        '    </nav>'
+    )
+
+
 def pages():
     layout = Template((SOURCE / "layout.html").read_text(encoding="utf-8"))
     styles = (SOURCE / "series.css").read_text(encoding="utf-8")
@@ -103,7 +122,7 @@ def pages():
         "README.txt": (LAB / "labs/README.txt").read_bytes(),
     })
 
-    def article(source, title, description, script=None):
+    def article(source, title, description, script=None, chapter=None):
         content = (SOURCE / source).read_text(encoding="utf-8").strip()
         if script:
             content = Template(content).substitute(function_examples(script))
@@ -122,6 +141,8 @@ def pages():
         return layout.substitute(
             title=escape(title),
             description=escape(description),
+            page_class="reader" if chapter else "series-home",
+            chapter_nav=chapter_navigation(chapter) if chapter else "",
             series=series,
             collection=series + "../",
             styles=styles,
@@ -139,7 +160,7 @@ def pages():
     }
     for number, (slug, filename, title, description) in enumerate(CHAPTERS, 1):
         output[f"{slug}/index.html"] = article(
-            f"chapter-{number}.html", title, description, examples[filename]
+            f"chapter-{number}.html", title, description, examples[filename], number
         )
     return output
 
